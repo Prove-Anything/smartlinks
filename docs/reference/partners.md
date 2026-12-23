@@ -19,7 +19,7 @@ Partners: organisations above collections (FanConnect, Zenith Coins, …) that o
   `getClaimSet(claimSetId: string, params: { partnerId: string }): Promise<PartnerClaimSet>`
   Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
 - `partners.admin.createClaimSet`: A new claim set for the partner, on one of its tap domains (owners and admins).
-  `createClaimSet(named: { partnerId: string } & CreatePartnerClaimSetRequest): Promise<PartnerClaimSet>`
+  `createClaimSet(named: { partnerId: string } & PartnerClaimSetInput): Promise<PartnerClaimSet>`
   Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
 - `partners.admin.resolveTags`: Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (printed or bare). Returns `{ items, nextCursor }`: `items` has one hit for each of the partner's sets the tag is in (usually one; none if the tag isn't the partner's). Never returns keys. A look-up is never paged: every hit comes back in the one answer.
   `resolveTags(params: { partnerId: string } & { uid?: string; code?: string }): Promise<ListResult<PartnerTagHit>>`
@@ -48,25 +48,6 @@ interface ClientErrorEvent {
     user_id: string | null;
     labels: Record<string, unknown> | null;
     context: Record<string, unknown> | null;
-}
-```
-
-### CreatePartnerClaimSetRequest
-
-```ts
-interface CreatePartnerClaimSetRequest {
-    name: string;
-    tagType: ClaimSetTagType;
-    /** One of the partner's tap domains; default smartlinks.app */
-    tapDomain?: string;
-    /** 'computed' (QR only): codes are worked out from their index and nothing is stored per code until one is claimed, so a run can hold up to 1,000,000 tags. */
-    codeSource?: 'stored' | 'computed';
-    /** computed sets: signature size, 16 to 32 bits; default 24 (about 1 in 16.7 million guesses passes) */
-    sigBits?: number;
-    /** computed sets: answer bare codes on the tap domain (https://{domain}/{code}); one set per domain */
-    bareCodes?: boolean;
-    /** computed sets: a full https:// address for an unused code's scan, with {set} and {code} placeholders */
-    unassignedUrl?: string;
 }
 ```
 
@@ -117,6 +98,25 @@ interface PartnerClaimSet {
     unassignedUrl?: string | null;
     deleted: boolean;
     createdAt: string | null;
+}
+```
+
+### PartnerClaimSetInput
+
+```ts
+interface PartnerClaimSetInput {
+    name: string;
+    tagType: ClaimSetTagType;
+    /** One of the partner's tap domains; default smartlinks.app */
+    tapDomain?: string;
+    /** 'computed' (QR only): codes are worked out from their index and nothing is stored per code until one is claimed, so a run can hold up to 1,000,000 tags. */
+    codeSource?: 'stored' | 'computed';
+    /** computed sets: signature size, 16 to 32 bits; default 24 (about 1 in 16.7 million guesses passes) */
+    sigBits?: number;
+    /** computed sets: answer bare codes on the tap domain (https://{domain}/{code}); one set per domain */
+    bareCodes?: boolean;
+    /** computed sets: a full https:// address for an unused code's scan, with {set} and {code} placeholders */
+    unassignedUrl?: string;
 }
 ```
 

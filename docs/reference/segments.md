@@ -10,7 +10,7 @@ Saved rules that pick out contacts (everyone who bought in the last month, say),
 - `segments.admin.create`: Create a segment: a saved rule that picks out contacts (admin only).
   `create(params: { collectionId: string } & (Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>)): Promise<SegmentRecord>`
 - `segments.admin.list`: The collection's segments, a page at a time. Filter by the app that owns them (`appId`) or by `filterType`.
-  `list(params: { collectionId: string } & ListSegmentsQuery): Promise<ListResult<SegmentRecord>>`
+  `list(params: { collectionId: string } & SegmentListOptions): Promise<ListResult<SegmentRecord>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `segments.admin.get`: One segment by id (admin only).
   `get(id: string, params: { collectionId: string }): Promise<SegmentRecord>`
@@ -22,8 +22,8 @@ Saved rules that pick out contacts (everyone who bought in the last month, say),
 - `segments.admin.calculate`: Work out afresh which contacts a segment matches (admin only).
   `calculate(id: string, params: { collectionId: string }): Promise<SegmentCalculateResult>`
 - `segments.admin.recipients`: The contacts in a segment, a page at a time. `count` is how many there are in all.
-  `recipients(params: { collectionId: string; id: string } & ListOptions): Promise<SegmentRecipientsResponse>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Contact](shared-types.md#contact).
+  `recipients(params: { collectionId: string; id: string } & ListOptions): Promise<RecipientsResult>`
+  Uses [ListOptions](shared-types.md#listoptions), [RecipientsResult](shared-types.md#recipientsresult).
 
 ## Types
 
@@ -42,16 +42,6 @@ interface InteractionFilterValue {
     outcome?: string;
     from?: string; // ISO date string
     to?: string; // ISO date string
-}
-```
-
-### ListSegmentsQuery
-`segments.admin.list` options: the filters, plus `limit` and `cursor`.
-
-```ts
-interface ListSegmentsQuery extends ListOptions {
-    appId?: string;
-    filterType?: 'dynamic' | 'static';
 }
 ```
 
@@ -144,12 +134,13 @@ type SegmentFilterRule = {
 
 ```
 
-### SegmentRecipientsResponse
-What `segments.admin.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note.
+### SegmentListOptions
+`segments.admin.list` options: the filters, plus `limit` and `cursor`.
 
 ```ts
-interface SegmentRecipientsResponse extends ListResult<import('./comms').Recipient> {
-    note?: string;
+interface SegmentListOptions extends ListOptions {
+    appId?: string;
+    filterType?: 'dynamic' | 'static';
 }
 ```
 

@@ -19,7 +19,7 @@ export interface AttestationResponse {
 
 /**
  * @deprecated Legacy Firestore attestation create request.
- * Use {@link CreateAttestationInput} from `attestations.ts` for new integrations.
+ * Use {@link AttestationInput} from `attestations.ts` for new integrations.
  */
 export interface AttestationCreateRequest {
   /** Public attestation payload */
@@ -32,7 +32,7 @@ export interface AttestationCreateRequest {
 
 /**
  * @deprecated The new attestation system is append-only; updates are not supported.
- * Append a corrective record via {@link CreateAttestationInput} instead.
+ * Append a corrective record via {@link AttestationInput} instead.
  */
 export interface AttestationUpdateRequest {
   /** Update operation/type */

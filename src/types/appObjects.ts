@@ -30,7 +30,7 @@ export type CallerRole = 'admin' | 'owner' | 'public'
  * }
  * ```
  */
-export interface PaginatedResponse<T> {
+export interface PaginatedResult<T> {
   data: T[]
   pagination: {
     /** Total number of matching records in the collection */
@@ -47,7 +47,7 @@ export interface PaginatedResponse<T> {
 /**
  * Request body for aggregate endpoints
  */
-export interface AggregateRequest {
+export interface AggregateInput {
   filters?: {
     status?: string
     category?: string // cases only
@@ -79,7 +79,7 @@ export interface AggregateRequest {
 /**
  * Response from aggregate endpoints
  */
-export interface AggregateResponse {
+export interface AggregateResult {
   // One of the following depending on request:
   groups?: ({ count?: number } & Record<string, unknown>)[]
   timeSeries?: ({ bucket: string; count: number } & Record<string, unknown>)[]
@@ -98,7 +98,7 @@ export interface AggregateResponse {
  * pass the previous page's `nextCursor` as `cursor` to get the next page. Each list adds its own
  * `orderBy` (the fields it sorts by). A date field takes a range: `createdAt: { gte, lte }`.
  */
-export interface ListQueryParams extends ListOptions {
+export interface AppObjectListOptions extends ListOptions {
   includeDeleted?: boolean // admin only: a public list refuses it (400 UNKNOWN_PARAMETER)
   status?: string // exact or in:a,b,c. app.records: admin only (a public list always returns active records and refuses `status`).
   productId?: string
@@ -174,7 +174,7 @@ export interface AdminAppCase extends AppCase, AdminAppObject {
 /**
  * Input for creating a new case
  */
-export interface CreateCaseInput {
+export interface CaseInput {
   visibility?: Visibility // default 'owner'
   ref?: string
   status?: string // default 'open'
@@ -197,7 +197,7 @@ export interface CreateCaseInput {
 /**
  * Input for updating a case
  */
-export interface UpdateCaseInput {
+export interface CaseUpdateInput {
   // Owner-accessible:
   data?: Record<string, unknown>
   owner?: Record<string, unknown>
@@ -226,14 +226,14 @@ export interface AppendHistoryInput {
 /**
  * Request for case summary
  */
-export interface CaseSummaryRequest {
+export interface CaseSummaryInput {
   period?: { from: string; to: string } // ISO 8601 date range
 }
 
 /**
  * Response from case summary endpoint
  */
-export interface CaseSummaryResponse {
+export interface CaseSummaryResult {
   total: number
   byStatus: Record<string, number>
   byPriority: Record<string, number>
@@ -243,7 +243,7 @@ export interface CaseSummaryResponse {
 /**
  * Query parameters for listing cases
  */
-export interface CaseListQueryParams extends ListQueryParams {
+export interface CaseListOptions extends AppObjectListOptions {
   category?: string
   priority?: string // gte:N / lte:N
   ref?: string
@@ -300,7 +300,7 @@ export interface AdminAppThread extends AppThread, AdminAppObject {}
 /**
  * Input for creating a new thread
  */
-export interface CreateThreadInput {
+export interface ThreadInput {
   visibility?: Visibility // default 'owner'
   slug?: string
   title?: string
@@ -333,7 +333,7 @@ export interface CreateThreadInput {
 /**
  * Input for updating a thread
  */
-export interface UpdateThreadInput {
+export interface ThreadUpdateInput {
   // Owner-accessible:
   body?: Record<string, unknown>
   tags?: string[]
@@ -361,7 +361,7 @@ export interface ReplyInput {
 /**
  * Query parameters for listing threads
  */
-export interface ThreadListQueryParams extends ListQueryParams {
+export interface ThreadListOptions extends AppObjectListOptions {
   slug?: string
   authorId?: string
   /** Disambiguates the parent entity kind (e.g. "memory", "case", "proof"). */
@@ -529,7 +529,7 @@ export interface AdminMatchResult extends MatchResult {
 /**
  * Request body for the upsert endpoint.
  */
-export interface UpsertRecordInput {
+export interface RecordUpsertInput {
   /**
    * The lookup key: the record of this `recordType` with this `ref` is updated, or one is created.
    * Give it unless `singletonPer` is set. With neither, nothing is looked up and a new record is made
@@ -562,7 +562,7 @@ export interface UpsertRecordInput {
 /**
  * Response from the upsert endpoint — includes AppRecord plus a created flag.
  */
-export interface UpsertRecordResponse extends AppRecord {
+export interface RecordUpsertResult extends AppRecord {
   /** true if the record was newly created, false if updated */
   created: boolean
 }
@@ -636,7 +636,7 @@ export interface AdminAppRecord extends AppRecord, AdminAppObject {}
 /**
  * Input for creating a new record
  */
-export interface CreateRecordInput {
+export interface RecordInput {
   recordType?: string
   visibility?: Visibility
   ref?: string
@@ -677,7 +677,7 @@ export interface CreateRecordInput {
 /**
  * Input for updating a record
  */
-export interface UpdateRecordInput {
+export interface RecordUpdateInput {
   // Owner-accessible:
   data?: Record<string, unknown>
   owner?: Record<string, unknown>
@@ -707,7 +707,7 @@ export interface UpdateRecordInput {
 /**
  * Query parameters for listing records
  */
-export interface RecordListQueryParams extends ListQueryParams {
+export interface RecordListOptions extends AppObjectListOptions {
   /**
    * Admin: any status or `in:a,b,c` filter is allowed.
    * Public/owner: results are restricted to active records.
@@ -769,7 +769,7 @@ export interface RecordListQueryParams extends ListQueryParams {
  * Request body for the resolve-all endpoint.
  * Returns every applicable record for a product context across all tiers.
  */
-export interface ResolveAllParams {
+export interface ResolveAllOptions {
   /** Product context to evaluate records against. */
   context: {
     productId?: string
@@ -805,7 +805,7 @@ export interface ResolveAllParams {
  */
 export interface ResolveAllResult extends ListResult<ResolveAllEntry> {
   /** The context echoed back from the request (for verification). */
-  context: ResolveAllContext
+  context: RecordTarget
   /** true if the result was capped at the safety limit. */
   truncated: boolean
 }
@@ -828,18 +828,10 @@ export interface ResolveAllEntry {
   matchedClauseCount?: number
 }
 
-export interface ResolveAllContext {
-  productId?: string
-  variantId?: string
-  batchId?: string
-  proofId?: string
-  facets?: Record<string, string[]>
-}
-
 /**
  * Request body for the preview-rule endpoint.
  */
-export interface PreviewRuleParams {
+export interface PreviewRuleOptions {
   /** The facet rule to evaluate (same validation as on record create). */
   facetRule: FacetRule
   /** Filter to a specific record type for context. */
@@ -863,7 +855,7 @@ export interface PreviewRuleResult {
 /**
  * Response from case related endpoint
  */
-export interface RelatedResponse {
+export interface RelatedResult {
   threads: AppThread[]
   records: AppRecord[]
 }
@@ -984,7 +976,7 @@ export interface PublicCreateBranch {
    * `PATCH /records/:recordId` to amend the `data` zone without
    * authentication.
    *
-   * @see {@link CreateRecordResponse} — creation response shape
+   * @see {@link RecordCreateResult} — creation response shape
    * @see {@link records.updateWithToken} — SDK method for the amendment call
    */
   edit?: {
@@ -1023,7 +1015,7 @@ export interface PublicCreateBranch {
  * const editToken = response.editToken
  * ```
  */
-export interface CreateRecordResponse extends AppRecord {
+export interface RecordCreateResult extends AppRecord {
   /**
    * Short-lived edit token.  Present only when:
    * 1. The caller is anonymous, AND

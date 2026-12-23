@@ -16,16 +16,16 @@ A proof is one owned item of a product: a single bottle, ticket or bike.
   `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'product'> })): Promise<ListResult<Proof>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Proof](shared-types.md#proof).
 - `proofs.updateValues`: Owner self-service update of a proof's owner-writable data. PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values
-  `updateValues(proofId: string, params: { collectionId: string; productId: string; values: ProofValuesUpdateRequest }): Promise<Proof>`
+  `updateValues(proofId: string, params: { collectionId: string; productId: string; values: ProofValuesUpdateInput }): Promise<Proof>`
   Uses [JsonValue](shared-types.md#jsonvalue), [Proof](shared-types.md#proof).
 - `proofs.claim`: Claim a proof for a product using a proof ID (serial number, NFC tag, etc.). PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim
-  `claim(proofId: string, params: { collectionId: string; productId: string } & ProofClaimRequest): Promise<Proof>`
+  `claim(proofId: string, params: { collectionId: string; productId: string } & ProofClaimInput): Promise<Proof>`
   Uses [Proof](shared-types.md#proof).
 - `proofs.claimProduct`: Claim a product without providing a proof ID. System auto-generates a unique serial number on-demand. Requires allowAutoGenerateClaims to be enabled on the collection or product. PUT /public/collection/:collectionId/product/:productId/proof/claim
-  `claimProduct(params: { collectionId: string; productId: string } & ProofClaimRequest): Promise<Proof>`
+  `claimProduct(params: { collectionId: string; productId: string } & ProofClaimInput): Promise<Proof>`
   Uses [Proof](shared-types.md#proof).
 - `proofs.createGrant`: Create a share grant on a proof (owner / collection admin only). The returned grant includes `token` — the opaque bearer secret, available ONLY on this response. Embed it in a share link and hand recipients {@link redeemGrant} / {@link setGrantToken }.
-  `createGrant(params: { collectionId: string; productId: string; proofId: string } & CreateGrantOptions): Promise<ProofGrant>`
+  `createGrant(params: { collectionId: string; productId: string; proofId: string } & GrantCreateOptions): Promise<ProofGrant>`
 - `proofs.listGrants`: List the active + past grants on a proof (owner / collection admin only), a page at a time. Tokens are never returned here.
   `listGrants(params: { collectionId: string; productId: string; proofId: string } & ListOptions): Promise<ListResult<ProofGrant>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
@@ -36,10 +36,10 @@ A proof is one owned item of a product: a single bottle, ticket or bike.
 - `proofs.transfer`: Start a push transfer of a proof (current owner / collection admin only).
   `transfer(proofId: string, params: { collectionId: string; productId: string } & TransferProofOptions): Promise<TransferProofResult>`
 - `proofs.acceptTransfer`: Accept a directed transfer (the named recipient only). Completes the ownership move — the proof's `userId` becomes the caller and the previous owner's private data and share grants are cleared/voided.
-  `acceptTransfer(proofId: string, params: { collectionId: string; productId: string } & AcceptTransferOptions): Promise<{ ok: boolean; proof: Proof }>`
+  `acceptTransfer(proofId: string, params: { collectionId: string; productId: string } & TransferOptions): Promise<{ ok: boolean; proof: Proof }>`
   Uses [Proof](shared-types.md#proof).
 - `proofs.cancelTransfer`: Cancel a pending push transfer (current owner / collection admin only).
-  `cancelTransfer(proofId: string, params: { collectionId: string; productId: string } & CancelTransferOptions): Promise<{ ok: boolean }>`
+  `cancelTransfer(proofId: string, params: { collectionId: string; productId: string } & TransferOptions): Promise<{ ok: boolean }>`
 - `proofs.getTransfer`: Get the active transfer/status for a proof (owner, collection admin, or the named recipient). Returns `{ transfer: null }` when nothing is in flight.
   `getTransfer(proofId: string, params: { collectionId: string; productId: string }): Promise<{ transfer: ProofTransfer | null }>`
 - `proofs.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `proofs.adminIf(isAdmin).get(…)`. Always admin is `proofs.admin.get(…)`; always public is `proofs.get(…)`. Only functions both have can be called through it. It makes no request.
@@ -61,10 +61,10 @@ The same calls through the admin route: the business's own view and actions (Stu
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
   Uses [QueryDescription](shared-types.md#querydescription).
 - `proofs.admin.create`: Create a proof for a product (admin only). POST /admin/collection/:collectionId/product/:productId/proof
-  `create(params: { collectionId: string; productId: string } & ProofCreateRequest): Promise<AdminProof>`
+  `create(params: { collectionId: string; productId: string } & ProofInput): Promise<AdminProof>`
   Uses [ProofValues](shared-types.md#proofvalues), [JsonValue](shared-types.md#jsonvalue), [Proof](shared-types.md#proof).
 - `proofs.admin.update`: Update a proof for a product (admin only). PUT /admin/collection/:collectionId/product/:productId/proof/:proofId
-  `update(proofId: string, params: { collectionId: string; productId: string } & ProofUpdateRequest): Promise<AdminProof>`
+  `update(proofId: string, params: { collectionId: string; productId: string } & ProofUpdateInput): Promise<AdminProof>`
   Uses [Proof](shared-types.md#proof), [JsonValue](shared-types.md#jsonvalue).
 - `proofs.admin.remove`: Delete a proof for a product (admin only). DELETE /admin/collection/:collectionId/product/:productId/proof/:proofId
   `remove(proofId: string, params: { collectionId: string; productId: string }): Promise<Deleted>`
@@ -76,7 +76,7 @@ The same calls through the admin route: the business's own view and actions (Stu
   `listByProduct(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AdminProof>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Proof](shared-types.md#proof), [JsonValue](shared-types.md#jsonvalue).
 - `proofs.admin.listForProduct`: Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back as `cursor` for the next page. For counting and sorting a collection's proofs use `proofs.admin.query`. POST /admin/collection/:collectionId/product/:productId/proof/find
-  `listForProduct(params: { collectionId: string; productId: string } & ProofFindQuery): Promise<ListResult<AdminProof>>`
+  `listForProduct(params: { collectionId: string; productId: string } & ProofFindOptions): Promise<ListResult<AdminProof>>`
   Uses [ListOptions](shared-types.md#listoptions), [JsonValue](shared-types.md#jsonvalue), [ListResult](shared-types.md#listresult), [Proof](shared-types.md#proof).
 - `proofs.admin.listByBatch`: Get proofs for a batch (admin only), a page at a time. GET /admin/collection/:collectionId/product/:productId/batch/:batchId/proof
   `listByBatch(params: { collectionId: string; productId: string; batchId: string } & ListOptions): Promise<ListResult<AdminProof>>`
@@ -87,17 +87,6 @@ The same calls through the admin route: the business's own view and actions (Stu
 
 ## Types
 
-### AcceptTransferOptions
-Options for accepting a directed transfer.
-
-```ts
-interface AcceptTransferOptions {
-    comms?: CommsTriggerMap;
-    /** Set false to skip all completion comms. */
-    notify?: boolean;
-}
-```
-
 ### AdminProof
 An item as the business sees it (`proofs.admin.*`): the public item, plus its business-only data.
 
@@ -105,17 +94,6 @@ An item as the business sees it (`proofs.admin.*`): the public item, plus its bu
 interface AdminProof extends Proof {
     /** Business-only spec data, never in public reads. */
     admin?: Record<string, JsonValue>;
-}
-```
-
-### CancelTransferOptions
-Options for cancelling a pending transfer.
-
-```ts
-interface CancelTransferOptions {
-    comms?: CommsTriggerMap;
-    /** Set false to skip all cancellation comms. */
-    notify?: boolean;
 }
 ```
 
@@ -144,21 +122,6 @@ A role → {@link CommsTrigger} map passed into an action.
 type CommsTriggerMap = Record<string, CommsTrigger>;
 ```
 
-### CreateGrantOptions
-
-```ts
-interface CreateGrantOptions {
-    /** At least one scope is required. */
-    scope: GrantScope[];
-    /** Defaults to `{ kind: 'public_link' }`. */
-    audience?: GrantAudience;
-    /** Optional expiry — a `Date` or ISO string. */
-    expiresAt?: Date | string;
-    /** Only meaningful with the `contribute` scope: hold contributions made under this grant for owner review (they start `pending` and are owner-only until approved). */
-    moderate?: boolean;
-}
-```
-
 ### GrantAudience
 Who may redeem a grant.
 
@@ -170,6 +133,21 @@ interface GrantAudience {
 }
 ```
 
+### GrantCreateOptions
+
+```ts
+interface GrantCreateOptions {
+    /** At least one scope is required. */
+    scope: GrantScope[];
+    /** Defaults to `{ kind: 'public_link' }`. */
+    audience?: GrantAudience;
+    /** Optional expiry — a `Date` or ISO string. */
+    expiresAt?: Date | string;
+    /** Only meaningful with the `contribute` scope: hold contributions made under this grant for owner review (they start `pending` and are owner-only until approved). */
+    moderate?: boolean;
+}
+```
+
 ### GrantScope
 What a grant authorises the bearer to do on the proof.
 
@@ -177,11 +155,11 @@ What a grant authorises the bearer to do on the proof.
 type GrantScope = 'read' | 'comment' | 'contribute' | 'admin' | 'verify_owner';
 ```
 
-### ProofClaimRequest
+### ProofClaimInput
 Claim payload.
 
 ```ts
-interface ProofClaimRequest {
+interface ProofClaimInput {
     /** Claim values written to the proof's `values`, when the claim is what creates the proof (a tag, a serial code, or `proofs.claimProduct`). */
     data?: Record<string, any>;
     /** Comms to send on claim; role `claimer`. */
@@ -189,30 +167,11 @@ interface ProofClaimRequest {
 }
 ```
 
-### ProofCreateRequest
-
-```ts
-interface ProofCreateRequest {
-    /** The proof to create, by zone (mirrors the proof document). */
-    proof?: ProofWrite;
-    /** Owner + business-writable consumer data (→ `proof.values`). */
-    values?: ProofValues;
-    /** Canonical root `claimable` flag (also accepted as `proof.claimable`). */
-    claimable?: boolean;
-    /** @deprecated Legacy alias for `proof`. */
-    core?: ProofWrite;
-    /** @deprecated On the request body this is folded into the **values bag** (public + owner-writable) — NOT `proof.data`. */
-    data?: Record<string, JsonValue>;
-    /** @deprecated Not routed to `proofs.admin` on create — use `proofs.admin`. */
-    admin?: Record<string, JsonValue>;
-}
-```
-
-### ProofFindQuery
+### ProofFindOptions
 Body for proofs.admin.listForProduct(): the newest proofs of a product, `limit` at a time (default 100), or the proofs matching `filterBy`.
 
 ```ts
-interface ProofFindQuery extends ListOptions {
+interface ProofFindOptions extends ListOptions {
     /** Only proofs where each field (a dot-path, e.g. 'values.colour') equals its value. */
     filterBy?: Array<{
         field: string;
@@ -249,6 +208,25 @@ interface ProofGrant {
     updatedAt: string;
     /** The opaque bearer token — present ONLY on the `createGrant` response, never on `listGrants`. */
     token?: string;
+}
+```
+
+### ProofInput
+
+```ts
+interface ProofInput {
+    /** The proof to create, by zone (mirrors the proof document). */
+    proof?: ProofWrite;
+    /** Owner + business-writable consumer data (→ `proof.values`). */
+    values?: ProofValues;
+    /** Canonical root `claimable` flag (also accepted as `proof.claimable`). */
+    claimable?: boolean;
+    /** @deprecated Legacy alias for `proof`. */
+    core?: ProofWrite;
+    /** @deprecated On the request body this is folded into the **values bag** (public + owner-writable) — NOT `proof.data`. */
+    data?: Record<string, JsonValue>;
+    /** @deprecated Not routed to `proofs.admin` on create — use `proofs.admin`. */
+    admin?: Record<string, JsonValue>;
 }
 ```
 
@@ -291,20 +269,20 @@ How a transfer was initiated.
 type ProofTransferType = 'directed' | 'open_release' | 'contested';
 ```
 
-### ProofUpdateRequest
+### ProofUpdateInput
 Update passes the proof's fields **at the root** — `update(c, p, id, { data: {...} })` sets `proof.data`, `{ values: {...} }` sets `proof.values`, etc. (A `proof` block is also accepted and routed the same way.) Object z
 
 ```ts
-type ProofUpdateRequest = Partial<ProofWrite> & {
+type ProofUpdateInput = Partial<ProofWrite> & {
     proof?: ProofWrite;
 };
 ```
 
-### ProofValuesUpdateRequest
+### ProofValuesUpdateInput
 Body for the owner self-service values write (`proofs.updateValues`), the public counterpart to the admin `update`.
 
 ```ts
-interface ProofValuesUpdateRequest {
+interface ProofValuesUpdateInput {
     [key: string]: JsonValue | Record<string, JsonValue> | undefined;
     /** Owner-scoped data, merged into `proof.values.owner`. */
     owner?: Record<string, JsonValue>;
@@ -358,6 +336,17 @@ type RedeemGrantResult = {
     issuedAt?: string;
     expiresAt?: string;
 };
+```
+
+### TransferOptions
+Options for accepting a directed transfer.
+
+```ts
+interface TransferOptions {
+    comms?: CommsTriggerMap;
+    /** Set false to skip all completion comms. */
+    notify?: boolean;
+}
 ```
 
 ### TransferProofOptions

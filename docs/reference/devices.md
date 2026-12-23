@@ -22,7 +22,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `devices.admin.get`: One device (admin).
   `get(deviceId: string, params: { collectionId: string }): Promise<Device>`
 - `devices.admin.create`: Add a device (admin). Answers its pairing code: six digits, ten minutes, works once.
-  `create(params: { collectionId: string } & DeviceCreateInput): Promise<DeviceCreated>`
+  `create(params: { collectionId: string } & DeviceInput): Promise<DeviceCreated>`
 - `devices.admin.renewCode`: A new pairing code for a device (admin): a replaced tablet. Its old session ends.
   `renewCode(deviceId: string, params: { collectionId: string }): Promise<DevicePairingCode>`
 - `devices.admin.unpair`: Unpair a device (admin): its session is refused from its next request.
@@ -49,22 +49,22 @@ interface Device {
 }
 ```
 
-### DeviceCreateInput
-
-```ts
-interface DeviceCreateInput {
-    name: string;
-    placeId?: string;
-    /** User group keys for the device: what may be done on it. */
-    userGroups?: string[];
-}
-```
-
 ### DeviceCreated
 
 ```ts
 interface DeviceCreated extends DevicePairingCode {
     userGroupsNotFound: string[];
+}
+```
+
+### DeviceInput
+
+```ts
+interface DeviceInput {
+    name: string;
+    placeId?: string;
+    /** User group keys for the device: what may be done on it. */
+    userGroups?: string[];
 }
 ```
 

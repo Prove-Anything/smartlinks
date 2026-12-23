@@ -3,13 +3,13 @@ import type { StandardQuery, QueryResult, QueryDescription } from "../types/quer
 import { del, post, put, request } from "../http"
 import {
   JsonValue,
-  ProductClaimCreateRequestBody,
-  ProductCreateRequest,
+  ProductClaimDetails,
+  ProductInput,
   ProductSearchMeta,
-  ProductSearchRequest,
+  ProductSearchOptions,
   Product,
   AdminProduct,
-  ProductUpdateRequest,
+  ProductUpdateInput,
 } from "../types/product"
 import type { Asset, AdminAsset } from "../types/asset"
 import type { ListResult, ListOptions } from "../types/list"
@@ -109,13 +109,13 @@ export namespace products {
    * await products.admin.search({ collectionId, q: 'cabernet' })
    * ```
    */
-  export async function search(params: { collectionId: string } & ProductSearchRequest): Promise<ListResult<Product> & { meta?: ProductSearchMeta }> {
+  export async function search(params: { collectionId: string } & ProductSearchOptions): Promise<ListResult<Product> & { meta?: ProductSearchMeta }> {
     checkArgs("products.search({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     return _search(false, collectionId, body)
   }
 
-  async function _search(admin: boolean, collectionId: string, body: ProductSearchRequest): Promise<ListResult<AdminProduct> & { meta?: ProductSearchMeta }> {
+  async function _search(admin: boolean, collectionId: string, body: ProductSearchOptions): Promise<ListResult<AdminProduct> & { meta?: ProductSearchMeta }> {
     const base = admin ? '/admin' : '/public'
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/search`
     return post<ListResult<AdminProduct> & { meta?: ProductSearchMeta }>(path, searchBody(`products.${admin ? 'admin.' : ''}search({ collectionId, q?, filter?, … })`, body))
@@ -157,7 +157,7 @@ export namespace products {
   }
 
   /** Create a claim on a product (public). */
-  export async function createClaim(params: { collectionId: string; productId: string } & ProductClaimCreateRequestBody
+  export async function createClaim(params: { collectionId: string; productId: string } & ProductClaimDetails
   ): Promise<unknown> {
     checkArgs("products.createClaim({ collectionId, productId, … })", arguments, false)
     const { collectionId, productId, ...body } = params
@@ -185,7 +185,7 @@ export namespace products {
     }
 
     /** {@link products.search} through the admin route. */
-    export async function search(params: { collectionId: string } & ProductSearchRequest): Promise<ListResult<AdminProduct> & { meta?: ProductSearchMeta }> {
+    export async function search(params: { collectionId: string } & ProductSearchOptions): Promise<ListResult<AdminProduct> & { meta?: ProductSearchMeta }> {
       checkArgs("products.admin.search({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       return _search(true, collectionId, body)
@@ -199,7 +199,7 @@ export namespace products {
     }
 
     /** Create a product (admin only). */
-    export async function create(params: { collectionId: string } & ProductCreateRequest
+    export async function create(params: { collectionId: string } & ProductInput
     ): Promise<AdminProduct> {
       checkArgs("products.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
@@ -208,7 +208,7 @@ export namespace products {
     }
 
     /** Change a product (admin only). */
-    export async function update(productId: string, params: { collectionId: string } & ProductUpdateRequest
+    export async function update(productId: string, params: { collectionId: string } & ProductUpdateInput
     ): Promise<AdminProduct> {
       checkArgs("products.admin.update(productId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params

@@ -8,23 +8,23 @@ Files: temporary or kept files, web pages and documents fetched by address, and 
 ## Functions
 
 - `files.admin.list`: Files on this site that aren't ordinary uploads: temporary, fetched, derived or generated (admin). A page at a time: `limit` says how many, `cursor` is the previous page's `nextCursor`.
-  `list(params: { collectionId: string } & ListFilesQuery): Promise<ListResult<AdminAsset>>`
+  `list(params: { collectionId: string } & FileListOptions): Promise<ListResult<AdminAsset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
 - `files.admin.create`: A new file from text, base64 or JSON. Temporary (default 1 day) and private.
-  `create(params: { collectionId: string } & PutFileRequest): Promise<{ ok: true; file: AdminAsset }>`
+  `create(params: { collectionId: string } & PutFileInput): Promise<{ ok: true; file: AdminAsset }>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `files.admin.fetch`: A web address's contents as a file, cached by address.
-  `fetch(params: { collectionId: string } & FetchFileRequest): Promise<{ ok: true; file: FetchedFile }>`
+  `fetch(params: { collectionId: string } & FetchFileInput): Promise<{ ok: true; file: FetchedFile }>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `files.admin.get`: One file. @throws `NOT_FOUND`, `EXPIRED`
   `get(fileId: string, params: { collectionId: string }): Promise<{ ok: true; file: AdminAsset }>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `files.admin.read`: A file's contents, as text (default) or base64 (up to 25 MB).
-  `read(fileId: string, params: { collectionId: string; as?: "text" | "base64" }): Promise<ReadFileResponse>`
+  `read(fileId: string, params: { collectionId: string; as?: "text" | "base64" }): Promise<ReadFileResult>`
 - `files.admin.link`: A signed link to a private file (default 15 minutes), or a kept file's permanent address.
-  `link(fileId: string, params: { collectionId: string; minutes?: number }): Promise<FileLinkResponse>`
+  `link(fileId: string, params: { collectionId: string; minutes?: number }): Promise<FileLinkResult>`
 - `files.admin.extract`: What's in a file: `text`, `markdown`, `ocr` (images) or `json` (typed fields: give a `schema` and/or a `prompt`). Each file is read each way once; asking again returns the same result (`cached: true`).
-  `extract(fileId: string, params: { collectionId: string } & ExtractFileRequest): Promise<ExtractFileResponse>`
+  `extract(fileId: string, params: { collectionId: string } & ExtractFileInput): Promise<ExtractFileResult>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `files.admin.keep`: Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload.
   `keep(fileId: string, params: { collectionId: string; private?: boolean }): Promise<{ ok: true; file: AdminAsset }>`
@@ -35,10 +35,10 @@ Files: temporary or kept files, web pages and documents fetched by address, and 
 
 ## Types
 
-### ExtractFileRequest
+### ExtractFileInput
 
 ```ts
-interface ExtractFileRequest {
+interface ExtractFileInput {
     variant: FileExtractVariant;
     /** For `json`: a JSON schema of the fields to pull out. */
     schema?: Record<string, any>;
@@ -49,10 +49,10 @@ interface ExtractFileRequest {
 }
 ```
 
-### ExtractFileResponse
+### ExtractFileResult
 
 ```ts
-interface ExtractFileResponse {
+interface ExtractFileResult {
     ok: true;
     /** The derived file holding the result (hidden from lists; lives as long as its source). */
     file: AdminAsset;
@@ -65,10 +65,10 @@ interface ExtractFileResponse {
 }
 ```
 
-### FetchFileRequest
+### FetchFileInput
 
 ```ts
-interface FetchFileRequest {
+interface FetchFileInput {
     /** A public web address (http/https). */
     url: string;
     ttl?: FileTtl;
@@ -97,16 +97,29 @@ interface FetchedFile extends AdminAsset {
 type FileExtractVariant = "text" | "markdown" | "ocr" | "json";
 ```
 
-### FileLinkResponse
+### FileLinkResult
 
 ```ts
-interface FileLinkResponse {
+interface FileLinkResult {
     ok: true;
     url: string;
     /** When the signed link stops working (private files). */
     expiresAt?: string;
     /** True for a kept file: `url` is its permanent address. */
     permanent?: boolean;
+}
+```
+
+### FileListOptions
+`files.admin.list` options: the filters, plus `limit` and `cursor`.
+
+```ts
+interface FileListOptions extends ListOptions {
+    origin?: "upload" | "fetched" | "derived" | "generated";
+    retention?: "temporary" | "permanent";
+    appId?: string;
+    /** The results extracted from one file. */
+    derivedFromId?: string;
 }
 ```
 
@@ -117,23 +130,10 @@ How long a file lives: `1h` to `30d` (default `1d`).
 type FileTtl = `${number}h` | `${number}d` | number;
 ```
 
-### ListFilesQuery
-`files.admin.list` options: the filters, plus `limit` and `cursor`.
+### PutFileInput
 
 ```ts
-interface ListFilesQuery extends ListOptions {
-    origin?: "upload" | "fetched" | "derived" | "generated";
-    retention?: "temporary" | "permanent";
-    appId?: string;
-    /** The results extracted from one file. */
-    derivedFromId?: string;
-}
-```
-
-### PutFileRequest
-
-```ts
-interface PutFileRequest {
+interface PutFileInput {
     name: string;
     /** One of text, base64 or json. */
     text?: string;
@@ -145,10 +145,10 @@ interface PutFileRequest {
 }
 ```
 
-### ReadFileResponse
+### ReadFileResult
 
 ```ts
-interface ReadFileResponse {
+interface ReadFileResult {
     ok: true;
     text?: string;
     base64?: string;

@@ -17,7 +17,7 @@ export interface NfcTagInfo {
   data?: Record<string, any>
 }
 
-export interface NfcValidateRequest {
+export interface NfcValidateInput {
   /* The claim set associated with the NFC tag */
   claimSetId: string
   /* The NFC tag code to validate */
@@ -32,7 +32,7 @@ export interface NfcValidateRequest {
   userId?: string
 }
 
-export interface NfcValidateResponse {
+export interface NfcValidateResult {
 
   /* The claim set associated with the NFC tag */
   claimSetId: string
@@ -63,7 +63,7 @@ export interface NfcValidateResponse {
   proofId?:  string
 }
 
-export interface NfcClaimTagRequest {
+export interface NfcClaimTagInput {
   claimSetId: string
   codeId: string
   data: Record<string, any>

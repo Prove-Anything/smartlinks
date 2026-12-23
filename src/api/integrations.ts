@@ -11,9 +11,9 @@ import { checkArgs } from "../args"
 import { request, post, put, del } from "../http"
 import type {
   IntegrationFlow,
-  CreateFlowInput,
-  UpdateFlowInput,
-  ListFlowsQuery,
+  FlowInput,
+  FlowUpdateInput,
+  FlowListOptions,
   RunFlowInput,
   RunFlowResult,
   RunFlowSummary,
@@ -21,8 +21,8 @@ import type {
   RecordTypeInfo,
   FlowRun,
   FlowRunItem,
-  ListRunsQuery,
-  ListRunItemsQuery,
+  RunListOptions,
+  RunItemListOptions,
   LoggingWindow,
   SetLoggingInput,
   InstalledConnector,
@@ -117,7 +117,7 @@ export namespace integrations {
      * }
      * ```
      */
-    export async function listFlows(params: { collectionId: string } & ListFlowsQuery): Promise<ListResult<IntegrationFlow>> {
+    export async function listFlows(params: { collectionId: string } & FlowListOptions): Promise<ListResult<IntegrationFlow>> {
       checkArgs("integrations.admin.listFlows({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params
       return request<ListResult<IntegrationFlow>>(`${base(collectionId)}${listQuery(query)}`)
@@ -142,7 +142,7 @@ export namespace integrations {
     }
 
     /** Create a flow. POST /integrations/flows */
-    export async function createFlow(params: { collectionId: string } & CreateFlowInput): Promise<IntegrationFlow> {
+    export async function createFlow(params: { collectionId: string } & FlowInput): Promise<IntegrationFlow> {
       checkArgs("integrations.admin.createFlow({ collectionId, … })", arguments, false)
       const { collectionId, ...input } = params
       return post<IntegrationFlow>(base(collectionId), input)
@@ -156,7 +156,7 @@ export namespace integrations {
     }
 
     /** Update whitelisted fields. PUT /integrations/flows/:id */
-    export async function updateFlow(id: string, params: { collectionId: string } & UpdateFlowInput): Promise<IntegrationFlow> {
+    export async function updateFlow(id: string, params: { collectionId: string } & FlowUpdateInput): Promise<IntegrationFlow> {
       checkArgs("integrations.admin.updateFlow(id, { collectionId, … })", arguments, true)
       const { collectionId, ...input } = params
       return put<IntegrationFlow>(`${base(collectionId)}/${enc(id)}`, input)
@@ -200,7 +200,7 @@ export namespace integrations {
      * }
      * ```
      */
-    export async function listRuns(params: { collectionId: string; flowId: string } & ListRunsQuery): Promise<ListResult<FlowRun>> {
+    export async function listRuns(params: { collectionId: string; flowId: string } & RunListOptions): Promise<ListResult<FlowRun>> {
       checkArgs("integrations.admin.listRuns({ collectionId, flowId, … })", arguments, false)
       const { collectionId, flowId, ...query } = params
       return request<ListResult<FlowRun>>(`${base(collectionId)}/${enc(flowId)}/runs${listQuery(query)}`)
@@ -223,7 +223,7 @@ export namespace integrations {
      * const { items, nextCursor } = await integrations.admin.listRunItems({ collectionId: 'coll_123', flowId, runId, status: 'failed', limit: 100 })
      * ```
      */
-    export async function listRunItems(params: { collectionId: string; flowId: string; runId: string } & ListRunItemsQuery
+    export async function listRunItems(params: { collectionId: string; flowId: string; runId: string } & RunItemListOptions
     ): Promise<ListResult<FlowRunItem>> {
       checkArgs("integrations.admin.listRunItems({ collectionId, flowId, runId, … })", arguments, false)
       const { collectionId, flowId, runId, ...query } = params

@@ -4,7 +4,7 @@
 // fallback), returning clean markdown, page metadata, and deterministic schema.org
 // JSON-LD. The structured-data path (e.g. a recipe/product page) needs no AI.
 
-export interface ResearchFetchRequest {
+export interface ResearchFetchInput {
   /** Absolute URL to fetch (https). */
   url: string
   /** schema.org @type filter for the returned JSON-LD, e.g. "Recipe" or "Product". */

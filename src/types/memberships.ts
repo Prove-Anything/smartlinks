@@ -250,6 +250,24 @@ export interface SubscriptionStartResult {
   sessionId: string
 }
 
+/**
+ * What `ctx.sl.memberships.list` takes in a server function (it pages by `limit` and `offset`). In the
+ * browser, `memberships.admin.list` takes `SubscriptionListOptions`.
+ */
+export interface SubscriptionListFilters {
+  status?: SubscriptionStatus
+  /** Only live ones (trialing, active, past_due, cancelling). */
+  live?: boolean
+  planId?: string
+  contactId?: string
+  companyId?: string
+  userId?: string
+  endsAfter?: string
+  endsBefore?: string
+  limit?: number
+  offset?: number
+}
+
 /** `memberships.admin.list` options: the filters, plus `limit` and `cursor`. */
 export interface SubscriptionListOptions extends ListOptions {
   status?: SubscriptionStatus
@@ -263,24 +281,6 @@ export interface SubscriptionListOptions extends ListOptions {
   /** Ending on or after / on or before (ISO): "ending in the next 30 days". */
   endsAfter?: string
   endsBefore?: string
-}
-
-/**
- * What `ctx.sl.memberships.list` takes in a server function (it pages by `limit` and `offset`). In the
- * browser, `memberships.admin.list` takes `SubscriptionListOptions`.
- */
-export interface SubscriptionListParams {
-  status?: SubscriptionStatus
-  /** Only live ones (trialing, active, past_due, cancelling). */
-  live?: boolean
-  planId?: string
-  contactId?: string
-  companyId?: string
-  userId?: string
-  endsAfter?: string
-  endsBefore?: string
-  limit?: number
-  offset?: number
 }
 
 /** `memberships.admin.update`: the one thing staff change on a subscription here is the company that holds it. */

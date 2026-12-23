@@ -13,7 +13,7 @@ Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, g
 - `shortLinks.admin.get`: One link.
   `get(linkId: string, params: { collectionId: string }): Promise<ShortLink>`
 - `shortLinks.admin.create`: Make a link. A web address is checked with Google Web Risk first.
-  `create(params: { collectionId: string } & ShortLinkCreateInput): Promise<ShortLink>`
+  `create(params: { collectionId: string } & ShortLinkInput): Promise<ShortLink>`
 - `shortLinks.admin.update`: Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
   `update(linkId: string, params: { collectionId: string } & ShortLinkUpdateInput): Promise<ShortLink>`
 - `shortLinks.admin.remove`: Delete a link: it stops working, its opens stay in the totals, and its code is never given out again.
@@ -100,10 +100,10 @@ interface ShortLinkCodeCheck {
 }
 ```
 
-### ShortLinkCreateInput
+### ShortLinkInput
 
 ```ts
-interface ShortLinkCreateInput {
+interface ShortLinkInput {
     target: ShortLinkTarget;
     /** Which short domain (see `shortLinks.admin.domains`). */
     host?: string;

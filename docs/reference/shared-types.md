@@ -3,6 +3,22 @@
 
 Types used by more than one namespace. [All namespaces](index.md)
 
+### AboutTarget
+What a message is about (docs/comms.md, "What a message is about").
+
+```ts
+interface AboutTarget {
+    appId?: string;
+    /** What kind of record: `'booking'`, `'entry'`, `'case'`. */
+    type: string;
+    id: string;
+    view?: string;
+    params?: Record<string, string>;
+    /** A short label to show without looking the record up: `'Sat 3pm, table for 4'`. */
+    label?: string;
+}
+```
+
 ### AdditionalGtin
 
 ```ts
@@ -247,18 +263,6 @@ The kind of event, as text.
 export type AnalyticsEventType = string;
 ```
 
-### AnalyticsLocation
-
-```ts
-interface AnalyticsLocation {
-    country?: string;
-    latitude?: number;
-    longitude?: number;
-    area?: number;
-    [key: string]: any;
-}
-```
-
 ### AnalyticsSessionId
 
 ```ts
@@ -291,6 +295,47 @@ interface AnalyticsStandardEventFields {
     pageId?: string;
     qrCodeId?: string;
     scanMethod?: string;
+}
+```
+
+### AppConfig
+Configuration for an app module within a collection.
+
+```ts
+interface AppConfig {
+    /** Unique identifier for the app */
+    id: string;
+    /** Underling app module id */
+    srcAppId: string;
+    /** Display name of the app */
+    name: string;
+    /** Optional description of the app */
+    description?: string;
+    /** Optional icon for the app */
+    faIcon?: string;
+    /** app category */
+    category: "Authenticity" | "Documentation" | "Commerce" | "Engagement" | "AI" | "Digital Product Passports" | "Integration" | "Web3" | "Other";
+    /** Whether the app is enabled for this collection */
+    active?: boolean;
+    /** Whether the app is only accessible to owners */
+    ownersOnly?: boolean;
+    /** Whether the app is hidden in the UI */
+    hidden?: boolean;
+    /** Universal iframe URL for external embedding */
+    publicIframeUrl?: string;
+    /** Where to get the app manifest for AI and widget definitions */
+    manifestUrl?: string;
+    /** supports multiple pages / deep links into the app */
+    supportsDeepLinks?: boolean;
+    /** App component configuration */
+    usage: {
+        collection: boolean; // use at the collecton level
+        product: boolean; // use at the product level
+        proof: boolean; // use at the proof level
+        widget: boolean; // has a widget component available
+    };
+    directComponent: boolean; // Whether the app provides a direct React component for embedding (instead of using an iframe)
+    [key: string]: any;
 }
 ```
 
@@ -631,11 +676,11 @@ interface AppliedOverridesSummary {
 }
 ```
 
-### AppsConfigResponse
+### AppsConfigResult
 Response containing app configurations for a collection.
 
 ```ts
-interface AppsConfigResponse extends Omit<AppConfigSettings, 'id' | 'apps'> {
+interface AppsConfigResult extends Omit<AppConfigSettings, 'id' | 'apps'> {
     /** Array of app catalog definitions for this collection. */
     apps: AppConfig[];
 }
@@ -818,11 +863,11 @@ interface AssetVersion {
 }
 ```
 
-### BatchResponse
+### Batch
 Represents a Batch object.
 
 ```ts
-interface BatchResponse {
+interface Batch {
     id: string; // Batch ID
     name?: string | null; // Batch name
     /** ISO 8601 date-time (was a Firebase Timestamp; now normalised to a string). */
@@ -834,8 +879,6 @@ interface BatchResponse {
     /** Present only on soft-deleted batches. */
     deleted?: boolean;
     deletedAt?: string; // ISO 8601
-    /** Admin-only zone (e.g. `lastSerialId`). */
-    admin?: Record<string, any>;
     [key: string]: any; // Additional (schemaless) batch fields
 }
 ```
@@ -1033,51 +1076,10 @@ interface CollectionAnalyticsEvent extends AnalyticsStandardEventFields {
     href?: string;
     path?: string;
     isExternal?: boolean;
-    location?: AnalyticsLocation;
+    location?: GeoLocation;
     /** Free-form identifier for which client app logged the event, e.g. `'portal'`, `'hub'`. */
     source?: string;
     metadata?: Record<string, any>;
-}
-```
-
-### CollectionApp
-Configuration for an app module within a collection.
-
-```ts
-interface AppConfig {
-    /** Unique identifier for the app */
-    id: string;
-    /** Underling app module id */
-    srcAppId: string;
-    /** Display name of the app */
-    name: string;
-    /** Optional description of the app */
-    description?: string;
-    /** Optional icon for the app */
-    faIcon?: string;
-    /** app category */
-    category: "Authenticity" | "Documentation" | "Commerce" | "Engagement" | "AI" | "Digital Product Passports" | "Integration" | "Web3" | "Other";
-    /** Whether the app is enabled for this collection */
-    active?: boolean;
-    /** Whether the app is only accessible to owners */
-    ownersOnly?: boolean;
-    /** Whether the app is hidden in the UI */
-    hidden?: boolean;
-    /** Universal iframe URL for external embedding */
-    publicIframeUrl?: string;
-    /** Where to get the app manifest for AI and widget definitions */
-    manifestUrl?: string;
-    /** supports multiple pages / deep links into the app */
-    supportsDeepLinks?: boolean;
-    /** App component configuration */
-    usage: {
-        collection: boolean; // use at the collecton level
-        product: boolean; // use at the product level
-        proof: boolean; // use at the proof level
-        widget: boolean; // has a widget component available
-    };
-    directComponent: boolean; // Whether the app provides a direct React component for embedding (instead of using an iframe)
-    [key: string]: any;
 }
 ```
 
@@ -1404,6 +1406,18 @@ interface FreeBusyInterval {
 }
 ```
 
+### GeoLocation
+
+```ts
+interface GeoLocation {
+    latitude?: number;
+    longitude?: number;
+    area?: number;
+    country?: string;
+    [key: string]: any;
+}
+```
+
 ### HeadlessCategory
 What kind of content a provider supplies — how site builders find it.
 
@@ -1487,53 +1501,30 @@ interface Lot {
     name?: string | null;
     description?: string | null;
     status: LotStatus;
-    selector: LotSelector;
     /** Omitted on list summaries. */
-    payload?: LotPayload;
+    payload?: LotData;
     /** Optional lot-level redirect/destination; wins over the product's destination on a lot hit. */
     destination?: Record<string, any> | null;
     productCount: number;
     /** Materialised member product ids. */
     productIds?: string[];
     resolvedAt?: string | null;
-    createdBy?: string | null;
-    updatedBy?: string | null;
     createdAt: string;
     updatedAt: string;
-    /** Soft-delete timestamp (recoverable). */
-    deletedAt?: string | null;
 }
 ```
 
-### LotPayload
+### LotData
 Shared lot data (single source of truth — not copied to batches).
 
 ```ts
-interface LotPayload {
+interface LotData {
     manufacturedAt?: string | null;
     expiresAt?: string | null;
     location?: string | null;
     custom?: Record<string, any>;
     [key: string]: any;
 }
-```
-
-### LotSelector
-How a lot's member products are resolved.
-
-```ts
-type LotSelector = {
-    mode: 'facets';
-    rules: Array<{
-        key: string;
-        values: string[];
-    }>;
-} // AND across rules, OR within a rule
- | {
-    mode: 'products';
-    productIds: string[];
-}; // explicit list
-
 ```
 
 ### LotStatus
@@ -1640,11 +1631,11 @@ Capability ladder for `system.productMode`, low → high.
 type ProductMode = 'simple_redirect' | 'rich_redirect' | 'inform' | 'engage';
 ```
 
-### ProductSearchRequest
+### ProductSearchOptions
 Body for products.search(): search, sorting, date ranges and filters, with `limit` (default 50) and `cursor` for paging.
 
 ```ts
-interface ProductSearchRequest extends ListOptions {
+interface ProductSearchOptions extends ListOptions {
     /** Text to find in the product's id, name, SKU or GTIN, ignoring case: a product matches when one of them contains it. */
     q?: string;
     /** What to sort by, most important first. */
@@ -1850,6 +1841,15 @@ interface QueryWhere {
     or?: QueryWhere[];
     not?: QueryWhere;
     [field: string]: QueryValue | QueryFieldTest | QueryKeyedTest | QueryWhere | QueryWhere[] | undefined;
+}
+```
+
+### RecipientsResult
+What `segments.admin.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note.
+
+```ts
+interface RecipientsResult extends ListResult<import('./contact').Contact> {
+    note?: string;
 }
 ```
 

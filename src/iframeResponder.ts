@@ -2,6 +2,7 @@
 // IframeResponder - Parent-side iframe communication handler
 // =============================================================================
 
+import type { AppConfig } from './types/collection'
 import * as cache from './cache';
 import { collections } from './api/collection';
 import { getBaseURL, hasAuthCredentials } from './http';
@@ -9,7 +10,6 @@ import { trackTranslation } from './translationActivity';
 import type {
   IframeResponderOptions,
   CachedData,
-  CollectionApp,
   RouteChangeMessage,
   SmartlinksIframeMessage,
   ProxyRequest,
@@ -214,7 +214,7 @@ export class IframeResponder {
         { ttl: 5 * 60 * 1000, storage: 'session' }
       );
       
-      const apps = appsConfig.apps as CollectionApp[];
+      const apps = appsConfig.apps as AppConfig[];
       
       const app = apps.find(a => a.id === this.options.appId);
       if (!app) {
@@ -230,7 +230,7 @@ export class IframeResponder {
     }
   }
 
-  private getVersionUrl(app: CollectionApp): string {
+  private getVersionUrl(app: AppConfig): string {
     // Use publicIframeUrl from AppConfig
     if (!app.publicIframeUrl) {
       throw new Error(`App "${app.id}" does not have a publicIframeUrl configured`);

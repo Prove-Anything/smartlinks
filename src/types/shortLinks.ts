@@ -60,7 +60,7 @@ export interface ShortLink {
   updatedAt: string
 }
 
-export interface ShortLinkCreateInput {
+export interface ShortLinkInput {
   target: ShortLinkTarget
   /** Which short domain (see `shortLinks.admin.domains`). Default: the platform's default, prv.bz. */
   host?: string

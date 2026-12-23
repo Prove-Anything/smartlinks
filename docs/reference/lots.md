@@ -10,7 +10,7 @@ Lots — collection-scoped production groupings that span one or more products.
 ### lots
 
 - `lots.list`: List lots from a public context (summary rows), a page at a time. Filter by `status`, search text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`.
-  `list(named: { collectionId: string } & Omit<ListLotsParams, 'includeDeleted'>): Promise<ListResult<Lot>>`
+  `list(named: { collectionId: string } & Omit<LotListOptions, 'includeDeleted'>): Promise<ListResult<Lot>>`
   Uses [ListOptions](shared-types.md#listoptions), [LotStatus](shared-types.md#lotstatus), [ListResult](shared-types.md#listresult), [Lot](shared-types.md#lot).
 - `lots.get`: One lot by id, as a visitor sees it (public).
   `get(lotId: string, params: { collectionId: string }): Promise<Lot>`
@@ -31,19 +31,19 @@ Lots — collection-scoped production groupings that span one or more products.
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `lots.admin.create`: Create a lot (resolves its selector into members).
-  `create(params: { collectionId: string } & LotCreateInput): Promise<Lot>`
-  Uses [LotSelector](shared-types.md#lotselector), [LotPayload](shared-types.md#lotpayload), [LotStatus](shared-types.md#lotstatus), [Lot](shared-types.md#lot).
+  `create(params: { collectionId: string } & LotInput): Promise<AdminLot>`
+  Uses [LotData](shared-types.md#lotdata), [LotStatus](shared-types.md#lotstatus), [Lot](shared-types.md#lot).
 - `lots.admin.list`: List lots (summary rows; `payload`/`productIds` omitted), a page at a time. Filter by `status`, search text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`.
-  `list(named: { collectionId: string } & ListLotsParams): Promise<ListResult<Lot>>`
+  `list(named: { collectionId: string } & LotListOptions): Promise<ListResult<AdminLot>>`
   Uses [ListOptions](shared-types.md#listoptions), [LotStatus](shared-types.md#lotstatus), [ListResult](shared-types.md#listresult), [Lot](shared-types.md#lot).
 - `lots.admin.get`: Get the full lot record. Pass `{ includeDeleted: true }` to fetch a soft-deleted one.
-  `get(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot>`
+  `get(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<AdminLot>`
   Uses [Lot](shared-types.md#lot).
 - `lots.admin.getByNumber`: Look up a lot by its number (case-insensitive) — used by scan/resolver flows.
-  `getByNumber(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot>`
+  `getByNumber(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<AdminLot>`
   Uses [Lot](shared-types.md#lot).
 - `lots.admin.update`: Update a lot. Re-resolves members if the selector changed (response then carries `diff`).
-  `update(lotId: string, params: { collectionId: string } & LotUpdateInput): Promise<Lot>`
+  `update(lotId: string, params: { collectionId: string } & LotUpdateInput): Promise<AdminLot>`
   Uses [Lot](shared-types.md#lot).
 - `lots.admin.remove`: Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse. Distinct from {@link archive}. Hidden from reads unless `{ includeDeleted: true }`; undo with {@link restore}.
   `remove(lotId: string, params: { collectionId: string }): Promise<Deleted>`
@@ -51,10 +51,10 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `lots.admin.archive`: Archive a lot — a live lifecycle state (stays visible, keeps its number). Not a delete.
   `archive(lotId: string, params: { collectionId: string }): Promise<{ success: boolean }>`
 - `lots.admin.restore`: Restore a soft-deleted lot. Rejects (409) if a live lot now uses the same number.
-  `restore(lotId: string, params: { collectionId: string }): Promise<Lot>`
+  `restore(lotId: string, params: { collectionId: string }): Promise<AdminLot>`
   Uses [Lot](shared-types.md#lot).
 - `lots.admin.resolve`: Re-resolve members from the current selector; returns the lot + a member diff.
-  `resolve(params: { collectionId: string; lotId: string }): Promise<ResolveLotResponse>`
+  `resolve(params: { collectionId: string; lotId: string }): Promise<ResolveLotResult>`
   Uses [Lot](shared-types.md#lot).
 - `lots.admin.listProducts`: A lot's member products (summaries), a page at a time. `count` is how many members there are in all.
   `listProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>>`
@@ -62,11 +62,40 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 ## Types
 
-### ListLotsParams
+### AdminLot
+What the business gets: the lot with the rule that picks its products, and who changed it.
+
+```ts
+interface AdminLot extends Lot {
+    selector: LotSelector;
+    createdBy?: string | null;
+    updatedBy?: string | null;
+    /** Soft-delete timestamp (recoverable). */
+    deletedAt?: string | null;
+}
+```
+
+### LotInput
+
+```ts
+interface LotInput {
+    lotNumber: string;
+    name?: string;
+    description?: string;
+    selector?: LotSelector;
+    payload?: LotData;
+    destination?: Record<string, any> | null;
+    status?: LotStatus;
+    /** Optional client-supplied id; the server generates one otherwise. */
+    id?: string;
+}
+```
+
+### LotListOptions
 `lots.admin.list` / `lots.list` options: the filters, plus `limit` (default 50) and `cursor`.
 
 ```ts
-interface ListLotsParams extends ListOptions {
+interface LotListOptions extends ListOptions {
     status?: LotStatus;
     /** Search text. */
     q?: string;
@@ -74,22 +103,6 @@ interface ListLotsParams extends ListOptions {
     productId?: string;
     /** Admin only: include soft-deleted lots (default false). */
     includeDeleted?: boolean;
-}
-```
-
-### LotCreateInput
-
-```ts
-interface LotCreateInput {
-    lotNumber: string;
-    name?: string;
-    description?: string;
-    selector?: LotSelector;
-    payload?: LotPayload;
-    destination?: Record<string, any> | null;
-    status?: LotStatus;
-    /** Optional client-supplied id; the server generates one otherwise. */
-    id?: string;
 }
 ```
 
@@ -113,16 +126,34 @@ interface LotProductSummary {
 }
 ```
 
+### LotSelector
+How a lot's member products are resolved.
+
+```ts
+type LotSelector = {
+    mode: 'facets';
+    rules: Array<{
+        key: string;
+        values: string[];
+    }>;
+} // AND across rules, OR within a rule
+ | {
+    mode: 'products';
+    productIds: string[];
+}; // explicit list
+
+```
+
 ### LotUpdateInput
 
 ```ts
-type LotUpdateInput = Partial<LotCreateInput>;
+type LotUpdateInput = Partial<LotInput>;
 ```
 
-### ResolveLotResponse
+### ResolveLotResult
 
 ```ts
-interface ResolveLotResponse {
+interface ResolveLotResult {
     lot: Lot;
     diff: LotMemberDiff;
 }

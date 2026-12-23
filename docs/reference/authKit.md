@@ -10,92 +10,92 @@ Namespace containing helper functions for the new AuthKit API.
 ### authKit
 
 - `authKit.login`: Login with email + password (public).
-  `login(clientId: string, params: { email: string; password: string; trustedDeviceToken?: string }): Promise<AuthLoginResponse>`
+  `login(clientId: string, params: { email: string; password: string; trustedDeviceToken?: string }): Promise<AuthLoginResult>`
 - `authKit.register`: Register a new user (public).
-  `register(clientId: string, data: { email: string; password: string; displayName?: string; accountData?: Record<string, any> }): Promise<AuthLoginResponse>`
+  `register(clientId: string, data: { email: string; password: string; displayName?: string; accountData?: Record<string, any> }): Promise<AuthLoginResult>`
 - `authKit.googleLogin`: Google OAuth login via ID token (public).
-  `googleLogin(clientId: string, params: { idToken: string; trustedDeviceToken?: string }): Promise<AuthLoginResponse>`
+  `googleLogin(clientId: string, params: { idToken: string; trustedDeviceToken?: string }): Promise<AuthLoginResult>`
 - `authKit.googleCodeLogin`: Google OAuth login via server-side authorization code (public).
-  `googleCodeLogin(clientId: string, params: { code: string; redirectUri: string }): Promise<AuthLoginResponse>`
+  `googleCodeLogin(clientId: string, params: { code: string; redirectUri: string }): Promise<AuthLoginResult>`
 - `authKit.linkedInLogin`: Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public).
-  `linkedInLogin(clientId: string, params: { code: string; redirectUri: string; trustedDeviceToken?: string }): Promise<AuthLoginResponse>`
+  `linkedInLogin(clientId: string, params: { code: string; redirectUri: string; trustedDeviceToken?: string }): Promise<AuthLoginResult>`
 - `authKit.appleLogin`: Sign in with Apple via an Apple identity token (public).
-  `appleLogin(clientId: string, params: { identityToken: string } & AppleLoginOptions): Promise<AuthLoginResponse>`
+  `appleLogin(clientId: string, params: { identityToken: string } & AppleLoginOptions): Promise<AuthLoginResult>`
 - `authKit.microsoftLogin`: Sign in with Microsoft — work or school accounts from any organisation, and personal Microsoft accounts — via a Microsoft ID token (public). Mirrors {@link appleLogin}: on success the bearer token is stored and the cache invalidated.
-  `microsoftLogin(clientId: string, params: { idToken: string } & MicrosoftLoginOptions): Promise<AuthLoginResponse>`
+  `microsoftLogin(clientId: string, params: { idToken: string } & MicrosoftLoginOptions): Promise<AuthLoginResult>`
 - `authKit.refreshToken`: Exchange a refresh token for a fresh access token (public — the refresh token IS the credential). **Native sessions only**; refresh tokens are issued only when the host opted in via `initializeApi({ platform: 'native' })`.
-  `refreshToken(clientId: string, params: { refreshToken: string }): Promise<RefreshResponse>`
+  `refreshToken(clientId: string, params: { refreshToken: string }): Promise<RefreshResult>`
 - `authKit.logout`: Revoke a refresh token's entire family server-side (that device's whole rotation chain) and clear the in-memory bearer token. Idempotent — always resolves to `{ success: true }`, never revealing whether the token existed. Call on explicit sign-out. Persisted tokens in the host's own storage must be cleared separately.
-  `logout(clientId: string, params: { refreshToken: string }): Promise<LogoutResponse>`
+  `logout(clientId: string, params: { refreshToken: string }): Promise<LogoutResult>`
 - `authKit.sendMagicLink`: Send a magic link email to the user (public).
-  `sendMagicLink(clientId: string, data: { email: string; redirectUrl: string; accountData?: Record<string, any> }): Promise<MagicLinkSendResponse>`
+  `sendMagicLink(clientId: string, data: { email: string; redirectUrl: string; accountData?: Record<string, any> }): Promise<AuthKitActionResult>`
 - `authKit.verifyMagicLink`: Verify a magic link token and authenticate/create the user (public).
-  `verifyMagicLink(clientId: string, params: { token: string; trustedDeviceToken?: string }): Promise<MagicLinkVerifyResponse>`
+  `verifyMagicLink(clientId: string, params: { token: string; trustedDeviceToken?: string }): Promise<AuthLoginResult>`
 - `authKit.sendPhoneCode`: Send phone verification code (public).
-  `sendPhoneCode(clientId: string, params: { phoneNumber: string }): Promise<PhoneSendCodeResponse>`
+  `sendPhoneCode(clientId: string, params: { phoneNumber: string }): Promise<PhoneSendCodeResult>`
 - `authKit.verifyPhoneCode`: Verify phone verification code (public).
-  `verifyPhoneCode(clientId: string, params: { phoneNumber: string; code: string; trustedDeviceToken?: string }): Promise<PhoneVerifyResponse>`
+  `verifyPhoneCode(clientId: string, params: { phoneNumber: string; code: string; trustedDeviceToken?: string }): Promise<PhoneVerifyResult>`
 - `authKit.sendWhatsApp`: Send a WhatsApp verification deep-link (public).
-  `sendWhatsApp(clientId: string, body: SendWhatsAppRequest = {}): Promise<SendWhatsAppResponse>`
+  `sendWhatsApp(clientId: string, body: SendWhatsAppInput = {}): Promise<SendWhatsAppResult>`
 - `authKit.verifyWhatsApp`: Manually verify WhatsApp token if inbound webhook path is unavailable (legacy/public fallback).
-  `verifyWhatsApp(clientId: string, params: { token: string; phoneNumber: string }): Promise<VerifyWhatsAppResponse>`
+  `verifyWhatsApp(clientId: string, params: { token: string; phoneNumber: string }): Promise<VerifyWhatsAppResult>`
 - `authKit.getWhatsAppStatus`: Poll WhatsApp verification status for a token (public).
-  `getWhatsAppStatus(clientId: string, params: { token: string }): Promise<WhatsAppStatusResponse>`
+  `getWhatsAppStatus(clientId: string, params: { token: string }): Promise<WhatsAppStatusResult>`
 - `authKit.exchangeWhatsAppSession`: Exchange a verified WhatsApp token for an Auth Kit session (public).
-  `exchangeWhatsAppSession(clientId: string, params: { token: string; sessionKey: string; trustedDeviceToken?: string }): Promise<ExchangeWhatsAppSessionResponse>`
+  `exchangeWhatsAppSession(clientId: string, params: { token: string; sessionKey: string; trustedDeviceToken?: string }): Promise<ExchangeWhatsAppSessionResult>`
 - `authKit.sendSmsVerify`: Send an SMS click-to-verify link (public).
-  `sendSmsVerify(clientId: string, body: SendSmsVerifyRequest): Promise<SendSmsVerifyResponse>`
+  `sendSmsVerify(clientId: string, body: SendSmsVerifyInput): Promise<SendSmsVerifyResult>`
 - `authKit.verifySms`: Verify an SMS click-to-verify token via API (public).
-  `verifySms(clientId: string, params: { token: string; phoneNumber?: string }): Promise<VerifySmsResponse>`
+  `verifySms(clientId: string, params: { token: string; phoneNumber?: string }): Promise<VerifySmsResult>`
 - `authKit.upsertContact`: Upsert contact identity after lightweight verification (public).
-  `upsertContact(params: { clientId: string } & UpsertContactRequest): Promise<UpsertContactResponse>`
+  `upsertContact(params: { clientId: string } & ContactUpsertInput): Promise<ContactUpsertResult>`
 - `authKit.requestPasswordReset`: Email a password-reset link to a person who signs in with this kit.
-  `requestPasswordReset(clientId: string, data: { email: string; redirectUrl?: string; clientName?: string }): Promise<PasswordResetRequestResponse>`
+  `requestPasswordReset(clientId: string, data: { email: string; redirectUrl?: string; clientName?: string }): Promise<AuthKitActionResult>`
 - `authKit.verifyResetToken`: Check that a password-reset token is still good, before asking for the new password.
-  `verifyResetToken(clientId: string, params: { token: string }): Promise<VerifyResetTokenResponse>`
+  `verifyResetToken(clientId: string, params: { token: string }): Promise<VerifyResetTokenResult>`
 - `authKit.completePasswordReset`: Complete a password reset / invite acceptance. On invite acceptance under `verify-auto-login` the server returns a session — adopt it so the caller is logged straight in (plain resets return no token and leave the bearer untouched).
-  `completePasswordReset(clientId: string, params: { token: string; newPassword: string }): Promise<PasswordResetCompleteResponse>`
+  `completePasswordReset(clientId: string, params: { token: string; newPassword: string }): Promise<PasswordResetCompleteResult>`
 - `authKit.sendEmailVerification`: Email a person the link that verifies their address.
-  `sendEmailVerification(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }): Promise<EmailVerificationActionResponse>`
+  `sendEmailVerification(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }): Promise<AuthKitActionResult>`
 - `authKit.verifyEmail`: Verify an email token; under `verify-auto-login` the server returns a session — adopt it.
-  `verifyEmail(clientId: string, params: { token: string }): Promise<EmailVerifyTokenResponse>`
+  `verifyEmail(clientId: string, params: { token: string }): Promise<EmailVerifyTokenResult>`
 - `authKit.resendEmailVerification`: Send the address-verification email again.
-  `resendEmailVerification(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }): Promise<EmailVerificationActionResponse>`
+  `resendEmailVerification(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }): Promise<AuthKitActionResult>`
 - `authKit.getProfile`: The signed-in person's own profile on this kit.
-  `getProfile(clientId: string): Promise<UserProfile>`
+  `getProfile(clientId: string): Promise<AuthKitUser>`
 - `authKit.updateProfile`: Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
-  `updateProfile(clientId: string, data: ProfileUpdateData): Promise<UpdateProfileResponse>`
+  `updateProfile(clientId: string, data: ProfileUpdateData): Promise<ProfileUpdateResult>`
 - `authKit.changePassword`: Change the signed-in person's password; they give the current one.
-  `changePassword(clientId: string, params: { currentPassword: string; newPassword: string }): Promise<SuccessResponse>`
+  `changePassword(clientId: string, params: { currentPassword: string; newPassword: string }): Promise<SuccessResult>`
 - `authKit.changeEmail`: Start changing the signed-in person's email address: a link is sent to the new address, and `verifyEmailChange` completes it.
-  `changeEmail(clientId: string, params: { newEmail: string; password: string; redirectUrl: string }): Promise<SuccessResponse>`
+  `changeEmail(clientId: string, params: { newEmail: string; password: string; redirectUrl: string }): Promise<SuccessResult>`
 - `authKit.verifyEmailChange`: Complete an email-address change with the token from the link.
-  `verifyEmailChange(clientId: string, params: { token: string }): Promise<SuccessResponse>`
+  `verifyEmailChange(clientId: string, params: { token: string }): Promise<SuccessResult>`
 - `authKit.updatePhone`: Set the signed-in person's phone number, with the code that was sent to it.
-  `updatePhone(clientId: string, params: { phoneNumber: string; verificationCode: string }): Promise<SuccessResponse>`
+  `updatePhone(clientId: string, params: { phoneNumber: string; verificationCode: string }): Promise<SuccessResult>`
 - `authKit.removeAccount`: Delete the signed-in person's own account, for good. Needs their password and the word "DELETE" as `confirmText`. Answers `{ id, deleted: true }`, where `id` is the account's user id.
   `removeAccount(clientId: string, params: { password: string; confirmText: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `authKit.mfaChallengeSend`: Send (or resend) an MFA challenge code to the given factor (public). For `totp` nothing is sent — it tells the server the code will come from their authenticator app; then {@link mfaChallengeVerify}.
-  `mfaChallengeSend(clientId: string, params: { mfaSessionToken: string; factor: MfaFactor }): Promise<MfaChallengeSendResponse>`
+  `mfaChallengeSend(clientId: string, params: { mfaSessionToken: string; factor: MfaFactor }): Promise<MfaChallengeSendResult>`
 - `authKit.mfaChallengeVerify`: Verify an MFA challenge code and finalize the login (public). On success this behaves like {@link login} — the bearer token is adopted and the cache invalidated.
-  `mfaChallengeVerify(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }): Promise<MfaFinalizeResponse>`
+  `mfaChallengeVerify(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }): Promise<MfaFinalizeResult>`
 - `authKit.mfaRecoveryCode`: Finalize a challenged login using a single-use recovery code instead of a sent code (public). Same finalize-session behaviour as {@link mfaChallengeVerify}.
-  `mfaRecoveryCode(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }): Promise<MfaFinalizeResponse>`
+  `mfaRecoveryCode(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }): Promise<MfaFinalizeResult>`
 - `authKit.getMfaFactors`: List enrolled factors and recovery-code count for the current user (authenticated).
-  `getMfaFactors(clientId: string): Promise<MfaFactorsResponse>`
+  `getMfaFactors(clientId: string): Promise<MfaFactorsResult>`
 - `authKit.enrollEmailMfa`: Begin email-factor enrollment; sends a code to the account's existing email (authenticated).
-  `enrollEmailMfa(clientId: string): Promise<MfaEnrollSendResponse>`
+  `enrollEmailMfa(clientId: string): Promise<MfaEnrollSendResult>`
 - `authKit.confirmEmailMfa`: Confirm email-factor enrollment with the code sent by {@link enrollEmailMfa} (authenticated).
-  `confirmEmailMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResponse>`
+  `confirmEmailMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResult>`
 - `authKit.enrollSmsMfa`: Begin SMS-factor enrollment; sends a code to the given phone number (authenticated).
-  `enrollSmsMfa(clientId: string, params: { phoneNumber: string }): Promise<MfaEnrollSendResponse>`
+  `enrollSmsMfa(clientId: string, params: { phoneNumber: string }): Promise<MfaEnrollSendResult>`
 - `authKit.confirmSmsMfa`: Confirm SMS-factor enrollment with the code sent by {@link enrollSmsMfa} (authenticated).
-  `confirmSmsMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResponse>`
+  `confirmSmsMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResult>`
 - `authKit.enrollTotpMfa`: Begin authenticator-app enrollment (authenticated): a new secret for Google Authenticator, Microsoft Authenticator, 1Password and the like. Show `otpauthUri` as a QR code (and `secret` for typing in), then {@link confirmTotpMfa} with the code the app shows. Nothing is kept until then; setting up again replaces the previous app once confirmed.
-  `enrollTotpMfa(clientId: string): Promise<MfaTotpEnrollResponse>`
+  `enrollTotpMfa(clientId: string): Promise<MfaTotpEnrollResult>`
 - `authKit.confirmTotpMfa`: Confirm authenticator-app enrollment with the 6-digit code the app shows (authenticated).
-  `confirmTotpMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResponse>`
+  `confirmTotpMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResult>`
 - `authKit.generateMfaRecoveryCodes`: Generate a fresh set of recovery codes, invalidating any previous set (authenticated). Returned **in plaintext, exactly once** — nothing else in the API ever returns them again, so the caller must display/export them immediately.
   `generateMfaRecoveryCodes(clientId: string, params: { password: string }): Promise<{ recoveryCodes: string[] }>`
 - `authKit.removeMfaFactor`: Remove an enrolled MFA factor (authenticated). Server route is DELETE with a body.
@@ -128,17 +128,17 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `authKit.admin.update`: Update an AuthKit client config (admin). This is how the account **security policy** is written — pass a `security` block ({@link AuthKitSecurityConfig }). The server validates it and enforces it; the login UI reads the public subset back via {@link publicGet }.
   `update(authKitId: string, params: { collectionId: string } & AuthKitConfigInput): Promise<AuthKitConfig>`
 - `authKit.admin.setIdentity`: Give this AuthKit its **own logins** (admin): its members become accounts of this site only — the same email can be a separate account, with its own password, on another site — rather than SmartLinks accounts shared across sites. One way: a site with its own members can't go back to the shared pool. Members who signed up before keep their SmartLinks account until moved across.
-  `setIdentity(authKitId: string, params: { collectionId: string } & { mode: 'own' }): Promise<AuthKitSetIdentityResponse>`
+  `setIdentity(authKitId: string, params: { collectionId: string } & { mode: 'own' }): Promise<AuthKitSetIdentityResult>`
 - `authKit.admin.invite`: Invite someone to be a member of a site with its own logins (admin). Makes their account if they have none (the only way in when the site is invitation only — `signUp: 'invite'`), finds or creates their contact in this collection with the `customFields` you pass (their level), links the two, and emails them a sign-in link to the site (`redirectUrl`, default the kit's) that works once for 7 days.
-  `invite(authKitId: string, params: { collectionId: string } & AuthKitInviteRequest): Promise<AuthKitInviteResponse>`
+  `invite(authKitId: string, params: { collectionId: string } & AuthKitInviteInput): Promise<AuthKitInviteResult>`
 - `authKit.admin.schema`: Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words.
   `schema(params: { collectionId: string }): Promise<AuthKitSchema>`
 - `authKit.admin.setup`: Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it its own logins (ONE WAY — members of this site only; needed for invite-only) and saves a first settings patch. Errors:
-  `setup(params: { collectionId: string } & AuthKitSetupRequest): Promise<AuthKitSetupResponse>`
+  `setup(params: { collectionId: string } & AuthKitSetupInput): Promise<AuthKitSetupResult>`
 - `authKit.admin.settings`: What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks.
-  `settings(authKitId: string, params: { collectionId: string }): Promise<AuthKitSettingsResponse>`
+  `settings(authKitId: string, params: { collectionId: string }): Promise<AuthKitSettingsResult>`
 - `authKit.admin.redirectDomains`: Where this sign-in may send emailed links (password reset, magic link, verification): the domains that are automatic (connected to its own collections), the extra ones in its settings, and the connected domains of the caller's other collections it could also allow (offered only to an Owner of both). A page on a domain that isn't allowed still gets its link, via the same page on smartlinks.app.
-  `redirectDomains(authKitId: string, params: { collectionId: string }): Promise<AuthKitRedirectDomainsResponse>`
+  `redirectDomains(authKitId: string, params: { collectionId: string }): Promise<AuthKitRedirectDomainsResult>`
 - `authKit.admin.secretEntryLink`: A one-time SmartLinks page where the PERSON types a secret (e.g. `linkedInClientSecret`) — so it never passes through a chat or your code. Give them the `url`; it works once, for 30 minutes. Asking again replaces the link. Check it landed with {@link settings} (`secrets.<name>.set`).
   `secretEntryLink(authKitId: string, params: { collectionId: string; name: string } & { label?: string }): Promise<AuthKitSecretLink>`
 - `authKit.admin.setSecret`: Store a secret you already hold (server-side code only — never ask a person to paste one to you). Returns the masked hint.
@@ -184,6 +184,15 @@ interface AuthKitAccess {
     emails?: string[];
     /** Server-filled on save: `{ 'acme.com': '<Microsoft tenant id>' }` for domains with a Microsoft organisation. */
     microsoftTenants?: Record<string, string>;
+}
+```
+
+### AuthKitActionResult
+
+```ts
+interface AuthKitActionResult {
+    success: boolean;
+    message: string;
 }
 ```
 
@@ -380,11 +389,11 @@ interface AuthKitIdentity {
 }
 ```
 
-### AuthKitInviteRequest
+### AuthKitInviteInput
 Body of {@link authKit.admin.invite }.
 
 ```ts
-interface AuthKitInviteRequest {
+interface AuthKitInviteInput {
     email: string;
     firstName?: string;
     lastName?: string;
@@ -396,11 +405,11 @@ interface AuthKitInviteRequest {
 }
 ```
 
-### AuthKitInviteResponse
+### AuthKitInviteResult
 Result of {@link authKit.admin.invite }.
 
 ```ts
-interface AuthKitInviteResponse {
+interface AuthKitInviteResult {
     ok: true;
     userId: string;
     contactId: string;
@@ -481,11 +490,11 @@ interface AuthKitRedirectDomain {
 }
 ```
 
-### AuthKitRedirectDomainsResponse
+### AuthKitRedirectDomainsResult
 {@link authKit.admin.redirectDomains }: where this sign-in may send emailed links (password reset, magic link, verification).
 
 ```ts
-interface AuthKitRedirectDomainsResponse {
+interface AuthKitRedirectDomainsResult {
     /** Connected domains of the collections this sign-in serves: always allowed. */
     automatic: AuthKitRedirectDomain[];
     /** The extra domains in its settings (`allowedRedirectDomains`). */
@@ -557,21 +566,21 @@ interface AuthKitSessionPolicy {
 }
 ```
 
-### AuthKitSetIdentityResponse
+### AuthKitSetIdentityResult
 Result of {@link authKit.admin.setIdentity }.
 
 ```ts
-interface AuthKitSetIdentityResponse {
+interface AuthKitSetIdentityResult {
     identity: AuthKitIdentity;
     message: string;
 }
 ```
 
-### AuthKitSettingsResponse
+### AuthKitSettingsResult
 {@link authKit.admin.settings }: what sign-in does now.
 
 ```ts
-interface AuthKitSettingsResponse {
+interface AuthKitSettingsResult {
     authKitId: string;
     ownLogins: 'own' | 'shared';
     /** As stored (no secret values). */
@@ -588,11 +597,11 @@ interface AuthKitSettingsResponse {
 }
 ```
 
-### AuthKitSetupRequest
+### AuthKitSetupInput
 Body of {@link authKit.admin.setup }.
 
 ```ts
-interface AuthKitSetupRequest {
+interface AuthKitSetupInput {
     /** For a new sign-in. */
     name?: string;
     /** Give it its own logins (members of this site only). */
@@ -602,11 +611,11 @@ interface AuthKitSetupRequest {
 }
 ```
 
-### AuthKitSetupResponse
+### AuthKitSetupResult
 Result of {@link authKit.admin.setup }.
 
 ```ts
-interface AuthKitSetupResponse {
+interface AuthKitSetupResult {
     authKit: AuthKitConfig;
     created: boolean;
     ownLogins: 'own' | 'shared';
@@ -636,10 +645,10 @@ interface AuthKitUser {
 }
 ```
 
-### AuthLoginResponse
+### AuthLoginResult
 
 ```ts
-interface AuthLoginResponse {
+interface AuthLoginResult {
     token?: string;
     user: AuthKitUser;
     accountData?: Record<string, any>;
@@ -658,19 +667,39 @@ interface AuthLoginResponse {
 }
 ```
 
-### EmailVerificationActionResponse
+### ContactUpsertInput
 
 ```ts
-interface EmailVerificationActionResponse {
-    success: boolean;
-    message: string;
+interface ContactUpsertInput {
+    collectionId?: string;
+    phone?: string;
+    email?: string;
+    name?: string;
+    firstName?: string;
+    lastName?: string;
+    displayName?: string;
+    source?: string;
+    customFields?: Record<string, unknown>;
+    externalIds?: Record<string, unknown>;
 }
 ```
 
-### EmailVerifyTokenResponse
+### ContactUpsertResult
 
 ```ts
-interface EmailVerifyTokenResponse {
+interface ContactUpsertResult {
+    ok: boolean;
+    collectionId: string;
+    contactId: string;
+    userId: string | null;
+    created: boolean;
+}
+```
+
+### EmailVerifyTokenResult
+
+```ts
+interface EmailVerifyTokenResult {
     success: boolean;
     message: string;
     token?: string;
@@ -680,10 +709,10 @@ interface EmailVerifyTokenResponse {
 }
 ```
 
-### ExchangeWhatsAppSessionResponse
+### ExchangeWhatsAppSessionResult
 
 ```ts
-interface ExchangeWhatsAppSessionResponse {
+interface ExchangeWhatsAppSessionResult {
     success: boolean;
     token: string;
     user: AuthKitUser;
@@ -691,36 +720,20 @@ interface ExchangeWhatsAppSessionResponse {
 }
 ```
 
-### LogoutResponse
+### LogoutResult
 Response from {@link authKit.logout }.
 
 ```ts
-interface LogoutResponse {
+interface LogoutResult {
     success: true;
 }
 ```
 
-### MagicLinkSendResponse
-
-```ts
-interface MagicLinkSendResponse {
-    success: boolean;
-    message: string;
-}
-```
-
-### MagicLinkVerifyResponse
-
-```ts
-interface MagicLinkVerifyResponse extends AuthLoginResponse {
-}
-```
-
-### MfaChallengeSendResponse
+### MfaChallengeSendResult
 Response from {@link authKit.mfaChallengeSend }.
 
 ```ts
-interface MfaChallengeSendResponse {
+interface MfaChallengeSendResult {
     success: true;
     factor: MfaFactor;
     /** Masked, e.g. `"j***@x.com"` or `"+1******1234"`. */
@@ -730,22 +743,22 @@ interface MfaChallengeSendResponse {
 }
 ```
 
-### MfaEnrollSendResponse
+### MfaEnrollSendResult
 Response from {@link authKit.enrollEmailMfa } / {@link authKit.enrollSmsMfa }.
 
 ```ts
-interface MfaEnrollSendResponse {
+interface MfaEnrollSendResult {
     mfaSessionToken: string;
     destination: string;
     expiresAt: string;
 }
 ```
 
-### MfaEnrolledResponse
+### MfaEnrolledResult
 Response from {@link authKit.confirmEmailMfa } / {@link authKit.confirmSmsMfa } / {@link authKit.confirmTotpMfa }.
 
 ```ts
-interface MfaEnrolledResponse {
+interface MfaEnrolledResult {
     enrolled: true;
     factor: MfaFactor;
 }
@@ -758,11 +771,11 @@ A second-step method: a code by email or text message, or from an authenticator 
 type MfaFactor = 'email' | 'sms' | 'totp';
 ```
 
-### MfaFactorsResponse
+### MfaFactorsResult
 Response from {@link authKit.getMfaFactors }.
 
 ```ts
-interface MfaFactorsResponse {
+interface MfaFactorsResult {
     enrolledFactors: {
         email?: {
             enrolledAt: string;
@@ -783,22 +796,22 @@ interface MfaFactorsResponse {
 }
 ```
 
-### MfaFinalizeResponse
+### MfaFinalizeResult
 Response from {@link authKit.mfaChallengeVerify } / {@link authKit.mfaRecoveryCode }.
 
 ```ts
-interface MfaFinalizeResponse extends AuthLoginResponse {
+interface MfaFinalizeResult extends AuthLoginResult {
     /** Present only when the challenge was completed with `trustDevice: true`. */
     trustedDeviceToken?: string;
     trustedDeviceExpiresAt?: string;
 }
 ```
 
-### MfaTotpEnrollResponse
+### MfaTotpEnrollResult
 Response from {@link authKit.enrollTotpMfa }: show `otpauthUri` as a QR code, and `secret` for typing in.
 
 ```ts
-interface MfaTotpEnrollResponse {
+interface MfaTotpEnrollResult {
     mfaSessionToken: string;
     /** Base32, for people who type it into their app instead of scanning. */
     secret: string;
@@ -824,11 +837,11 @@ export interface MicrosoftLoginOptions {
 }
 ```
 
-### PasswordResetCompleteResponse
+### PasswordResetCompleteResult
 Response from {@link authKit.completePasswordReset }.
 
 ```ts
-interface PasswordResetCompleteResponse {
+interface PasswordResetCompleteResult {
     success: boolean;
     message: string;
     /** Session token (a `SL.` bearer JWT). */
@@ -848,28 +861,19 @@ interface PasswordResetCompleteResponse {
 }
 ```
 
-### PasswordResetRequestResponse
+### PhoneSendCodeResult
 
 ```ts
-interface PasswordResetRequestResponse {
-    success: boolean;
-    message: string;
-}
-```
-
-### PhoneSendCodeResponse
-
-```ts
-interface PhoneSendCodeResponse {
+interface PhoneSendCodeResult {
     verificationId: string;
     message: string;
 }
 ```
 
-### PhoneVerifyResponse
+### PhoneVerifyResult
 
 ```ts
-interface PhoneVerifyResponse {
+interface PhoneVerifyResult {
     token: string;
     user: AuthKitUser;
 }
@@ -885,11 +889,19 @@ interface ProfileUpdateData {
 }
 ```
 
-### RefreshResponse
+### ProfileUpdateResult
+
+```ts
+interface ProfileUpdateResult extends AuthKitUser {
+    token: string;
+}
+```
+
+### RefreshResult
 Response from {@link authKit.refreshToken }.
 
 ```ts
-interface RefreshResponse {
+interface RefreshResult {
     /** New short-lived access token (a `SL.` bearer JWT). */
     token: string;
     /** Rotated refresh token — replace the stored value with this. */
@@ -903,29 +915,29 @@ interface RefreshResponse {
 }
 ```
 
-### SendSmsVerifyRequest
+### SendSmsVerifyInput
 
 ```ts
-interface SendSmsVerifyRequest {
+interface SendSmsVerifyInput {
     phoneNumber: string;
     redirectUrl: string;
     ctaText?: string;
 }
 ```
 
-### SendSmsVerifyResponse
+### SendSmsVerifyResult
 
 ```ts
-interface SendSmsVerifyResponse {
+interface SendSmsVerifyResult {
     success: boolean;
     expiresAt: string;
 }
 ```
 
-### SendWhatsAppRequest
+### SendWhatsAppInput
 
 ```ts
-interface SendWhatsAppRequest {
+interface SendWhatsAppInput {
     redirectUrl?: string;
     prefillMessage?: string;
     reply?: WhatsAppReplyOptions;
@@ -933,10 +945,10 @@ interface SendWhatsAppRequest {
 }
 ```
 
-### SendWhatsAppResponse
+### SendWhatsAppResult
 
 ```ts
-interface SendWhatsAppResponse {
+interface SendWhatsAppResult {
     waLink: string;
     code: string;
     token: string;
@@ -945,10 +957,10 @@ interface SendWhatsAppResponse {
 }
 ```
 
-### SuccessResponse
+### SuccessResult
 
 ```ts
-interface SuccessResponse {
+interface SuccessResult {
     success: boolean;
     message?: string;
     token?: string; // some flows may return a refreshed token
@@ -968,61 +980,10 @@ interface TrustedDevice {
 }
 ```
 
-### UpdateProfileResponse
+### VerifyResetTokenResult
 
 ```ts
-interface UpdateProfileResponse extends UserProfile {
-    token: string;
-}
-```
-
-### UpsertContactRequest
-
-```ts
-interface UpsertContactRequest {
-    collectionId?: string;
-    phone?: string;
-    email?: string;
-    name?: string;
-    firstName?: string;
-    lastName?: string;
-    displayName?: string;
-    source?: string;
-    customFields?: Record<string, unknown>;
-    externalIds?: Record<string, unknown>;
-}
-```
-
-### UpsertContactResponse
-
-```ts
-interface UpsertContactResponse {
-    ok: boolean;
-    collectionId: string;
-    contactId: string;
-    userId: string | null;
-    created: boolean;
-}
-```
-
-### UserProfile
-
-```ts
-interface UserProfile {
-    uid: string;
-    email?: string;
-    displayName?: string | null;
-    phoneNumber?: string | null;
-    photoURL?: string | null;
-    emailVerified?: boolean;
-    accountData?: Record<string, any>;
-}
-```
-
-### VerifyResetTokenResponse
-
-```ts
-interface VerifyResetTokenResponse {
+interface VerifyResetTokenResult {
     valid: boolean;
     email?: string;
     expiresAt?: number;
@@ -1030,10 +991,10 @@ interface VerifyResetTokenResponse {
 }
 ```
 
-### VerifySmsResponse
+### VerifySmsResult
 
 ```ts
-interface VerifySmsResponse {
+interface VerifySmsResult {
     verified: boolean;
     redirectUrl?: string | null;
     phoneNumber?: string | null;
@@ -1046,10 +1007,10 @@ interface VerifySmsResponse {
 type VerifyStatus = 'pending' | 'verified' | 'failed' | 'expired' | 'unknown';
 ```
 
-### VerifyWhatsAppResponse
+### VerifyWhatsAppResult
 
 ```ts
-interface VerifyWhatsAppResponse {
+interface VerifyWhatsAppResult {
     success: boolean;
     verified: boolean;
     redirectUrl?: string | null;
@@ -1096,10 +1057,10 @@ interface WhatsAppReplyOptions {
 }
 ```
 
-### WhatsAppStatusResponse
+### WhatsAppStatusResult
 
 ```ts
-interface WhatsAppStatusResponse {
+interface WhatsAppStatusResult {
     ok: boolean;
     status: VerifyStatus;
     verified: boolean;

@@ -451,7 +451,7 @@ All types are exported for full TypeScript support:
 import type {
   IframeResponderOptions,
   CachedData,
-  CollectionApp,
+  AppConfig,
   RouteChangeMessage,
   SmartlinksIframeMessage,
 } from '@proveanything/smartlinks';

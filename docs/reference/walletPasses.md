@@ -29,7 +29,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `walletPasses.admin.byCode`: The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass.
   `byCode(code: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass; valid: boolean }>`
 - `walletPasses.admin.issue`: Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass.
-  `issue(params: { collectionId: string } & IssueWalletPassRequest): Promise<{ ok: true; pass: WalletPass }>`
+  `issue(params: { collectionId: string } & IssueWalletPassInput): Promise<{ ok: true; pass: WalletPass }>`
 - `walletPasses.admin.update`: Change what a pass shows; both wallets follow (admin).
   `update(passId: string, params: { collectionId: string } & Partial<Omit<WalletPassContent, "kind">>): Promise<{ ok: true; pass: WalletPass }>`
 - `walletPasses.admin.voidPass`: The pass no longer counts: shown as void on the phone (admin).
@@ -41,10 +41,10 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 ## Types
 
-### IssueWalletPassRequest
+### IssueWalletPassInput
 
 ```ts
-interface IssueWalletPassRequest {
+interface IssueWalletPassInput {
     ref: WalletPassRef;
     contactId?: string;
     appId?: string;

@@ -25,11 +25,11 @@ The business's payments account: its status, connecting and disconnecting it, an
 - `payments.admin.disconnect`: Stop using the business's Stripe account. SmartLinks forgets it (apps can no longer take payments until one is connected again); the Stripe account itself stays the business's own, with the payments already in it. Connecting again makes a new account.
   `disconnect(params: { collectionId: string }): Promise<{ connected: false; disconnectedAccountId: string | null }>`
 - `payments.admin.requestSetup`: Ask someone outside Studio (the finance team, the client a business was built for) to connect the business's Stripe account. SmartLinks emails them a link to a page that starts Stripe's set-up: no SmartLinks login, nothing else in reach. The link works for 7 days; a new request replaces it. The admin who sent it is emailed when it's done (naming the Stripe account) or if the person wasn't expecting it.
-  `requestSetup(params: { collectionId: string } & PaymentSetupRequestInput): Promise<PaymentSetupRequest>`
+  `requestSetup(params: { collectionId: string } & PaymentSetupRequestInput): Promise<PaymentSetupInput>`
 - `payments.admin.cancelSetupRequest`: Cancel the waiting set-up request: its link stops working. → the request, or null when there was none.
-  `cancelSetupRequest(params: { collectionId: string }): Promise<PaymentSetupRequest | null>`
+  `cancelSetupRequest(params: { collectionId: string }): Promise<PaymentSetupInput | null>`
 - `payments.admin.intents`: An app's in-page payments on the business's account, newest first (for reconciling): 100 a page unless you say, at most 500. Follow `nextCursor` for the rest.
-  `intents(named: { collectionId: string } & PaymentListParams): Promise<ListResult<PaymentRecord>>`
+  `intents(named: { collectionId: string } & PaymentListOptions): Promise<ListResult<PaymentRecord>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `payments.admin.sync`: Bring the app's payment records up to date from Stripe (payments made before payment records existed, or whose events never arrived). One Stripe page per call; call again with `next` while `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
   `sync(params: { collectionId: string } & PaymentSyncInput): Promise<PaymentSyncResult>`
@@ -94,11 +94,11 @@ interface PaymentIntentResult {
 }
 ```
 
-### PaymentListParams
+### PaymentListOptions
 `payments.admin.intents` options: the filters, plus `limit` (100 unless you say, at most 500) and `cursor`.
 
 ```ts
-interface PaymentListParams extends ListOptions {
+interface PaymentListOptions extends ListOptions {
     appId?: string;
     /** Only payments made on or after this date. */
     from?: string | Date;
@@ -173,11 +173,11 @@ interface PaymentRecord {
 }
 ```
 
-### PaymentSetupRequest
+### PaymentSetupInput
 A request for someone outside Studio (the finance team, the client) to connect the business's Stripe account.
 
 ```ts
-interface PaymentSetupRequest {
+interface PaymentSetupInput {
     id: string;
     email: string;
     name: string | null;
@@ -332,7 +332,7 @@ interface PaymentsStatus {
     /** The apps here that take money on this account, with what SmartLinks takes from each: installed apps whose manifest `requires` payments, and the Shop when the pl */
     apps?: PaymentsApp[];
     /** The latest request for someone else to set up payments (`payments.admin.requestSetup`), if any. */
-    setupRequest?: PaymentSetupRequest | null;
+    setupRequest?: PaymentSetupInput | null;
     /** Whether the business's own Stripe settings show Apple Pay / Google Pay / Link at all (its default payment method configuration). */
     wallets?: {
         applePay: PaymentWalletSetting | null;

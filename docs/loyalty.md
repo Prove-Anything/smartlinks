@@ -341,19 +341,19 @@ connector.
 
 ```typescript
 import type {
-  LoyaltyScheme,                   // Scheme definition
+  AdminLoyaltyScheme,                   // Scheme definition
   LoyaltyMember,                   // Contact's enrolment + balance
   LoyaltyTransaction,              // Single ledger entry
-  LoyaltyEarningRule,              // Interaction → points mapping
+  AdminLoyaltyEarningRule,              // Interaction → points mapping
   LoyaltySchemeWithMembership,     // publicListMine() response shape
   LoyaltyTransactionResult,        // recordTransaction() response
   ListResult,                      // { items, nextCursor, count? } — what every list returns
   ListOptions,                     // { limit?, cursor? } — the paging options every list takes
-  CreateLoyaltySchemeBody,
-  UpdateLoyaltySchemeBody,
-  CreateLoyaltyEarningRuleBody,
-  UpdateLoyaltyEarningRuleBody,
-  RecordLoyaltyTransactionBody,
+  LoyaltySchemeInput,
+  LoyaltySchemeUpdateInput,
+  LoyaltyEarningRuleInput,
+  LoyaltyEarningRuleUpdateInput,
+  RecordLoyaltyTransactionInput,
 } from '@proveanything/smartlinks';
 ```
 

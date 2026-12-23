@@ -15,22 +15,22 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `list(params: ClaimSetRangeScope & ListOptions): Promise<ListResult<ClaimSetRange>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.admin.create`: Reserve the set's next indexes and mint a code (and, for NTAG 424, a key) for each.
-  `create(params: ClaimSetRangeScope & CreateClaimSetRangeRequest): Promise<ClaimSetRange>`
+  `create(params: ClaimSetRangeScope & ClaimSetRangeInput): Promise<ClaimSetRange>`
   Uses [ClaimSetRangeKind](shared-types.md#claimsetrangekind), [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.admin.get`: One range, with its counts refreshed.
   `get(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRange>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.admin.update`: Name, notes, order details, or a stage move (sent to the printer, received).
-  `update(rangeId: string, params: ClaimSetRangeScope & UpdateClaimSetRangeRequest): Promise<ClaimSetRange>`
+  `update(rangeId: string, params: ClaimSetRangeScope & ClaimSetRangeUpdateInput): Promise<ClaimSetRange>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.admin.resume`: Finish minting a range that was interrupted.
   `resume(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRange>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.admin.close`: Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted).
-  `close(rangeId: string, params: ClaimSetRangeScope): Promise<CloseClaimSetRangeResponse>`
+  `close(rangeId: string, params: ClaimSetRangeScope): Promise<CloseClaimSetRangeResult>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.admin.addMember`: Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given. `toCollectionId` is the collection the tag is assigned to; `collectionId` (or `partnerId`) says whose set it is.
-  `addMember(params: ClaimSetRangeScope & { groupId: string; toCollectionId?: string } & Omit<AddClaimSetRangeMemberRequest, 'collectionId'>): Promise<AddClaimSetRangeMemberResponse>`
+  `addMember(params: ClaimSetRangeScope & { groupId: string; toCollectionId?: string } & Omit<AddClaimSetRangeMemberInput, 'collectionId'>): Promise<AddClaimSetRangeMemberResult>`
   Uses [ClaimSetRangeTag](shared-types.md#claimsetrangetag), [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.admin.removeMember`: Take a tag out of a group. Its assignment is left as it is.
   `removeMember(code: string, params: ClaimSetRangeScope & { groupId: string }): Promise<{ range: ClaimSetRange }>`
@@ -49,10 +49,10 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `claimSets.ranges.admin.instructions`: The manufacturer's instruction sheet: PDF (base64) or Markdown.
   `instructions(rangeId: string, params: ClaimSetRangeScope & { format?: 'pdf' | 'md' }): Promise<ClaimSetRangeFile>`
 - `claimSets.ranges.admin.importUids`: The manufacturer's file back: check it (commit false), then write the chip UIDs (commit true).
-  `importUids(rangeId: string, params: ClaimSetRangeScope & ImportClaimSetRangeUidsRequest): Promise<ImportClaimSetRangeUidsResponse>`
+  `importUids(rangeId: string, params: ClaimSetRangeScope & ImportClaimSetRangeUidsInput): Promise<ImportClaimSetRangeUidsResult>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.admin.assign`: Point the range (or from–to within it) at a collection / product / batch, or clear it. `toCollectionId` is the collection the tags go to; `collectionId` (or `partnerId`) says whose set it is.
-  `assign(rangeId: string, params: ClaimSetRangeScope & { toCollectionId?: string } & Omit<AssignClaimSetRangeRequest, 'collectionId'>): Promise<AssignClaimSetRangeResponse>`
+  `assign(rangeId: string, params: ClaimSetRangeScope & { toCollectionId?: string } & Omit<AssignClaimSetRangeInput, 'collectionId'>): Promise<AssignClaimSetRangeResult>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 
 ### claimSets.admin
@@ -66,10 +66,10 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `get(claimSetId: string, params: { collectionId?: string } = {}): Promise<ClaimSet>`
   Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
 - `claimSets.admin.create`: Create a new claim set. When collectionId is provided, creates it scoped to that collection. When omitted, creates a global user-owned claim set.
-  `create(named: { collectionId?: string } & CreateClaimSetRequest): Promise<ClaimSet>`
+  `create(named: { collectionId?: string } & ClaimSetInput): Promise<ClaimSet>`
   Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
 - `claimSets.admin.update`: Update a claim set. Send `written` back unchanged when you are not adding codes: the server works the new count out from the one you send.
-  `update(claimSetId: string, named: { collectionId?: string } & UpdateClaimSetRequest = {}): Promise<ClaimSet>`
+  `update(claimSetId: string, named: { collectionId?: string } & ClaimSetUpdateInput = {}): Promise<ClaimSet>`
   Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
 - `claimSets.admin.remove`: Delete (soft-delete) a claim set.
   `remove(claimSetId: string, params: { collectionId?: string } = {}): Promise<Deleted>`
@@ -81,9 +81,9 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `listAssignedTags(params: { claimSetId: string; collectionId?: string } & ListOptions): Promise<ListResult<any> & Record<string, any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `claimSets.admin.createTag`: Create a single tag inside a claim set.
-  `createTag(params: { claimSetId: string; collectionId?: string } & CreateClaimSetTagRequest): Promise<CreateClaimSetTagResponse>`
+  `createTag(params: { claimSetId: string; collectionId?: string } & ClaimSetTagInput): Promise<ClaimSetTagCreateResult>`
 - `claimSets.admin.importTags`: Bulk import tags into a claim set.
-  `importTags(claimSetId: string, params: { collectionId?: string } & ImportClaimSetTagsRequest): Promise<ImportClaimSetTagsResponse>`
+  `importTags(claimSetId: string, params: { collectionId?: string } & ImportClaimSetTagsInput): Promise<ImportClaimSetTagsResult>`
 - `claimSets.admin.getReport`: How many times each code of a claim set has been tapped (collection-scoped): code id to its count. Codes never tapped are left out.
   `getReport(claimSetId: string, params: { collectionId: string }): Promise<ClaimSetReport>`
 - `claimSets.admin.getTagSummary`: The claim sets a collection uses, and for each how many of its codes are assigned here and to what.
@@ -91,17 +91,17 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `claimSets.admin.getTagSummaryForProduct`: The tag summary (as `getTagSummary`), with the codes assigned to one product added as `tags` on each set that has some. For a secure set those codes include each tag's key.
   `getTagSummaryForProduct(params: { collectionId: string } & { productId: string }): Promise<ClaimSetTagSummary>`
 - `claimSets.admin.assignClaims`: Assign a claim set's codes to a product (or clear them, with `clearClaim`): one code (`codeId`) or a run of them (`start` to `end`). Answers the codes as they are afterwards; for one code, a single item, which is null when there is no such code.
-  `assignClaims(params: { collectionId: string } & AssignClaimsRequest): Promise<AssignClaimsResponse>`
+  `assignClaims(params: { collectionId: string } & AssignClaimsInput): Promise<AssignClaimsResult>`
 - `claimSets.admin.updateClaimData`: Save values on codes (collection-scoped). Answers one item per code asked for, in the same order; null where there is no such code.
-  `updateClaimData(params: { collectionId: string } & UpdateClaimDataRequest): Promise<UpdateClaimDataResponse>`
+  `updateClaimData(params: { collectionId: string } & ClaimDataUpdateInput): Promise<ClaimDataUpdateResult>`
 
 ## Types
 
-### AddClaimSetRangeMemberRequest
+### AddClaimSetRangeMemberInput
 Add an existing tag of the set to a group, and (with a collection, or clear) assign it as you go.
 
 ```ts
-interface AddClaimSetRangeMemberRequest {
+interface AddClaimSetRangeMemberInput {
     /** The tag's code, printed or bare… */
     code?: string;
     /** …or its chip UID (14 hex) */
@@ -114,10 +114,10 @@ interface AddClaimSetRangeMemberRequest {
 }
 ```
 
-### AddClaimSetRangeMemberResponse
+### AddClaimSetRangeMemberResult
 
 ```ts
-interface AddClaimSetRangeMemberResponse {
+interface AddClaimSetRangeMemberResult {
     tag: ClaimSetRangeTag;
     range: ClaimSetRange;
     /** The assignment, with the same skips as assign (has_proof, assigned_elsewhere) */
@@ -135,10 +135,10 @@ interface AddClaimSetRangeMemberResponse {
 }
 ```
 
-### AssignClaimSetRangeRequest
+### AssignClaimSetRangeInput
 
 ```ts
-interface AssignClaimSetRangeRequest {
+interface AssignClaimSetRangeInput {
     /** Required unless clear */
     collectionId?: string;
     productId?: string;
@@ -152,10 +152,10 @@ interface AssignClaimSetRangeRequest {
 }
 ```
 
-### AssignClaimSetRangeResponse
+### AssignClaimSetRangeResult
 
 ```ts
-interface AssignClaimSetRangeResponse {
+interface AssignClaimSetRangeResult {
     changed: number;
     /** A whole computed run, assigned on the range itself (one write, however many tags) */
     wholeRange?: boolean;
@@ -169,11 +169,11 @@ interface AssignClaimSetRangeResponse {
 }
 ```
 
-### AssignClaimsRequest
+### AssignClaimsInput
 Request body for assigning claims to codes or ranges within a collection.
 
 ```ts
-interface AssignClaimsRequest {
+interface AssignClaimsInput {
     /** The claim set ID (required) */
     id: string;
     /** Not read: the collection is the one in the call */
@@ -197,11 +197,11 @@ interface AssignClaimsRequest {
 }
 ```
 
-### AssignClaimsResponse
+### AssignClaimsResult
 `claimSets.admin.assignClaims`: the codes as they are after the call.
 
 ```ts
-type AssignClaimsResponse = Array<ClaimSetCode | null>;
+type AssignClaimsResult = Array<ClaimSetCode | null>;
 ```
 
 ### ClaimCodeRef
@@ -214,6 +214,25 @@ interface ClaimCodeRef {
     /** The claim set the code belongs to (the claim set's id) */
     claimId: string;
 }
+```
+
+### ClaimDataUpdateInput
+Request body for updating claim data on a claim set.
+
+```ts
+interface ClaimDataUpdateInput {
+    /** Arbitrary key/value pairs for the claim data update */
+    data: Record<string, any>;
+    /** Array of code+claim references affected by this update */
+    codes: ClaimCodeRef[];
+}
+```
+
+### ClaimDataUpdateResult
+`claimSets.admin.updateClaimData`: one per code asked for, in the same order; null where there is no such code.
+
+```ts
+type ClaimDataUpdateResult = Array<ClaimSetCode | null>;
 ```
 
 ### ClaimSet
@@ -296,6 +315,28 @@ interface ClaimSetCode {
 type ClaimSetImportResult = 'ok' | 'unchanged' | 'unknown_code' | 'duplicate_row' | 'index_mismatch' | 'no_uid' | 'bad_uid' | 'duplicate_uid' | 'uid_in_use' | 'uid_conflict';
 ```
 
+### ClaimSetInput
+Request body for creating a new claim set.
+
+```ts
+interface ClaimSetInput {
+    /** Display name for the claim set */
+    name: string;
+    /** How tags are claimed (e.g. "nfc", "qr") */
+    claimMode: string;
+    /** How tags are allocated (e.g. "specific", "random") */
+    allocationMode: string;
+    /** Code ids to write into the set */
+    codes?: string[];
+    /** Code id to key, for a secure set; writes the codes */
+    codeMap?: Record<string, string>;
+    /** A QR set: number the codes from 1 as they are written */
+    qrCode?: boolean;
+    /** Any other key is saved on the set as it is */
+    [key: string]: any;
+}
+```
+
 ### ClaimSetRangeFile
 
 ```ts
@@ -308,6 +349,26 @@ interface ClaimSetRangeFile {
     base64?: string;
     /** instructions as Markdown */
     markdown?: string;
+}
+```
+
+### ClaimSetRangeInput
+
+```ts
+interface ClaimSetRangeInput {
+    /** Default 'range'. */
+    kind?: ClaimSetRangeKind;
+    name: string;
+    /** 1 to 10,000 (a range), or up to 1,000,000 in a computed set; ignored for open ranges and groups */
+    quantity?: number;
+    /** Pre-assign every tag at mint time (you must administer the collection) */
+    intendedCollectionId?: string;
+    intendedProductId?: string;
+    intendedBatchId?: string;
+    fulfilment?: 'printer' | 'sidekick';
+    notes?: string;
+    manufacturer?: string;
+    orderRef?: string;
 }
 ```
 
@@ -331,6 +392,19 @@ Which claim set a `claimSets.ranges` call is about: whose it is (`collectionId` 
 type ClaimSetRangeScope = ClaimSetScope & {
     claimSetId: string;
 };
+```
+
+### ClaimSetRangeUpdateInput
+
+```ts
+interface ClaimSetRangeUpdateInput {
+    name?: string;
+    notes?: string | null;
+    manufacturer?: string | null;
+    orderRef?: string | null;
+    fulfilment?: 'printer' | 'sidekick';
+    stage?: 'minted' | 'sent' | 'received';
+}
 ```
 
 ### ClaimSetReport
@@ -370,6 +444,54 @@ interface ClaimSetSummary {
 }
 ```
 
+### ClaimSetTagCreateResult
+Response body returned after a tag/code is created inside a claim set.
+
+```ts
+interface ClaimSetTagCreateResult {
+    /** ID of the newly created tag */
+    id: string;
+    /** The claim set this tag belongs to */
+    claimSetId: string;
+    /** ISO 8601 creation timestamp */
+    createdAt: string;
+    /** Matching tag/NFC identifier */
+    tagId?: string;
+    /** Associated product ID */
+    productId?: string;
+    /** Collection scope */
+    collectionId?: string;
+    /** Batch identifier */
+    batchId?: string;
+    /** Password/secret for secure claim */
+    password?: string;
+    /** Arbitrary extra fields */
+    data?: Record<string, unknown>;
+}
+```
+
+### ClaimSetTagInput
+Request body for creating a single tag/code inside an existing claim set.
+
+```ts
+interface ClaimSetTagInput {
+    /** Optional explicit ID; a random 12-char hex ID is generated server-side if omitted */
+    id?: string;
+    /** Matching tag/NFC identifier */
+    tagId?: string;
+    /** Product to associate with this code */
+    productId?: string;
+    /** Collection scope */
+    collectionId?: string;
+    /** Batch identifier */
+    batchId?: string;
+    /** Optional password/secret for secure claim */
+    password?: string;
+    /** Arbitrary extra fields */
+    data?: Record<string, unknown>;
+}
+```
+
 ### ClaimSetTagSummary
 `claimSets.admin.getTagSummary` and `claimSets.admin.getTagSummaryForProduct`.
 
@@ -394,110 +516,39 @@ interface ClaimSetTagSummary {
 }
 ```
 
-### CloseClaimSetRangeResponse
-Closing an open range: the range it became, or that it was removed because nothing was minted.
+### ClaimSetUpdateInput
+What to change on a claim set.
 
 ```ts
-type CloseClaimSetRangeResponse = ClaimSetRange | {
-    id: string;
-    deleted: true;
-};
-```
-
-### CreateClaimSetRangeRequest
-
-```ts
-interface CreateClaimSetRangeRequest {
-    /** Default 'range'. */
-    kind?: ClaimSetRangeKind;
-    name: string;
-    /** 1 to 10,000 (a range), or up to 1,000,000 in a computed set; ignored for open ranges and groups */
-    quantity?: number;
-    /** Pre-assign every tag at mint time (you must administer the collection) */
-    intendedCollectionId?: string;
-    intendedProductId?: string;
-    intendedBatchId?: string;
-    fulfilment?: 'printer' | 'sidekick';
-    notes?: string;
-    manufacturer?: string;
-    orderRef?: string;
-}
-```
-
-### CreateClaimSetRequest
-Request body for creating a new claim set.
-
-```ts
-interface CreateClaimSetRequest {
-    /** Display name for the claim set */
-    name: string;
-    /** How tags are claimed (e.g. "nfc", "qr") */
-    claimMode: string;
-    /** How tags are allocated (e.g. "specific", "random") */
-    allocationMode: string;
-    /** Code ids to write into the set */
+interface ClaimSetUpdateInput {
+    name?: string;
+    claimMode?: string;
+    allocationMode?: string;
+    /** Code ids to add to the set */
     codes?: string[];
-    /** Code id to key, for a secure set; writes the codes */
+    /** Code id to key, for a secure set; adds the codes */
     codeMap?: Record<string, string>;
-    /** A QR set: number the codes from 1 as they are written */
+    /** Number the codes written by this call from 1 */
     qrCode?: boolean;
     /** Any other key is saved on the set as it is */
     [key: string]: any;
 }
 ```
 
-### CreateClaimSetTagRequest
-Request body for creating a single tag/code inside an existing claim set.
+### CloseClaimSetRangeResult
+Closing an open range: the range it became, or that it was removed because nothing was minted.
 
 ```ts
-interface CreateClaimSetTagRequest {
-    /** Optional explicit ID; a random 12-char hex ID is generated server-side if omitted */
-    id?: string;
-    /** Matching tag/NFC identifier */
-    tagId?: string;
-    /** Product to associate with this code */
-    productId?: string;
-    /** Collection scope */
-    collectionId?: string;
-    /** Batch identifier */
-    batchId?: string;
-    /** Optional password/secret for secure claim */
-    password?: string;
-    /** Arbitrary extra fields */
-    data?: Record<string, unknown>;
-}
-```
-
-### CreateClaimSetTagResponse
-Response body returned after a tag/code is created inside a claim set.
-
-```ts
-interface CreateClaimSetTagResponse {
-    /** ID of the newly created tag */
+type CloseClaimSetRangeResult = ClaimSetRange | {
     id: string;
-    /** The claim set this tag belongs to */
-    claimSetId: string;
-    /** ISO 8601 creation timestamp */
-    createdAt: string;
-    /** Matching tag/NFC identifier */
-    tagId?: string;
-    /** Associated product ID */
-    productId?: string;
-    /** Collection scope */
-    collectionId?: string;
-    /** Batch identifier */
-    batchId?: string;
-    /** Password/secret for secure claim */
-    password?: string;
-    /** Arbitrary extra fields */
-    data?: Record<string, unknown>;
-}
+    deleted: true;
+};
 ```
 
-### ImportClaimSetRangeUidsRequest
+### ImportClaimSetRangeUidsInput
 
 ```ts
-interface ImportClaimSetRangeUidsRequest {
+interface ImportClaimSetRangeUidsInput {
     /** The manufacturer's file as CSV text (the file we sent, with UID filled in) */
     csv?: string;
     /** …or already-parsed rows: [{ Code, Index?, UID }] */
@@ -507,10 +558,10 @@ interface ImportClaimSetRangeUidsRequest {
 }
 ```
 
-### ImportClaimSetRangeUidsResponse
+### ImportClaimSetRangeUidsResult
 
 ```ts
-interface ImportClaimSetRangeUidsResponse {
+interface ImportClaimSetRangeUidsResult {
     summary: {
         rows: number;
         ok: number;
@@ -545,11 +596,11 @@ interface ImportClaimSetTagItem {
 }
 ```
 
-### ImportClaimSetTagsRequest
+### ImportClaimSetTagsInput
 Request body for bulk-importing tags into a claim set.
 
 ```ts
-interface ImportClaimSetTagsRequest {
+interface ImportClaimSetTagsInput {
     /** Array of tag objects to import */
     tags: ImportClaimSetTagItem[];
     /** Import mode: - "upsert" (default) merges with existing tags - "replace" wipes all existing tags first then writes the new set */
@@ -557,63 +608,12 @@ interface ImportClaimSetTagsRequest {
 }
 ```
 
-### ImportClaimSetTagsResponse
+### ImportClaimSetTagsResult
 Response returned by the importTags endpoint.
 
 ```ts
-interface ImportClaimSetTagsResponse {
+interface ImportClaimSetTagsResult {
     /** Number of tags written */
     written: number;
-}
-```
-
-### UpdateClaimDataRequest
-Request body for updating claim data on a claim set.
-
-```ts
-interface UpdateClaimDataRequest {
-    /** Arbitrary key/value pairs for the claim data update */
-    data: Record<string, any>;
-    /** Array of code+claim references affected by this update */
-    codes: ClaimCodeRef[];
-}
-```
-
-### UpdateClaimDataResponse
-`claimSets.admin.updateClaimData`: one per code asked for, in the same order; null where there is no such code.
-
-```ts
-type UpdateClaimDataResponse = Array<ClaimSetCode | null>;
-```
-
-### UpdateClaimSetRangeRequest
-
-```ts
-interface UpdateClaimSetRangeRequest {
-    name?: string;
-    notes?: string | null;
-    manufacturer?: string | null;
-    orderRef?: string | null;
-    fulfilment?: 'printer' | 'sidekick';
-    stage?: 'minted' | 'sent' | 'received';
-}
-```
-
-### UpdateClaimSetRequest
-What to change on a claim set.
-
-```ts
-interface UpdateClaimSetRequest {
-    name?: string;
-    claimMode?: string;
-    allocationMode?: string;
-    /** Code ids to add to the set */
-    codes?: string[];
-    /** Code id to key, for a secure set; adds the codes */
-    codeMap?: Record<string, string>;
-    /** Number the codes written by this call from 1 */
-    qrCode?: boolean;
-    /** Any other key is saved on the set as it is */
-    [key: string]: any;
 }
 ```

@@ -3,17 +3,19 @@ import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, patch, del } from "../http"
 import type {
+  AdminLoyaltyScheme,
   LoyaltyScheme,
   LoyaltyMember,
   LoyaltyTransaction,
+  AdminLoyaltyEarningRule,
   LoyaltyEarningRule,
   LoyaltySchemeWithMembership,
   LoyaltyTransactionResult,
-  CreateLoyaltySchemeBody,
-  UpdateLoyaltySchemeBody,
-  CreateLoyaltyEarningRuleBody,
-  UpdateLoyaltyEarningRuleBody,
-  RecordLoyaltyTransactionBody,
+  LoyaltySchemeInput,
+  LoyaltySchemeUpdateInput,
+  LoyaltyEarningRuleInput,
+  LoyaltyEarningRuleUpdateInput,
+  RecordLoyaltyTransactionInput,
 } from "../types/loyalty"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
@@ -153,41 +155,41 @@ export namespace loyalty {
      * ```
      */
     export async function list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })
-    ): Promise<ListResult<LoyaltyScheme>> {
+    ): Promise<ListResult<AdminLoyaltyScheme>> {
       checkArgs("loyalty.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
-      return request<ListResult<LoyaltyScheme>>(
+      return request<ListResult<AdminLoyaltyScheme>>(
         `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme${listQuery(params)}`
       )
     }
 
     /** One loyalty scheme by id (admin only). */
     export async function get(schemeId: string, params: { collectionId: string }
-    ): Promise<LoyaltyScheme> {
+    ): Promise<AdminLoyaltyScheme> {
       checkArgs("loyalty.admin.get(schemeId, { collectionId })", arguments, true)
       const { collectionId } = params
-      return request<LoyaltyScheme>(
+      return request<AdminLoyaltyScheme>(
         `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}`
       )
     }
 
     /** Create a loyalty scheme (admin only). */
-    export async function create(params: { collectionId: string } & CreateLoyaltySchemeBody
-    ): Promise<LoyaltyScheme> {
+    export async function create(params: { collectionId: string } & LoyaltySchemeInput
+    ): Promise<AdminLoyaltyScheme> {
       checkArgs("loyalty.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
-      return post<LoyaltyScheme>(
+      return post<AdminLoyaltyScheme>(
         `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme`,
         body
       )
     }
 
     /** Change a loyalty scheme: only the fields given (admin only). */
-    export async function update(schemeId: string, params: { collectionId: string } & UpdateLoyaltySchemeBody
-    ): Promise<LoyaltyScheme> {
+    export async function update(schemeId: string, params: { collectionId: string } & LoyaltySchemeUpdateInput
+    ): Promise<AdminLoyaltyScheme> {
       checkArgs("loyalty.admin.update(schemeId, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
-      return patch<LoyaltyScheme>(
+      return patch<AdminLoyaltyScheme>(
         `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}`,
         body
       )
@@ -216,41 +218,41 @@ export namespace loyalty {
      * ```
      */
     export async function listEarningRules(params: { collectionId: string; schemeId: string } & ListOptions
-    ): Promise<ListResult<LoyaltyEarningRule>> {
+    ): Promise<ListResult<AdminLoyaltyEarningRule>> {
       checkArgs("loyalty.admin.listEarningRules({ collectionId, schemeId, … })", arguments, false)
       const { collectionId, schemeId, ...options } = params
-      return request<ListResult<LoyaltyEarningRule>>(
+      return request<ListResult<AdminLoyaltyEarningRule>>(
         `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule${listQuery(options)}`
       )
     }
 
     /** One of a scheme's earning rules (admin only). */
     export async function getEarningRule(ruleId: string, params: { collectionId: string; schemeId: string }
-    ): Promise<LoyaltyEarningRule> {
+    ): Promise<AdminLoyaltyEarningRule> {
       checkArgs("loyalty.admin.getEarningRule(ruleId, { collectionId, schemeId })", arguments, true)
       const { collectionId, schemeId } = params
-      return request<LoyaltyEarningRule>(
+      return request<AdminLoyaltyEarningRule>(
         `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule/${encodeURIComponent(ruleId)}`
       )
     }
 
     /** Add an earning rule to a scheme (admin only). */
-    export async function createEarningRule(params: { collectionId: string; schemeId: string } & CreateLoyaltyEarningRuleBody
-    ): Promise<LoyaltyEarningRule> {
+    export async function createEarningRule(params: { collectionId: string; schemeId: string } & LoyaltyEarningRuleInput
+    ): Promise<AdminLoyaltyEarningRule> {
       checkArgs("loyalty.admin.createEarningRule({ collectionId, schemeId, … })", arguments, false)
       const { collectionId, schemeId, ...body } = params
-      return post<LoyaltyEarningRule>(
+      return post<AdminLoyaltyEarningRule>(
         `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule`,
         body
       )
     }
 
     /** Change an earning rule: only the fields given (admin only). */
-    export async function updateEarningRule(ruleId: string, params: { collectionId: string; schemeId: string } & UpdateLoyaltyEarningRuleBody
-    ): Promise<LoyaltyEarningRule> {
+    export async function updateEarningRule(ruleId: string, params: { collectionId: string; schemeId: string } & LoyaltyEarningRuleUpdateInput
+    ): Promise<AdminLoyaltyEarningRule> {
       checkArgs("loyalty.admin.updateEarningRule(ruleId, { collectionId, schemeId, … })", arguments, true)
       const { collectionId, schemeId, ...body } = params
-      return patch<LoyaltyEarningRule>(
+      return patch<AdminLoyaltyEarningRule>(
         `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule/${encodeURIComponent(ruleId)}`,
         body
       )
@@ -309,7 +311,7 @@ export namespace loyalty {
      * Points earned via interaction events are awarded automatically by the
      * server — this endpoint is for manual adjustments and admin overrides.
      */
-    export async function recordTransaction(contactId: string, params: { collectionId: string; schemeId: string } & RecordLoyaltyTransactionBody
+    export async function recordTransaction(contactId: string, params: { collectionId: string; schemeId: string } & RecordLoyaltyTransactionInput
     ): Promise<LoyaltyTransactionResult> {
       checkArgs("loyalty.admin.recordTransaction(contactId, { collectionId, schemeId, … })", arguments, true)
       const { collectionId, schemeId, ...body } = params

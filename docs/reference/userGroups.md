@@ -22,9 +22,9 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `userGroups.admin.get`: One user group (admin).
   `get(userGroupId: string, params: { collectionId: string }): Promise<UserGroup>`
 - `userGroups.admin.create`: Create a user group (admin). Its key is made from the name unless you give one.
-  `create(params: { collectionId: string } & CreateUserGroupRequest): Promise<UserGroup>`
+  `create(params: { collectionId: string } & UserGroupInput): Promise<UserGroup>`
 - `userGroups.admin.update`: Change a user group (admin): its name, description, or anything else you keep on it. The key stays. To change who is in it, prefer `addMember` / `removeMember`: saving a whole `members` list here can overwrite a change someone else made at the same moment.
-  `update(userGroupId: string, params: { collectionId: string } & UpdateUserGroupRequest): Promise<UserGroup>`
+  `update(userGroupId: string, params: { collectionId: string } & UserGroupUpdateInput): Promise<UserGroup>`
 - `userGroups.admin.remove`: Delete a user group (admin). Its members lose whatever it allowed.
   `remove(userGroupId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
@@ -32,11 +32,11 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `members(params: { collectionId: string; userGroupId: string } & ListOptions): Promise<ListResult<UserGroupMember>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `userGroups.admin.addMember`: Add one person (admin), by user id or by email. By email, the person is found in the collection's logins or added to them (no welcome email is sent). Adding someone who is already in changes nothing.
-  `addMember(userGroupId: string, params: { collectionId: string } & AddUserGroupMemberRequest): Promise<UserGroup>`
+  `addMember(userGroupId: string, params: { collectionId: string } & AddUserGroupMemberInput): Promise<UserGroup>`
 - `userGroups.admin.removeMember`: Remove one person (admin).
   `removeMember(userGroupId: string, params: { collectionId: string; userId: string }): Promise<UserGroup>`
 - `userGroups.admin.history`: What changed, newest first (admin): user groups created, renamed and deleted, and every person added or removed, each with the admin who did it (`actorId`) and when (`at`). Give `userGroupId` for one user group, `userId` for everything about one person, or neither for the whole collection. Covers the last 30 days unless you give `from` / `to` (at most 400 days). Takes about a second. A page at a time:
-  `history(named: { collectionId: string } & UserGroupHistoryParams): Promise<ListResult<UserGroupChange>>`
+  `history(named: { collectionId: string } & UserGroupHistoryOptions): Promise<ListResult<UserGroupChange>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `userGroups.admin.ofUser`: The user groups one person is in (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `ofUser(params: { collectionId: string; userId: string } & ListOptions): Promise<ListResult<UserGroupRef>>`
@@ -44,29 +44,16 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 ## Types
 
-### AddUserGroupMemberRequest
+### AddUserGroupMemberInput
 Who to add: an existing user id, or an email (found in the collection's logins, or added to them).
 
 ```ts
-type AddUserGroupMemberRequest = {
+type AddUserGroupMemberInput = {
     userId: string;
 } | {
     email: string;
     name?: string;
 };
-```
-
-### CreateUserGroupRequest
-
-```ts
-interface CreateUserGroupRequest {
-    name: string;
-    /** Optional. */
-    key?: string;
-    description?: string;
-    members?: string[];
-    [extra: string]: any;
-}
 ```
 
 ### MyUserGroups
@@ -78,18 +65,6 @@ interface MyUserGroups {
     userGroups: string[];
     /** Ids of the same user groups (older saved conditions refer to ids). */
     userGroupIds: string[];
-}
-```
-
-### UpdateUserGroupRequest
-Any fields to change.
-
-```ts
-interface UpdateUserGroupRequest {
-    name?: string;
-    description?: string;
-    members?: string[];
-    [extra: string]: any;
 }
 ```
 
@@ -151,11 +126,11 @@ What kind of change a history entry records.
 type UserGroupChangeType = 'usergroup.created' | 'usergroup.renamed' | 'usergroup.deleted' | 'usergroup.member-added' | 'usergroup.member-removed';
 ```
 
-### UserGroupHistoryParams
+### UserGroupHistoryOptions
 `userGroups.admin.history` options: the filters, the time window (`from` / `to`), plus `limit` (default 100, at most 1000) and `cursor`.
 
 ```ts
-interface UserGroupHistoryParams extends ListOptions {
+interface UserGroupHistoryOptions extends ListOptions {
     /** Only this user group. */
     userGroupId?: string;
     /** Only changes about this person. */
@@ -163,6 +138,19 @@ interface UserGroupHistoryParams extends ListOptions {
     /** ISO dates. */
     from?: string;
     to?: string;
+}
+```
+
+### UserGroupInput
+
+```ts
+interface UserGroupInput {
+    name: string;
+    /** Optional. */
+    key?: string;
+    description?: string;
+    members?: string[];
+    [extra: string]: any;
 }
 ```
 
@@ -185,5 +173,17 @@ interface UserGroupRef {
     id: string;
     key: string | null;
     name: string | null;
+}
+```
+
+### UserGroupUpdateInput
+Any fields to change.
+
+```ts
+interface UserGroupUpdateInput {
+    name?: string;
+    description?: string;
+    members?: string[];
+    [extra: string]: any;
 }
 ```

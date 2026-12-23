@@ -50,19 +50,14 @@ export interface Contact {
   erasedAt: string | null
 }
 
-// Backwards compatibility alias
-export type ContactResponse = Contact
-
 /**
  * What you send to create a contact. Every field is optional: send the ones you have (normally an email
  * or a phone, and a name) and leave the rest out.
  */
-export type ContactCreateRequest = Partial<Omit<
+export type ContactInput = Partial<Omit<
   Contact,
   "id" | "orgId" | "companyId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt"
 >>
-/** What you send to change a contact: only the fields to change. */
-export type ContactUpdateRequest = Partial<ContactCreateRequest>
 
 /**
  * Two contacts that look like one person (`contacts.admin.listDuplicates`): `keep` has a sign-in but no email
@@ -78,13 +73,13 @@ export interface ContactDuplicatePair {
 }
 
 /** What `contacts.admin.listDuplicates` returns: the pairs found in this call (`items`), and how far it looked. */
-export interface ContactDuplicatesResponse extends ListResult<ContactDuplicatePair> {
+export interface ContactDuplicatesResult extends ListResult<ContactDuplicatePair> {
   /** How many contacts with a sign-in were checked in this call. */
   scanned: number
 }
 
 /** What `contacts.admin.merge` did. */
-export interface ContactMergeResponse {
+export interface ContactMergeResult {
   /** The contact that was kept. */
   contactId: string
   /** The contact that was retired (soft-deleted, marked `customFields.mergedInto`). */
@@ -111,7 +106,7 @@ export interface ContactMergeResponse {
 }
 
 /** What `contacts.admin.linkLogin` found. */
-export interface ContactLinkLoginResponse {
+export interface ContactLinkLoginResult {
   /** The contact that carries the sign-in. */
   contactId: string
   /** True when this call attached the sign-in to that contact (or merged a duplicate into it). */
@@ -132,7 +127,7 @@ export type ContactMergeErrorCode =
  * `contacts.admin.search` options: the collection, the filters, plus `limit` and `cursor`. Free text is `q`;
  * the creation date is a range, `createdAt: { gte, lte }`.
  */
-export interface ContactSearchParams extends ListOptions {
+export interface ContactSearchOptions extends ListOptions {
   collectionId: string
   // Free-text
   q?: string
@@ -182,7 +177,7 @@ export interface ContactsSettings {
  * the contact doesn't have yet. `customFields` keys count only where the contacts settings let the public
  * edit them. Limited by address and email; a bot check when the contacts settings ask for one.
  */
-export type PublicContactUpsertRequest = Partial<
+export type PublicContactUpsertInput = Partial<
   Pick<
     Contact,
     | "email"
@@ -196,13 +191,13 @@ export type PublicContactUpsertRequest = Partial<
   >
 > & { customFields?: ContactCustomFields } & BotCheckOptions
 
-export interface PublicContactUpsertResponse {
+export interface PublicContactUpsertResult {
   ok: boolean
   contactId: string
 }
 
 
-export interface UserSearchResponse {
+export interface UserSearchResult {
   user: {
     uid: string,
     displayName: string | null,
@@ -210,7 +205,7 @@ export interface UserSearchResponse {
     phoneNumber: string | null,
     photoURL: string | null
   },
-  contact: ContactResponse | null
+  contact: Contact | null
   existsAsContact: boolean
 }
 
@@ -249,8 +244,8 @@ export type ContactPatch = Partial<
 > & { customFields?: ContactCustomFields }
 
 // Responses for public "my contact" endpoints
-export interface PublicGetMyContactResponse { ok: boolean; contact: ContactPublic | null }
-export interface PublicUpdateMyContactResponse { ok: boolean; contact: ContactPublic }
+export interface PublicGetMyContactResult { ok: boolean; contact: ContactPublic | null }
+export interface PublicUpdateMyContactResult { ok: boolean; contact: ContactPublic }
 
 // Communications state embedded in contact
 
@@ -418,7 +413,7 @@ export interface ContactUiSchemaEntry {
  * Fields visible but not in `publicEditableFields` have `ui:disabled: true`
  * in `uiSchema`.
  */
-export interface ContactSchemaResponse {
+export interface ContactSchemaResult {
   schema: {
     type: 'object'
     required?: string[]

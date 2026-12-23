@@ -20,7 +20,7 @@ import type {
   SecretMeta,
   SetSecretInput,
   SetSecretResult,
-  ListSecretsQuery,
+  SecretListOptions,
 } from "../types/integrations"
 import type { ListResult } from "../types/list"
 import type { Deleted } from "../types/common"
@@ -104,7 +104,7 @@ export namespace secrets {
      * const { items } = await secrets.admin.list({ collectionId: 'coll_123', purpose: 'integration' })
      * ```
      */
-    export async function list(params: { collectionId: string } & ListSecretsQuery): Promise<ListResult<SecretMeta>> {
+    export async function list(params: { collectionId: string } & SecretListOptions): Promise<ListResult<SecretMeta>> {
       checkArgs("secrets.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params
       return request<ListResult<SecretMeta>>(`${base(collectionId)}${encodeQuery(query as any)}`)

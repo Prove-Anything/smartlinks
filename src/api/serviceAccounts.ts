@@ -23,9 +23,9 @@ import { request, post, put, del } from "../http"
 import type {
   ServiceAccount,
   ServiceAccountList,
-  CreateServiceAccountInput,
-  CreateServiceAccountResult,
-  UpdateServiceAccountInput,
+  ServiceAccountInput,
+  ServiceAccountCreateResult,
+  ServiceAccountUpdateInput,
   ServiceAccountKeyResult,
   ServiceAccountAccess,
 } from "../types/serviceAccounts"
@@ -68,14 +68,14 @@ export namespace serviceAccounts {
      * Make a service account → `{ serviceAccount, key }`. Show the key once — it can't be read again. You can't
      * give it more access than you have. POST /service-accounts
      */
-    export async function create(params: { collectionId: string } & CreateServiceAccountInput): Promise<CreateServiceAccountResult> {
+    export async function create(params: { collectionId: string } & ServiceAccountInput): Promise<ServiceAccountCreateResult> {
       checkArgs("serviceAccounts.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...input } = params
-      return post<CreateServiceAccountResult>(base(collectionId), input)
+      return post<ServiceAccountCreateResult>(base(collectionId), input)
     }
 
     /** Rename it (home collection only) and/or change its access on this collection. PUT /service-accounts/:id */
-    export async function update(id: string, params: { collectionId: string } & UpdateServiceAccountInput): Promise<ServiceAccount> {
+    export async function update(id: string, params: { collectionId: string } & ServiceAccountUpdateInput): Promise<ServiceAccount> {
       checkArgs("serviceAccounts.admin.update(id, { collectionId, … })", arguments, true)
       const { collectionId, ...input } = params
       const out = await put<{ serviceAccount: ServiceAccount }>(`${base(collectionId)}/${enc(id)}`, input)

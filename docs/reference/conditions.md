@@ -31,10 +31,10 @@ The same calls through the admin route: the business's own view and actions (Stu
   `get(conditionId: string, params: { collectionId: string }): Promise<SavedCondition>`
   Uses [ConditionSet](shared-types.md#conditionset).
 - `conditions.admin.create`: Save a new condition (admin).
-  `create(params: { collectionId: string } & SaveConditionRequest): Promise<SavedCondition>`
+  `create(params: { collectionId: string } & SaveConditionInput): Promise<SavedCondition>`
   Uses [ConditionSet](shared-types.md#conditionset).
 - `conditions.admin.update`: Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole.
-  `update(conditionId: string, params: { collectionId: string } & Partial<SaveConditionRequest>): Promise<SavedCondition>`
+  `update(conditionId: string, params: { collectionId: string } & Partial<SaveConditionInput>): Promise<SavedCondition>`
   Uses [ConditionSet](shared-types.md#conditionset).
 - `conditions.admin.remove`: Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on.
   `remove(conditionId: string, params: { collectionId: string }): Promise<Deleted>`
@@ -42,10 +42,10 @@ The same calls through the admin route: the business's own view and actions (Stu
 
 ## Types
 
-### SaveConditionRequest
+### SaveConditionInput
 
 ```ts
-type SaveConditionRequest = Omit<SavedCondition, "id" | "deleted">;
+type SaveConditionInput = Omit<SavedCondition, "id" | "deleted">;
 ```
 
 ### SavedCondition

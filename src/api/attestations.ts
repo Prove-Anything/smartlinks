@@ -5,28 +5,28 @@ import { request, post } from "../http"
 import { listQuery } from "../list"
 import type {
   Attestation,
-  CreateAttestationInput,
-  ListAttestationsParams,
-  ListAttestationsResponse,
-  AttestationSummaryParams,
-  AttestationSummaryResponse,
-  PublicAttestationSummaryResponse,
-  AttestationLatestParams,
-  AttestationLatestResponse,
-  PublicAttestationLatestResponse,
-  AttestationVerifyParams,
+  AttestationInput,
+  AttestationListOptions,
+  AttestationListResult,
+  AttestationSummaryOptions,
+  AttestationSummaryResult,
+  PublicAttestationSummaryResult,
+  AttestationLatestOptions,
+  AttestationLatestResult,
+  PublicAttestationLatestResult,
+  AttestationVerifyOptions,
   ChainVerifyResult,
-  AttestationTreeSummaryParams,
-  AttestationTreeSummaryResponse,
-  PublicAttestationTreeSummaryResponse,
-  AttestationTreeLatestParams,
-  AttestationTreeLatestResponse,
-  PublicAttestationTreeLatestResponse,
-  PublicListAttestationsResponse,
+  AttestationTreeSummaryOptions,
+  AttestationTreeSummaryResult,
+  PublicAttestationTreeSummaryResult,
+  AttestationTreeLatestOptions,
+  AttestationTreeLatestResult,
+  PublicAttestationTreeLatestResult,
+  PublicListAttestationsResult,
   OwnerAttestationInput,
-  CreateOwnerAttestationResponse,
+  OwnerAttestationCreateResult,
   ModerateAttestationInput,
-  ModerateAttestationResponse,
+  ModerateAttestationResult,
 } from "../types/attestations"
 
 // ─── Internal helper ──────────────────────────────────────────────────────────
@@ -90,13 +90,13 @@ export namespace attestations {
    * })
    * ```
    */
-  export async function list(named: { collectionId: string } & ListAttestationsParams
-  ): Promise<PublicListAttestationsResponse> {
+  export async function list(named: { collectionId: string } & AttestationListOptions
+  ): Promise<PublicListAttestationsResult> {
     checkArgs("attestations.list({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = listQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations${qs}`
-    return request<PublicListAttestationsResponse>(path)
+    return request<PublicListAttestationsResult>(path)
   }
 
   /**
@@ -133,11 +133,11 @@ export namespace attestations {
    * ```
    */
   export async function create(params: { collectionId: string } & OwnerAttestationInput
-  ): Promise<CreateOwnerAttestationResponse> {
+  ): Promise<OwnerAttestationCreateResult> {
     checkArgs("attestations.create({ collectionId, … })", arguments, false)
     const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations`
-    return post<CreateOwnerAttestationResponse>(path, data)
+    return post<OwnerAttestationCreateResult>(path, data)
   }
 
   /**
@@ -152,11 +152,11 @@ export namespace attestations {
    * ```
    */
   export async function moderate(attestationId: string, params: { collectionId: string } & ModerateAttestationInput
-  ): Promise<ModerateAttestationResponse> {
+  ): Promise<ModerateAttestationResult> {
     checkArgs("attestations.moderate(attestationId, { collectionId, … })", arguments, true)
     const { collectionId, ...input } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/${encodeURIComponent(attestationId)}/moderate`
-    return post<ModerateAttestationResponse>(path, input)
+    return post<ModerateAttestationResult>(path, input)
   }
 
   /**
@@ -169,13 +169,13 @@ export namespace attestations {
    *   `attestationType` are required
    * @returns `{ summary: AttestationSummaryBucket[], audience: 'public' }`
    */
-  export async function summary(named: { collectionId: string } & AttestationSummaryParams
-  ): Promise<PublicAttestationSummaryResponse> {
+  export async function summary(named: { collectionId: string } & AttestationSummaryOptions
+  ): Promise<PublicAttestationSummaryResult> {
     checkArgs("attestations.summary({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/summary${qs}`
-    return request<PublicAttestationSummaryResponse>(path)
+    return request<PublicAttestationSummaryResult>(path)
   }
 
   /**
@@ -187,13 +187,13 @@ export namespace attestations {
    * @param params - `subjectType` and `subjectId` are required
    * @returns `{ latest: LatestAttestation[], audience: AttestationAudience }`
    */
-  export async function latest(named: { collectionId: string } & AttestationLatestParams
-  ): Promise<PublicAttestationLatestResponse> {
+  export async function latest(named: { collectionId: string } & AttestationLatestOptions
+  ): Promise<PublicAttestationLatestResult> {
     checkArgs("attestations.latest({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/latest${qs}`
-    return request<PublicAttestationLatestResponse>(path)
+    return request<PublicAttestationLatestResult>(path)
   }
 
   /**
@@ -206,13 +206,13 @@ export namespace attestations {
    * @param params - `subjectId` and `attestationType` are required
    * @returns `{ summary: AttestationSummaryBucket[], audience: 'public', subjectCount: number }`
    */
-  export async function treeSummary(named: { collectionId: string } & AttestationTreeSummaryParams
-  ): Promise<PublicAttestationTreeSummaryResponse> {
+  export async function treeSummary(named: { collectionId: string } & AttestationTreeSummaryOptions
+  ): Promise<PublicAttestationTreeSummaryResult> {
     checkArgs("attestations.treeSummary({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ subjectType: 'container', ...params })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/tree-summary${qs}`
-    return request<PublicAttestationTreeSummaryResponse>(path)
+    return request<PublicAttestationTreeSummaryResult>(path)
   }
 
   /**
@@ -222,13 +222,13 @@ export namespace attestations {
    * @param params - `subjectId` is required
    * @returns `{ latest: LatestAttestation[], audience: 'public', subjectCount: number }`
    */
-  export async function treeLatest(named: { collectionId: string } & AttestationTreeLatestParams
-  ): Promise<PublicAttestationTreeLatestResponse> {
+  export async function treeLatest(named: { collectionId: string } & AttestationTreeLatestOptions
+  ): Promise<PublicAttestationTreeLatestResult> {
     checkArgs("attestations.treeLatest({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ subjectType: 'container', ...params })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/tree-latest${qs}`
-    return request<PublicAttestationTreeLatestResponse>(path)
+    return request<PublicAttestationTreeLatestResult>(path)
   }
 
   // ==========================================================================
@@ -257,13 +257,13 @@ export namespace attestations {
    * })
    * ```
    */
-  export async function containerList(named: { collectionId: string; containerId: string } & (Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>)
-  ): Promise<PublicListAttestationsResponse> {
+  export async function containerList(named: { collectionId: string; containerId: string } & (Omit<AttestationListOptions, 'subjectType' | 'subjectId'>)
+  ): Promise<PublicListAttestationsResult> {
     checkArgs("attestations.containerList({ collectionId, containerId, … })", arguments, false)
     const { collectionId, containerId, ...params } = named
     const qs = listQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations${qs}`
-    return request<PublicListAttestationsResponse>(path)
+    return request<PublicListAttestationsResult>(path)
   }
 
   /**
@@ -273,13 +273,13 @@ export namespace attestations {
    * @param containerId - Container UUID
    * @param params - `attestationType` is required
    */
-  export async function containerSummary(containerId: string, named: { collectionId: string } & (Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>)
-  ): Promise<PublicAttestationSummaryResponse> {
+  export async function containerSummary(containerId: string, named: { collectionId: string } & (Omit<AttestationSummaryOptions, 'subjectType' | 'subjectId'>)
+  ): Promise<PublicAttestationSummaryResult> {
     checkArgs("attestations.containerSummary(containerId, { collectionId, … })", arguments, true)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ ...(params ?? {}) })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/summary${qs}`
-    return request<PublicAttestationSummaryResponse>(path)
+    return request<PublicAttestationSummaryResult>(path)
   }
 
   /**
@@ -289,11 +289,11 @@ export namespace attestations {
    * @param containerId - Container UUID
    */
   export async function containerLatest(containerId: string, params: { collectionId: string }
-  ): Promise<PublicAttestationLatestResponse> {
+  ): Promise<PublicAttestationLatestResult> {
     checkArgs("attestations.containerLatest(containerId, { collectionId })", arguments, true)
     const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/latest`
-    return request<PublicAttestationLatestResponse>(path)
+    return request<PublicAttestationLatestResult>(path)
   }
 
   /**
@@ -303,13 +303,13 @@ export namespace attestations {
    * @param containerId - Root container UUID
    * @param params - `attestationType` is required
    */
-  export async function containerTreeSummary(containerId: string, named: { collectionId: string } & Omit<AttestationTreeSummaryParams, 'subjectId'>
-  ): Promise<PublicAttestationTreeSummaryResponse> {
+  export async function containerTreeSummary(containerId: string, named: { collectionId: string } & Omit<AttestationTreeSummaryOptions, 'subjectId'>
+  ): Promise<PublicAttestationTreeSummaryResult> {
     checkArgs("attestations.containerTreeSummary(containerId, { collectionId, … })", arguments, true)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ ...(params ?? {}) })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/tree-summary${qs}`
-    return request<PublicAttestationTreeSummaryResponse>(path)
+    return request<PublicAttestationTreeSummaryResult>(path)
   }
 
   /**
@@ -319,13 +319,13 @@ export namespace attestations {
    * @param containerId - Root container UUID
    * @param params - Optional `includeItems` flag
    */
-  export async function containerTreeLatest(containerId: string, named: { collectionId: string } & Pick<AttestationTreeLatestParams, 'includeItems'>
-  ): Promise<PublicAttestationTreeLatestResponse> {
+  export async function containerTreeLatest(containerId: string, named: { collectionId: string } & Pick<AttestationTreeLatestOptions, 'includeItems'>
+  ): Promise<PublicAttestationTreeLatestResult> {
     checkArgs("attestations.containerTreeLatest(containerId, { collectionId, … })", arguments, true)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ ...(params ?? {}) })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/tree-latest${qs}`
-    return request<PublicAttestationTreeLatestResponse>(path)
+    return request<PublicAttestationTreeLatestResult>(path)
   }
 
   /**
@@ -360,7 +360,7 @@ export namespace attestations {
      * })
      * ```
      */
-    export async function create(params: { collectionId: string } & CreateAttestationInput
+    export async function create(params: { collectionId: string } & AttestationInput
     ): Promise<Attestation> {
       checkArgs("attestations.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
@@ -371,7 +371,7 @@ export namespace attestations {
     /**
      * Batch-create attestations (admin).
      *
-     * Sends an array of `CreateAttestationInput` objects in a single request.
+     * Sends an array of `AttestationInput` objects in a single request.
      * The server processes them atomically and returns the created records.
      *
      * @param collectionId - Collection context
@@ -389,7 +389,7 @@ export namespace attestations {
      * })
      * ```
      */
-    export async function createBatch(params: { collectionId: string; items: CreateAttestationInput[] }
+    export async function createBatch(params: { collectionId: string; items: AttestationInput[] }
     ): Promise<Attestation[]> {
       checkArgs("attestations.admin.createBatch({ collectionId, items })", arguments, false)
       const { collectionId, items } = params
@@ -426,13 +426,13 @@ export namespace attestations {
      * if (page.nextCursor) page = await attestations.admin.list({ collectionId: 'coll_123', ...filters, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    export async function list(named: { collectionId: string } & ListAttestationsParams
-    ): Promise<ListAttestationsResponse> {
+    export async function list(named: { collectionId: string } & AttestationListOptions
+    ): Promise<AttestationListResult> {
       checkArgs("attestations.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const qs = listQuery(params)
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations${qs}`
-      return request<ListAttestationsResponse>(path)
+      return request<AttestationListResult>(path)
     }
 
     /**
@@ -459,13 +459,13 @@ export namespace attestations {
      * })
      * ```
      */
-    export async function summary(named: { collectionId: string } & AttestationSummaryParams
-    ): Promise<AttestationSummaryResponse> {
+    export async function summary(named: { collectionId: string } & AttestationSummaryOptions
+    ): Promise<AttestationSummaryResult> {
       checkArgs("attestations.admin.summary({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const qs = buildAttestationQuery(params)
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/summary${qs}`
-      return request<AttestationSummaryResponse>(path)
+      return request<AttestationSummaryResult>(path)
     }
 
     /**
@@ -489,13 +489,13 @@ export namespace attestations {
      * // latest[0].latest.value === { celsius: 4.1 }
      * ```
      */
-    export async function latest(named: { collectionId: string } & AttestationLatestParams
-    ): Promise<AttestationLatestResponse> {
+    export async function latest(named: { collectionId: string } & AttestationLatestOptions
+    ): Promise<AttestationLatestResult> {
       checkArgs("attestations.admin.latest({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const qs = buildAttestationQuery(params)
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/latest${qs}`
-      return request<AttestationLatestResponse>(path)
+      return request<AttestationLatestResult>(path)
     }
 
     /**
@@ -522,7 +522,7 @@ export namespace attestations {
      * }
      * ```
      */
-    export async function verify(named: { collectionId: string } & AttestationVerifyParams
+    export async function verify(named: { collectionId: string } & AttestationVerifyOptions
     ): Promise<ChainVerifyResult> {
       checkArgs("attestations.admin.verify({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
@@ -556,13 +556,13 @@ export namespace attestations {
      * console.log(`Aggregated over ${subjectCount} subjects`)
      * ```
      */
-    export async function treeSummary(named: { collectionId: string } & AttestationTreeSummaryParams
-    ): Promise<AttestationTreeSummaryResponse> {
+    export async function treeSummary(named: { collectionId: string } & AttestationTreeSummaryOptions
+    ): Promise<AttestationTreeSummaryResult> {
       checkArgs("attestations.admin.treeSummary({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const qs = buildAttestationQuery({ subjectType: 'container', ...params })
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/tree-summary${qs}`
-      return request<AttestationTreeSummaryResponse>(path)
+      return request<AttestationTreeSummaryResult>(path)
     }
 
     /**
@@ -575,13 +575,13 @@ export namespace attestations {
      * @param params - `subjectId` is required; `subjectType` is implicitly `'container'`
      * @returns `{ latest: LatestAttestation[], subjectCount: number }`
      */
-    export async function treeLatest(named: { collectionId: string } & AttestationTreeLatestParams
-    ): Promise<AttestationTreeLatestResponse> {
+    export async function treeLatest(named: { collectionId: string } & AttestationTreeLatestOptions
+    ): Promise<AttestationTreeLatestResult> {
       checkArgs("attestations.admin.treeLatest({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const qs = buildAttestationQuery({ subjectType: 'container', ...params })
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/tree-latest${qs}`
-      return request<AttestationTreeLatestResponse>(path)
+      return request<AttestationTreeLatestResult>(path)
     }
   }
 

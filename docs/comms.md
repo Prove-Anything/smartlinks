@@ -25,7 +25,7 @@ Sends a single message to one contact using a template. No broadcast record is c
 
 ```typescript
 import { comms } from '@proveanything/smartlinks'
-import type { TransactionalSendRequest } from '@proveanything/smartlinks'
+import type { TransactionalSendInput } from '@proveanything/smartlinks'
 
 const result = await comms.admin.sendTransactional({
   collectionId: 'collectionId',
@@ -159,7 +159,7 @@ Broadcasts are multi-channel campaigns defined and managed under a collection. C
 **Import:**
 ```typescript
 import { broadcasts } from '@proveanything/smartlinks'
-import type { BroadcastSendRequest } from '@proveanything/smartlinks'
+import type { BroadcastSendInput } from '@proveanything/smartlinks'
 ```
 
 ### Preview
@@ -198,7 +198,7 @@ Enqueue a background send to all recipients. When `channel` is omitted the broad
 - `channels` / `all` — sends on every enabled channel.
 
 ```typescript
-const body: BroadcastSendRequest = {
+const body: BroadcastSendInput = {
   pageSize: 200,
   hydrate: true,
   include: { product: true, proof: true, user: true }

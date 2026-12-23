@@ -35,7 +35,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `dpp.passports.admin.list`: The collection's passports, a page at a time: all of them, or those of one product, batch or item, or with one status. GET /dpp/passports
-  `list(params: { collectionId: string } & DppPassportListQuery): Promise<ListResult<DppPassport>>`
+  `list(params: { collectionId: string } & DppPassportListOptions): Promise<ListResult<DppPassport>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `dpp.passports.admin.get`: One passport, with `check` (what it's still missing) and its `url`. GET /dpp/passports/:id
   `get(passportId: string, params: { collectionId: string }): Promise<DppPassport>`
@@ -223,11 +223,11 @@ interface DppPassportInput {
 }
 ```
 
-### DppPassportListQuery
+### DppPassportListOptions
 `dpp.passports.admin.list` options: the filters, plus `limit` and `cursor`.
 
 ```ts
-interface DppPassportListQuery extends ListOptions {
+interface DppPassportListOptions extends ListOptions {
     productId?: string;
     batchId?: string;
     proofId?: string;

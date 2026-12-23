@@ -77,8 +77,8 @@ const restored    = await lots.admin.restore(lot.id, { collectionId })   // undo
 const { items: publicLots } = await lots.list({ collectionId })
 ```
 
-Exported types: `Lot`, `LotStatus`, `LotSelector`, `LotPayload`, `LotCreateInput`,
-`LotUpdateInput`, `ListLotsParams`, `ResolveLotResponse`, `LotProductSummary`,
+Exported types: `Lot`, `LotStatus`, `LotSelector`, `LotData`, `LotInput`,
+`LotUpdateInput`, `LotListOptions`, `ResolveLotResult`, `LotProductSummary`,
 `LotResolutionResult`. The lists return `ListResult<Lot>` and `ListResult<LotProductSummary>`.
 
 ---

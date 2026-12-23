@@ -1,8 +1,8 @@
 import { checkArgs } from "../args"
 import { request, post, del } from "../http"
 import type {
-  PutFileRequest, FetchFileRequest, FetchedFile, ListFilesQuery,
-  ExtractFileRequest, ExtractFileResponse, ReadFileResponse, FileLinkResponse,
+  PutFileInput, FetchFileInput, FetchedFile, FileListOptions,
+  ExtractFileInput, ExtractFileResult, ReadFileResult, FileLinkResult,
 } from "../types/files"
 import type { AdminAsset } from "../types/asset"
 import type { ListResult } from "../types/list"
@@ -54,14 +54,14 @@ export namespace files {
      * }
      * ```
      */
-    export async function list(params: { collectionId: string } & ListFilesQuery): Promise<ListResult<AdminAsset>> {
+    export async function list(params: { collectionId: string } & FileListOptions): Promise<ListResult<AdminAsset>> {
       checkArgs("files.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params
       return request(`${adm(collectionId)}${listQuery(query)}`)
     }
 
     /** A new file from text, base64 or JSON. Temporary (default 1 day) and private. */
-    export async function create(params: { collectionId: string } & PutFileRequest): Promise<{ ok: true; file: AdminAsset }> {
+    export async function create(params: { collectionId: string } & PutFileInput): Promise<{ ok: true; file: AdminAsset }> {
       checkArgs("files.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       return post(adm(collectionId), body)
@@ -71,7 +71,7 @@ export namespace files {
      * A web address's contents as a file, cached by address.
      * @throws `BAD_URL`, `PRIVATE_ADDRESS`, `FETCH_FAILED`, `TOO_LARGE` (over 50 MB)
      */
-    export async function fetch(params: { collectionId: string } & FetchFileRequest): Promise<{ ok: true; file: FetchedFile }> {
+    export async function fetch(params: { collectionId: string } & FetchFileInput): Promise<{ ok: true; file: FetchedFile }> {
       checkArgs("files.admin.fetch({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       return post(`${adm(collectionId)}/fetch`, body)
@@ -85,14 +85,14 @@ export namespace files {
     }
 
     /** A file's contents, as text (default) or base64 (up to 25 MB). */
-    export async function read(fileId: string, params: { collectionId: string; as?: "text" | "base64" }): Promise<ReadFileResponse> {
+    export async function read(fileId: string, params: { collectionId: string; as?: "text" | "base64" }): Promise<ReadFileResult> {
       checkArgs("files.admin.read(fileId, { collectionId, as })", arguments, true)
       const { collectionId, as = "text" } = params
       return request(`${one(collectionId, fileId)}/read?as=${as}`)
     }
 
     /** A signed link to a private file (default 15 minutes), or a kept file's permanent address. */
-    export async function link(fileId: string, params: { collectionId: string; minutes?: number }): Promise<FileLinkResponse> {
+    export async function link(fileId: string, params: { collectionId: string; minutes?: number }): Promise<FileLinkResult> {
       checkArgs("files.admin.link(fileId, { collectionId, minutes })", arguments, true)
       const { collectionId, minutes } = params
       return request(`${one(collectionId, fileId)}/link${minutes ? `?minutes=${minutes}` : ""}`)
@@ -103,7 +103,7 @@ export namespace files {
      * `prompt`). Each file is read each way once; asking again returns the same result (`cached: true`).
      * @throws `BAD_VARIANT`, `SCHEMA_REQUIRED`, `USE_OCR` (text from an image), `NOT_AN_IMAGE`, `NOTHING_FOUND`
      */
-    export async function extract(fileId: string, params: { collectionId: string } & ExtractFileRequest): Promise<ExtractFileResponse> {
+    export async function extract(fileId: string, params: { collectionId: string } & ExtractFileInput): Promise<ExtractFileResult> {
       checkArgs("files.admin.extract(fileId, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       return post(`${one(collectionId, fileId)}/extract`, body)

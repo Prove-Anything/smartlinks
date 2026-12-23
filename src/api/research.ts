@@ -8,7 +8,7 @@
 
 import { checkArgs } from "../args"
 import { post } from "../http"
-import type { ResearchFetchRequest, ResearchFetchResult } from "../types/research"
+import type { ResearchFetchInput, ResearchFetchResult } from "../types/research"
 
 /**
  * Fetch a web page on the server and pull out its content or structured data, without going through the
@@ -26,7 +26,7 @@ export namespace research {
      * JSON-LD (filtered by `type` when given). Firecrawl-primary, cached per collection.
      * POST /admin/collection/:collectionId/research/fetch
      */
-    export async function fetch(params: { collectionId: string } & ResearchFetchRequest): Promise<ResearchFetchResult> {
+    export async function fetch(params: { collectionId: string } & ResearchFetchInput): Promise<ResearchFetchResult> {
       checkArgs("research.admin.fetch({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/research/fetch`

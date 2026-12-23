@@ -1,6 +1,6 @@
 import { checkArgs } from "../args"
 import { request, post } from "../http"
-import type { AddressFront, AddressNameAvailability, AddressResponse, AppPageLink } from "../types/address"
+import type { AddressFront, AddressNameAvailability, AddressResult, AppPageLink } from "../types/address"
 
 /**
  * The business's address in one place (admin): its name, what its front page shows, and its apps' pages
@@ -37,10 +37,10 @@ export namespace address {
    */
   export namespace admin {
     /** Everything about the business's address: name, own domain, front page, websites that can take it, app pages. */
-    export async function get(params: { collectionId: string }): Promise<AddressResponse> {
+    export async function get(params: { collectionId: string }): Promise<AddressResult> {
       checkArgs("address.admin.get({ collectionId })", arguments, false)
       const { collectionId } = params
-      return request<AddressResponse>(base(collectionId))
+      return request<AddressResult>(base(collectionId))
     }
 
     /** Is this name free? (lower-case letters, numbers and hyphens) */

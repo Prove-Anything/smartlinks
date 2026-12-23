@@ -3,9 +3,9 @@ import { checkArgs } from "../args"
 import { request, post, patch, del } from "../http"
 import type {
   SegmentRecord,
-  ListSegmentsQuery,
+  SegmentListOptions,
   SegmentCalculateResult,
-  SegmentRecipientsResponse,
+  RecipientsResult,
 } from "../types/segments"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
@@ -40,7 +40,7 @@ export namespace segments {
      * while (page.nextCursor) page = await segments.admin.list({ collectionId: 'coll_123', filterType: 'dynamic', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    export async function list(params: { collectionId: string } & ListSegmentsQuery
+    export async function list(params: { collectionId: string } & SegmentListOptions
     ): Promise<ListResult<SegmentRecord>> {
       checkArgs("segments.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params
@@ -94,17 +94,17 @@ export namespace segments {
      * @example
      * ```typescript
      * const page = await segments.admin.recipients({ collectionId: 'coll_123', id: 'seg_1', limit: 100 })
-     * page.items      // Recipient[]
+     * page.items      // Contact[]
      * page.count      // total in the segment
      * page.nextCursor // pass back as `cursor` for the next page; null on the last
      * ```
      */
     export async function recipients(params: { collectionId: string; id: string } & ListOptions
-    ): Promise<SegmentRecipientsResponse> {
+    ): Promise<RecipientsResult> {
       checkArgs("segments.admin.recipients({ collectionId, id, … })", arguments, false)
       const { collectionId, id, ...query } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/segments/${encodeURIComponent(id)}/recipients${listQuery(query)}`
-      return request<SegmentRecipientsResponse>(path)
+      return request<RecipientsResult>(path)
     }
   }
 }

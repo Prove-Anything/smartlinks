@@ -31,9 +31,9 @@ The calls that need an admin sign-in.
 The calls that need an admin sign-in.
 
 - `ai.models.admin.list`: List available AI models
-  `list(named: { collectionId: string } & AIModelListParams): Promise<AIModelListResponse>`
+  `list(named: { collectionId: string } & AiModelListOptions): Promise<AiModelListResult>`
 - `ai.models.admin.get`: Get specific model information
-  `get(modelId: string, params: { collectionId: string }): Promise<AIModel>`
+  `get(modelId: string, params: { collectionId: string }): Promise<AiModel>`
 
 ### ai.sessions
 
@@ -94,7 +94,7 @@ The calls that need an admin sign-in.
 The calls that need an admin sign-in.
 
 - `ai.podcasts.admin.generate`: Generate a NotebookLM-style conversational podcast from product documents
-  `generate(params: { collectionId: string } & GeneratePodcastRequest): Promise<GeneratePodcastResponse>`
+  `generate(params: { collectionId: string } & GeneratePodcastInput): Promise<GeneratePodcastResult>`
 - `ai.podcasts.admin.getStatus`: Get podcast generation status
   `getStatus(podcastId: string, params: { collectionId: string }): Promise<PodcastStatus>`
 
@@ -103,7 +103,7 @@ The calls that need an admin sign-in.
 The calls that need an admin sign-in.
 
 - `ai.tts.admin.generate`: Generate text-to-speech audio
-  `generate(params: { collectionId: string } & TTSRequest): Promise<Blob>`
+  `generate(params: { collectionId: string } & TtsInput): Promise<Blob>`
 
 ### ai
 
@@ -160,7 +160,7 @@ A live, spoken conversation with the assistant.
 The agent: the tool loop.
 
 - `ai.agent.run`: Public agent loop — run the orchestration-neutral tool loop on the consumer surface. Exposes an app's PUBLIC server functions (`agent.tool:true`, `visibility:'public'`) to a consumer assistant; built-in tools are opt-in by explicit `server_tools[]` allowlist only. The caller runs as the signed-in consumer ('owner', send the authKit bearer) or anonymous ('public'). POST /public/collection/:collectionId/ai/agent/run
-  `agentRun(params: { collectionId: string } & PublicAgentRunRequest): Promise<AgentRunResult>`
+  `agentRun(params: { collectionId: string } & PublicAgentRunInput): Promise<AgentRunResult>`
   Uses [AiToolName](shared-types.md#aitoolname), [AiToolCapability](shared-types.md#aitoolcapability).
 - `ai.agent.adminIf`: The admin agent calls or the public ones, by the `isAdmin` the host passed in. Only functions both have can be called through it. It makes no request.
   `agentAdminIf(isAdmin: true): typeof agentAdmin`
@@ -172,9 +172,9 @@ The agent: the tool loop.
 The server-side agent, with every tool the business allows.
 
 - `ai.agent.admin.run`: Run the server-side AI agent loop once: assembles the tool set, runs the model, executes tool calls, and returns the final text + the tool trace. POST /admin/collection/:collectionId/ai/agent/run
-  `run(params: { collectionId: string } & AgentRunRequest): Promise<AgentRunResult>`
+  `run(params: { collectionId: string } & AgentRunInput): Promise<AgentRunResult>`
 - `ai.agent.admin.listTools`: List the tools the agent can use (optionally scoped by capability / name). Returns `{ items, nextCursor }`: the tools are in `items`. The list is not paged, so `nextCursor` is always `null`. GET /admin/collection/:collectionId/ai/agent/tools
-  `listTools(params: { collectionId: string } & AgentToolsQuery): Promise<ListResult<AgentToolDefinition>>`
+  `listTools(params: { collectionId: string } & AgentToolsOptions): Promise<ListResult<AgentToolDefinition>>`
   Uses [ListResult](shared-types.md#listresult).
 
 ### ai.tools.admin
@@ -200,195 +200,17 @@ The calls that need an admin sign-in.
 The calls that need an admin sign-in.
 
 - `ai.admin.catalog`: The full self-describing catalog (tools + skills). GET /ai/catalog
-  `catalog(params: { collectionId: string }): Promise<CatalogResponse>`
+  `catalog(params: { collectionId: string }): Promise<CatalogResult>`
 - `ai.admin.generateImage`: Generate an image via AI (admin)
-  `generateImage(named: { collectionId: string } & AIGenerateImageRequest): Promise<AIGenerateImageResponse>`
+  `generateImage(named: { collectionId: string } & AiGenerateImageInput): Promise<AiGenerateImageResult>`
 - `ai.admin.searchPhotos`: Search stock photos or similar via AI (admin)
-  `searchPhotos(named: { collectionId: string } & AISearchPhotosRequest): Promise<AISearchPhotosResponse>`
+  `searchPhotos(named: { collectionId: string } & AiSearchPhotosInput): Promise<AiSearchPhotosResult>`
 - `ai.admin.uploadFile`: Upload a file for AI usage (admin). Pass FormData for binary uploads.
-  `uploadFile(named: { collectionId: string } & Record<string, any>): Promise<AIUploadedFile>`
+  `uploadFile(named: { collectionId: string } & Record<string, any>): Promise<AiUploadedFile>`
 - `ai.admin.createCache`: Create or warm a cache for AI (admin)
-  `createCache(named: { collectionId: string } & Record<string, any>): Promise<AICacheRef>`
+  `createCache(named: { collectionId: string } & Record<string, any>): Promise<AiCacheRef>`
 
 ## Types
-
-### AICacheRef
-A cache reference returned by `createCache` — a provider cache resource.
-
-```ts
-interface AICacheRef {
-    /** Cache resource name / id. */
-    name?: string;
-    model?: string;
-    expireTime?: string;
-    [key: string]: any;
-}
-```
-
-### AIGenerateImageRequest
-Request shape for AI generateImage calls (admin)
-
-```ts
-interface AIGenerateImageRequest {
-    /** Text prompt describing the desired image */
-    prompt: string;
-    /** AI provider identifier (e.g. 'openai', 'google', 'stability') */
-    provider?: string;
-    /** Optional model name to use for image generation */
-    model?: string;
-    /** Requested image size. */
-    size?: string;
-    /** Additional provider/model-specific options */
-    [key: string]: any;
-}
-```
-
-### AIGenerateImageResponse
-Response from `generateImage`.
-
-```ts
-interface AIGenerateImageResponse {
-    /** Provider used, e.g. `'openai'` | `'gemini'`. */
-    provider: string;
-    /** Model used, when reported. */
-    model?: string;
-    /** The generated image(s). */
-    images: AIGeneratedImage[];
-    [key: string]: any;
-}
-```
-
-### AIGeneratedImage
-A single generated image from `generateImage`.
-
-```ts
-interface AIGeneratedImage {
-    /** Image URL, or a `data:` URI when the provider returns base64; `null` if neither. */
-    url: string | null;
-    /** Base64 image payload when the model returns it, else `null`. */
-    b64_json: string | null;
-    /** The provider's revised prompt, when returned. */
-    revised_prompt?: string;
-    [key: string]: any;
-}
-```
-
-### AIModel
-AI Model information
-
-```ts
-interface AIModel {
-    id: string;
-    provider: 'gemini' | 'openai';
-    modelId: string;
-    name: string;
-    description: string;
-    capabilities: Array<'text' | 'vision' | 'audio' | 'code'>;
-    contextWindow: number;
-    pricing: {
-        input: number;
-        output: number;
-        cached?: number;
-    };
-    features: string[];
-    recommended?: string;
-}
-```
-
-### AIModelListParams
-Filter parameters when listing models.
-
-```ts
-interface AIModelListParams {
-    provider?: 'gemini' | 'openai';
-    capability?: 'text' | 'vision' | 'audio' | 'code';
-}
-```
-
-### AIModelListResponse
-Model list response.
-
-```ts
-interface AIModelListResponse {
-    object: 'list';
-    data: AIModel[];
-}
-```
-
-### AISearchPhotosPhoto
-Single photo item returned by searchPhotos
-
-```ts
-interface AISearchPhotosPhoto {
-    /** Provider photo id */
-    id?: string;
-    /** Direct image URL */
-    url: string;
-    /** Thumbnail URL */
-    thumb?: string;
-    /** Alt text/description for accessibility */
-    alt?: string;
-    /** Pixel dimensions */
-    width?: number;
-    height?: number;
-    /** Photographer display name */
-    photographer?: string;
-    /** Link to the photographer profile */
-    photographerUrl?: string;
-    /** Allow extra fields */
-    [key: string]: any;
-}
-```
-
-### AISearchPhotosRequest
-Request shape for AI searchPhotos calls (admin -> Unsplash proxy)
-
-```ts
-interface AISearchPhotosRequest {
-    /** Search query keyword(s) */
-    query: string;
-    /** Number of results to return per page (e.g. 1) */
-    per_page?: number;
-    /** Desired orientation of photos */
-    orientation?: 'landscape' | 'portrait' | 'squarish';
-    /** Additional provider-specific options */
-    [key: string]: any;
-}
-```
-
-### AISearchPhotosResponse
-Response from `searchPhotos`.
-
-```ts
-interface AISearchPhotosResponse {
-    /** Source provider, e.g. `'unsplash'`. */
-    provider: string;
-    /** The matched photos. */
-    results: AISearchPhotosPhoto[];
-    /** Total matches available. */
-    total?: number;
-    /** Total pages available. */
-    total_pages?: number;
-    [key: string]: any;
-}
-```
-
-### AIUploadedFile
-A file uploaded for AI use (`uploadFile`) — a provider file reference.
-
-```ts
-interface AIUploadedFile {
-    /** Provider file id / resource name. */
-    name?: string;
-    /** URI to reference the file in later calls. */
-    uri?: string;
-    url?: string;
-    mimeType?: string;
-    sizeBytes?: number | string;
-    state?: string;
-    [key: string]: any;
-}
-```
 
 ### AgentAppFunctionsOption
 Include an installed app's AI-exposed server functions (those declaring `ai.tool: true`) in an agent run as callable tools, alongside the built-in tools.
@@ -404,10 +226,10 @@ interface AgentAppFunctionsOption {
 }
 ```
 
-### AgentRunRequest
+### AgentRunInput
 
 ```ts
-interface AgentRunRequest {
+interface AgentRunInput {
     /** User prompt (either input or prompt). */
     input?: string;
     prompt?: string;
@@ -477,13 +299,174 @@ interface AgentToolbelt {
 }
 ```
 
-### AgentToolsQuery
+### AgentToolsOptions
 
 ```ts
-interface AgentToolsQuery {
+interface AgentToolsOptions {
     allowCapabilities?: string;
     only?: string;
     exclude?: string;
+}
+```
+
+### AiCacheRef
+A cache reference returned by `createCache` — a provider cache resource.
+
+```ts
+interface AiCacheRef {
+    /** Cache resource name / id. */
+    name?: string;
+    model?: string;
+    expireTime?: string;
+    [key: string]: any;
+}
+```
+
+### AiGenerateImageInput
+Request shape for AI generateImage calls (admin)
+
+```ts
+interface AiGenerateImageInput {
+    /** Text prompt describing the desired image */
+    prompt: string;
+    /** AI provider identifier (e.g. 'openai', 'google', 'stability') */
+    provider?: string;
+    /** Optional model name to use for image generation */
+    model?: string;
+    /** Requested image size. */
+    size?: string;
+    /** Additional provider/model-specific options */
+    [key: string]: any;
+}
+```
+
+### AiGenerateImageResult
+Response from `generateImage`.
+
+```ts
+interface AiGenerateImageResult {
+    /** Provider used, e.g. `'openai'` | `'gemini'`. */
+    provider: string;
+    /** Model used, when reported. */
+    model?: string;
+    /** The generated image(s). */
+    images: AiGeneratedImage[];
+    [key: string]: any;
+}
+```
+
+### AiGeneratedImage
+A single generated image from `generateImage`.
+
+```ts
+interface AiGeneratedImage {
+    /** Image URL, or a `data:` URI when the provider returns base64; `null` if neither. */
+    url: string | null;
+    /** Base64 image payload when the model returns it, else `null`. */
+    b64_json: string | null;
+    /** The provider's revised prompt, when returned. */
+    revised_prompt?: string;
+    [key: string]: any;
+}
+```
+
+### AiModel
+AI Model information
+
+```ts
+interface AiModel {
+    id: string;
+    provider: 'gemini' | 'openai';
+    modelId: string;
+    name: string;
+    description: string;
+    capabilities: Array<'text' | 'vision' | 'audio' | 'code'>;
+    contextWindow: number;
+    pricing: {
+        input: number;
+        output: number;
+        cached?: number;
+    };
+    features: string[];
+    recommended?: string;
+}
+```
+
+### AiModelListOptions
+Filter parameters when listing models.
+
+```ts
+interface AiModelListOptions {
+    provider?: 'gemini' | 'openai';
+    capability?: 'text' | 'vision' | 'audio' | 'code';
+}
+```
+
+### AiModelListResult
+Model list response.
+
+```ts
+interface AiModelListResult {
+    object: 'list';
+    data: AiModel[];
+}
+```
+
+### AiSearchPhotosInput
+Request shape for AI searchPhotos calls (admin -> Unsplash proxy)
+
+```ts
+interface AiSearchPhotosInput {
+    /** Search query keyword(s) */
+    query: string;
+    /** Number of results to return per page (e.g. 1) */
+    per_page?: number;
+    /** Desired orientation of photos */
+    orientation?: 'landscape' | 'portrait' | 'squarish';
+    /** Additional provider-specific options */
+    [key: string]: any;
+}
+```
+
+### AiSearchPhotosPhoto
+Single photo item returned by searchPhotos
+
+```ts
+interface AiSearchPhotosPhoto {
+    /** Provider photo id */
+    id?: string;
+    /** Direct image URL */
+    url: string;
+    /** Thumbnail URL */
+    thumb?: string;
+    /** Alt text/description for accessibility */
+    alt?: string;
+    /** Pixel dimensions */
+    width?: number;
+    height?: number;
+    /** Photographer display name */
+    photographer?: string;
+    /** Link to the photographer profile */
+    photographerUrl?: string;
+    /** Allow extra fields */
+    [key: string]: any;
+}
+```
+
+### AiSearchPhotosResult
+Response from `searchPhotos`.
+
+```ts
+interface AiSearchPhotosResult {
+    /** Source provider, e.g. `'unsplash'`. */
+    provider: string;
+    /** The matched photos. */
+    results: AiSearchPhotosPhoto[];
+    /** Total matches available. */
+    total?: number;
+    /** Total pages available. */
+    total_pages?: number;
+    [key: string]: any;
 }
 ```
 
@@ -576,6 +559,23 @@ interface AiToolArgsMap {
 }
 ```
 
+### AiUploadedFile
+A file uploaded for AI use (`uploadFile`) — a provider file reference.
+
+```ts
+interface AiUploadedFile {
+    /** Provider file id / resource name. */
+    name?: string;
+    /** URI to reference the file in later calls. */
+    uri?: string;
+    url?: string;
+    mimeType?: string;
+    sizeBytes?: number | string;
+    state?: string;
+    [key: string]: any;
+}
+```
+
 ### BrandAssetsArgs
 
 ```ts
@@ -584,10 +584,10 @@ interface BrandAssetsArgs {
 }
 ```
 
-### CatalogResponse
+### CatalogResult
 
 ```ts
-interface CatalogResponse {
+interface CatalogResult {
     tools: AgentToolDefinition[];
     skills: SkillDescriptor[];
 }
@@ -754,11 +754,11 @@ interface FunctionCall {
 }
 ```
 
-### GeneratePodcastRequest
+### GeneratePodcastInput
 Podcast generation request
 
 ```ts
-interface GeneratePodcastRequest {
+interface GeneratePodcastInput {
     productId: string;
     documentText?: string;
     duration?: number;
@@ -773,11 +773,11 @@ interface GeneratePodcastRequest {
 }
 ```
 
-### GeneratePodcastResponse
+### GeneratePodcastResult
 Podcast generation response
 
 ```ts
-interface GeneratePodcastResponse {
+interface GeneratePodcastResult {
     success: boolean;
     podcastId: string;
     script: PodcastScript;
@@ -1526,15 +1526,15 @@ interface PodcastStatus {
     progress: number;
     estimatedTimeRemaining?: number;
     error?: string;
-    result?: GeneratePodcastResponse;
+    result?: GeneratePodcastResult;
 }
 ```
 
-### PublicAgentRunRequest
+### PublicAgentRunInput
 Body for the PUBLIC agent loop (`ai.publicClient.agentRun`).
 
 ```ts
-interface PublicAgentRunRequest {
+interface PublicAgentRunInput {
     input?: string;
     prompt?: string;
     instructions?: string;
@@ -1782,18 +1782,6 @@ interface SkillDescriptor {
 }
 ```
 
-### TTSRequest
-TTS request
-
-```ts
-interface TTSRequest {
-    text: string;
-    voice?: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
-    speed?: number;
-    format?: 'mp3' | 'opus' | 'aac' | 'flac';
-}
-```
-
 ### ToolCall
 Tool call representation
 
@@ -1848,6 +1836,18 @@ interface TranslateArgs {
     text: string;
     targetLanguages: string[];
     sourceLanguage?: string;
+}
+```
+
+### TtsInput
+TTS request
+
+```ts
+interface TtsInput {
+    text: string;
+    voice?: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
+    speed?: number;
+    format?: 'mp3' | 'opus' | 'aac' | 'flac';
 }
 ```
 

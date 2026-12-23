@@ -14,7 +14,7 @@ export { readContext } from "./context"
 export * as i18n from "./i18n"
 // Admin views: an app's admin screens by name, host → app navigate, chrome=none (docs/admin-views.md)
 export * as adminViews from "./adminViews"
-export type { NavigateRequest, NavigateTarget, OpenAppRequest, Destination, DestinationInfo, DestinationAbout, OpenParams, OpenResult } from "./adminViews"
+export type { NavigateRequest, NavigateTarget, OpenAppRequest, Destination, DestinationInfo, AboutTarget, OpenParams, OpenResult } from "./adminViews"
 // Data changed: the host tells an open screen to read again (docs/data-changed.md)
 export { onDataChanged, postDataChanged } from "./dataChanged"
 export type { DataChange, DataChangedEvent, DataChangedMessage } from "./dataChanged"
@@ -63,9 +63,9 @@ export type { BuiltinAiToolDescriptor } from './ai-tools'
 
 // Explicitly re-export types for documentation
 export type {
-  PortalPathParams,
-  Gs1DigitalLinkParams,
-  ConditionParams,
+  PortalPathOptions,
+  Gs1DigitalLinkOptions,
+  ConditionOptions,
   ConditionDebugOptions,
   ConditionDebugLogger,
   ConditionSet,
@@ -77,91 +77,91 @@ export type {
 } from './utils'
 
 export type {
-  LoginResponse,
-  VerifyTokenResponse,
-  AccountInfoResponse,
-  AuthLocation,
+  LoginResult,
+  VerifyTokenResult,
+  AccountInfoResult,
+  GeoLocation,
 } from "./api/auth"
 
 export type {
-  UserAccountRegistrationRequest,
+  UserAccountRegistrationInput,
 } from "./types/auth"
 export type {
   CommunicationEvent,
   CommsQueryByUser,
-  CommsRecipientIdsQuery,
-  CommsRecipientsWithoutInteractionQuery,
-  CommsRecipientsWithInteractionQuery,
+  CommsRecipientIdsOptions,
+  CommsRecipientsWithoutInteractionOptions,
+  CommsRecipientsWithInteractionOptions,
   RecipientId,
   RecipientWithOutcome,
-  LogCommunicationEventBody,
-  LogBulkCommunicationEventsBody,
+  LogCommunicationEventInput,
+  LogBulkCommunicationEventsInput,
   AppendResult,
   AppendBulkResult,
   CommsSettings,
   TopicConfig,
-  CommsSettingsGetResponse,
-  CommsSettingsPatchBody,
-  CommsPublicTopicsResponse,
-  UnsubscribeQuery,
-  UnsubscribeResponse,
-  CommsConsentUpsertRequest,
-  CommsPreferencesUpsertRequest,
-  CommsSubscribeRequest,
-  CommsSubscribeResponse,
-  CommsSubscriptionCheckQuery,
-  CommsSubscriptionCheckResponse,
-  CommsListMethodsQuery,
-  CommsListMethodsResponse,
-  RegisterEmailMethodRequest,
-  RegisterSmsMethodRequest,
-  RegisterMethodResponse,
-  SubscriptionsResolveRequest,
-  SubscriptionsResolveResponse,
+  CommsSettingsGetResult,
+  CommsPublicTopicsResult,
+  UnsubscribeOptions,
+  UnsubscribeResult,
+  CommsConsentUpsertInput,
+  CommsPreferencesUpsertInput,
+  CommsSubscribeInput,
+  CommsSubscribeResult,
+  CommsSubscriptionCheckOptions,
+  CommsSubscriptionCheckResult,
+  CommsListMethodsOptions,
+  CommsListMethodsResult,
+  RegisterEmailMethodInput,
+  RegisterSmsMethodInput,
+  RegisterMethodResult,
+  SubscriptionsResolveInput,
+  SubscriptionsResolveResult,
 } from "./types/comms"
 export type {
-  BatchResponse,
-  BatchCreateRequest,
-  BatchUpdateRequest,
+  AdminBatch,
+  Batch,
+  BatchInput
 } from "./types/batch"
 export type {
   Lot,
+  AdminLot,
   LotStatus,
   LotSelector,
-  LotPayload,
-  LotCreateInput,
+  LotData,
+  LotInput,
   LotUpdateInput,
-  ListLotsParams,
+  LotListOptions,
   LotMemberDiff,
-  ResolveLotResponse,
+  ResolveLotResult,
   LotProductSummary,
   LotResolutionResult,
 } from "./types/lots"
 export type {
-  VariantResponse,
-  VariantCreateRequest,
-  VariantUpdateRequest,
+  AdminVariant,
+  Variant,
+  VariantInput,
+  VariantUpdateInput,
 } from "./types/variant"
-export type { BroadcastSendRequest } from "./types/broadcasts"
+export type { BroadcastSendInput } from "./types/broadcasts"
 export type { AppConfigOptions } from "./api/appConfiguration"
 export type {
   AdditionalGtin,
   ISODateString,
   JsonPrimitive,
   JsonValue,
-  ProductCreateRequest,
-  ProductClaimCreateInput,
-  ProductClaimCreateRequestBody,
+  ProductInput,
+  ProductClaimInput,
+  ProductClaimDetails,
   ProductClaimLookupInput,
   ProductFacetMap,
   ProductFacetValue,
   ProductImageUrlInput,
   ProductKey,
   ProductSearchMeta,
-  ProductSearchRequest,
-  ProductUpdateRequest,
-  Product,
-  ProductWriteInput,
+  ProductSearchOptions,
+  ProductUpdateInput,
+  Product
 } from "./types/product"
 
 export type {
@@ -172,18 +172,18 @@ export type {
   TranslationContextValue,
   TranslationContext,
   TranslationLookupRequestBase,
-  TranslationLookupSingleRequest,
-  TranslationLookupBatchRequest,
-  TranslationLookupRequest,
+  TranslationLookupSingleInput,
+  TranslationLookupBatchInput,
+  TranslationLookupInput,
   TranslationLookupItem,
-  TranslationLookupResponse,
+  TranslationLookupResult,
   ResolvedTranslationItem,
-  ResolvedTranslationResponse,
+  ResolvedTranslationResult,
   TranslationHashOptions,
   TranslationResolveOptions,
   TranslationRecord,
-  TranslationListParams,
-  TranslationUpdateRequest,
+  TranslationListOptions,
+  TranslationUpdateInput,
   TranslationRules,
   TranslationTerm,
 } from "./types/translations"
@@ -193,41 +193,40 @@ export type {
   FacetBucket,
   FacetDefinition,
   FacetDefinitionWriteInput,
-  FacetGetParams,
-  FacetListParams,
-  FacetListResponse,
-  FacetNamespaceListResponse,
-  FacetCountsRequest,
-  FacetCountsResponse,
+  FacetGetOptions,
+  FacetListOptions,
+  FacetListResult,
+  FacetNamespaceListResult,
+  FacetCountsInput,
+  FacetCountsResult,
   FacetValue,
-  FacetValueDefinition,
-  FacetValueGetParams,
-  FacetValueListParams,
-  FacetValueListResponse,
-  FacetValueResponse,
+  FacetValueGetOptions,
+  FacetValueListOptions,
+  FacetValueListResult,
+  FacetValueResult,
   FacetValueWriteInput,
-  PublicFacetListParams,
+  PublicFacetListOptions
 } from "./types/facets"
 
 
 // Collections & Proofs
 export type {
   Collection,
-  CollectionCreateRequest,
-  CollectionUpdateRequest,
+  CollectionInput,
+  CollectionUpdateInput,
   DomainTarget,
-  HubAvailabilityResponse,
+  HubAvailabilityResult,
 } from "./types/collection"
 export type {
   Proof,
   ProofWrite,
-  ProofCreateRequest,
-  ProofUpdateRequest,
-  ProofClaimRequest,
+  ProofInput,
+  ProofUpdateInput,
+  ProofClaimInput,
   ProofGrant,
   GrantScope,
   GrantAudience,
-  CreateGrantOptions,
+  GrantCreateOptions,
   RedeemGrantOptions,
   RedeemGrantResult,
   ProofTransfer,
@@ -239,12 +238,12 @@ export type {
 
 // QR & Short Codes
 export type {
-  QrShortCodeLookupResponse,
+  QrShortCodeLookupResult,
 } from "./types/qr"
 
 // Tags — polymorphic ref additions
 export type {
-  ReverseTagLookupParams,
+  ByRefOptions,
 } from "./types/tags"
 
 // Mobile Admin Container types & errors
@@ -310,45 +309,41 @@ export type {
 // directly from '@proveanything/smartlinks' without relying on export* chain resolution.
 export type {
   AuthKitUser,
-  UserProfile,
   ProfileUpdateData,
-  UpdateProfileResponse,
-  SuccessResponse,
-  AuthLoginResponse,
+  ProfileUpdateResult,
+  SuccessResult,
+  AuthLoginResult,
   AppleLoginOptions,
   AuthKitErrorCode,
-  RefreshResponse,
-  LogoutResponse,
+  RefreshResult,
+  LogoutResult,
   RefreshErrorCode,
-  MagicLinkSendResponse,
-  MagicLinkVerifyResponse,
-  PhoneSendCodeResponse,
-  PhoneVerifyResponse,
-  PasswordResetRequestResponse,
-  VerifyResetTokenResponse,
-  PasswordResetCompleteResponse,
-  EmailVerificationActionResponse,
-  EmailVerifyTokenResponse,
+  AuthKitActionResult,
+  PhoneSendCodeResult,
+  PhoneVerifyResult,
+  VerifyResetTokenResult,
+  PasswordResetCompleteResult,
+  EmailVerifyTokenResult,
   VerifyStatus,
   WhatsAppReplyCta,
   WhatsAppReplyOptions,
   WhatsAppContactData,
-  SendWhatsAppRequest,
-  SendWhatsAppResponse,
-  ExchangeWhatsAppSessionResponse,
-  VerifyWhatsAppResponse,
-  WhatsAppStatusResponse,
-  SendSmsVerifyRequest,
-  SendSmsVerifyResponse,
-  VerifySmsResponse,
-  UpsertContactRequest,
-  UpsertContactResponse,
+  SendWhatsAppInput,
+  SendWhatsAppResult,
+  ExchangeWhatsAppSessionResult,
+  VerifyWhatsAppResult,
+  WhatsAppStatusResult,
+  SendSmsVerifyInput,
+  SendSmsVerifyResult,
+  VerifySmsResult,
+  ContactUpsertInput,
+  ContactUpsertResult,
   AuthKitBrandingConfig,
   AuthKitConfig,
   AuthKitConfigInput,
   AuthKitSecurityConfig,
   AuthKitIdentity,
-  AuthKitSetIdentityResponse,
+  AuthKitSetIdentityResult,
   AuthKitPasswordPolicy,
   AuthKitSessionPolicy,
   AuthKitLockoutPolicy,
@@ -361,11 +356,11 @@ export type {
   AuthKitMfaConfig,
   AuthKitSchema,
   AuthKitCheck,
-  AuthKitSettingsResponse,
-  AuthKitSetupRequest,
-  AuthKitSetupResponse,
+  AuthKitSettingsResult,
+  AuthKitSetupInput,
+  AuthKitSetupResult,
   AuthKitEmailPreview,
-  AuthKitSecretLink,
+  AuthKitSecretLink
 } from './types/authKit';
 
 // Types that function signatures name. Exported so callers can import them and docs/reference can show them.
@@ -373,9 +368,9 @@ export type { AppSecretOptions } from './api/secrets'
 export type { AppWords, AppWordsOptions, I18nInitOptions } from './i18n'
 export type { CacheOptions } from './cache'
 export type { FreeTimeSlot, FreeTimesOptions, TimeInterval } from './utils/freeTimes'
-export type { FunctionCallOptions, FunctionCallResult, FunctionListEntry, FunctionListResponse, FunctionSiteUrlOptions } from './api/functions'
+export type { FunctionCallOptions, FunctionCallResult, FunctionListEntry, FunctionListResult, FunctionSiteUrlOptions } from './api/functions'
 export type { HeadlessValidation, ValidateOptions } from './headless'
-export type { SaveConditionRequest, SavedCondition } from './api/conditions'
+export type { SaveConditionInput, SavedCondition } from './api/conditions'
 export type { SeoHead } from './seo'
 export type { SiteContext, HeaderSource } from './site'
 export type { VersionCondition } from './utils/conditions'

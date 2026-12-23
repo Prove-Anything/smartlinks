@@ -10,7 +10,7 @@ When and how people signed in: a person's own history, and the business's view.
 ### signInHistory
 
 - `signInHistory.mine`: Your own recent sign-ins, newest first, a page at a time: on every site that uses your login (the shared SmartLinks login), or on this site when it has its own logins. Needs you signed in.
-  `mine(named: { clientId: string } & SignInHistoryParams): Promise<ListResult<SignInEntry>>`
+  `mine(named: { clientId: string } & SignInHistoryOptions): Promise<ListResult<SignInEntry>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ### signInHistory.admin
@@ -18,13 +18,13 @@ When and how people signed in: a person's own history, and the business's view.
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `signInHistory.admin.listForContact`: A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their email or phone), newest first, a page at a time. Admin.
-  `listForContact(named: { collectionId: string; contactId: string } & SignInHistoryParams): Promise<ListResult<SignInEntry>>`
+  `listForContact(named: { collectionId: string; contactId: string } & SignInHistoryOptions): Promise<ListResult<SignInEntry>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `signInHistory.admin.listStaff`: The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
-  `listStaff(named: { collectionId: string } & StaffSignInHistoryParams): Promise<ListResult<SignInEntry>>`
+  `listStaff(named: { collectionId: string } & StaffSignInHistoryOptions): Promise<ListResult<SignInEntry>>`
   Uses [ListResult](shared-types.md#listresult).
 - `signInHistory.admin.listForUser`: Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time.
-  `listForUser(named: { userId: string } & SignInHistoryParams): Promise<ListResult<SignInEntry>>`
+  `listForUser(named: { userId: string } & SignInHistoryOptions): Promise<ListResult<SignInEntry>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types
@@ -66,11 +66,11 @@ interface SignInEntry {
 }
 ```
 
-### SignInHistoryParams
+### SignInHistoryOptions
 Filters for a sign-in history list, plus `limit` (up to 100; 25 unless you say) and `cursor`.
 
 ```ts
-interface SignInHistoryParams extends ListOptions {
+interface SignInHistoryOptions extends ListOptions {
     outcome?: SignInOutcome;
 }
 ```
@@ -102,11 +102,11 @@ interface SignInPerson {
 }
 ```
 
-### StaffSignInHistoryParams
+### StaffSignInHistoryOptions
 Staff view: optionally one person.
 
 ```ts
-interface StaffSignInHistoryParams extends SignInHistoryParams {
+interface StaffSignInHistoryOptions extends SignInHistoryOptions {
     userId?: string;
 }
 ```

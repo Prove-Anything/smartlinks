@@ -10,7 +10,7 @@ Bookings: what can be booked and when it is free, making and changing a booking,
 ### bookings
 
 - `bookings.create`: Book. All claims succeed together or nothing is written; a clash fails with 409 (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never books twice.
-  `create(params: { collectionId: string; appId: string } & CreateBookingInput & BotCheckOptions): Promise<Booking>`
+  `create(params: { collectionId: string; appId: string } & BookingInput & BotCheckOptions): Promise<Booking>`
   Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `bookings.mine`: The signed-in caller's own bookings (public), a page at a time. Takes the same options as {@link list }, except `contactId` and `companyId`. GET /bookings/mine
   `mine(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId' | 'companyId'>): Promise<ListResult<Booking>>`
@@ -31,7 +31,7 @@ Bookings: what can be booked and when it is free, making and changing a booking,
 - `bookings.move`: Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was). Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time. POST /bookings/:bookingId/move
   `move(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput): Promise<Booking>`
 - `bookings.freebusy`: Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details. Public only when the app sets `publicRead.bookings.freebusy: true`. GET /bookings/freebusy
-  `freebusy(params: { collectionId: string; appId: string } & FreeBusyQuery): Promise<FreeBusyResponse>`
+  `freebusy(params: { collectionId: string; appId: string } & FreeBusyOptions): Promise<FreeBusyResult>`
   Uses [FreeBusyInterval](shared-types.md#freebusyinterval).
 - `bookings.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `bookings.adminIf(isAdmin).get(…)`. Always admin is `bookings.admin.get(…)`; always public is `bookings.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
@@ -62,11 +62,11 @@ The same calls through the admin route: the business's own view and actions (Stu
 - `bookings.slots.admin.get`: {@link slots.get} through the admin route.
   `get(slotId: string, params: { collectionId: string; appId: string }): Promise<BookingSlot>`
 - `bookings.slots.admin.create`: Create a slot (admin). POST /bookings/slots
-  `create(params: { collectionId: string; appId: string } & CreateSlotInput): Promise<BookingSlot>`
+  `create(params: { collectionId: string; appId: string } & SlotInput): Promise<BookingSlot>`
 - `bookings.slots.admin.createMany`: Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch
-  `createMany(params: { collectionId: string; appId: string; slots: CreateSlotInput[] } & { seriesId?: string }): Promise<{ data: BookingSlot[] }>`
+  `createMany(params: { collectionId: string; appId: string; slots: SlotInput[] } & { seriesId?: string }): Promise<{ data: BookingSlot[] }>`
 - `bookings.slots.admin.update`: Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
-  `update(slotId: string, params: { collectionId: string; appId: string } & UpdateSlotInput): Promise<BookingSlot>`
+  `update(slotId: string, params: { collectionId: string; appId: string } & SlotUpdateInput): Promise<BookingSlot>`
 - `bookings.slots.admin.cancel`: Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once. Safe to call again. POST /bookings/slots/:slotId/cancel
   `cancel(slotId: string, params: { collectionId: string; appId: string } & CancelSlotInput): Promise<CancelSlotResult>`
 - `bookings.slots.admin.remove`: Delete a slot (admin; refused while places are booked).
@@ -78,7 +78,7 @@ The same calls through the admin route: the business's own view and actions (Stu
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `bookings.blocks.admin.create`: Block out time on a resource so nobody can book it: a holiday or maintenance, for example (admin only).
-  `create(params: { collectionId: string; appId: string } & CreateBlockInput): Promise<BookingAllocation>`
+  `create(params: { collectionId: string; appId: string } & BlockInput): Promise<BookingAllocation>`
 - `bookings.blocks.admin.list`: The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`, `cursor`). GET /bookings/blocks
   `list(named: { collectionId: string; appId: string } & BlockListOptions): Promise<ListResult<BookingAllocation>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
@@ -91,7 +91,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 The same calls through the admin route: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `bookings.admin.create`: {@link bookings.create} through the admin route.
-  `create(params: { collectionId: string; appId: string } & CreateBookingInput): Promise<AdminBooking>`
+  `create(params: { collectionId: string; appId: string } & BookingInput): Promise<AdminBooking>`
 - `bookings.admin.get`: {@link bookings.get} through the admin route.
   `get(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions): Promise<AdminBooking>`
 - `bookings.admin.confirm`: {@link bookings.confirm} through the admin route.
@@ -101,7 +101,7 @@ The same calls through the admin route: the business's own view and actions (Stu
 - `bookings.admin.move`: {@link bookings.move} through the admin route.
   `move(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput): Promise<AdminBooking>`
 - `bookings.admin.freebusy`: {@link bookings.freebusy} through the admin route.
-  `freebusy(params: { collectionId: string; appId: string } & FreeBusyQuery): Promise<FreeBusyResponse>`
+  `freebusy(params: { collectionId: string; appId: string } & FreeBusyOptions): Promise<FreeBusyResult>`
   Uses [FreeBusyInterval](shared-types.md#freebusyinterval).
 - `bookings.admin.query`: The standard query on an app's bookings (admin only): filter, sort, page, count and total in one call, reaching into a booking's own fields by path (docs/standard-query.md). To page through bookings with their allocations, use `bookings.admin.list`. POST /admin/collection/:collectionId/app/:appId/bookings/query
   `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
@@ -113,7 +113,7 @@ The same calls through the admin route: the business's own view and actions (Stu
   `list(named: { collectionId: string; appId: string } & BookingListOptions): Promise<ListResult<Booking>>`
   Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `bookings.admin.update`: Update zones and descriptive fields (admin). PATCH /bookings/:bookingId
-  `update(bookingId: string, params: { collectionId: string; appId: string } & UpdateBookingInput): Promise<Booking>`
+  `update(bookingId: string, params: { collectionId: string; appId: string } & BookingUpdateInput): Promise<Booking>`
 - `bookings.admin.refund`: Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A refund Stripe can't take now is retried by the platform (`refundPending: true`). POST /bookings/:bookingId/refund
   `refund(bookingId: string, params: { collectionId: string; appId: string } & { amount?: number; reason?: string }): Promise<BookingRefundResult>`
 - `bookings.admin.extendHold`: Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made).
@@ -138,25 +138,38 @@ interface AdminBooking extends Booking {
 }
 ```
 
-### BlockListOptions
-`bookings.blocks.admin.list` options: the filters, plus `limit` and `cursor`.
+### BlockInput
 
 ```ts
-interface BlockListOptions extends Omit<BlockListQueryParams, 'offset'>, ListOptions {
+interface BlockInput {
+    resourceType: string;
+    resourceId: string;
+    startsAt: string | Date;
+    endsAt: string | Date;
+    sourceSystem?: string;
+    data?: Record<string, any>;
 }
 ```
 
-### BlockListQueryParams
+### BlockListFilters
 `ctx.sl.bookings.blocks.query` in a server function (`limit` + `offset`).
 
 ```ts
-interface BlockListQueryParams {
+interface BlockListFilters {
     resourceType?: string;
     resourceId?: string;
     from?: string | Date;
     to?: string | Date;
     limit?: number;
     offset?: number;
+}
+```
+
+### BlockListOptions
+`bookings.blocks.admin.list` options: the filters, plus `limit` and `cursor`.
+
+```ts
+interface BlockListOptions extends Omit<BlockListFilters, 'offset'>, ListOptions {
 }
 ```
 
@@ -241,7 +254,7 @@ interface BookingAllocation {
 ### BookingCheckoutInput
 
 ```ts
-interface BookingCheckoutInput extends CreateBookingInput {
+interface BookingCheckoutInput extends BookingInput {
     /** Ticket types on a slot: the quantities add up to the places taken. */
     lines?: BookingPriceLine[];
     /** An appointment's service (from the price list), or a slot's only ticket type. */
@@ -300,20 +313,59 @@ type BookingClaimInput = {
 };
 ```
 
-### BookingListOptions
-`bookings.admin.list` / `bookings.mine` options: the filters, plus `limit`, `cursor` and `orderBy` (earliest start first unless you say: `[{ startsAt: 'asc' }]`).
+### BookingInput
 
 ```ts
-interface BookingListOptions extends Omit<BookingListQueryParams, 'offset' | 'sort'>, ListOptions {
-    orderBy?: OrderBy<'startsAt' | 'endsAt' | 'createdAt' | 'updatedAt' | 'status' | 'ref' | 'customId' | 'sourceSystem'>;
+interface BookingInput {
+    /** Seats on one slot … */
+    slotId?: string;
+    quantity?: number;
+    /** … or exclusive time on one resource … */
+    resourceType?: string;
+    resourceId?: string;
+    resource?: {
+        type: string;
+        id: string;
+    };
+    startsAt?: string | Date;
+    endsAt?: string | Date;
+    /** … or several claims at once (all-or-nothing): a stylist and a chair, two tables. */
+    allocations?: BookingClaimInput[];
+    /** Admin only — public bookings get the status the app's rules enforce. */
+    status?: 'held' | 'pending' | 'confirmed' | 'waitlisted';
+    /** For status 'held' (admin: default 15, max 1440). */
+    holdMinutes?: number;
+    /** Admin only: blocked time around an exclusive claim, in minutes. */
+    bufferBefore?: number;
+    bufferAfter?: number;
+    /** A retried create with the same key returns the first booking instead of booking twice. */
+    idempotencyKey?: string;
+    /** Admin only — public bookings use the signed-in caller's contact. */
+    contactId?: string;
+    /** Admin only: the company it is booked for. */
+    companyId?: string;
+    timezone?: string;
+    visibility?: BookingVisibility;
+    ref?: string;
+    customId?: string;
+    sourceSystem?: string;
+    productId?: string;
+    proofId?: string;
+    parentType?: string;
+    parentId?: string;
+    seriesId?: string;
+    data?: Record<string, any>;
+    owner?: Record<string, any>;
+    /** Admin only. */
+    admin?: Record<string, any>;
 }
 ```
 
-### BookingListQueryParams
+### BookingListFilters
 The filters and paging of `ctx.sl.bookings.query` / `mine` in a server function (which pages with `limit` + `offset`).
 
 ```ts
-interface BookingListQueryParams {
+interface BookingListFilters {
     status?: string;
     contactId?: string;
     /** Only those booked for this company (a company's id). */
@@ -333,6 +385,15 @@ interface BookingListQueryParams {
     sort?: string;
     limit?: number;
     offset?: number;
+}
+```
+
+### BookingListOptions
+`bookings.admin.list` / `bookings.mine` options: the filters, plus `limit`, `cursor` and `orderBy` (earliest start first unless you say: `[{ startsAt: 'asc' }]`).
+
+```ts
+interface BookingListOptions extends Omit<BookingListFilters, 'offset' | 'sort'>, ListOptions {
+    orderBy?: OrderBy<'startsAt' | 'endsAt' | 'createdAt' | 'updatedAt' | 'status' | 'ref' | 'customId' | 'sourceSystem'>;
 }
 ```
 
@@ -447,6 +508,27 @@ type BookingStatus = 'held' // claimed, waiting for payment / the booker's confi
 
 ```
 
+### BookingUpdateInput
+
+```ts
+interface BookingUpdateInput {
+    data?: Record<string, any>;
+    owner?: Record<string, any>;
+    admin?: Record<string, any>;
+    visibility?: BookingVisibility;
+    ref?: string;
+    timezone?: string;
+    productId?: string;
+    proofId?: string;
+    contactId?: string;
+    /** The company it is booked for: a company's id, or `null` for none. */
+    companyId?: string | null;
+    sourceSystem?: string;
+    customId?: string;
+    flags?: string[];
+}
+```
+
 ### BookingVisibility
 
 ```ts
@@ -479,108 +561,20 @@ interface CancelSlotResult {
 }
 ```
 
-### CreateBlockInput
+### FreeBusyOptions
 
 ```ts
-interface CreateBlockInput {
-    resourceType: string;
-    resourceId: string;
-    startsAt: string | Date;
-    endsAt: string | Date;
-    sourceSystem?: string;
-    data?: Record<string, any>;
-}
-```
-
-### CreateBookingInput
-
-```ts
-interface CreateBookingInput {
-    /** Seats on one slot … */
-    slotId?: string;
-    quantity?: number;
-    /** … or exclusive time on one resource … */
-    resourceType?: string;
-    resourceId?: string;
-    resource?: {
-        type: string;
-        id: string;
-    };
-    startsAt?: string | Date;
-    endsAt?: string | Date;
-    /** … or several claims at once (all-or-nothing): a stylist and a chair, two tables. */
-    allocations?: BookingClaimInput[];
-    /** Admin only — public bookings get the status the app's rules enforce. */
-    status?: 'held' | 'pending' | 'confirmed' | 'waitlisted';
-    /** For status 'held' (admin: default 15, max 1440). */
-    holdMinutes?: number;
-    /** Admin only: blocked time around an exclusive claim, in minutes. */
-    bufferBefore?: number;
-    bufferAfter?: number;
-    /** A retried create with the same key returns the first booking instead of booking twice. */
-    idempotencyKey?: string;
-    /** Admin only — public bookings use the signed-in caller's contact. */
-    contactId?: string;
-    /** Admin only: the company it is booked for. */
-    companyId?: string;
-    timezone?: string;
-    visibility?: BookingVisibility;
-    ref?: string;
-    customId?: string;
-    sourceSystem?: string;
-    productId?: string;
-    proofId?: string;
-    parentType?: string;
-    parentId?: string;
-    seriesId?: string;
-    data?: Record<string, any>;
-    owner?: Record<string, any>;
-    /** Admin only. */
-    admin?: Record<string, any>;
-}
-```
-
-### CreateSlotInput
-
-```ts
-interface CreateSlotInput {
-    startsAt: string | Date;
-    endsAt: string | Date;
-    capacity: number;
-    perContactLimit?: number;
-    /** What the slot runs on (an instructor, a room) … */
-    resourceType?: string;
-    resourceId?: string;
-    /** … and whether the slot blocks that resource's time (no double-booking across slots). */
-    blockResource?: boolean;
-    status?: 'open' | 'closed' | 'cancelled';
-    timezone?: string;
-    visibility?: BookingVisibility;
-    seriesId?: string;
-    ref?: string;
-    customId?: string;
-    sourceSystem?: string;
-    productId?: string;
-    data?: Record<string, any>;
-    owner?: Record<string, any>;
-    admin?: Record<string, any>;
-}
-```
-
-### FreeBusyQuery
-
-```ts
-interface FreeBusyQuery {
+interface FreeBusyOptions {
     resources: BookingResourceRef[];
     from: string | Date;
     to: string | Date;
 }
 ```
 
-### FreeBusyResponse
+### FreeBusyResult
 
 ```ts
-interface FreeBusyResponse {
+interface FreeBusyResult {
     from: string;
     to: string;
     resources: Array<{
@@ -659,20 +653,38 @@ interface MoveBookingInput {
 }
 ```
 
-### SlotListOptions
-`bookings.slots.list` options: the filters, plus `limit`, `cursor` and `orderBy` (`[{ startsAt: 'asc' }]`).
+### SlotInput
 
 ```ts
-interface SlotListOptions extends Omit<SlotListQueryParams, 'offset' | 'sort'>, ListOptions {
-    orderBy?: OrderBy<'startsAt' | 'endsAt' | 'createdAt' | 'updatedAt' | 'status' | 'capacity' | 'ref' | 'customId'>;
+interface SlotInput {
+    startsAt: string | Date;
+    endsAt: string | Date;
+    capacity: number;
+    perContactLimit?: number;
+    /** What the slot runs on (an instructor, a room) … */
+    resourceType?: string;
+    resourceId?: string;
+    /** … and whether the slot blocks that resource's time (no double-booking across slots). */
+    blockResource?: boolean;
+    status?: 'open' | 'closed' | 'cancelled';
+    timezone?: string;
+    visibility?: BookingVisibility;
+    seriesId?: string;
+    ref?: string;
+    customId?: string;
+    sourceSystem?: string;
+    productId?: string;
+    data?: Record<string, any>;
+    owner?: Record<string, any>;
+    admin?: Record<string, any>;
 }
 ```
 
-### SlotListQueryParams
+### SlotListFilters
 `ctx.sl.bookings.slots.query` in a server function (`limit` + `offset`).
 
 ```ts
-interface SlotListQueryParams {
+interface SlotListFilters {
     status?: string;
     /** Only slots with places left. */
     available?: boolean;
@@ -690,31 +702,19 @@ interface SlotListQueryParams {
 }
 ```
 
-### UpdateBookingInput
+### SlotListOptions
+`bookings.slots.list` options: the filters, plus `limit`, `cursor` and `orderBy` (`[{ startsAt: 'asc' }]`).
 
 ```ts
-interface UpdateBookingInput {
-    data?: Record<string, any>;
-    owner?: Record<string, any>;
-    admin?: Record<string, any>;
-    visibility?: BookingVisibility;
-    ref?: string;
-    timezone?: string;
-    productId?: string;
-    proofId?: string;
-    contactId?: string;
-    /** The company it is booked for: a company's id, or `null` for none. */
-    companyId?: string | null;
-    sourceSystem?: string;
-    customId?: string;
-    flags?: string[];
+interface SlotListOptions extends Omit<SlotListFilters, 'offset' | 'sort'>, ListOptions {
+    orderBy?: OrderBy<'startsAt' | 'endsAt' | 'createdAt' | 'updatedAt' | 'status' | 'capacity' | 'ref' | 'customId'>;
 }
 ```
 
-### UpdateSlotInput
+### SlotUpdateInput
 
 ```ts
-type UpdateSlotInput = Partial<Omit<CreateSlotInput, 'blockResource' | 'seriesId' | 'resourceType' | 'resourceId'>> & {
+type SlotUpdateInput = Partial<Omit<SlotInput, 'blockResource' | 'seriesId' | 'resourceType' | 'resourceId'>> & {
     /** Changing a booked slot's time: true moves its bookings with it (an event put back a week). */
     moveBookings?: boolean;
 };

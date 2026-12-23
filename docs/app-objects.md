@@ -387,7 +387,7 @@ await app.threads.create({
 });
 ```
 
-List filters that pair with this (see `ThreadListQueryParams`):
+List filters that pair with this (see `ThreadListOptions`):
 
 | Param | Purpose |
 |-------|---------|
@@ -1324,7 +1324,7 @@ const updated = await app.records.updateWithToken(
 ### Creation Response Shape
 
 ```typescript
-interface CreateRecordResponse extends AppRecord {
+interface RecordCreateResult extends AppRecord {
   /**
    * Present only on anonymous creation when editToken policy is enabled.
    * Returned ONCE — store it client-side immediately.
@@ -1392,7 +1392,7 @@ The older `aggregate` calls below are still there, for time series and a public 
 ### Aggregation Capabilities
 
 ```typescript
-interface AggregateRequest {
+interface AggregateInput {
   filters?: {
     status?: string
     category?: string          // cases only
@@ -1759,8 +1759,8 @@ Import types and functions:
 import {
   app,
   AppCase, AppThread, AppRecord,
-  CreateCaseInput, CreateThreadInput, CreateRecordInput,
-  ListResult, AggregateResponse
+  CaseInput, ThreadInput, RecordInput,
+  ListResult, AggregateResult
 } from '@proveanything/smartlinks';
 
 // Fully typed

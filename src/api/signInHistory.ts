@@ -14,7 +14,7 @@ import { checkArgs } from "../args"
 import { request } from "../http"
 import { listQuery } from "../list"
 import type { ListResult } from "../types/list"
-import type { SignInEntry, SignInHistoryParams, StaffSignInHistoryParams } from "../types/signInHistory"
+import type { SignInEntry, SignInHistoryOptions, StaffSignInHistoryOptions } from "../types/signInHistory"
 
 const enc = (v: string) => encodeURIComponent(v)
 
@@ -30,7 +30,7 @@ export namespace signInHistory {
    * items.map((s) => `${s.at} ${s.methodLabel} ${s.outcome}${s.newDevice ? ' (new device)' : ''}`)
    * ```
    */
-  export async function mine(named: { clientId: string } & SignInHistoryParams): Promise<ListResult<SignInEntry>> {
+  export async function mine(named: { clientId: string } & SignInHistoryOptions): Promise<ListResult<SignInEntry>> {
     checkArgs("signInHistory.mine({ clientId, … })", arguments, false)
     const { clientId, ...params } = named
     return request<ListResult<SignInEntry>>(`/authkit/${enc(clientId)}/account/sign-ins${listQuery(params)}`)
@@ -45,7 +45,7 @@ export namespace signInHistory {
      * A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their
      * email or phone), newest first, a page at a time. Admin.
      */
-    export async function listForContact(named: { collectionId: string; contactId: string } & SignInHistoryParams): Promise<ListResult<SignInEntry>> {
+    export async function listForContact(named: { collectionId: string; contactId: string } & SignInHistoryOptions): Promise<ListResult<SignInEntry>> {
       checkArgs("signInHistory.admin.listForContact({ collectionId, contactId, … })", arguments, false)
       const { collectionId, contactId, ...params } = named
       return request<ListResult<SignInEntry>>(`/admin/collection/${enc(collectionId)}/contacts/${enc(contactId)}/sign-ins${listQuery(params)}`)
@@ -55,14 +55,14 @@ export namespace signInHistory {
      * The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest
      * first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
      */
-    export async function listStaff(named: { collectionId: string } & StaffSignInHistoryParams): Promise<ListResult<SignInEntry>> {
+    export async function listStaff(named: { collectionId: string } & StaffSignInHistoryOptions): Promise<ListResult<SignInEntry>> {
       checkArgs("signInHistory.admin.listStaff({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       return request<ListResult<SignInEntry>>(`/admin/collection/${enc(collectionId)}/sign-ins/staff${listQuery(params)}`)
     }
 
     /** Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time. */
-    export async function listForUser(named: { userId: string } & SignInHistoryParams): Promise<ListResult<SignInEntry>> {
+    export async function listForUser(named: { userId: string } & SignInHistoryOptions): Promise<ListResult<SignInEntry>> {
       checkArgs("signInHistory.admin.listForUser({ userId, … })", arguments, false)
       return request<ListResult<SignInEntry>>(`/platform/sign-ins${listQuery(named)}`)
     }

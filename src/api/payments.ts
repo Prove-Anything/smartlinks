@@ -13,7 +13,7 @@ import type {
   PaymentIntentResult,
   PaymentsStatus,
   PaymentsConnectInput,
-  PaymentListParams,
+  PaymentListOptions,
   PaymentRecord,
   PaymentSyncInput,
   PaymentSyncResult,
@@ -21,7 +21,7 @@ import type {
   PaymentMethodsResult,
   PaymentMethodChoices,
   PaymentMethodsChangeResult,
-  PaymentSetupRequest,
+  PaymentSetupInput,
   PaymentSetupRequestInput,
 } from '../types/payments'
 
@@ -119,24 +119,24 @@ export namespace payments {
      * await payments.admin.requestSetup({ collectionId, email: 'finance@example.org', name: 'Sam' })
      * ```
      */
-    export async function requestSetup(params: { collectionId: string } & PaymentSetupRequestInput): Promise<PaymentSetupRequest> {
+    export async function requestSetup(params: { collectionId: string } & PaymentSetupRequestInput): Promise<PaymentSetupInput> {
     checkArgs("payments.admin.requestSetup({ collectionId, … })", arguments, false)
     const { collectionId, ...input } = params
-      return post<PaymentSetupRequest>(`${adm(collectionId)}/setup-request`, input)
+      return post<PaymentSetupInput>(`${adm(collectionId)}/setup-request`, input)
     }
 
     /** Cancel the waiting set-up request: its link stops working. → the request, or null when there was none. */
-    export async function cancelSetupRequest(params: { collectionId: string }): Promise<PaymentSetupRequest | null> {
+    export async function cancelSetupRequest(params: { collectionId: string }): Promise<PaymentSetupInput | null> {
     checkArgs("payments.admin.cancelSetupRequest({ collectionId })", arguments, false)
     const { collectionId } = params
-      return del<PaymentSetupRequest | null>(`${adm(collectionId)}/setup-request`)
+      return del<PaymentSetupInput | null>(`${adm(collectionId)}/setup-request`)
     }
 
     /**
      * An app's in-page payments on the business's account, newest first (for reconciling): 100 a page
      * unless you say, at most 500. Follow `nextCursor` for the rest.
      */
-    export async function intents(named: { collectionId: string } & PaymentListParams): Promise<ListResult<PaymentRecord>> {
+    export async function intents(named: { collectionId: string } & PaymentListOptions): Promise<ListResult<PaymentRecord>> {
     checkArgs("payments.admin.intents({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
       return request<ListResult<PaymentRecord>>(`${adm(collectionId)}/intents${listQuery({ appId: params.appId, from: params.from, limit: params.limit, cursor: params.cursor })}`)

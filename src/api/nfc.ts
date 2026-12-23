@@ -1,7 +1,7 @@
 // src/api/nfc.ts
 import { checkArgs } from "../args"
 import { post, request } from "../http"
-import type { NfcValidateRequest, NfcValidateResponse, NfcTagInfo, NfcClaimTagRequest } from "../types/nfc"
+import type { NfcValidateInput, NfcValidateResult, NfcTagInfo, NfcClaimTagInput } from "../types/nfc"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 
@@ -11,7 +11,7 @@ export namespace nfc {
    * Claim an NFC tag (public).
    * POST /public/nfc/claimTag
    */
-  export async function claimTag(data: NfcClaimTagRequest): Promise<NfcTagInfo> {
+  export async function claimTag(data: NfcClaimTagInput): Promise<NfcTagInfo> {
     return post<NfcTagInfo>("/public/nfc/claimTag", data)
   }
 
@@ -19,8 +19,8 @@ export namespace nfc {
    * Validate an NFC tag payload (public).
    * POST /public/nfc/validate
    */
-  export async function validate(data: NfcValidateRequest): Promise<NfcValidateResponse> {
-    return post<NfcValidateResponse>("/public/nfc/validate", data)
+  export async function validate(data: NfcValidateInput): Promise<NfcValidateResult> {
+    return post<NfcValidateResult>("/public/nfc/validate", data)
   }
 
   /**

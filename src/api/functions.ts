@@ -35,7 +35,7 @@ import { pickAdmin } from "../adminIf"
 export type FunctionCallResult = any
 export interface FunctionListEntry { name: string; visibility?: string; trigger?: string }
 /** What `functions.list` returns: the functions are in `items`. A fixed set, so `nextCursor` is always `null`. */
-export type FunctionListResponse = ListResult<FunctionListEntry>
+export type FunctionListResult = ListResult<FunctionListEntry>
 /**
  * Options for a function call.
  * - `appId` scopes resolution to one app (recommended; falls back to the SDK app context).
@@ -167,12 +167,12 @@ export namespace functions {
    * appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`.
    * Always whole: it takes no `limit` or `cursor`.
    */
-  export async function list(params: { collectionId: string } & FunctionCallOptions): Promise<FunctionListResponse> {
+  export async function list(params: { collectionId: string } & FunctionCallOptions): Promise<FunctionListResult> {
     checkArgs("functions.list({ collectionId, … })", arguments, false)
     const { collectionId, ...opts } = params
     const app = opts.appId ?? getAppContext()
     const ch = app ? resolveFunctionChannel(opts, app) : undefined
-    return request<FunctionListResponse>(withPreviewPass(`${appBase('public', collectionId, opts)}/functions`, ch, app))
+    return request<FunctionListResult>(withPreviewPass(`${appBase('public', collectionId, opts)}/functions`, ch, app))
   }
 
   /** The business's server functions: surface `'admin'`, called with an admin session. */

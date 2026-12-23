@@ -2,12 +2,9 @@ import { checkArgs } from "../args"
 import { request, post, put, del } from "../http"
 import {
   Crate,
-  GetCrateResponse,
-  CreateCrateRequest,
-  CreateCrateResponse,
-  UpdateCrateRequest,
-  UpdateCrateResponse,
-  ListCratesRequest
+  CrateInput,
+  CrateUpdateInput,
+  CrateListOptions
 } from "../types/crate"
 import type { ListResult } from "../types/list"
 import { listQuery } from "../list"
@@ -56,7 +53,7 @@ export namespace crates {
      * })
      * ```
      */
-    export async function list(named: { collectionId: string } & ListCratesRequest
+    export async function list(named: { collectionId: string } & CrateListOptions
     ): Promise<ListResult<Crate>> {
       checkArgs("crates.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
@@ -74,7 +71,7 @@ export namespace crates {
      * 
      * @param collectionId - Identifier of the parent collection
      * @param crateId - Crate ID
-     * @returns Promise resolving to a GetCrateResponse object
+     * @returns Promise resolving to a Crate object
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -84,11 +81,11 @@ export namespace crates {
      * ```
      */
     export async function get(crateId: string, params: { collectionId: string }
-    ): Promise<GetCrateResponse> {
+    ): Promise<Crate> {
       checkArgs("crates.admin.get(crateId, { collectionId })", arguments, true)
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`
-      return request<GetCrateResponse>(path)
+      return request<Crate>(path)
     }
 
     /**
@@ -96,7 +93,7 @@ export namespace crates {
      * 
      * @param collectionId - Identifier of the parent collection
      * @param data - Crate creation data
-     * @returns Promise resolving to a CreateCrateResponse object
+     * @returns Promise resolving to a Crate object
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -115,12 +112,12 @@ export namespace crates {
      * console.log(`Created crate ${newCrate.id}`)
      * ```
      */
-    export async function create(params: { collectionId: string } & CreateCrateRequest
-    ): Promise<CreateCrateResponse> {
+    export async function create(params: { collectionId: string } & CrateInput
+    ): Promise<Crate> {
       checkArgs("crates.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate`
-      return post<CreateCrateResponse>(path, data)
+      return post<Crate>(path, data)
     }
 
     /**
@@ -129,7 +126,7 @@ export namespace crates {
      * @param collectionId - Identifier of the parent collection
      * @param crateId - Crate ID
      * @param data - Update data
-     * @returns Promise resolving to an UpdateCrateResponse object
+     * @returns Promise resolving to an Crate object
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -142,12 +139,12 @@ export namespace crates {
      * })
      * ```
      */
-    export async function update(crateId: string, params: { collectionId: string } & UpdateCrateRequest
-    ): Promise<UpdateCrateResponse> {
+    export async function update(crateId: string, params: { collectionId: string } & CrateUpdateInput
+    ): Promise<Crate> {
       checkArgs("crates.admin.update(crateId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`
-      return put<UpdateCrateResponse>(path, data)
+      return put<Crate>(path, data)
     }
 
     /**

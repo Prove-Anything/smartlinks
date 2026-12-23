@@ -1,20 +1,19 @@
 // src/api/broadcasts.ts
+import type { RecipientsResult } from "../types/segments"
 import { checkArgs } from "../args"
 import { request, post, patch, del } from "../http"
 import type {
-  ListBroadcastsQuery,
+  BroadcastListOptions,
   BroadcastRecord,
-  BroadcastRecipientsResponse,
-  BroadcastPreviewRequest,
-  BroadcastPreviewResponse,
-  BroadcastSendTestRequest,
-  BroadcastSendTestResponse,
-  BroadcastSendManualRequest,
-  BroadcastSendManualResponse,
-  BroadcastAppendEventBody,
-  BroadcastAppendBulkBody,
+  BroadcastPreviewInput,
+  BroadcastPreviewResult,
+  BroadcastSendTestResult,
+  BroadcastSendManualInput,
+  BroadcastSendManualResult,
+  BroadcastAppendEventInput,
+  BroadcastAppendBulkInput,
   BroadcastChannel,
-  BroadcastSendRequest,
+  BroadcastSendInput
 } from "../types/broadcasts"
 import type { AppendResult, AppendBulkResult } from "../types/comms"
 import type { ListResult, ListOptions } from "../types/list"
@@ -49,7 +48,7 @@ export namespace broadcasts {
      * while (page.nextCursor) page = await broadcasts.admin.list({ collectionId: 'coll_123', appId: 'newsletter', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    export async function list(params: { collectionId: string } & ListBroadcastsQuery
+    export async function list(params: { collectionId: string } & BroadcastListOptions
     ): Promise<ListResult<BroadcastRecord>> {
       checkArgs("broadcasts.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params
@@ -94,33 +93,33 @@ export namespace broadcasts {
      * @example
      * ```typescript
      * const page = await broadcasts.admin.recipients({ collectionId: 'coll_123', id: 'broadcast_1', limit: 50 })
-     * page.items      // Recipient[]
+     * page.items      // Contact[]
      * page.count      // how many in all
      * page.nextCursor // pass back as `cursor` for the next page; null on the last
      * ```
      */
     export async function recipients(params: { collectionId: string; id: string } & ListOptions
-    ): Promise<BroadcastRecipientsResponse> {
+    ): Promise<RecipientsResult> {
       checkArgs("broadcasts.admin.recipients({ collectionId, id, … })", arguments, false)
       const { collectionId, id, ...query } = params
       const qs = listQuery(query)
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/broadcasts/${encodeURIComponent(id)}/recipients${qs}`
-      return request<BroadcastRecipientsResponse>(path)
+      return request<RecipientsResult>(path)
     }
 
     // Preview a broadcast template/email
     /** Render a broadcast as one recipient would get it, without sending (admin only). */
-    export async function preview(id: string, params: { collectionId: string } & BroadcastPreviewRequest
-    ): Promise<BroadcastPreviewResponse> {
+    export async function preview(id: string, params: { collectionId: string } & BroadcastPreviewInput
+    ): Promise<BroadcastPreviewResult> {
       checkArgs("broadcasts.admin.preview(id, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/broadcasts/${encodeURIComponent(id)}/preview`
-      return post<BroadcastPreviewResponse>(path, body)
+      return post<BroadcastPreviewResult>(path, body)
     }
 
     // Enqueue send for a broadcast (202 Accepted)
     /** Queue a broadcast to be sent to its recipients (admin only). */
-    export async function send(id: string, params: { collectionId: string } & BroadcastSendRequest
+    export async function send(id: string, params: { collectionId: string } & BroadcastSendInput
     ): Promise<{ ok: true; enqueued: true }> {
       checkArgs("broadcasts.admin.send(id, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
@@ -130,12 +129,12 @@ export namespace broadcasts {
 
     // Send a single test email
     /** Send a broadcast to a test address only (admin only). */
-    export async function sendTest(id: string, params: { collectionId: string } & BroadcastSendTestRequest
-    ): Promise<BroadcastSendTestResponse> {
+    export async function sendTest(id: string, params: { collectionId: string } & BroadcastPreviewInput
+    ): Promise<BroadcastSendTestResult> {
       checkArgs("broadcasts.admin.sendTest(id, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/broadcasts/${encodeURIComponent(id)}/send/test`
-      return post<BroadcastSendTestResponse>(path, body)
+      return post<BroadcastSendTestResult>(path, body)
     }
 
     // Manually send a page of emails
@@ -143,17 +142,17 @@ export namespace broadcasts {
      * Send a broadcast in this request instead of queueing it, a slice of its recipients at a time (`limit`,
      * `offset`); `dryRun` sends nothing (admin only).
      */
-    export async function sendManual(id: string, params: { collectionId: string } & BroadcastSendManualRequest
-    ): Promise<BroadcastSendManualResponse> {
+    export async function sendManual(id: string, params: { collectionId: string } & BroadcastSendManualInput
+    ): Promise<BroadcastSendManualResult> {
       checkArgs("broadcasts.admin.sendManual(id, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/broadcasts/${encodeURIComponent(id)}/send/manual`
-      return post<BroadcastSendManualResponse>(path, body)
+      return post<BroadcastSendManualResult>(path, body)
     }
 
     // Append a single broadcast event
     /** Record one broadcast event (admin only). */
-    export async function append(params: { collectionId: string } & BroadcastAppendEventBody
+    export async function append(params: { collectionId: string } & BroadcastAppendEventInput
     ): Promise<AppendResult> {
       checkArgs("broadcasts.admin.append({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
@@ -163,7 +162,7 @@ export namespace broadcasts {
 
     // Append many broadcast events
     /** Record many broadcast events in one call (admin only). */
-    export async function appendBulk(params: { collectionId: string } & BroadcastAppendBulkBody
+    export async function appendBulk(params: { collectionId: string } & BroadcastAppendBulkInput
     ): Promise<AppendBulkResult> {
       checkArgs("broadcasts.admin.appendBulk({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params

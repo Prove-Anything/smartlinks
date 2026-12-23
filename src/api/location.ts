@@ -3,8 +3,8 @@ import { checkArgs } from "../args"
 import { request, post } from "../http"
 import type {
   Location,
-  LocationPayload,
-  LocationSearchQuery,
+  LocationInput,
+  LocationSearchOptions,
 } from "../types/location"
 import type { ListResult } from "../types/list"
 import { listQuery } from "../list"
@@ -42,7 +42,7 @@ export namespace locations {
      * Platform: Create a global location (super admin; requires features.adminApps)
      * POST /platform/location
      */
-    export async function createGlobal(params: LocationPayload): Promise<Location> {
+    export async function createGlobal(params: LocationInput): Promise<Location> {
       const path = `/platform/location`
       return post<Location>(path, params)
     }
@@ -51,7 +51,7 @@ export namespace locations {
      * Admin: Create a collection-scoped location
      * POST /admin/collection/:collectionId/location
      */
-    export async function create(named: { collectionId: string } & LocationPayload): Promise<Location> {
+    export async function create(named: { collectionId: string } & LocationInput): Promise<Location> {
       checkArgs("locations.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/location`
@@ -72,7 +72,7 @@ export namespace locations {
      * })
      * ```
      */
-    export async function search(params: { collectionId: string } & LocationSearchQuery
+    export async function search(params: { collectionId: string } & LocationSearchOptions
     ): Promise<ListResult<Location>> {
       checkArgs("locations.admin.search({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params

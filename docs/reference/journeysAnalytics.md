@@ -8,21 +8,21 @@ How a journey is doing: totals, who is at which step, and where people drop out.
 ## Functions
 
 - `journeysAnalytics.admin.stats`: POST /admin/collection/:collectionId/journeys.analytics/:journeyId/stats Computes journey stats over a time window; outcome defaults to 'success'. If `finalStepId` is provided, includes `currentlyActive` and `completed` fields.
-  `stats(journeyId: string, params: { collectionId: string } & JourneyStatsRequest): Promise<JourneyStatsResponse>`
+  `stats(journeyId: string, params: { collectionId: string } & JourneyStatsInput): Promise<JourneyStatsResult>`
   Uses [IdField](shared-types.md#idfield).
 - `journeysAnalytics.admin.recipients`: POST /admin/collection/:collectionId/journeys.analytics/:journeyId/steps/:stepId/recipients Returns recipient IDs for a given journey step, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. For completed/pending, `interactionId` is required; outcome defaults to 'success'.
-  `recipients(params: { collectionId: string; journeyId: string; stepId: string } & JourneyStepRecipientsRequest): Promise<ListResult<string>>`
+  `recipients(params: { collectionId: string; journeyId: string; stepId: string } & JourneyStepRecipientsInput): Promise<ListResult<string>>`
   Uses [ListOptions](shared-types.md#listoptions), [IdField](shared-types.md#idfield), [ListResult](shared-types.md#listresult).
 - `journeysAnalytics.admin.funnelReport`: POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report Computes conversion, counts, and avg time across mapped steps in a period.
-  `funnelReport(journeyId: string, params: { collectionId: string } & JourneyFunnelReportRequest): Promise<JourneyFunnelReportResponse>`
+  `funnelReport(journeyId: string, params: { collectionId: string } & JourneyFunnelReportInput): Promise<JourneyFunnelReportResult>`
   Uses [IdField](shared-types.md#idfield).
 
 ## Types
 
-### JourneyFunnelReportRequest
+### JourneyFunnelReportInput
 
 ```ts
-interface JourneyFunnelReportRequest {
+interface JourneyFunnelReportInput {
     idField?: IdField;
     periodStart?: string;
     periodEnd?: string;
@@ -34,10 +34,10 @@ interface JourneyFunnelReportRequest {
 }
 ```
 
-### JourneyFunnelReportResponse
+### JourneyFunnelReportResult
 
 ```ts
-interface JourneyFunnelReportResponse {
+interface JourneyFunnelReportResult {
     journeyId: string;
     periodStart: string | null;
     periodEnd: string | null;
@@ -51,10 +51,10 @@ interface JourneyFunnelReportResponse {
 }
 ```
 
-### JourneyStatsRequest
+### JourneyStatsInput
 
 ```ts
-interface JourneyStatsRequest {
+interface JourneyStatsInput {
     idField?: IdField; // 'userId' | 'contactId'
     from?: string;
     to?: string;
@@ -67,10 +67,10 @@ interface JourneyStatsRequest {
 }
 ```
 
-### JourneyStatsResponse
+### JourneyStatsResult
 
 ```ts
-interface JourneyStatsResponse {
+interface JourneyStatsResult {
     journeyId: string;
     totalEntered: number;
     currentlyActive?: number;
@@ -86,11 +86,11 @@ interface JourneyStatsResponse {
 }
 ```
 
-### JourneyStepRecipientsRequest
+### JourneyStepRecipientsInput
 `journeysAnalytics.admin.recipients` options: the filters, the time window (`from` / `to`), plus `limit` and `cursor`.
 
 ```ts
-interface JourneyStepRecipientsRequest extends ListOptions {
+interface JourneyStepRecipientsInput extends ListOptions {
     status?: 'entered' | 'completed' | 'pending';
     idField?: IdField;
     interactionId?: string;

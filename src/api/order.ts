@@ -5,32 +5,24 @@ import { request, post, put, del, requestWithOptions } from "../http"
 import {
   Order,
   OrderItem,
-  CreateOrderRequest,
-  CreateOrderResponse,
-  GetOrderParams,
-  GetOrderResponse,
-  UpdateOrderRequest,
-  UpdateOrderResponse,
-  ListOrdersRequest,
-  GetOrderItemsParams,
-  AddItemsRequest,
-  AddItemsResponse,
-  RemoveItemsRequest,
-  RemoveItemsResponse,
-  OrderSearchRequest,
-  ReportsParams,
-  ReportsResponse,
-  OrderAnalyticsResponse,
-  TimelineRequest,
+  OrderInput,
+  OrderGetOptions,
+  OrderUpdateInput,
+  OrderListOptions,
+  AddItemsInput,
+  RemoveItemsInput,
+  OrderSearchOptions,
+  ReportsOptions,
+  ReportsResult,
+  OrderAnalyticsResult,
+  TimelineInput,
   TagScanEvent,
-  LocationRequest,
-  LocationScan,
-  BulkAnalyticsRequest,
-  BulkAnalyticsResponse,
-  SummaryRequest,
-  CollectionSummaryResponse
+  BulkAnalyticsInput,
+  BulkAnalyticsResult,
+  SummaryInput,
+  CollectionSummaryResult
 } from "../types/order"
-import type { ListResult } from "../types/list"
+import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
 
@@ -48,7 +40,7 @@ const SEARCH_WORDS = ['query', 'filter', 'createdAt', 'updatedAt', 'includeItems
 /** Orders: what was bought, by whom, and the tags or items handed over for each line. */
 export namespace orders {
 
-  function validateOrderQuery(data: OrderSearchRequest): void {
+  function validateOrderQuery(data: OrderSearchOptions): void {
     const query = data.filter
     if (!query) return
 
@@ -118,7 +110,7 @@ export namespace orders {
      * 
      * @param collectionId - Identifier of the parent collection
      * @param data - Order creation data including items
-     * @returns Promise resolving to a CreateOrderResponse object
+     * @returns Promise resolving to a Order object
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -140,12 +132,12 @@ export namespace orders {
      * })
      * ```
      */
-    export async function create(params: { collectionId: string } & CreateOrderRequest
-    ): Promise<CreateOrderResponse> {
+    export async function create(params: { collectionId: string } & OrderInput
+    ): Promise<Order> {
       checkArgs("orders.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders`
-      return post<CreateOrderResponse>(path, data)
+      return post<Order>(path, data)
     }
 
     /**
@@ -154,7 +146,7 @@ export namespace orders {
      * @param collectionId - Identifier of the parent collection
      * @param orderId - Order ID
      * @param params - Optional parameters (includeItems)
-     * @returns Promise resolving to a GetOrderResponse object
+     * @returns Promise resolving to a Order object
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -168,8 +160,8 @@ export namespace orders {
      * console.log(orderWithItems.items) // Items array available
      * ```
      */
-    export async function get(orderId: string, named: { collectionId: string } & GetOrderParams
-    ): Promise<GetOrderResponse> {
+    export async function get(orderId: string, named: { collectionId: string } & OrderGetOptions
+    ): Promise<Order> {
       checkArgs("orders.admin.get(orderId, { collectionId, … })", arguments, true)
       const { collectionId, ...params } = named
       const queryParams = new URLSearchParams()
@@ -177,7 +169,7 @@ export namespace orders {
     
       const query = queryParams.toString()
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}${query ? `?${query}` : ''}`
-      return request<GetOrderResponse>(path)
+      return request<Order>(path)
     }
 
     /**
@@ -187,7 +179,7 @@ export namespace orders {
      * @param collectionId - Identifier of the parent collection
      * @param orderId - Order ID
      * @param data - Update data (only include fields to update)
-     * @returns Promise resolving to an UpdateOrderResponse object
+     * @returns Promise resolving to an Order object
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -202,12 +194,12 @@ export namespace orders {
      * })
      * ```
      */
-    export async function update(orderId: string, params: { collectionId: string } & UpdateOrderRequest
-    ): Promise<UpdateOrderResponse> {
+    export async function update(orderId: string, params: { collectionId: string } & OrderUpdateInput
+    ): Promise<Order> {
       checkArgs("orders.admin.update(orderId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}`
-      return put<UpdateOrderResponse>(path, data)
+      return put<Order>(path, data)
     }
 
     /**
@@ -262,7 +254,7 @@ export namespace orders {
      * const purchases = await orders.admin.list({ collectionId: 'coll_123', direction: 'purchase', partyId: supplierId })
      * ```
      */
-    export async function list(named: { collectionId: string } & ListOrdersRequest
+    export async function list(named: { collectionId: string } & OrderListOptions
     ): Promise<ListResult<Order>> {
       checkArgs("orders.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
@@ -291,7 +283,7 @@ export namespace orders {
      * }
      * ```
      */
-    export async function listItems(named: { collectionId: string; orderId: string } & GetOrderItemsParams
+    export async function listItems(named: { collectionId: string; orderId: string } & ListOptions
     ): Promise<ListResult<OrderItem>> {
       checkArgs("orders.admin.listItems({ collectionId, orderId, … })", arguments, false)
       const { collectionId, orderId, ...params } = named
@@ -305,7 +297,7 @@ export namespace orders {
      * @param collectionId - Identifier of the parent collection
      * @param orderId - Order ID
      * @param data - Items to add
-     * @returns Promise resolving to an AddItemsResponse object (updated order)
+     * @returns Promise resolving to an Order object (updated order)
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -320,12 +312,12 @@ export namespace orders {
      * console.log(`Order now has ${updated.itemCount} items`)
      * ```
      */
-    export async function addItems(orderId: string, params: { collectionId: string } & AddItemsRequest
-    ): Promise<AddItemsResponse> {
+    export async function addItems(orderId: string, params: { collectionId: string } & AddItemsInput
+    ): Promise<Order> {
       checkArgs("orders.admin.addItems(orderId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items`
-      return post<AddItemsResponse>(path, data)
+      return post<Order>(path, data)
     }
 
     /**
@@ -334,7 +326,7 @@ export namespace orders {
      * @param collectionId - Identifier of the parent collection
      * @param orderId - Order ID
      * @param data - Item IDs to remove
-     * @returns Promise resolving to a RemoveItemsResponse object (updated order)
+     * @returns Promise resolving to a Order object (updated order)
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -363,13 +355,13 @@ export namespace orders {
     }
 
     /** Take lines off an order (admin only). */
-    export async function removeItems(orderId: string, params: { collectionId: string } & RemoveItemsRequest
-    ): Promise<RemoveItemsResponse> {
+    export async function removeItems(orderId: string, params: { collectionId: string } & RemoveItemsInput
+    ): Promise<Order> {
       checkArgs("orders.admin.removeItems(orderId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items`
       // DELETE with body requires requestWithOptions since del() doesn't send body
-      return requestWithOptions<RemoveItemsResponse>(path, {
+      return requestWithOptions<Order>(path, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -444,7 +436,7 @@ export namespace orders {
      * })
      * ```
      */
-    export async function search(params: { collectionId: string } & OrderSearchRequest
+    export async function search(params: { collectionId: string } & OrderSearchOptions
     ): Promise<ListResult<Order>> {
       checkArgs("orders.admin.search({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
@@ -512,7 +504,7 @@ export namespace orders {
      * 
      * @param collectionId - Identifier of the parent collection
      * @param params - Report parameters specifying grouping and filters
-     * @returns Promise resolving to a ReportsResponse with aggregated data
+     * @returns Promise resolving to a ReportsResult with aggregated data
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -543,8 +535,8 @@ export namespace orders {
      * })
      * ```
      */
-    export async function reports(named: { collectionId: string } & ReportsParams
-    ): Promise<ReportsResponse> {
+    export async function reports(named: { collectionId: string } & ReportsOptions
+    ): Promise<ReportsResult> {
       checkArgs("orders.admin.reports({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const queryParams = new URLSearchParams()
@@ -563,7 +555,7 @@ export namespace orders {
     
       const query = queryParams.toString()
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/reports${query ? `?${query}` : ''}`
-      return request<ReportsResponse>(path)
+      return request<ReportsResult>(path)
     }
 
     /**
@@ -572,7 +564,7 @@ export namespace orders {
      * 
      * @param collectionId - Identifier of the parent collection
      * @param orderId - Order ID
-     * @returns Promise resolving to an OrderAnalyticsResponse with scan analytics
+     * @returns Promise resolving to an OrderAnalyticsResult with scan analytics
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -592,11 +584,11 @@ export namespace orders {
      * ```
      */
     export async function getAnalytics(orderId: string, params: { collectionId: string }
-    ): Promise<OrderAnalyticsResponse> {
+    ): Promise<OrderAnalyticsResult> {
       checkArgs("orders.admin.getAnalytics(orderId, { collectionId })", arguments, true)
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}`
-      return post<OrderAnalyticsResponse>(path, {})
+      return post<OrderAnalyticsResult>(path, {})
     }
 
     /**
@@ -632,7 +624,7 @@ export namespace orders {
      * })
      * ```
      */
-    export async function listTimeline(named: { collectionId: string; orderId: string } & TimelineRequest
+    export async function listTimeline(named: { collectionId: string; orderId: string } & TimelineInput
     ): Promise<ListResult<TagScanEvent> & { orderRef: string; orderId: string }> {
       checkArgs("orders.admin.listTimeline({ collectionId, orderId, … })", arguments, false)
       const { collectionId, orderId, ...params } = named
@@ -669,12 +661,12 @@ export namespace orders {
      * }
      * ```
      */
-    export async function listLocationHistory(named: { collectionId: string; orderId: string } & LocationRequest
-    ): Promise<ListResult<LocationScan> & { orderRef: string; orderId: string }> {
+    export async function listLocationHistory(named: { collectionId: string; orderId: string } & ListOptions
+    ): Promise<ListResult<TagScanEvent> & { orderRef: string; orderId: string }> {
       checkArgs("orders.admin.listLocationHistory({ collectionId, orderId, … })", arguments, false)
       const { collectionId, orderId, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}/locations`
-      return post<ListResult<LocationScan> & { orderRef: string; orderId: string }>(path, params || {})
+      return post<ListResult<TagScanEvent> & { orderRef: string; orderId: string }>(path, params || {})
     }
 
     /**
@@ -683,7 +675,7 @@ export namespace orders {
      * 
      * @param collectionId - Identifier of the parent collection
      * @param data - Request with array of order IDs and optional date filters
-     * @returns Promise resolving to a BulkAnalyticsResponse with summaries
+     * @returns Promise resolving to a BulkAnalyticsResult with summaries
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -701,12 +693,12 @@ export namespace orders {
      * })
      * ```
      */
-    export async function getBulkAnalytics(params: { collectionId: string } & BulkAnalyticsRequest
-    ): Promise<BulkAnalyticsResponse> {
+    export async function getBulkAnalytics(params: { collectionId: string } & BulkAnalyticsInput
+    ): Promise<BulkAnalyticsResult> {
       checkArgs("orders.admin.getBulkAnalytics({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/bulk`
-      return post<BulkAnalyticsResponse>(path, data)
+      return post<BulkAnalyticsResult>(path, data)
     }
 
     /**
@@ -715,7 +707,7 @@ export namespace orders {
      * 
      * @param collectionId - Identifier of the parent collection
      * @param params - Optional date range filters
-     * @returns Promise resolving to a CollectionSummaryResponse
+     * @returns Promise resolving to a CollectionSummaryResult
      * @throws ErrorResponse if the request fails
      * 
      * @example
@@ -737,12 +729,12 @@ export namespace orders {
      * })
      * ```
      */
-    export async function getCollectionSummary(named: { collectionId: string } & SummaryRequest
-    ): Promise<CollectionSummaryResponse> {
+    export async function getCollectionSummary(named: { collectionId: string } & SummaryInput
+    ): Promise<CollectionSummaryResult> {
       checkArgs("orders.admin.getCollectionSummary({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/summary`
-      return post<CollectionSummaryResponse>(path, params || {})
+      return post<CollectionSummaryResult>(path, params || {})
     }
   }
 }

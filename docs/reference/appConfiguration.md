@@ -12,9 +12,9 @@ Collection/Product-scoped app configuration.
 - `appConfiguration.getConfig`: An app's saved config for a collection (or a product, variant or batch), as a visitor may see it (public): `{}` when nothing was ever saved, never an error. The config's top-level `admin` and `owner` blocks are left out; `appConfiguration.admin.getConfig` returns them.
   `getConfig<T = any>(opts: AppConfigOptions): Promise<Public<T>>`
 - `appConfiguration.getWidgetInstance`: Resolve a configured widget instance by ID from an app's stored config. This is a thin convenience wrapper over `getConfig()` that reads `config.widgets[widgetId]`.
-  `getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>>`
+  `getWidgetInstance<TWidget = any>(opts: WidgetInstanceGetOptions): Promise<WidgetInstance<TWidget>>`
 - `appConfiguration.listWidgetInstances`: List configured widget instances for an app. Useful for picker UIs, setup schemas, and widget-to-widget references.
-  `listWidgetInstances(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>`
+  `listWidgetInstances(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>`
 - `appConfiguration.listData`: Get all keyed data items for an app within a scope. Best for a small set of standalone documents such as FAQs, menus, lookup tables, or content fragments where the caller typically knows the item IDs.
   `listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
@@ -25,14 +25,14 @@ Collection/Product-scoped app configuration.
   `adminIf(isAdmin: false): typeof appConfiguration`
   `adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration`
 - `appConfiguration.listWidgets`: Fetches ALL widget data (manifests + bundle files) for a collection in one call. Returns everything needed to render widgets with zero additional requests.
-  `listWidgets(params: { collectionId: string } & GetCollectionWidgetsOptions): Promise<CollectionWidgetsResponse>`
+  `listWidgets(params: { collectionId: string } & CollectionWidgetsGetOptions): Promise<CollectionWidgetsResult>`
   Uses [ListResult](shared-types.md#listresult).
 - `appConfiguration.resolveFeature`: Resolve whether a feature flag is on, applying the `accountType` default: `enterprise` accounts default every flag to **on** unless `features[flag]` is explicitly `false`; `standard` accounts (or missing `accountType`) default every flag to **off** unless `features[flag]` is explicitly `true`. An explicit value always wins over the default either way.
   `resolveFeature(system: SystemBlock | undefined, flag: string): boolean`
   Uses [SystemBlock](shared-types.md#systemblock).
 - `appConfiguration.getAppConfig`: Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings.
-  `getAppConfig(params: { collectionId: string } & { force?: boolean }): Promise<AppsConfigResponse>`
-  Uses [AppsConfigResponse](shared-types.md#appsconfigresponse).
+  `getAppConfig(params: { collectionId: string } & { force?: boolean }): Promise<AppsConfigResult>`
+  Uses [AppsConfigResult](shared-types.md#appsconfigresult).
 - `appConfiguration.isFeatureEnabled`: Check whether a feature flag is enabled for a collection, per `appConfig.system.features` — applying the `accountType` default (see `resolveFeature()`): enterprise accounts default every flag to on unless explicitly set to `false`. This is the standard way for subapps to gate features — it reads through the same cache as `getAppConfig`, so calling it repeatedly (e.g.
   `isFeatureEnabled(flag: string, params: { collectionId: string } & { force?: boolean }): Promise<boolean>`
 - `appConfiguration.isFeatureEnabledSync`: Synchronous, cache-only check for a feature flag. Returns `undefined` if `getAppConfig()` / `isFeatureEnabled()` hasn't been called yet for this collection this page load (i.e. nothing to read without an await) — treat `undefined` as "not yet known", not as "disabled".
@@ -51,9 +51,9 @@ The business's reads of app configuration: the admin route, which also returns t
 - `appConfiguration.admin.getConfig`: The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes. Where nothing has been saved yet the answer is `{}`, as it is for the public read.
   `getConfig<T = any>(opts: AppConfigOptions): Promise<T>`
 - `appConfiguration.admin.getWidgetInstance`: One widget instance from the business's view of the config. Takes what the public call takes.
-  `getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>>`
+  `getWidgetInstance<TWidget = any>(opts: WidgetInstanceGetOptions): Promise<WidgetInstance<TWidget>>`
 - `appConfiguration.admin.listWidgetInstances`: Every widget instance in the business's view of the config.
-  `listWidgetInstances(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>`
+  `listWidgetInstances(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>`
 - `appConfiguration.admin.listData`: The app's data items as the business sees them. Takes what {@link listData} takes.
   `listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
@@ -547,11 +547,21 @@ interface CollectionAppWidget {
 }
 ```
 
-### CollectionWidgetsResponse
+### CollectionWidgetsGetOptions
+Options for fetching collection widgets
+
+```ts
+interface CollectionWidgetsGetOptions {
+    /** Bypass server cache and fetch fresh manifests */
+    force?: boolean;
+}
+```
+
+### CollectionWidgetsResult
 Response from GET /api/v1/public/collection/:collectionId/app/widgets: the apps are in `items`.
 
 ```ts
-type CollectionWidgetsResponse = import('./list').ListResult<CollectionAppWidget>;
+type CollectionWidgetsResult = import('./list').ListResult<CollectionAppWidget>;
 ```
 
 ### ConversationActionDeclaration
@@ -613,7 +623,7 @@ The app suggests replies: staff ask, the app's function answers with a draft.
 
 ```ts
 interface ConversationReplySuggester {
-    /** The ADMIN http server function, given a {@link ConversationSuggestRequest}, returning a {@link ConversationSuggestion}. */
+    /** The ADMIN http server function, given a {@link ConversationSuggestInput}, returning a {@link ConversationSuggestion}. */
     function: string;
     /** The button's words. */
     label?: string;
@@ -635,33 +645,9 @@ interface DeepLinkEntry {
     /** App-specific query params appended to the hash route URL. */
     params?: Record<string, string>;
     /** The params a host may supply when it opens this page (in addition to the platform's own), e.g. a booking page that can start on one service: `{ optional: ['serv */
-    accepts?: PublicViewParams;
+    accepts?: PublicViewOptions;
     /** When `true`, this entry is also available as a dynamic data context for widgets (in addition to being a navigable page / container route). */
     widget?: true;
-}
-```
-
-### GetCollectionWidgetsOptions
-Options for fetching collection widgets
-
-```ts
-interface GetCollectionWidgetsOptions {
-    /** Bypass server cache and fetch fresh manifests */
-    force?: boolean;
-}
-```
-
-### GetWidgetInstanceOptions
-Options for resolving a configured widget instance from app config.
-
-```ts
-interface GetWidgetInstanceOptions {
-    appId: string;
-    collectionId?: string;
-    productId?: string;
-    variantId?: string;
-    batchId?: string;
-    widgetId: string;
 }
 ```
 
@@ -687,16 +673,16 @@ interface PublicView {
     /** Query params this view PINS (e.g. `{ tvMode: 'true' }`), merged under the caller's params. */
     set?: Record<string, string>;
     /** The params the caller supplies via the URL. */
-    params?: PublicViewParams;
+    params?: PublicViewOptions;
 }
 ```
 
-### PublicViewParams
+### PublicViewOptions
 The caller-supplied params a public view expects.
 
 ```ts
 /** The caller-supplied params a public view expects. */
-export interface PublicViewParams {
+export interface PublicViewOptions {
     /** Params the view REQUIRES to render (e.g. `['collectionId','pageId']`). */
     required?: string[];
     /** Params the view can use if present (e.g. `['orientation','theme']`). */
@@ -727,6 +713,20 @@ interface WidgetInstance<TWidget = any> {
     name?: string;
     widget?: TWidget;
     [key: string]: any;
+}
+```
+
+### WidgetInstanceGetOptions
+Options for resolving a configured widget instance from app config.
+
+```ts
+interface WidgetInstanceGetOptions {
+    appId: string;
+    collectionId?: string;
+    productId?: string;
+    variantId?: string;
+    batchId?: string;
+    widgetId: string;
 }
 ```
 

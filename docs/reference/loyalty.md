@@ -35,26 +35,26 @@ Loyalty schemes: points, the rules that earn them, and members' balances.
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `loyalty.admin.list`: The collection's loyalty schemes (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. Pass `includeDeleted: true` to include deleted schemes.
-  `list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })): Promise<ListResult<LoyaltyScheme>>`
+  `list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })): Promise<ListResult<AdminLoyaltyScheme>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `loyalty.admin.get`: One loyalty scheme by id (admin only).
-  `get(schemeId: string, params: { collectionId: string }): Promise<LoyaltyScheme>`
+  `get(schemeId: string, params: { collectionId: string }): Promise<AdminLoyaltyScheme>`
 - `loyalty.admin.create`: Create a loyalty scheme (admin only).
-  `create(params: { collectionId: string } & CreateLoyaltySchemeBody): Promise<LoyaltyScheme>`
+  `create(params: { collectionId: string } & LoyaltySchemeInput): Promise<AdminLoyaltyScheme>`
 - `loyalty.admin.update`: Change a loyalty scheme: only the fields given (admin only).
-  `update(schemeId: string, params: { collectionId: string } & UpdateLoyaltySchemeBody): Promise<LoyaltyScheme>`
+  `update(schemeId: string, params: { collectionId: string } & LoyaltySchemeUpdateInput): Promise<AdminLoyaltyScheme>`
 - `loyalty.admin.remove`: Delete a loyalty scheme (admin only).
   `remove(schemeId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `loyalty.admin.listEarningRules`: A scheme's earning rules (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
-  `listEarningRules(params: { collectionId: string; schemeId: string } & ListOptions): Promise<ListResult<LoyaltyEarningRule>>`
+  `listEarningRules(params: { collectionId: string; schemeId: string } & ListOptions): Promise<ListResult<AdminLoyaltyEarningRule>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `loyalty.admin.getEarningRule`: One of a scheme's earning rules (admin only).
-  `getEarningRule(ruleId: string, params: { collectionId: string; schemeId: string }): Promise<LoyaltyEarningRule>`
+  `getEarningRule(ruleId: string, params: { collectionId: string; schemeId: string }): Promise<AdminLoyaltyEarningRule>`
 - `loyalty.admin.createEarningRule`: Add an earning rule to a scheme (admin only).
-  `createEarningRule(params: { collectionId: string; schemeId: string } & CreateLoyaltyEarningRuleBody): Promise<LoyaltyEarningRule>`
+  `createEarningRule(params: { collectionId: string; schemeId: string } & LoyaltyEarningRuleInput): Promise<AdminLoyaltyEarningRule>`
 - `loyalty.admin.updateEarningRule`: Change an earning rule: only the fields given (admin only).
-  `updateEarningRule(ruleId: string, params: { collectionId: string; schemeId: string } & UpdateLoyaltyEarningRuleBody): Promise<LoyaltyEarningRule>`
+  `updateEarningRule(ruleId: string, params: { collectionId: string; schemeId: string } & LoyaltyEarningRuleUpdateInput): Promise<AdminLoyaltyEarningRule>`
 - `loyalty.admin.removeEarningRule`: Delete an earning rule (admin only).
   `removeEarningRule(ruleId: string, params: { collectionId: string; schemeId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
@@ -64,35 +64,27 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `loyalty.admin.getMember`: One contact's membership of a scheme, with their balance (admin only).
   `getMember(contactId: string, params: { collectionId: string; schemeId: string }): Promise<LoyaltyMember>`
 - `loyalty.admin.recordTransaction`: Manually award or deduct points for a contact.
-  `recordTransaction(contactId: string, params: { collectionId: string; schemeId: string } & RecordLoyaltyTransactionBody): Promise<LoyaltyTransactionResult>`
+  `recordTransaction(contactId: string, params: { collectionId: string; schemeId: string } & RecordLoyaltyTransactionInput): Promise<LoyaltyTransactionResult>`
 - `loyalty.admin.listMemberHistory`: One member's points transactions (admin), newest first, a page at a time.
   `listMemberHistory(named: { collectionId: string; schemeId: string; contactId: string } & ListOptions): Promise<ListResult<LoyaltyTransaction>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types
 
-### CreateLoyaltyEarningRuleBody
+### AdminLoyaltyEarningRule
+What the business gets: the rule with its `data` block.
 
 ```ts
-interface CreateLoyaltyEarningRuleBody {
-    interactionId: string;
-    points: number;
-    conditions?: Record<string, string>;
-    maxPerContact?: number | null;
-    cooldownHours?: number | null;
-    active?: boolean;
-    data?: DataBlock;
+interface AdminLoyaltyEarningRule extends LoyaltyEarningRule {
+    data: DataBlock;
 }
 ```
 
-### CreateLoyaltySchemeBody
+### AdminLoyaltyScheme
+What the business gets: the scheme with its owner and admin blocks.
 
 ```ts
-interface CreateLoyaltySchemeBody {
-    name: string;
-    type: string;
-    active?: boolean;
-    data?: DataBlock;
+interface AdminLoyaltyScheme extends LoyaltyScheme {
     owner?: DataBlock;
     admin?: DataBlock;
 }
@@ -125,7 +117,33 @@ interface LoyaltyEarningRule {
     active: boolean;
     createdAt: string; // ISO
     updatedAt: string; // ISO
-    data: DataBlock;
+}
+```
+
+### LoyaltyEarningRuleInput
+
+```ts
+interface LoyaltyEarningRuleInput {
+    interactionId: string;
+    points: number;
+    conditions?: Record<string, string>;
+    maxPerContact?: number | null;
+    cooldownHours?: number | null;
+    active?: boolean;
+    data?: DataBlock;
+}
+```
+
+### LoyaltyEarningRuleUpdateInput
+
+```ts
+interface LoyaltyEarningRuleUpdateInput {
+    points?: number;
+    conditions?: Record<string, string>;
+    maxPerContact?: number | null;
+    cooldownHours?: number | null;
+    active?: boolean;
+    data?: DataBlock;
 }
 ```
 
@@ -168,9 +186,31 @@ interface LoyaltyScheme {
     updatedAt: string; // ISO
     deletedAt: string | null; // ISO
     data: DataBlock;
-    /** Admin responses only */
+}
+```
+
+### LoyaltySchemeInput
+
+```ts
+interface LoyaltySchemeInput {
+    name: string;
+    type: string;
+    active?: boolean;
+    data?: DataBlock;
     owner?: DataBlock;
-    /** Admin responses only */
+    admin?: DataBlock;
+}
+```
+
+### LoyaltySchemeUpdateInput
+
+```ts
+interface LoyaltySchemeUpdateInput {
+    name?: string;
+    type?: string;
+    active?: boolean;
+    data?: DataBlock;
+    owner?: DataBlock;
     admin?: DataBlock;
 }
 ```
@@ -179,7 +219,7 @@ interface LoyaltyScheme {
 Returned by loyalty.getMe() — each active scheme with the caller's membership embedded.
 
 ```ts
-interface LoyaltySchemeWithMembership extends Omit<LoyaltyScheme, 'owner' | 'admin'> {
+interface LoyaltySchemeWithMembership extends LoyaltyScheme {
     member: Omit<LoyaltyMember, 'owner' | 'admin'> | null;
 }
 ```
@@ -213,10 +253,10 @@ interface LoyaltyTransactionResult {
 }
 ```
 
-### RecordLoyaltyTransactionBody
+### RecordLoyaltyTransactionInput
 
 ```ts
-interface RecordLoyaltyTransactionBody {
+interface RecordLoyaltyTransactionInput {
     /** Non-zero signed integer. */
     points: number;
     reason?: string;
@@ -225,31 +265,5 @@ interface RecordLoyaltyTransactionBody {
     metadata?: DataBlock;
     /** Links the auto-created member to a Firebase UID if not yet associated */
     userId?: string;
-}
-```
-
-### UpdateLoyaltyEarningRuleBody
-
-```ts
-interface UpdateLoyaltyEarningRuleBody {
-    points?: number;
-    conditions?: Record<string, string>;
-    maxPerContact?: number | null;
-    cooldownHours?: number | null;
-    active?: boolean;
-    data?: DataBlock;
-}
-```
-
-### UpdateLoyaltySchemeBody
-
-```ts
-interface UpdateLoyaltySchemeBody {
-    name?: string;
-    type?: string;
-    active?: boolean;
-    data?: DataBlock;
-    owner?: DataBlock;
-    admin?: DataBlock;
 }
 ```

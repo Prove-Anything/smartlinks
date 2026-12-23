@@ -3,9 +3,9 @@ import { checkArgs } from "../args"
 import { request, post, patch, del } from "../http"
 import type {
   JourneyRecord,
-  ListJourneysQuery,
-  CreateJourneyBody,
-  UpdateJourneyBody,
+  JourneyListOptions,
+  JourneyInput,
+  JourneyUpdateInput,
 } from "../types/journeys"
 import type { ListResult } from "../types/list"
 import { listQuery } from "../list"
@@ -21,7 +21,7 @@ export namespace journeys {
   export namespace admin {
     // Create
     /** Create a journey: a sequence of messages and steps a contact is taken through (admin only). */
-    export async function create(params: { collectionId: string } & CreateJourneyBody
+    export async function create(params: { collectionId: string } & JourneyInput
     ): Promise<JourneyRecord> {
       checkArgs("journeys.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
@@ -39,7 +39,7 @@ export namespace journeys {
      * while (page.nextCursor) page = await journeys.admin.list({ collectionId: 'coll_123', active: true, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    export async function list(params: { collectionId: string } & ListJourneysQuery
+    export async function list(params: { collectionId: string } & JourneyListOptions
     ): Promise<ListResult<JourneyRecord>> {
       checkArgs("journeys.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params
@@ -59,7 +59,7 @@ export namespace journeys {
 
     // Update
     /** Change a journey: only the fields given (admin only). */
-    export async function update(id: string, params: { collectionId: string } & UpdateJourneyBody
+    export async function update(id: string, params: { collectionId: string } & JourneyUpdateInput
     ): Promise<JourneyRecord> {
       checkArgs("journeys.admin.update(id, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params

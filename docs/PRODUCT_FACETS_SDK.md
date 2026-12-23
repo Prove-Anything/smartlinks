@@ -322,13 +322,13 @@ export interface FacetValueWriteInput {
 
 ```ts
 // Every list answers { items, nextCursor } (API version 2027-01). These come back whole: nextCursor is null.
-export type FacetListResponse = ListResult<FacetDefinition>
+export type FacetListResult = ListResult<FacetDefinition>
 
-export interface FacetValueListResponse extends ListResult<FacetValue> {
+export interface FacetValueListResult extends ListResult<FacetValue> {
   facet: FacetDefinition
 }
 
-export interface FacetValueResponse {
+export interface FacetValueResult {
   facet: FacetDefinition
   item: FacetValue
 }
@@ -337,7 +337,7 @@ export interface FacetValueResponse {
 ## Query types
 
 ```ts
-export interface FacetCountsRequest {
+export interface FacetCountsInput {
   facetKeys?: string[]
   includeEmpty?: boolean
   includeDeleted?: boolean
@@ -363,9 +363,9 @@ export interface FacetBucket {
   count: number
 }
 
-export type FacetNamespaceListResponse = ListResult<string>
+export type FacetNamespaceListResult = ListResult<string>
 
-export interface FacetCountsResponse extends ListResult<{
+export interface FacetCountsResult extends ListResult<{
   facet: FacetDefinition
   values: FacetValue[]
 }> {

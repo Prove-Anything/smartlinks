@@ -64,7 +64,7 @@ export interface WorkOrder {
 
 export type WorkOrderStageInput = string | { key: string; plannedStart?: string | null; plannedEnd?: string | null; data?: Record<string, any> }
 
-export interface CreateWorkOrderInput {
+export interface WorkOrderInput {
   ref: string
   kind?: string
   productId?: string
@@ -83,9 +83,9 @@ export interface CreateWorkOrderInput {
 }
 
 /** `data` is merged into what is there. A change of `quantity` needs `{ reason }`. */
-export type UpdateWorkOrderInput = Partial<Omit<CreateWorkOrderInput, 'ref' | 'stages' | 'parentId'>>
+export type WorkOrderUpdateInput = Partial<Omit<WorkOrderInput, 'ref' | 'stages' | 'parentId'>>
 
-export interface WorkOrderListParams {
+export interface WorkOrderListOptions {
   status?: WorkOrderStatus | WorkOrderStatus[]
   appId?: string
   productId?: string
@@ -106,11 +106,11 @@ export interface WorkOrderListParams {
 export interface WorkOrdersApi {
   /** By id or by ref. → null when there is none. */
   get(idOrRef: string): Promise<WorkOrder | null>
-  list(params?: WorkOrderListParams): Promise<{ items: WorkOrder[]; total: number; limit: number; offset: number }>
+  list(params?: WorkOrderListOptions): Promise<{ items: WorkOrder[]; total: number; limit: number; offset: number }>
   /** @throws `REF_TAKEN` (409) */
-  create(input: CreateWorkOrderInput): Promise<WorkOrder>
+  create(input: WorkOrderInput): Promise<WorkOrder>
   /** @throws `REASON_REQUIRED` when the quantity changes without a reason */
-  update(idOrRef: string, patch: UpdateWorkOrderInput, opts?: { reason?: string }): Promise<WorkOrder>
+  update(idOrRef: string, patch: WorkOrderUpdateInput, opts?: { reason?: string }): Promise<WorkOrder>
   /**
    * Hold it, block it, finish it, cancel it, or open it again. `on-hold`, `blocked` and `cancelled` need
    * a reason. While it isn't `open` it is FROZEN: no stage can start, progress or finish, and no stock

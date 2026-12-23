@@ -27,12 +27,21 @@ export const RULES = {
   'admin-same-type': { family: 'admin extends public', says: 'A function and its `.admin` twin answer with the same type, though admin gets more: the admin one answers `AdminX extends X`.' },
   'admin-not-extension': { family: 'admin extends public', says: 'The `.admin` twin answers a type that is not an extension of the public answer.' },
   'admin-adds-nothing': { family: 'admin extends public', says: 'An `Admin…` type that adds no field to what it extends.' },
+  'old-ending': { family: 'names', says: 'A name that ends in Request, Body, Params, Query, Payload or Response. What a call takes is `…Input` (what you write) or `…Options` (filters, paging, how to do it); what it answers is `…Result`.' },
+  'verb-first': { family: 'names', says: 'A create, update, delete, list, get, search or upsert type that starts with the verb (`CreateOrderInput`): the thing comes first (`OrderInput`, `OrderUpdateInput`, `OrderListOptions`).' },
+  'acronym': { family: 'names', says: 'An acronym written in capitals (`AIModel`): write it as a word (`AiModel`).' },
 }
 
 /** What breaks a rule: [{ rule, name, detail }]. */
 export function breachesOf(surface) {
   const { functions, types, checker, ts } = surface
   const out = []
+  // Names.
+  for (const t of types.values()) {
+    if (/(Request|Body|Params|Query|Payload|Response)$/.test(t.name)) out.push({ rule: 'old-ending', name: t.name, detail: t.file })
+    if (/^(Create|Update|Delete|List|Get|Search|Upsert)[A-Z]\w*(Input|Options|Result)$/.test(t.name) && !/^List(Options|Result)$/.test(t.name)) out.push({ rule: 'verb-first', name: t.name, detail: t.file })
+    if (/^(AI|TTS)[A-Z]/.test(t.name)) out.push({ rule: 'acronym', name: t.name, detail: t.file })
+  }
   // One name per thing.
   for (const t of types.values()) {
     for (const d of t.decls) {

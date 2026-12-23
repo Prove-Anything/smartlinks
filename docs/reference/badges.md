@@ -21,7 +21,7 @@ Badges: a person's key for stepping in on a shared device.
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `badges.operatives.admin.create`: Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups.
-  `create(params: { collectionId: string } & OperativeCreateInput): Promise<Operative>`
+  `create(params: { collectionId: string } & OperativeInput): Promise<Operative>`
 - `badges.operatives.admin.disable`: Switch someone off (admin): their step-ins end and no badge of theirs works.
   `disable(userId: string, params: { collectionId: string }): Promise<{ userId: string; disabled: boolean }>`
 - `badges.operatives.admin.enable`: Switch someone back on (admin).
@@ -142,11 +142,11 @@ interface Operative {
 }
 ```
 
-### OperativeCreateInput
+### OperativeInput
 Someone who only steps in with a badge: they have no password and can't sign in anywhere.
 
 ```ts
-interface OperativeCreateInput {
+interface OperativeInput {
     displayName?: string;
     firstName?: string;
     lastName?: string;

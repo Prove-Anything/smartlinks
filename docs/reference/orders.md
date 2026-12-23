@@ -23,28 +23,28 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `orders.admin.create`: Create a new order with items.
-  `create(params: { collectionId: string } & CreateOrderRequest): Promise<CreateOrderResponse>`
+  `create(params: { collectionId: string } & OrderInput): Promise<Order>`
 - `orders.admin.get`: Get a single order by ID.
-  `get(orderId: string, named: { collectionId: string } & GetOrderParams): Promise<GetOrderResponse>`
+  `get(orderId: string, named: { collectionId: string } & OrderGetOptions): Promise<Order>`
 - `orders.admin.update`: Update order status or metadata. Items are managed separately via addItems/removeItems.
-  `update(orderId: string, params: { collectionId: string } & UpdateOrderRequest): Promise<UpdateOrderResponse>`
+  `update(orderId: string, params: { collectionId: string } & OrderUpdateInput): Promise<Order>`
 - `orders.admin.remove`: Delete an order and all its items (cascade delete).
   `remove(orderId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `orders.admin.list`: List orders for a collection with optional filters, a page at a time (default 100). Orders are returned in descending order by createdAt (newest first).
-  `list(named: { collectionId: string } & ListOrdersRequest): Promise<ListResult<Order>>`
+  `list(named: { collectionId: string } & OrderListOptions): Promise<ListResult<Order>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `orders.admin.listItems`: Get items from an order with pagination support. Use this for orders with many items instead of `expand: ['items']`.
-  `listItems(named: { collectionId: string; orderId: string } & GetOrderItemsParams): Promise<ListResult<OrderItem>>`
+  `listItems(named: { collectionId: string; orderId: string } & ListOptions): Promise<ListResult<OrderItem>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `orders.admin.addItems`: Add additional items to an existing order.
-  `addItems(orderId: string, params: { collectionId: string } & AddItemsRequest): Promise<AddItemsResponse>`
+  `addItems(orderId: string, params: { collectionId: string } & AddItemsInput): Promise<Order>`
 - `orders.admin.lineDone`: Add to (or take from) how much of a line has been shipped or received. Atomic, so two receipts at once both count; it can't go below zero.
   `lineDone(itemId: string, params: { collectionId: string; orderId: string; by: number }): Promise<OrderItem>`
 - `orders.admin.removeItems`: Take lines off an order (admin only).
-  `removeItems(orderId: string, params: { collectionId: string } & RemoveItemsRequest): Promise<RemoveItemsResponse>`
+  `removeItems(orderId: string, params: { collectionId: string } & RemoveItemsInput): Promise<Order>`
 - `orders.admin.search`: Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function.
-  `search(params: { collectionId: string } & OrderSearchRequest): Promise<ListResult<Order>>`
+  `search(params: { collectionId: string } & OrderSearchOptions): Promise<ListResult<Order>>`
   Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [DateRange](shared-types.md#daterange), [ListResult](shared-types.md#listresult).
 - `orders.admin.query`: The standard query on orders (admin only): filter, sort, page, count and total in one call, the same as on every resource that has `query` (docs/standard-query.md). For the order search (an order holding a given tag, proof or serial), see `orders.admin.search`. POST /admin/collection/:collectionId/orders/query
   `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
@@ -53,40 +53,32 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
   Uses [QueryDescription](shared-types.md#querydescription).
 - `orders.admin.reports`: Get reports and aggregations for orders. Provides analytics grouped by status, customer, product, date, etc.
-  `reports(named: { collectionId: string } & ReportsParams): Promise<ReportsResponse>`
+  `reports(named: { collectionId: string } & ReportsOptions): Promise<ReportsResult>`
 - `orders.admin.getAnalytics`: Get comprehensive scan analytics for all tags in an order. Returns scan counts, timestamps, locations, devices, and per-tag summaries.
-  `getAnalytics(orderId: string, params: { collectionId: string }): Promise<OrderAnalyticsResponse>`
+  `getAnalytics(orderId: string, params: { collectionId: string }): Promise<OrderAnalyticsResult>`
 - `orders.admin.listTimeline`: Get chronological timeline of all scan events for an order's tags. Supports filtering by date range and admin/customer scans.
-  `listTimeline(named: { collectionId: string; orderId: string } & TimelineRequest): Promise<ListResult<TagScanEvent> & { orderRef: string; orderId: string }>`
+  `listTimeline(named: { collectionId: string; orderId: string } & TimelineInput): Promise<ListResult<TagScanEvent> & { orderRef: string; orderId: string }>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `orders.admin.listLocationHistory`: Get location-based scan history for an order's tags. Shows where the order's tags have been scanned.
-  `listLocationHistory(named: { collectionId: string; orderId: string } & LocationRequest): Promise<ListResult<LocationScan> & { orderRef: string; orderId: string }>`
+  `listLocationHistory(named: { collectionId: string; orderId: string } & ListOptions): Promise<ListResult<TagScanEvent> & { orderRef: string; orderId: string }>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `orders.admin.getBulkAnalytics`: Get analytics summary for multiple orders at once. Efficient way to retrieve scan data for many orders.
-  `getBulkAnalytics(params: { collectionId: string } & BulkAnalyticsRequest): Promise<BulkAnalyticsResponse>`
+  `getBulkAnalytics(params: { collectionId: string } & BulkAnalyticsInput): Promise<BulkAnalyticsResult>`
 - `orders.admin.getCollectionSummary`: Get collection-wide analytics summary across all orders. Returns daily scan counts and admin activity overview.
-  `getCollectionSummary(named: { collectionId: string } & SummaryRequest): Promise<CollectionSummaryResponse>`
+  `getCollectionSummary(named: { collectionId: string } & SummaryInput): Promise<CollectionSummaryResult>`
 
 ## Types
 
-### AddItemsRequest
+### AddItemsInput
 Request to add items to an existing order.
 
 ```ts
-interface AddItemsRequest {
+interface AddItemsInput {
     items: Array<{
         itemType: 'tag' | 'proof' | 'serial'; // Required: Type of item
         itemId: string; // Required: Item identifier
         metadata?: Record<string, any>; // Optional: Item-specific data
     }>;
-}
-```
-
-### AddItemsResponse
-Response from adding items to an order.
-
-```ts
-interface AddItemsResponse extends Order {
 }
 ```
 
@@ -101,31 +93,31 @@ interface AdminActivityEvent {
 }
 ```
 
-### BulkAnalyticsRequest
+### BulkAnalyticsInput
 Request for bulk analytics.
 
 ```ts
-interface BulkAnalyticsRequest {
+interface BulkAnalyticsInput {
     orderIds: string[]; // Array of order IDs
     from?: string; // ISO 8601 start date filter
     to?: string; // ISO 8601 end date filter
 }
 ```
 
-### BulkAnalyticsResponse
+### BulkAnalyticsResult
 Response from bulk analytics request.
 
 ```ts
-interface BulkAnalyticsResponse {
+interface BulkAnalyticsResult {
     results: OrderAnalyticsSummary[];
 }
 ```
 
-### CollectionSummaryResponse
+### CollectionSummaryResult
 Response with collection-wide analytics summary.
 
 ```ts
-interface CollectionSummaryResponse {
+interface CollectionSummaryResult {
     adminActivity: {
         count: number;
         recent: AdminActivityEvent[]; // Last 100 events
@@ -136,31 +128,6 @@ interface CollectionSummaryResponse {
 }
 ```
 
-### CreateOrderRequest
-Request to create a new order with items.
-
-```ts
-interface CreateOrderRequest {
-    items: Array<OrderItemInput | OrderQuantityLineInput>;
-    direction?: OrderDirection; // Optional: 'sales' (default) or 'purchase'
-    partyId?: string; // Optional: The supplier, on a purchase order
-    companyId?: string; // Optional: The company it is for (a company's id)
-    dueAt?: string; // Optional: When it is wanted or expected
-    orderRef?: string; // Optional: Your own order reference/ID
-    customerId?: string; // Optional: Your customer ID
-    status?: string; // Optional: Order status (default: "pending")
-    metadata?: Record<string, any>; // Optional: Order-level metadata
-}
-```
-
-### CreateOrderResponse
-Response from creating an order.
-
-```ts
-interface CreateOrderResponse extends Order {
-}
-```
-
 ### DailyScanCount
 Daily scan count for summary analytics.
 
@@ -168,63 +135,6 @@ Daily scan count for summary analytics.
 interface DailyScanCount {
     date: string; // YYYY-MM-DD
     scanCount: number;
-}
-```
-
-### GetOrderItemsParams
-Query parameters for getting order items: `limit` (default 100) and `cursor` page the list.
-
-```ts
-interface GetOrderItemsParams extends ListOptions {
-}
-```
-
-### GetOrderParams
-Query parameters for getting a single order.
-
-```ts
-interface GetOrderParams {
-    includeItems?: boolean; // Optional: Include items array (default: false)
-}
-```
-
-### GetOrderResponse
-Response from getting a single order.
-
-```ts
-interface GetOrderResponse extends Order {
-}
-```
-
-### ListOrdersRequest
-Request parameters for listing orders.
-
-```ts
-interface ListOrdersRequest extends ListOptions {
-    status?: string; // Optional: Filter by status
-    orderRef?: string; // Optional: Filter by order reference
-    customerId?: string; // Optional: Filter by customer ID
-    direction?: OrderDirection; // Optional: Only sales, or only purchase, orders
-    partyId?: string; // Optional: Filter by supplier
-    companyId?: string; // Optional: Only this company's orders (a company's id)
-    /** Bring each order's items along: `['items']` (left out by default). */
-    expand?: Array<'items'>;
-}
-```
-
-### LocationRequest
-Request for location history: `limit` (default 1000) and `cursor` page the scans.
-
-```ts
-interface LocationRequest extends ListOptions {
-}
-```
-
-### LocationScan
-Location-based scan event.
-
-```ts
-interface LocationScan extends TagScanEvent {
 }
 ```
 
@@ -275,11 +185,11 @@ interface Order {
 }
 ```
 
-### OrderAnalyticsResponse
+### OrderAnalyticsResult
 Complete analytics for an order.
 
 ```ts
-interface OrderAnalyticsResponse {
+interface OrderAnalyticsResult {
     orderRef: string;
     orderId: string;
     itemCount: number;
@@ -331,6 +241,32 @@ Which way an order goes: 'sales' = someone wants it from us; 'purchase' = we wan
 type OrderDirection = 'sales' | 'purchase';
 ```
 
+### OrderGetOptions
+Query parameters for getting a single order.
+
+```ts
+interface OrderGetOptions {
+    includeItems?: boolean; // Optional: Include items array (default: false)
+}
+```
+
+### OrderInput
+Request to create a new order with items.
+
+```ts
+interface OrderInput {
+    items: Array<OrderItemInput | OrderQuantityLineInput>;
+    direction?: OrderDirection; // Optional: 'sales' (default) or 'purchase'
+    partyId?: string; // Optional: The supplier, on a purchase order
+    companyId?: string; // Optional: The company it is for (a company's id)
+    dueAt?: string; // Optional: When it is wanted or expected
+    orderRef?: string; // Optional: Your own order reference/ID
+    customerId?: string; // Optional: Your customer ID
+    status?: string; // Optional: Order status (default: "pending")
+    metadata?: Record<string, any>; // Optional: Order-level metadata
+}
+```
+
 ### OrderItem
 Represents a single item within an order.
 
@@ -375,6 +311,22 @@ interface OrderItemInput {
 }
 ```
 
+### OrderListOptions
+Request parameters for listing orders.
+
+```ts
+interface OrderListOptions extends ListOptions {
+    status?: string; // Optional: Filter by status
+    orderRef?: string; // Optional: Filter by order reference
+    customerId?: string; // Optional: Filter by customer ID
+    direction?: OrderDirection; // Optional: Only sales, or only purchase, orders
+    partyId?: string; // Optional: Filter by supplier
+    companyId?: string; // Optional: Only this company's orders (a company's id)
+    /** Bring each order's items along: `['items']` (left out by default). */
+    expand?: Array<'items'>;
+}
+```
+
 ### OrderQuantityLineInput
 A line of quantity: so many of a product.
 
@@ -390,11 +342,11 @@ interface OrderQuantityLineInput {
 }
 ```
 
-### OrderSearchRequest
+### OrderSearchOptions
 Request for advanced order querying.
 
 ```ts
-interface OrderSearchRequest extends ListOptions {
+interface OrderSearchOptions extends ListOptions {
     /** What to sort by, most important first: `createdAt` (the default, newest first), `updatedAt`, `status`, `orderRef`, `customerId` or `itemCount`. */
     orderBy?: OrderBy<'createdAt' | 'updatedAt' | 'status' | 'orderRef' | 'customerId' | 'itemCount'>;
     /** When the order was created: on or after `gte`, on or before `lte`. */
@@ -441,28 +393,36 @@ interface OrderSummary {
 }
 ```
 
-### RemoveItemsRequest
+### OrderUpdateInput
+Request to update an existing order.
+
+```ts
+interface OrderUpdateInput {
+    direction?: OrderDirection; // Optional: 'sales' or 'purchase'
+    partyId?: string | null; // Optional: The supplier
+    companyId?: string | null; // Optional: The company it is for (a company's id), or null for none
+    dueAt?: string | null; // Optional: When it is wanted or expected
+    orderRef?: string; // Optional: Update order reference
+    customerId?: string; // Optional: Update customer ID
+    status?: string; // Optional: Update status
+    metadata?: Record<string, any>; // Optional: Merge with existing metadata
+}
+```
+
+### RemoveItemsInput
 Request to remove items from an order.
 
 ```ts
-interface RemoveItemsRequest {
+interface RemoveItemsInput {
     itemIds: string[]; // Array of OrderItem IDs to remove
 }
 ```
 
-### RemoveItemsResponse
-Response from removing items from an order.
-
-```ts
-interface RemoveItemsResponse extends Order {
-}
-```
-
-### ReportsParams
+### ReportsOptions
 Query parameters for order reports.
 
 ```ts
-interface ReportsParams {
+interface ReportsOptions {
     groupByStatus?: boolean;
     groupByCollection?: boolean;
     groupByCustomer?: boolean;
@@ -478,11 +438,11 @@ interface ReportsParams {
 }
 ```
 
-### ReportsResponse
+### ReportsResult
 Response from order reports.
 
 ```ts
-interface ReportsResponse {
+interface ReportsResult {
     totalOrders?: number;
     ordersByStatus?: Record<string, number>;
     ordersByCollection?: Record<string, number>;
@@ -499,11 +459,11 @@ interface ReportsResponse {
 }
 ```
 
-### SummaryRequest
+### SummaryInput
 Request for collection summary.
 
 ```ts
-interface SummaryRequest {
+interface SummaryInput {
     from?: string; // ISO 8601 start date filter
     to?: string; // ISO 8601 end date filter
 }
@@ -548,37 +508,13 @@ interface TagScanSummary {
 }
 ```
 
-### TimelineRequest
+### TimelineInput
 Request for timeline analytics.
 
 ```ts
-interface TimelineRequest extends ListOptions {
+interface TimelineInput extends ListOptions {
     from?: string; // ISO 8601 start date filter
     to?: string; // ISO 8601 end date filter
     isAdmin?: boolean; // Filter by admin scans only
-}
-```
-
-### UpdateOrderRequest
-Request to update an existing order.
-
-```ts
-interface UpdateOrderRequest {
-    direction?: OrderDirection; // Optional: 'sales' or 'purchase'
-    partyId?: string | null; // Optional: The supplier
-    companyId?: string | null; // Optional: The company it is for (a company's id), or null for none
-    dueAt?: string | null; // Optional: When it is wanted or expected
-    orderRef?: string; // Optional: Update order reference
-    customerId?: string; // Optional: Update customer ID
-    status?: string; // Optional: Update status
-    metadata?: Record<string, any>; // Optional: Merge with existing metadata
-}
-```
-
-### UpdateOrderResponse
-Response from updating an order.
-
-```ts
-interface UpdateOrderResponse extends Order {
 }
 ```

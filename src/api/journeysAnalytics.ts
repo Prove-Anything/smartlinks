@@ -2,11 +2,11 @@
 import { checkArgs } from "../args"
 import { post } from "../http"
 import type {
-  JourneyStatsRequest,
-  JourneyStatsResponse,
-  JourneyStepRecipientsRequest,
-  JourneyFunnelReportRequest,
-  JourneyFunnelReportResponse,
+  JourneyStatsInput,
+  JourneyStatsResult,
+  JourneyStepRecipientsInput,
+  JourneyFunnelReportInput,
+  JourneyFunnelReportResult,
 } from "../types/journeysAnalytics"
 import type { ListResult } from "../types/list"
 
@@ -23,12 +23,12 @@ export namespace journeysAnalytics {
      * Computes journey stats over a time window; outcome defaults to 'success'.
      * If `finalStepId` is provided, includes `currentlyActive` and `completed` fields.
      */
-    export async function stats(journeyId: string, params: { collectionId: string } & JourneyStatsRequest
-    ): Promise<JourneyStatsResponse> {
+    export async function stats(journeyId: string, params: { collectionId: string } & JourneyStatsInput
+    ): Promise<JourneyStatsResult> {
       checkArgs("journeysAnalytics.admin.stats(journeyId, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/journeys.analytics/${encodeURIComponent(journeyId)}/stats`
-      return post<JourneyStatsResponse>(path, body)
+      return post<JourneyStatsResult>(path, body)
     }
 
     /**
@@ -47,7 +47,7 @@ export namespace journeysAnalytics {
      * }
      * ```
      */
-    export async function recipients(params: { collectionId: string; journeyId: string; stepId: string } & JourneyStepRecipientsRequest
+    export async function recipients(params: { collectionId: string; journeyId: string; stepId: string } & JourneyStepRecipientsInput
     ): Promise<ListResult<string>> {
       checkArgs("journeysAnalytics.admin.recipients({ collectionId, journeyId, stepId, … })", arguments, false)
       const { collectionId, journeyId, stepId, ...body } = params
@@ -59,12 +59,12 @@ export namespace journeysAnalytics {
      * POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report
      * Computes conversion, counts, and avg time across mapped steps in a period.
      */
-    export async function funnelReport(journeyId: string, params: { collectionId: string } & JourneyFunnelReportRequest
-    ): Promise<JourneyFunnelReportResponse> {
+    export async function funnelReport(journeyId: string, params: { collectionId: string } & JourneyFunnelReportInput
+    ): Promise<JourneyFunnelReportResult> {
       checkArgs("journeysAnalytics.admin.funnelReport(journeyId, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/journeys.analytics/${encodeURIComponent(journeyId)}/funnel-report`
-      return post<JourneyFunnelReportResponse>(path, body)
+      return post<JourneyFunnelReportResult>(path, body)
     }
   }
 }

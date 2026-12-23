@@ -13,7 +13,7 @@
 
 import { checkArgs } from "../args"
 import { request, post, put } from "../http"
-import type { AdminCard, AdminCardsResponse, StudioHomeLayout } from "../types/adminCards"
+import type { AdminCard, AdminCardsResult, StudioHomeLayout } from "../types/adminCards"
 
 const base = (collectionId: string) => `/admin/collection/${encodeURIComponent(collectionId)}/cards`
 
@@ -41,10 +41,10 @@ export namespace adminCards {
      * const { items: cards, hidden, layout } = await adminCards.admin.list({ collectionId })
      * ```
      */
-    export async function list(params: { collectionId: string }): Promise<AdminCardsResponse> {
+    export async function list(params: { collectionId: string }): Promise<AdminCardsResult> {
       checkArgs("adminCards.admin.list({ collectionId })", arguments, false)
       const { collectionId } = params
-      return request<AdminCardsResponse>(base(collectionId))
+      return request<AdminCardsResult>(base(collectionId))
     }
 
     /** Recompute one card now (the card's "refresh" button). Rate-limited per card. */

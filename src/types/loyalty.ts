@@ -16,9 +16,11 @@ export interface LoyaltyScheme {
   updatedAt: string // ISO
   deletedAt: string | null // ISO
   data: DataBlock
-  /** Admin responses only */
+}
+
+/** What the business gets: the scheme with its owner and admin blocks. */
+export interface AdminLoyaltyScheme extends LoyaltyScheme {
   owner?: DataBlock
-  /** Admin responses only */
   admin?: DataBlock
 }
 
@@ -80,6 +82,10 @@ export interface LoyaltyEarningRule {
   active: boolean
   createdAt: string // ISO
   updatedAt: string // ISO
+}
+
+/** What the business gets: the rule with its `data` block. */
+export interface AdminLoyaltyEarningRule extends LoyaltyEarningRule {
   data: DataBlock
 }
 
@@ -90,7 +96,7 @@ export interface LoyaltyEarningRule {
  * membership embedded. member is null if the caller has never earned
  * points in that scheme.
  */
-export interface LoyaltySchemeWithMembership extends Omit<LoyaltyScheme, 'owner' | 'admin'> {
+export interface LoyaltySchemeWithMembership extends LoyaltyScheme {
   member: Omit<LoyaltyMember, 'owner' | 'admin'> | null
 }
 
@@ -102,7 +108,7 @@ export interface LoyaltyTransactionResult {
 
 // ── Request payloads ──────────────────────────────────────────────────────────
 
-export interface CreateLoyaltySchemeBody {
+export interface LoyaltySchemeInput {
   name: string
   type: string
   active?: boolean
@@ -111,7 +117,7 @@ export interface CreateLoyaltySchemeBody {
   admin?: DataBlock
 }
 
-export interface UpdateLoyaltySchemeBody {
+export interface LoyaltySchemeUpdateInput {
   name?: string
   type?: string
   active?: boolean
@@ -120,7 +126,7 @@ export interface UpdateLoyaltySchemeBody {
   admin?: DataBlock
 }
 
-export interface CreateLoyaltyEarningRuleBody {
+export interface LoyaltyEarningRuleInput {
   interactionId: string
   points: number
   conditions?: Record<string, string>
@@ -130,7 +136,7 @@ export interface CreateLoyaltyEarningRuleBody {
   data?: DataBlock
 }
 
-export interface UpdateLoyaltyEarningRuleBody {
+export interface LoyaltyEarningRuleUpdateInput {
   points?: number
   conditions?: Record<string, string>
   maxPerContact?: number | null
@@ -139,7 +145,7 @@ export interface UpdateLoyaltyEarningRuleBody {
   data?: DataBlock
 }
 
-export interface RecordLoyaltyTransactionBody {
+export interface RecordLoyaltyTransactionInput {
   /** Non-zero signed integer. Positive = earn, negative = spend/deduct */
   points: number
   reason?: string

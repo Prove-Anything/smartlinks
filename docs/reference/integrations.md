@@ -24,29 +24,29 @@ Flows that copy data between a collection and outside systems: define, run and w
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `integrations.admin.listFlows`: List flows in a collection, a page at a time (`limit` and `cursor`; 50 unless you say otherwise). GET /integrations/flows
-  `listFlows(params: { collectionId: string } & ListFlowsQuery): Promise<ListResult<IntegrationFlow>>`
+  `listFlows(params: { collectionId: string } & FlowListOptions): Promise<ListResult<IntegrationFlow>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `integrations.admin.listRecordTypes`: Discover the app-record types present in a collection + which app owns each (introspected), for picking a sub-record source/trigger. A fixed set: always all of them in one answer, so it takes no `limit` or `cursor`. GET /integrations/record-types
   `listRecordTypes(params: { collectionId: string }): Promise<ListResult<RecordTypeInfo>>`
   Uses [ListResult](shared-types.md#listresult).
 - `integrations.admin.createFlow`: Create a flow. POST /integrations/flows
-  `createFlow(params: { collectionId: string } & CreateFlowInput): Promise<IntegrationFlow>`
+  `createFlow(params: { collectionId: string } & FlowInput): Promise<IntegrationFlow>`
 - `integrations.admin.getFlow`: Get one flow. GET /integrations/flows/:id
   `getFlow(id: string, params: { collectionId: string }): Promise<IntegrationFlow>`
 - `integrations.admin.updateFlow`: Update whitelisted fields. PUT /integrations/flows/:id
-  `updateFlow(id: string, params: { collectionId: string } & UpdateFlowInput): Promise<IntegrationFlow>`
+  `updateFlow(id: string, params: { collectionId: string } & FlowUpdateInput): Promise<IntegrationFlow>`
 - `integrations.admin.removeFlow`: Soft-delete a flow. DELETE /integrations/flows/:id
   `removeFlow(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `integrations.admin.runFlow`: Run a flow now. POST /integrations/flows/:id/run - inline (default): resolves and returns the run summary. - options.async: enqueue on the worker, returns { enqueued: true }. Pass options.entityId to run for a single source entity.
   `runFlow(id: string, params: { collectionId: string } & (RunFlowInput & { async?: boolean })): Promise<RunFlowResult>`
 - `integrations.admin.listRuns`: List a flow's runs, newest first. GET /integrations/flows/:id/runs
-  `listRuns(params: { collectionId: string; flowId: string } & ListRunsQuery): Promise<ListResult<FlowRun>>`
+  `listRuns(params: { collectionId: string; flowId: string } & RunListOptions): Promise<ListResult<FlowRun>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `integrations.admin.getRun`: Get one run's summary. GET /integrations/flows/:id/runs/:runId
   `getRun(runId: string, params: { collectionId: string; flowId: string }): Promise<FlowRun>`
 - `integrations.admin.listRunItems`: List a run's per-record items. GET /integrations/flows/:id/runs/:runId/items `request`/`response` are populated only for items captured while enhanced logging was active (and before the 24h body purge).
-  `listRunItems(params: { collectionId: string; flowId: string; runId: string } & ListRunItemsQuery): Promise<ListResult<FlowRunItem>>`
+  `listRunItems(params: { collectionId: string; flowId: string; runId: string } & RunItemListOptions): Promise<ListResult<FlowRunItem>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `integrations.admin.listEntityRuns`: Every run touching an entity (e.g. a product), across flows, newest first. A page at a time: `limit` says how many, `cursor` is the previous page's `nextCursor`. GET /integrations/runs/entity/:entityId
   `listEntityRuns(params: { collectionId: string; entityId: string } & ListOptions): Promise<ListResult<FlowRun>>`
@@ -202,22 +202,6 @@ interface ConnectorOAuthStatus {
     connectedAt?: string | null;
     /** Email (or user id) of the admin who connected it. */
     connectedBy?: string | null;
-}
-```
-
-### CreateFlowInput
-
-```ts
-interface CreateFlowInput {
-    appId: string;
-    direction: FlowDirection;
-    name: string;
-    status?: FlowStatus;
-    eventTypes?: string[];
-    schedule?: string | null;
-    sourceEntity?: string | null;
-    targetEntity?: string | null;
-    config?: IntegrationFlowConfig;
 }
 ```
 
@@ -390,6 +374,33 @@ interface FlowHealth {
 }
 ```
 
+### FlowInput
+
+```ts
+interface FlowInput {
+    appId: string;
+    direction: FlowDirection;
+    name: string;
+    status?: FlowStatus;
+    eventTypes?: string[];
+    schedule?: string | null;
+    sourceEntity?: string | null;
+    targetEntity?: string | null;
+    config?: IntegrationFlowConfig;
+}
+```
+
+### FlowListOptions
+`integrations.admin.listFlows` options: the filters, plus `limit` and `cursor`.
+
+```ts
+interface FlowListOptions extends ListOptions {
+    direction?: FlowDirection;
+    status?: FlowStatus;
+    appId?: string;
+}
+```
+
 ### FlowRun
 One run of a flow.
 
@@ -465,6 +476,14 @@ What an inbound flow writes.
 
 ```ts
 type FlowTargetEntity = 'product' | 'contact';
+```
+
+### FlowUpdateInput
+
+```ts
+type FlowUpdateInput = Partial<Omit<FlowInput, 'direction'>> & {
+    status?: FlowStatus;
+};
 ```
 
 ### IdentityPolicy
@@ -665,35 +684,6 @@ How a library integration signs in: through the connected account, an API key, a
 type LibrarySignIn = 'oauth2' | 'key' | 'login' | 'form' | 'none';
 ```
 
-### ListFlowsQuery
-`integrations.admin.listFlows` options: the filters, plus `limit` and `cursor`.
-
-```ts
-interface ListFlowsQuery extends ListOptions {
-    direction?: FlowDirection;
-    status?: FlowStatus;
-    appId?: string;
-}
-```
-
-### ListRunItemsQuery
-
-```ts
-interface ListRunItemsQuery extends ListOptions {
-    status?: FlowRunItemStatus;
-}
-```
-
-### ListRunsQuery
-
-```ts
-interface ListRunsQuery extends ListOptions {
-    status?: FlowRunStatus;
-    trigger?: RunTrigger;
-    entityId?: string;
-}
-```
-
 ### LoggingWindow
 A per-connection enhanced-logging window (full capture) while active.
 
@@ -813,6 +803,24 @@ interface RunFlowSummary {
 }
 ```
 
+### RunItemListOptions
+
+```ts
+interface RunItemListOptions extends ListOptions {
+    status?: FlowRunItemStatus;
+}
+```
+
+### RunListOptions
+
+```ts
+interface RunListOptions extends ListOptions {
+    status?: FlowRunStatus;
+    trigger?: RunTrigger;
+    entityId?: string;
+}
+```
+
 ### RunStatus
 
 ```ts
@@ -864,12 +872,4 @@ How one source field maps to one target field during transform.
 
 ```ts
 type TransformType = 'direct' | 'static' | 'template' | 'jsonata' | 'ai';
-```
-
-### UpdateFlowInput
-
-```ts
-type UpdateFlowInput = Partial<Omit<CreateFlowInput, 'direction'>> & {
-    status?: FlowStatus;
-};
 ```

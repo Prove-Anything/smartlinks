@@ -2,7 +2,7 @@
 import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, put, del } from "../http"
-import { VariantResponse, VariantCreateRequest, VariantUpdateRequest } from "../types/variant"
+import { AdminVariant, Variant, VariantInput, VariantUpdateInput } from "../types/variant"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
@@ -16,11 +16,11 @@ export namespace variants {
    * @param collectionId - Identifier of the parent collection
    * @param productId - Identifier of the parent product
    * @param variantId - Identifier of the variant
-   * @returns Promise resolving to a VariantResponse object
+   * @returns Promise resolving to a Variant object
    * @throws ErrorResponse if the request fails
    */
   export async function get(variantId: string, params: { collectionId: string; productId: string }
-  ): Promise<VariantResponse> {
+  ): Promise<Variant> {
     checkArgs("variants.get(variantId, { collectionId, productId })", arguments, true)
     const { collectionId, productId } = params
     const path = `/public/collection/${encodeURIComponent(
@@ -28,7 +28,7 @@ export namespace variants {
     )}/product/${encodeURIComponent(
       productId
     )}/variant/${encodeURIComponent(variantId)}`
-    return request<VariantResponse>(path)
+    return request<Variant>(path)
   }
 
   /**
@@ -42,11 +42,11 @@ export namespace variants {
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param variantId - Identifier of the variant
-     * @returns Promise resolving to a VariantResponse object
+     * @returns Promise resolving to a AdminVariant object
      * @throws ErrorResponse if the request fails
      */
     export async function get(variantId: string, params: { collectionId: string; productId: string }
-    ): Promise<VariantResponse> {
+    ): Promise<AdminVariant> {
       checkArgs("variants.admin.get(variantId, { collectionId, productId })", arguments, true)
       const { collectionId, productId } = params
       const path = `/admin/collection/${encodeURIComponent(
@@ -54,7 +54,7 @@ export namespace variants {
     )}/product/${encodeURIComponent(
       productId
     )}/variant/${encodeURIComponent(variantId)}`
-      return request<VariantResponse>(path)
+      return request<AdminVariant>(path)
     }
 
     /**
@@ -64,7 +64,7 @@ export namespace variants {
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param options - Paging: `limit` and `cursor`
-     * @returns Promise resolving to `{ items: VariantResponse[], nextCursor, count }`
+     * @returns Promise resolving to `{ items: AdminVariant[], nextCursor, count }`
      * @throws ErrorResponse if the request fails
      *
      * @example
@@ -75,13 +75,13 @@ export namespace variants {
      * ```
      */
     export async function list(params: { collectionId: string; productId: string } & ListOptions
-    ): Promise<ListResult<VariantResponse>> {
+    ): Promise<ListResult<AdminVariant>> {
       checkArgs("variants.admin.list({ collectionId, productId, … })", arguments, false)
       const { collectionId, productId, ...options } = params
       const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(productId)}/variant${listQuery({ limit: options.limit, cursor: options.cursor })}`
-      return request<ListResult<VariantResponse>>(path)
+      return request<ListResult<AdminVariant>>(path)
     }
 
     /**
@@ -89,17 +89,17 @@ export namespace variants {
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param data - Variant creation data
-     * @returns Promise resolving to a VariantResponse object
+     * @returns Promise resolving to a AdminVariant object
      * @throws ErrorResponse if the request fails
      */
-    export async function create(params: { collectionId: string; productId: string } & VariantCreateRequest
-    ): Promise<VariantResponse> {
+    export async function create(params: { collectionId: string; productId: string } & VariantInput
+    ): Promise<AdminVariant> {
       checkArgs("variants.admin.create({ collectionId, productId, … })", arguments, false)
       const { collectionId, productId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(productId)}/variant`
-      return post<VariantResponse>(path, data)
+      return post<AdminVariant>(path, data)
     }
 
     /**
@@ -108,11 +108,11 @@ export namespace variants {
      * @param productId - Identifier of the parent product
      * @param variantId - Identifier of the variant
      * @param data - Variant update data
-     * @returns Promise resolving to a VariantResponse object
+     * @returns Promise resolving to a AdminVariant object
      * @throws ErrorResponse if the request fails
      */
-    export async function update(variantId: string, params: { collectionId: string; productId: string } & VariantUpdateRequest
-    ): Promise<VariantResponse> {
+    export async function update(variantId: string, params: { collectionId: string; productId: string } & VariantUpdateInput
+    ): Promise<AdminVariant> {
       checkArgs("variants.admin.update(variantId, { collectionId, productId, … })", arguments, true)
       const { collectionId, productId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(
@@ -120,7 +120,7 @@ export namespace variants {
     )}/product/${encodeURIComponent(
       productId
     )}/variant/${encodeURIComponent(variantId)}`
-      return put<VariantResponse>(path, data)
+      return put<AdminVariant>(path, data)
     }
 
     /**

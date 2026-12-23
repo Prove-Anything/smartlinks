@@ -36,6 +36,7 @@
   `canOpen(name: Destination): Promise<boolean>`
 - `adminViews.open`: Open one of the platform's screens by name: a contact, the Messages composer, a person's messages, a template, a product, a settings page. The host (Studio) decides which app or page that is today, so the app never hard-codes another app's address or builds its own copy. Resolves with whether it opened (`{ ok: false, reason: 'no-host' }` outside Studio).
   `open(to: Destination, params: OpenParams = {}): Promise<OpenResult>`
+  Uses [AboutTarget](shared-types.md#abouttarget).
 - `adminViews.postNavigate`: Ask an embedded app to open a screen. Post this only once the app has said it follows navigate (`smartlinks:navigable`); otherwise reload the frame at the new path as before.
   `postNavigate(target: Window | null | undefined, req: NavigateRequest, targetOrigin = '*'): void`
 - `adminViews.postDestinations`: Tell an embedded app which destinations it can open here (on load, on request, and when it changes).
@@ -50,20 +51,6 @@ A destination name.
 
 ```ts
 type Destination = 'contacts' | 'contact' | 'contact.messages' | 'contact.conversations' | 'conversation' | 'segment' | 'loyalty.scheme' | 'message.compose' | 'message.log' | 'campaign.new' | 'campaign' | 'templates' | 'template' | 'product' | 'proof' | 'interaction.type' | 'batch' | 'variant' | 'lot' | 'tags' | 'print' | 'form' | 'assets' | 'asset' | 'asset.history' | 'places' | 'settings.billing' | 'settings.addons' | 'settings.modules' | 'settings.integrations' | 'settings.guide' | 'settings.translationRules' | 'settings' | 'settings.address' | 'settings.domain' | 'settings.languages' | 'settings.translations' | 'settings.email' | 'settings.team' | 'settings.userGroups' | 'settings.setupLists' | 'settings.portal' | 'settings.hub' | 'settings.signIn' | 'media' | 'app' | (string & {});
-```
-
-### DestinationAbout
-What a message is about (the same shape as `comms.admin.sendTransactional`'s `about`).
-
-```ts
-interface DestinationAbout {
-    appId?: string;
-    type: string;
-    id: string;
-    view?: string;
-    params?: Record<string, string>;
-    label?: string;
-}
 ```
 
 ### NavigateRequest
@@ -127,10 +114,10 @@ interface OpenParams {
     appId?: string;
     view?: string;
     /** `message.compose` / `message.log`: the record the message is about, so it is logged against it. */
-    about?: DestinationAbout;
+    about?: AboutTarget;
     /** `app`: that app's view params. */
     params?: Record<string, string>;
-    [key: string]: string | DestinationAbout | Record<string, string> | undefined;
+    [key: string]: string | AboutTarget | Record<string, string> | undefined;
 }
 ```
 

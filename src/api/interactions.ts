@@ -4,25 +4,26 @@ import { pickAdmin } from "../adminIf"
 import { request, post, patch, del } from "../http"
 import type {
   // Admin/public analytics
-  AdminInteractionsCountsByOutcomeRequest,
-  ListInteractionEventsRequest,
-  AdminInteractionsAggregateRequest,
-  AdminInteractionsAggregateResponse,
-  AppendInteractionBody,
-  UpdateInteractionBody,
+  AdminInteractionsCountsByOutcomeInput,
+  InteractionEventListOptions,
+  AdminInteractionsAggregateInput,
+  AdminInteractionsAggregateResult,
+  InteractionEventBase,
+  InteractionUpdateInput,
   OutcomeCount,
   InteractionEventRow,
-  PublicInteractionsCountsByOutcomeRequest,
-  PublicInteractionsByUserRequest,
+  PublicInteractionsCountsByOutcomeInput,
+  PublicInteractionsByUserInput,
   // Public submit responses
-  SubmitInteractionResponse,
+  SubmitInteractionResult,
   SubmitInteractionError,
   // CRUD
-  CreateInteractionTypeBody,
+  InteractionTypeInput,
   EnsureInteractionTypeInput,
-  UpdateInteractionTypeBody,
-  ListInteractionTypesQuery,
-  InteractionTypeRecord,
+  InteractionTypeUpdateInput,
+  InteractionTypeListOptions,
+  AdminInteractionType,
+  InteractionType,
 } from "../types/interaction"
 import type { ListResult } from "../types/list"
 import { listQuery } from "../list"
@@ -44,17 +45,17 @@ export namespace interactions {
    * `contactId` is required. Pass `anonId` inside `metadata` to enable
    * device-level deduplication via `uniquePerAnonId`.
    */
-  export async function submitPublicEvent(params: { collectionId: string } & AppendInteractionBody
-  ): Promise<SubmitInteractionResponse | SubmitInteractionError> {
+  export async function submitPublicEvent(params: { collectionId: string } & InteractionEventBase
+  ): Promise<SubmitInteractionResult | SubmitInteractionError> {
     checkArgs("interactions.submitPublicEvent({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/interactions/submit`
-    return post<SubmitInteractionResponse | SubmitInteractionError>(path, body)
+    return post<SubmitInteractionResult | SubmitInteractionError>(path, body)
   }
 
   // Public endpoints (permission-aware)
   /** How many events an interaction has had, by outcome: the votes for each option, for example (public). */
-  export async function countsByOutcome(params: { collectionId: string; body: PublicInteractionsCountsByOutcomeRequest; authToken?: string }
+  export async function countsByOutcome(params: { collectionId: string; body: PublicInteractionsCountsByOutcomeInput; authToken?: string }
   ): Promise<OutcomeCount[]> {
     checkArgs("interactions.countsByOutcome({ collectionId, body, authToken })", arguments, false)
     const { collectionId, body, authToken } = params
@@ -75,7 +76,7 @@ export namespace interactions {
    * while (page.nextCursor) page = await interactions.myInteractions({ collectionId: 'coll_123', body: { ...query, cursor: page.nextCursor } })
    * ```
    */
-  export async function myInteractions(params: { collectionId: string; body: PublicInteractionsByUserRequest; authToken?: string }
+  export async function myInteractions(params: { collectionId: string; body: PublicInteractionsByUserInput; authToken?: string }
   ): Promise<ListResult<InteractionEventRow>> {
     checkArgs("interactions.myInteractions({ collectionId, body, authToken })", arguments, false)
     const { collectionId, body, authToken } = params
@@ -93,23 +94,23 @@ export namespace interactions {
    * const { items, nextCursor } = await interactions.list({ collectionId: 'coll_123', appId: 'my-app', limit: 50 })
    * ```
    */
-  export async function list(params: { collectionId: string } & ListInteractionTypesQuery
-  ): Promise<ListResult<InteractionTypeRecord>> {
+  export async function list(params: { collectionId: string } & InteractionTypeListOptions
+  ): Promise<ListResult<InteractionType>> {
     checkArgs("interactions.list({ collectionId, … })", arguments, false)
     const { collectionId, ...query } = params
     const qs = listQuery(query)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/interactions/${qs}`
-    return request<ListResult<InteractionTypeRecord>>(path)
+    return request<ListResult<InteractionType>>(path)
   }
 
   // Public: get a single interaction definition (Postgres)
   /** One interaction type by id, as a visitor sees it (public). */
   export async function get(id: string, params: { collectionId: string }
-  ): Promise<InteractionTypeRecord> {
+  ): Promise<InteractionType> {
     checkArgs("interactions.get(id, { collectionId })", arguments, true)
     const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/interactions/${encodeURIComponent(id)}`
-    return request<InteractionTypeRecord>(path)
+    return request<InteractionType>(path)
   }
 
   /**
@@ -130,7 +131,7 @@ export namespace interactions {
      * while (page.nextCursor) page = await interactions.admin.listEvents({ collectionId: 'coll_123', ...query, cursor: page.nextCursor })
      * ```
      */
-    export async function listEvents(params: { collectionId: string } & ListInteractionEventsRequest
+    export async function listEvents(params: { collectionId: string } & InteractionEventListOptions
     ): Promise<ListResult<InteractionEventRow>> {
       checkArgs("interactions.admin.listEvents({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
@@ -142,7 +143,7 @@ export namespace interactions {
      * POST /admin/collection/:collectionId/interactions/counts-by-outcome
      * Returns array of { outcome, count }.
      */
-    export async function countsByOutcome(params: { collectionId: string } & AdminInteractionsCountsByOutcomeRequest
+    export async function countsByOutcome(params: { collectionId: string } & AdminInteractionsCountsByOutcomeInput
     ): Promise<OutcomeCount[]> {
       checkArgs("interactions.admin.countsByOutcome({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params
@@ -154,19 +155,19 @@ export namespace interactions {
      * POST /admin/collection/:collectionId/interactions/aggregate
      * Returns grouped numeric aggregates (sum, avg, min, max, count).
      */
-    export async function aggregate(params: { collectionId: string } & AdminInteractionsAggregateRequest
-    ): Promise<AdminInteractionsAggregateResponse> {
+    export async function aggregate(params: { collectionId: string } & AdminInteractionsAggregateInput
+    ): Promise<AdminInteractionsAggregateResult> {
       checkArgs("interactions.admin.aggregate({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/aggregate`
-      return post<AdminInteractionsAggregateResponse>(path, body)
+      return post<AdminInteractionsAggregateResult>(path, body)
     }
 
     /**
      * Legacy-friendly alias for aggregate().
      */
-    export async function aggregateByOutcome(params: { collectionId: string } & AdminInteractionsAggregateRequest
-    ): Promise<AdminInteractionsAggregateResponse> {
+    export async function aggregateByOutcome(params: { collectionId: string } & AdminInteractionsAggregateInput
+    ): Promise<AdminInteractionsAggregateResult> {
       checkArgs("interactions.admin.aggregateByOutcome({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       return aggregate({ collectionId, ...body })
@@ -181,24 +182,24 @@ export namespace interactions {
       * `interactionId` must reference an existing interaction type definition.
       * This endpoint does not create interaction definitions.
      */
-    export async function appendEvent(params: { collectionId: string } & AppendInteractionBody
+    export async function appendEvent(params: { collectionId: string } & InteractionEventBase
     ): Promise<{ success: true }> {
       checkArgs("interactions.admin.appendEvent({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       if (!body.userId && !body.contactId) {
-        throw new Error("AppendInteractionBody must include one of userId or contactId")
+        throw new Error("InteractionEventBase must include one of userId or contactId")
       }
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/append`
       return post<{ success: true }>(path, body)
     }
 
     /** Change an interaction event that was already recorded (admin only). */
-    export async function updateEvent(params: { collectionId: string } & UpdateInteractionBody
+    export async function updateEvent(params: { collectionId: string } & InteractionUpdateInput
     ): Promise<{ success: true }> {
       checkArgs("interactions.admin.updateEvent({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       if (!body.userId && !body.contactId) {
-        throw new Error("AppendInteractionBody must include one of userId or contactId")
+        throw new Error("InteractionEventBase must include one of userId or contactId")
       }
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/events/update`
       return post<{ success: true }>(path, body)
@@ -207,12 +208,12 @@ export namespace interactions {
 
     // CRUD: Interaction Types (Postgres)
     /** Create an interaction type (admin only). */
-    export async function create(params: { collectionId: string } & CreateInteractionTypeBody
-    ): Promise<InteractionTypeRecord> {
+    export async function create(params: { collectionId: string } & InteractionTypeInput
+    ): Promise<AdminInteractionType> {
       checkArgs("interactions.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/`
-      return post<InteractionTypeRecord>(path, body)
+      return post<AdminInteractionType>(path, body)
     }
 
     /**
@@ -225,13 +226,13 @@ export namespace interactions {
      * while (page.nextCursor) page = await interactions.admin.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100, cursor: page.nextCursor })
      * ```
      */
-    export async function list(params: { collectionId: string } & ListInteractionTypesQuery
-    ): Promise<ListResult<InteractionTypeRecord>> {
+    export async function list(params: { collectionId: string } & InteractionTypeListOptions
+    ): Promise<ListResult<AdminInteractionType>> {
       checkArgs("interactions.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params
       const qs = listQuery(query)
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/${qs}`
-      return request<ListResult<InteractionTypeRecord>>(path)
+      return request<ListResult<AdminInteractionType>>(path)
     }
 
     /**
@@ -250,7 +251,7 @@ export namespace interactions {
      * // "everyone who voted" for a segment. (Without one the platform names it from the key.)
      */
     export async function ensureType(params: { collectionId: string } & EnsureInteractionTypeInput
-    ): Promise<InteractionTypeRecord> {
+    ): Promise<AdminInteractionType> {
       checkArgs("interactions.admin.ensureType({ collectionId, … })", arguments, false)
       const { collectionId, ...input } = params
       const { appId, key, permissions, display, data } = input
@@ -276,20 +277,20 @@ export namespace interactions {
      * `interactions.get`.
      */
     export async function get(id: string, params: { collectionId: string }
-    ): Promise<InteractionTypeRecord> {
+    ): Promise<AdminInteractionType> {
       checkArgs("interactions.admin.get(id, { collectionId })", arguments, true)
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/${encodeURIComponent(id)}`
-      return request<InteractionTypeRecord>(path)
+      return request<AdminInteractionType>(path)
     }
 
     /** Change an interaction type: only the fields given (admin only). */
-    export async function update(id: string, params: { collectionId: string } & UpdateInteractionTypeBody
-    ): Promise<InteractionTypeRecord> {
+    export async function update(id: string, params: { collectionId: string } & InteractionTypeUpdateInput
+    ): Promise<AdminInteractionType> {
       checkArgs("interactions.admin.update(id, { collectionId, … })", arguments, true)
       const { collectionId, ...patchBody } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/${encodeURIComponent(id)}`
-      return patch<InteractionTypeRecord>(path, patchBody)
+      return patch<AdminInteractionType>(path, patchBody)
     }
 
     /** Delete an interaction type (admin only). */

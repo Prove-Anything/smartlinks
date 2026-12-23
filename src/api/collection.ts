@@ -5,16 +5,16 @@ import {
   Collection,
   AdminCollection,
   AdminSettingsGroup,
-  CollectionCreateRequest,
-  CollectionUpdateRequest,
-  AppsConfigResponse,
+  CollectionInput,
+  CollectionUpdateInput,
+  AppsConfigResult,
   DomainTarget,
-  HubAvailabilityResponse,
+  HubAvailabilityResult,
   CollectionUser,
   CollectionAccessLevel,
   InviteUserInput,
   CollectionReadiness,
-  RegisterDomainResponse,
+  RegisterDomainResult,
   DomainStatus,
   SettingsGroup,
   SerialAssignment
@@ -123,12 +123,12 @@ export namespace collections {
    * Prefer `appConfiguration.getAppConfig()` / `isFeatureEnabled()` for entitlement reads —
    * they call this endpoint under the hood and cache the result.
    * @param collectionId – Identifier of the collection
-   * @returns Promise resolving to an AppsConfigResponse containing the app catalog and entitlements
+   * @returns Promise resolving to an AppsConfigResult containing the app catalog and entitlements
    * @throws ErrorResponse if the request fails
    */
-  export async function getAppsConfig(collectionId: string): Promise<AppsConfigResponse> {
+  export async function getAppsConfig(collectionId: string): Promise<AppsConfigResult> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/app/config`
-    return request<AppsConfigResponse>(path)
+    return request<AppsConfigResult>(path)
   }
 
   /**
@@ -210,12 +210,12 @@ export namespace collections {
      * @returns Promise resolving to { available, domain }
      * @throws ErrorResponse (400) if the name fails validation or is reserved
      */
-    export async function checkHubAvailability(collectionId: string, params: { name: string }): Promise<HubAvailabilityResponse> {
+    export async function checkHubAvailability(collectionId: string, params: { name: string }): Promise<HubAvailabilityResult> {
       checkArgs("collections.admin.checkHubAvailability(collectionId, { name })", arguments, true)
       const { name } = params
       const queryParams = new URLSearchParams({ name })
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/hub/available?${queryParams}`
-      return request<HubAvailabilityResponse>(path)
+      return request<HubAvailabilityResult>(path)
     }
 
     /**
@@ -248,11 +248,11 @@ export namespace collections {
      *   `other` when the domain's other half (www.x.com and x.com) was connected with it; `{}` for a links domain
      * @throws ErrorResponse if the request fails (409 DOMAIN_IN_USE when it's already the other kind)
      */
-    export async function registerDomain(collectionId: string, params: { domain: string; target?: DomainTarget }): Promise<RegisterDomainResponse> {
+    export async function registerDomain(collectionId: string, params: { domain: string; target?: DomainTarget }): Promise<RegisterDomainResult> {
       checkArgs("collections.admin.registerDomain(collectionId, { domain, target })", arguments, true)
       const { domain, target = "links" } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/domain`
-      return post<RegisterDomainResponse>(path, { domain, target })
+      return post<RegisterDomainResult>(path, { domain, target })
     }
 
     /**
@@ -312,7 +312,7 @@ export namespace collections {
      * @returns Promise resolving to a CollectionResponse object
      * @throws ErrorResponse if the request fails
      */
-    export async function create(data: CollectionCreateRequest): Promise<AdminCollection> {
+    export async function create(data: CollectionInput): Promise<AdminCollection> {
       const path = `/admin/collection`;
       return post<AdminCollection>(path, data);
     }
@@ -324,7 +324,7 @@ export namespace collections {
      * @returns Promise resolving to a CollectionResponse object
      * @throws ErrorResponse if the request fails
      */
-    export async function update(collectionId: string, data: CollectionUpdateRequest): Promise<AdminCollection> {
+    export async function update(collectionId: string, data: CollectionUpdateInput): Promise<AdminCollection> {
       const path = `/admin/collection/${encodeURIComponent(collectionId)}`;
       return put<AdminCollection>(path, data);
     }

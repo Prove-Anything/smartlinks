@@ -8,15 +8,15 @@ QR namespace for public short code lookups.
 ## Functions
 
 - `qr.resolveShortCode`: Resolve a short code to related resource identifiers.
-  `resolveShortCode(params: { shortId: string; code: string }): Promise<QrShortCodeLookupResponse>`
+  `resolveShortCode(params: { shortId: string; code: string }): Promise<QrShortCodeLookupResult>`
 
 ## Types
 
-### QrShortCodeLookupResponse
+### QrShortCodeLookupResult
 Response for public short code lookup.
 
 ```ts
-interface QrShortCodeLookupResponse {
+interface QrShortCodeLookupResult {
     /** The collection ID, if applicable */
     collectionId?: string;
     /** The product ID, if applicable */

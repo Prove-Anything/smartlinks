@@ -8,29 +8,40 @@ Automated sequences of messages and steps that contacts are taken through.
 ## Functions
 
 - `journeys.admin.create`: Create a journey: a sequence of messages and steps a contact is taken through (admin only).
-  `create(params: { collectionId: string } & CreateJourneyBody): Promise<JourneyRecord>`
+  `create(params: { collectionId: string } & JourneyInput): Promise<JourneyRecord>`
 - `journeys.admin.list`: List the collection's journeys (admin). GET /admin/collection/:collectionId/journeys
-  `list(params: { collectionId: string } & ListJourneysQuery): Promise<ListResult<JourneyRecord>>`
+  `list(params: { collectionId: string } & JourneyListOptions): Promise<ListResult<JourneyRecord>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `journeys.admin.get`: One journey by id (admin only).
   `get(id: string, params: { collectionId: string }): Promise<JourneyRecord>`
 - `journeys.admin.update`: Change a journey: only the fields given (admin only).
-  `update(id: string, params: { collectionId: string } & UpdateJourneyBody): Promise<JourneyRecord>`
+  `update(id: string, params: { collectionId: string } & JourneyUpdateInput): Promise<JourneyRecord>`
 - `journeys.admin.remove`: Delete a journey (admin only).
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
 ## Types
 
-### CreateJourneyBody
+### JourneyInput
 
 ```ts
-interface CreateJourneyBody {
+interface JourneyInput {
     appId?: string;
     name: string;
     active?: boolean;
     journeyType: 'event_triggered' | 'scheduled';
     data?: Record<string, unknown>;
+}
+```
+
+### JourneyListOptions
+Options for journeys.admin.list(): `limit` and `cursor` page the list.
+
+```ts
+interface JourneyListOptions extends ListOptions {
+    appId?: string;
+    active?: boolean;
+    journeyType?: 'event_triggered' | 'scheduled';
 }
 ```
 
@@ -70,21 +81,10 @@ interface JourneyRecord {
 }
 ```
 
-### ListJourneysQuery
-Options for journeys.admin.list(): `limit` and `cursor` page the list.
+### JourneyUpdateInput
 
 ```ts
-interface ListJourneysQuery extends ListOptions {
-    appId?: string;
-    active?: boolean;
-    journeyType?: 'event_triggered' | 'scheduled';
-}
-```
-
-### UpdateJourneyBody
-
-```ts
-interface UpdateJourneyBody {
+interface JourneyUpdateInput {
     appId?: string;
     name?: string;
     active?: boolean;

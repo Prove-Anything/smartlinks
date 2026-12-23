@@ -4,31 +4,31 @@ import {
   ClaimSetScope,
   ClaimSetRangeScope,
   ClaimSetRange,
-  CreateClaimSetRangeRequest,
-  UpdateClaimSetRangeRequest,
+  ClaimSetRangeInput,
+  ClaimSetRangeUpdateInput,
   ClaimSetRangeTag,
   ClaimSetRangeNextTag,
-  ImportClaimSetRangeUidsRequest,
-  ImportClaimSetRangeUidsResponse,
-  AssignClaimSetRangeRequest,
-  AddClaimSetRangeMemberRequest,
-  AddClaimSetRangeMemberResponse,
-  CloseClaimSetRangeResponse,
-  AssignClaimSetRangeResponse,
+  ImportClaimSetRangeUidsInput,
+  ImportClaimSetRangeUidsResult,
+  AssignClaimSetRangeInput,
+  AddClaimSetRangeMemberInput,
+  AddClaimSetRangeMemberResult,
+  CloseClaimSetRangeResult,
+  AssignClaimSetRangeResult,
   ClaimSetRangeFile,
-  UpdateClaimDataRequest,
-  AssignClaimsRequest,
-  CreateClaimSetTagRequest,
-  CreateClaimSetTagResponse,
-  CreateClaimSetRequest,
-  UpdateClaimSetRequest,
+  ClaimDataUpdateInput,
+  AssignClaimsInput,
+  ClaimSetTagInput,
+  ClaimSetTagCreateResult,
+  ClaimSetInput,
+  ClaimSetUpdateInput,
   ClaimSet,
   ClaimSetReport,
   ClaimSetTagSummary,
-  AssignClaimsResponse,
-  UpdateClaimDataResponse,
-  ImportClaimSetTagsRequest,
-  ImportClaimSetTagsResponse,
+  AssignClaimsResult,
+  ClaimDataUpdateResult,
+  ImportClaimSetTagsInput,
+  ImportClaimSetTagsResult,
 } from "../types";
 import type { ListResult, ListOptions } from "../types/list";
 import { listQuery } from "../list";
@@ -101,7 +101,7 @@ export namespace claimSets {
       }
 
       /** Reserve the set's next indexes and mint a code (and, for NTAG 424, a key) for each. */
-      export async function create(params: ClaimSetRangeScope & CreateClaimSetRangeRequest): Promise<ClaimSetRange> {
+      export async function create(params: ClaimSetRangeScope & ClaimSetRangeInput): Promise<ClaimSetRange> {
         checkArgs("claimSets.ranges.admin.create({ collectionId | partnerId, claimSetId, … })", arguments, false)
         const { at, rest } = inSet(params)
         return post<ClaimSetRange>(at, rest)
@@ -114,7 +114,7 @@ export namespace claimSets {
       }
 
       /** Name, notes, order details, or a stage move (sent to the printer, received). */
-      export async function update(rangeId: string, params: ClaimSetRangeScope & UpdateClaimSetRangeRequest): Promise<ClaimSetRange> {
+      export async function update(rangeId: string, params: ClaimSetRangeScope & ClaimSetRangeUpdateInput): Promise<ClaimSetRange> {
         checkArgs("claimSets.ranges.admin.update(rangeId, { collectionId | partnerId, claimSetId, … })", arguments, true)
         const { at, rest } = inSet(params)
         return patch<ClaimSetRange>(one(at, rangeId), rest)
@@ -127,9 +127,9 @@ export namespace claimSets {
       }
 
       /** Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted). */
-      export async function close(rangeId: string, params: ClaimSetRangeScope): Promise<CloseClaimSetRangeResponse> {
+      export async function close(rangeId: string, params: ClaimSetRangeScope): Promise<CloseClaimSetRangeResult> {
         checkArgs("claimSets.ranges.admin.close(rangeId, { collectionId | partnerId, claimSetId })", arguments, true)
-        return post<CloseClaimSetRangeResponse>(`${one(inSet(params).at, rangeId)}/close`, {})
+        return post<CloseClaimSetRangeResult>(`${one(inSet(params).at, rangeId)}/close`, {})
       }
 
       /**
@@ -137,12 +137,12 @@ export namespace claimSets {
        * `toCollectionId` is the collection the tag is assigned to; `collectionId` (or `partnerId`) says whose set it is.
        */
       export async function addMember(
-        params: ClaimSetRangeScope & { groupId: string; toCollectionId?: string } & Omit<AddClaimSetRangeMemberRequest, 'collectionId'>
-      ): Promise<AddClaimSetRangeMemberResponse> {
+        params: ClaimSetRangeScope & { groupId: string; toCollectionId?: string } & Omit<AddClaimSetRangeMemberInput, 'collectionId'>
+      ): Promise<AddClaimSetRangeMemberResult> {
         checkArgs("claimSets.ranges.admin.addMember({ collectionId | partnerId, claimSetId, groupId, toCollectionId?, … })", arguments, false)
         const { at, rest } = inSet(params)
         const { groupId, toCollectionId, ...body } = rest
-        return post<AddClaimSetRangeMemberResponse>(`${one(at, groupId)}/members`, toCollectionId === undefined ? body : { ...body, collectionId: toCollectionId })
+        return post<AddClaimSetRangeMemberResult>(`${one(at, groupId)}/members`, toCollectionId === undefined ? body : { ...body, collectionId: toCollectionId })
       }
 
       /** Take a tag out of a group. Its assignment is left as it is. */
@@ -210,10 +210,10 @@ export namespace claimSets {
       }
 
       /** The manufacturer's file back: check it (commit false), then write the chip UIDs (commit true). */
-      export async function importUids(rangeId: string, params: ClaimSetRangeScope & ImportClaimSetRangeUidsRequest): Promise<ImportClaimSetRangeUidsResponse> {
+      export async function importUids(rangeId: string, params: ClaimSetRangeScope & ImportClaimSetRangeUidsInput): Promise<ImportClaimSetRangeUidsResult> {
         checkArgs("claimSets.ranges.admin.importUids(rangeId, { collectionId | partnerId, claimSetId, … })", arguments, true)
         const { at, rest } = inSet(params)
-        return post<ImportClaimSetRangeUidsResponse>(`${one(at, rangeId)}/import`, rest)
+        return post<ImportClaimSetRangeUidsResult>(`${one(at, rangeId)}/import`, rest)
       }
 
       /**
@@ -222,12 +222,12 @@ export namespace claimSets {
        */
       export async function assign(
         rangeId: string,
-        params: ClaimSetRangeScope & { toCollectionId?: string } & Omit<AssignClaimSetRangeRequest, 'collectionId'>
-      ): Promise<AssignClaimSetRangeResponse> {
+        params: ClaimSetRangeScope & { toCollectionId?: string } & Omit<AssignClaimSetRangeInput, 'collectionId'>
+      ): Promise<AssignClaimSetRangeResult> {
         checkArgs("claimSets.ranges.admin.assign(rangeId, { collectionId | partnerId, claimSetId, toCollectionId?, … })", arguments, true)
         const { at, rest } = inSet(params)
         const { toCollectionId, ...body } = rest
-        return post<AssignClaimSetRangeResponse>(`${one(at, rangeId)}/assign`, toCollectionId === undefined ? body : { ...body, collectionId: toCollectionId })
+        return post<AssignClaimSetRangeResult>(`${one(at, rangeId)}/assign`, toCollectionId === undefined ? body : { ...body, collectionId: toCollectionId })
       }
     }
     }
@@ -278,7 +278,7 @@ export namespace claimSets {
      * @param params – Claim set creation parameters
      * @param collectionId – Optional collection identifier
      */
-    export async function create(named: { collectionId?: string } & CreateClaimSetRequest): Promise<ClaimSet> {
+    export async function create(named: { collectionId?: string } & ClaimSetInput): Promise<ClaimSet> {
       checkArgs("claimSets.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       return post<ClaimSet>(base(collectionId), params);
@@ -291,7 +291,7 @@ export namespace claimSets {
      * @param params – Fields to update
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    export async function update(claimSetId: string, named: { collectionId?: string } & UpdateClaimSetRequest = {}): Promise<ClaimSet> {
+    export async function update(claimSetId: string, named: { collectionId?: string } & ClaimSetUpdateInput = {}): Promise<ClaimSet> {
       checkArgs("claimSets.admin.update(claimSetId, { collectionId, … })", arguments, true)
       const { collectionId, ...params } = named
       return put<ClaimSet>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}`, params);
@@ -353,11 +353,11 @@ export namespace claimSets {
      * @param data – Tag creation parameters
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    export async function createTag(params: { claimSetId: string; collectionId?: string } & CreateClaimSetTagRequest
-    ): Promise<CreateClaimSetTagResponse> {
+    export async function createTag(params: { claimSetId: string; collectionId?: string } & ClaimSetTagInput
+    ): Promise<ClaimSetTagCreateResult> {
       checkArgs("claimSets.admin.createTag({ claimSetId, collectionId, … })", arguments, false)
       const { claimSetId, collectionId, ...data } = params
-      return post<CreateClaimSetTagResponse>(
+      return post<ClaimSetTagCreateResult>(
         `${base(collectionId)}/${encodeURIComponent(claimSetId)}/createTag`,
         data
       );
@@ -369,11 +369,11 @@ export namespace claimSets {
      * @param data – Import parameters: tags array and optional mode ("upsert" | "replace")
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    export async function importTags(claimSetId: string, params: { collectionId?: string } & ImportClaimSetTagsRequest
-    ): Promise<ImportClaimSetTagsResponse> {
+    export async function importTags(claimSetId: string, params: { collectionId?: string } & ImportClaimSetTagsInput
+    ): Promise<ImportClaimSetTagsResult> {
       checkArgs("claimSets.admin.importTags(claimSetId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
-      return post<ImportClaimSetTagsResponse>(
+      return post<ImportClaimSetTagsResult>(
         `${base(collectionId)}/${encodeURIComponent(claimSetId)}/importTags`,
         data
       );
@@ -422,10 +422,10 @@ export namespace claimSets {
      * @param collectionId – The collection identifier
      * @param data – Claims assignment data
      */
-    export async function assignClaims(params: { collectionId: string } & AssignClaimsRequest): Promise<AssignClaimsResponse> {
+    export async function assignClaims(params: { collectionId: string } & AssignClaimsInput): Promise<AssignClaimsResult> {
       checkArgs("claimSets.admin.assignClaims({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
-      return post<AssignClaimsResponse>(`${base(collectionId)}/${encodeURIComponent(data.id)}/assignClaims`, data);
+      return post<AssignClaimsResult>(`${base(collectionId)}/${encodeURIComponent(data.id)}/assignClaims`, data);
     }
 
     /**
@@ -434,10 +434,10 @@ export namespace claimSets {
      * @param collectionId – The collection identifier
      * @param data – Claim data to update
      */
-    export async function updateClaimData(params: { collectionId: string } & UpdateClaimDataRequest): Promise<UpdateClaimDataResponse> {
+    export async function updateClaimData(params: { collectionId: string } & ClaimDataUpdateInput): Promise<ClaimDataUpdateResult> {
       checkArgs("claimSets.admin.updateClaimData({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
-      return post<UpdateClaimDataResponse>(`${base(collectionId)}/updateClaimData`, data);
+      return post<ClaimDataUpdateResult>(`${base(collectionId)}/updateClaimData`, data);
     }
   }
 }

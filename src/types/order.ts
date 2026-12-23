@@ -121,7 +121,7 @@ export interface Order {
 /**
  * Request to create a new order with items.
  */
-export interface CreateOrderRequest {
+export interface OrderInput {
   items: Array<OrderItemInput | OrderQuantityLineInput>
   direction?: OrderDirection              // Optional: 'sales' (default) or 'purchase'
   partyId?: string                        // Optional: The supplier, on a purchase order
@@ -134,27 +134,17 @@ export interface CreateOrderRequest {
 }
 
 /**
- * Response from creating an order.
- */
-export interface CreateOrderResponse extends Order {}
-
-/**
  * Query parameters for getting a single order.
  */
-export interface GetOrderParams {
+export interface OrderGetOptions {
   includeItems?: boolean            // Optional: Include items array (default: false)
 }
-
-/**
- * Response from getting a single order.
- */
-export interface GetOrderResponse extends Order {}
 
 /**
  * Request to update an existing order.
  * Items are managed separately via add/remove endpoints.
  */
-export interface UpdateOrderRequest {
+export interface OrderUpdateInput {
   direction?: OrderDirection        // Optional: 'sales' or 'purchase'
   partyId?: string | null           // Optional: The supplier
   companyId?: string | null         // Optional: The company it is for (a company's id), or null for none
@@ -166,15 +156,10 @@ export interface UpdateOrderRequest {
 }
 
 /**
- * Response from updating an order.
- */
-export interface UpdateOrderResponse extends Order {}
-
-/**
  * Request parameters for listing orders. `limit` (default 100) and `cursor` page the list.
  * `expand: ['items']` brings each order's items along.
  */
-export interface ListOrdersRequest extends ListOptions {
+export interface OrderListOptions extends ListOptions {
   status?: string                   // Optional: Filter by status
   orderRef?: string                 // Optional: Filter by order reference
   customerId?: string               // Optional: Filter by customer ID
@@ -188,7 +173,7 @@ export interface ListOrdersRequest extends ListOptions {
 /**
  * Request to add items to an existing order.
  */
-export interface AddItemsRequest {
+export interface AddItemsInput {
   items: Array<{
     itemType: 'tag' | 'proof' | 'serial' // Required: Type of item
     itemId: string                        // Required: Item identifier
@@ -197,33 +182,18 @@ export interface AddItemsRequest {
 }
 
 /**
- * Response from adding items to an order.
- */
-export interface AddItemsResponse extends Order {}
-
-/**
  * Request to remove items from an order.
  */
-export interface RemoveItemsRequest {
+export interface RemoveItemsInput {
   itemIds: string[]                 // Array of OrderItem IDs to remove
 }
-
-/**
- * Response from removing items from an order.
- */
-export interface RemoveItemsResponse extends Order {}
-
-/**
- * Query parameters for getting order items: `limit` (default 100) and `cursor` page the list.
- */
-export interface GetOrderItemsParams extends ListOptions {}
 
 /**
  * Request for advanced order querying. `limit` (default 100) and `cursor` page the results.
  * Sorting (`orderBy`), the date ranges (`createdAt`, `updatedAt`) and `expand` sit beside `filter`,
  * not inside it.
  */
-export interface OrderSearchRequest extends ListOptions {
+export interface OrderSearchOptions extends ListOptions {
   /**
    * What to sort by, most important first: `createdAt` (the default, newest first), `updatedAt`,
    * `status`, `orderRef`, `customerId` or `itemCount`. Example: `[{ status: 'asc' }, { createdAt: 'desc' }]`.
@@ -262,7 +232,7 @@ export interface OrderSearchRequest extends ListOptions {
 /**
  * Query parameters for order reports.
  */
-export interface ReportsParams {
+export interface ReportsOptions {
   groupByStatus?: boolean
   groupByCollection?: boolean
   groupByCustomer?: boolean
@@ -280,7 +250,7 @@ export interface ReportsParams {
 /**
  * Response from order reports.
  */
-export interface ReportsResponse {
+export interface ReportsResult {
   totalOrders?: number
   ordersByStatus?: Record<string, number>
   ordersByCollection?: Record<string, number>
@@ -311,7 +281,7 @@ export interface TagScanSummary {
 /**
  * Complete analytics for an order.
  */
-export interface OrderAnalyticsResponse {
+export interface OrderAnalyticsResult {
   orderRef: string
   orderId: string
   itemCount: number
@@ -362,28 +332,16 @@ export interface TagScanEvent {
  * Request for timeline analytics. `limit` (default 1000) and `cursor` page the events; the time
  * window is `from` / `to`.
  */
-export interface TimelineRequest extends ListOptions {
+export interface TimelineInput extends ListOptions {
   from?: string                         // ISO 8601 start date filter
   to?: string                           // ISO 8601 end date filter
   isAdmin?: boolean                     // Filter by admin scans only
 }
 
 /**
- * Location-based scan event.
- */
-export interface LocationScan extends TagScanEvent {
-  // Inherits all TagScanEvent fields
-}
-
-/**
- * Request for location history: `limit` (default 1000) and `cursor` page the scans.
- */
-export interface LocationRequest extends ListOptions {}
-
-/**
  * Request for bulk analytics.
  */
-export interface BulkAnalyticsRequest {
+export interface BulkAnalyticsInput {
   orderIds: string[]                    // Array of order IDs
   from?: string                         // ISO 8601 start date filter
   to?: string                           // ISO 8601 end date filter
@@ -410,7 +368,7 @@ export interface OrderAnalyticsSummary {
 /**
  * Response from bulk analytics request.
  */
-export interface BulkAnalyticsResponse {
+export interface BulkAnalyticsResult {
   results: OrderAnalyticsSummary[]
 }
 
@@ -435,7 +393,7 @@ export interface AdminActivityEvent {
 /**
  * Request for collection summary.
  */
-export interface SummaryRequest {
+export interface SummaryInput {
   from?: string                         // ISO 8601 start date filter
   to?: string                           // ISO 8601 end date filter
 }
@@ -443,7 +401,7 @@ export interface SummaryRequest {
 /**
  * Response with collection-wide analytics summary.
  */
-export interface CollectionSummaryResponse {
+export interface CollectionSummaryResult {
   adminActivity: {
     count: number
     recent: AdminActivityEvent[]        // Last 100 events

@@ -10,35 +10,35 @@ Communications namespace for sending notifications and managing user communicati
 ### comms
 
 - `comms.getPushVapidPublicKey`: Public: Get VAPID public key used for Web Push subscriptions. GET /public/collection/:collectionId/comm/push/vapidPublicKey Note: Key may be global; path is collection-scoped for consistency.
-  `getPushVapidPublicKey(params: { collectionId: string }): Promise<import("../types/comms").PushVapidResponse>`
+  `getPushVapidPublicKey(params: { collectionId: string }): Promise<import("../types/comms").PushVapidResult>`
 - `comms.registerPush`: Public: Register a Web Push subscription under unified comms. POST /public/collection/:collectionId/comm/push/register
-  `registerPush(params: { collectionId: string } & import("../types/comms").RegisterPushMethodRequest): Promise<import("../types/comms").PushSubscribeResponse>`
+  `registerPush(params: { collectionId: string } & import("../types/comms").RegisterPushMethodInput): Promise<import("../types/comms").PushSubscribeResult>`
 - `comms.getPublicTopics`: Public: Fetch configured topics for a collection. GET /public/collection/:collectionId/comm/topics
-  `getPublicTopics(params: { collectionId: string }): Promise<import("../types/comms").CommsPublicTopicsResponse>`
+  `getPublicTopics(params: { collectionId: string }): Promise<import("../types/comms").CommsPublicTopicsResult>`
 - `comms.unsubscribe`: Public: Unsubscribe a contact from a category or channel. GET /public/collection/:collectionId/comm/unsubscribe
-  `unsubscribe(params: { collectionId: string } & import("../types/comms").UnsubscribeQuery): Promise<import("../types/comms").UnsubscribeResponse>`
+  `unsubscribe(params: { collectionId: string } & import("../types/comms").UnsubscribeOptions): Promise<import("../types/comms").UnsubscribeResult>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `comms.signup`: Public: sign an email address up for topics (a newsletter, updates) — works signed out. Double opt-in: nothing is consented until the address's owner clicks the confirmation link SmartLinks emails them. Always answers `{ ok: true, pending: true }` (it never reveals whether the address is already known). Topics must be ones configured in the collection's comm settings.
-  `signup(params: { collectionId: string } & import("../types/comms").CommsSignupRequest): Promise<import("../types/comms").CommsSignupResponse>`
+  `signup(params: { collectionId: string } & import("../types/comms").CommsSignupInput): Promise<import("../types/comms").CommsSignupResult>`
 - `comms.upsertConsent`: Public: Upsert default consent for a contact. POST /public/collection/:collectionId/comm/consent
-  `upsertConsent(params: { collectionId: string } & import("../types/comms").CommsConsentUpsertRequest): Promise<{ ok: true }>`
+  `upsertConsent(params: { collectionId: string } & import("../types/comms").CommsConsentUpsertInput): Promise<{ ok: true }>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `comms.upsertPreferences`: Public: Upsert preferences for a specific subject (or default if subject omitted). POST /public/collection/:collectionId/comm/preferences
-  `upsertPreferences(params: { collectionId: string } & import("../types/comms").CommsPreferencesUpsertRequest): Promise<{ ok: true }>`
+  `upsertPreferences(params: { collectionId: string } & import("../types/comms").CommsPreferencesUpsertInput): Promise<{ ok: true }>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `comms.subscribe`: Public: Subscribe/unsubscribe contact to a subject. POST /public/collection/:collectionId/comm/subscribe
-  `subscribe(params: { collectionId: string } & import("../types/comms").CommsSubscribeRequest): Promise<import("../types/comms").CommsSubscribeResponse>`
+  `subscribe(params: { collectionId: string } & import("../types/comms").CommsSubscribeInput): Promise<import("../types/comms").CommsSubscribeResult>`
 - `comms.checkSubscription`: Public: Check subscription status for a subject. GET /public/collection/:collectionId/comm/subscription/check
-  `checkSubscription(params: { collectionId: string } & import("../types/comms").CommsSubscriptionCheckQuery): Promise<import("../types/comms").CommsSubscriptionCheckResponse>`
+  `checkSubscription(params: { collectionId: string } & import("../types/comms").CommsSubscriptionCheckOptions): Promise<import("../types/comms").CommsSubscriptionCheckResult>`
 - `comms.listMethods`: Public: List registered contact methods. All of them come back in one answer: `nextCursor` is always null. GET /public/collection/:collectionId/comm/methods
-  `listMethods(params: { collectionId: string } & import("../types/comms").CommsListMethodsQuery): Promise<import("../types/comms").CommsListMethodsResponse>`
+  `listMethods(params: { collectionId: string } & import("../types/comms").CommsListMethodsOptions): Promise<import("../types/comms").CommsListMethodsResult>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel), [ListResult](shared-types.md#listresult), [CommMethod](shared-types.md#commmethod).
 - `comms.registerEmail`: Public: Register email method for a contact. POST /public/collection/:collectionId/comm/email/register
-  `registerEmail(params: { collectionId: string } & import("../types/comms").RegisterEmailMethodRequest): Promise<import("../types/comms").RegisterMethodResponse>`
+  `registerEmail(params: { collectionId: string } & import("../types/comms").RegisterEmailMethodInput): Promise<import("../types/comms").RegisterMethodResult>`
 - `comms.registerSms`: Public: Register SMS method for a contact. POST /public/collection/:collectionId/comm/sms/register
-  `registerSms(params: { collectionId: string } & import("../types/comms").RegisterSmsMethodRequest): Promise<import("../types/comms").RegisterMethodResponse>`
+  `registerSms(params: { collectionId: string } & import("../types/comms").RegisterSmsMethodInput): Promise<import("../types/comms").RegisterMethodResult>`
 - `comms.resolveSubscriptions`: Public: Resolve contacts for a subject with identity hints. POST /public/collection/:collectionId/comm/subscriptions/resolve
-  `resolveSubscriptions(params: { collectionId: string } & import("../types/comms").SubscriptionsResolveRequest): Promise<import("../types/comms").SubscriptionsResolveResponse>`
+  `resolveSubscriptions(params: { collectionId: string } & import("../types/comms").SubscriptionsResolveInput): Promise<import("../types/comms").SubscriptionsResolveResult>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 
 ### comms.admin
@@ -46,37 +46,37 @@ Communications namespace for sending notifications and managing user communicati
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `comms.admin.getSettings`: Admin: Get current comms settings for a collection. GET /admin/collection/:collectionId/comm.settings Optional query: includeSecret=true to include unsub.secret in response.
-  `getSettings(params: { collectionId: string } & { includeSecret?: boolean }): Promise<import("../types/comms").CommsSettingsGetResponse>`
+  `getSettings(params: { collectionId: string } & { includeSecret?: boolean }): Promise<import("../types/comms").CommsSettingsGetResult>`
 - `comms.admin.updateSettings`: Admin: Patch comms settings for a collection. PATCH /admin/collection/:collectionId/comm.settings
-  `updateSettings(params: { collectionId: string } & import("../types/comms").CommsSettingsPatchBody): Promise<import("../types/comms").CommsSettingsGetResponse>`
+  `updateSettings(params: { collectionId: string } & Partial<import("../types/comms").CommsSettings>): Promise<import("../types/comms").CommsSettingsGetResult>`
 - `comms.admin.listByUser`: Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /admin/collection/:collectionId/comm/query/by-user
   `listByUser(params: { collectionId: string } & CommsQueryByUser): Promise<ListResult<CommunicationEvent>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `comms.admin.listRecipientIds`: Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /admin/collection/:collectionId/comm/query/recipient-ids
-  `listRecipientIds(params: { collectionId: string } & CommsRecipientIdsQuery): Promise<ListResult<RecipientId>>`
+  `listRecipientIds(params: { collectionId: string } & CommsRecipientIdsOptions): Promise<ListResult<RecipientId>>`
   Uses [ListOptions](shared-types.md#listoptions), [IdField](shared-types.md#idfield), [ListResult](shared-types.md#listresult).
 - `comms.admin.listRecipientsWithoutInteraction`: Analytics: the recipients of a broadcast or journey who did NOT then do an interaction. The ids come back in one answer (`nextCursor` is always null); `limit` is the most it returns. POST /admin/collection/:collectionId/comm/query/recipients/without-interaction
-  `listRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery): Promise<ListResult<RecipientId>>`
+  `listRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionOptions): Promise<ListResult<RecipientId>>`
   Uses [IdField](shared-types.md#idfield), [ListResult](shared-types.md#listresult).
 - `comms.admin.listRecipientsWithInteraction`: Analytics: the recipients of a broadcast or journey who then did an interaction. With `includeOutcome: true` each item is `{ id, outcome }` instead of an id. One answer, no pages. POST /admin/collection/:collectionId/comm/query/recipients/with-interaction
-  `listRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionQuery): Promise<ListResult<RecipientId | RecipientWithOutcome>>`
+  `listRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionOptions): Promise<ListResult<RecipientId | RecipientWithOutcome>>`
   Uses [IdField](shared-types.md#idfield), [ListResult](shared-types.md#listresult).
 - `comms.admin.sendTransactional`: Send a single transactional message to one contact using a template. No broadcast record is created. The send is logged to the contact's communication history with sourceType: 'transactional'.
-  `sendTransactional(params: { collectionId: string } & TransactionalSendRequest): Promise<TransactionalSendResult>`
-  Uses [EmailAttachmentSpec](shared-types.md#emailattachmentspec).
+  `sendTransactional(params: { collectionId: string } & TransactionalSendInput): Promise<TransactionalSendResult>`
+  Uses [AboutTarget](shared-types.md#abouttarget), [EmailAttachmentSpec](shared-types.md#emailattachmentspec).
 - `comms.admin.logCommunicationEvent`: Logging: Append a single communication event. POST /admin/collection/:collectionId/comm/log
-  `logCommunicationEvent(params: { collectionId: string } & LogCommunicationEventBody): Promise<AppendResult>`
+  `logCommunicationEvent(params: { collectionId: string } & LogCommunicationEventInput): Promise<AppendResult>`
   Uses [AppendResult](shared-types.md#appendresult).
 - `comms.admin.logBulkCommunicationEvents`: Logging: Append many communication events for a list of IDs. POST /admin/collection/:collectionId/comm/log/bulk
-  `logBulkCommunicationEvents(params: { collectionId: string } & (LogBulkCommunicationEventsBody | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }))): Promise<AppendBulkResult>`
+  `logBulkCommunicationEvents(params: { collectionId: string } & (LogBulkCommunicationEventsInput | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }))): Promise<AppendBulkResult>`
   Uses [IdField](shared-types.md#idfield), [AppendBulkResult](shared-types.md#appendbulkresult).
 
 ## Types
 
-### CommsConsentUpsertRequest
+### CommsConsentUpsertInput
 
 ```ts
-interface CommsConsentUpsertRequest {
+interface CommsConsentUpsertInput {
     /** Optional: defaults to the signed-in user's own contact. */
     contactId?: string;
     channels?: ConsentChannels;
@@ -85,27 +85,27 @@ interface CommsConsentUpsertRequest {
 }
 ```
 
-### CommsListMethodsQuery
+### CommsListMethodsOptions
 
 ```ts
-interface CommsListMethodsQuery {
+interface CommsListMethodsOptions {
     /** Optional: defaults to the signed-in user's own contact. */
     contactId?: string;
     type?: BroadcastChannel;
 }
 ```
 
-### CommsListMethodsResponse
+### CommsListMethodsResult
 What `comms.listMethods` returns: the contact's registered methods in `items` (all of them; `nextCursor` is always null).
 
 ```ts
-type CommsListMethodsResponse = ListResult<import('./contact').CommMethod>;
+type CommsListMethodsResult = ListResult<import('./contact').CommMethod>;
 ```
 
-### CommsPreferencesUpsertRequest
+### CommsPreferencesUpsertInput
 
 ```ts
-interface CommsPreferencesUpsertRequest {
+interface CommsPreferencesUpsertInput {
     /** Optional: defaults to the signed-in user's own contact. */
     contactId?: string;
     subject?: {
@@ -119,10 +119,10 @@ interface CommsPreferencesUpsertRequest {
 }
 ```
 
-### CommsPublicTopicsResponse
+### CommsPublicTopicsResult
 
 ```ts
-interface CommsPublicTopicsResponse {
+interface CommsPublicTopicsResult {
     ok: true;
     topics: Record<string, TopicConfig>;
 }
@@ -140,11 +140,11 @@ interface CommsQueryByUser extends ListOptions {
 }
 ```
 
-### CommsRecipientIdsQuery
+### CommsRecipientIdsOptions
 `comms.admin.listRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`.
 
 ```ts
-interface CommsRecipientIdsQuery extends ListOptions {
+interface CommsRecipientIdsOptions extends ListOptions {
     broadcastId?: string;
     journeyId?: string;
     idField?: IdField;
@@ -153,11 +153,11 @@ interface CommsRecipientIdsQuery extends ListOptions {
 }
 ```
 
-### CommsRecipientsWithInteractionQuery
+### CommsRecipientsWithInteractionOptions
 Who a broadcast or journey reached that then did an interaction.
 
 ```ts
-interface CommsRecipientsWithInteractionQuery {
+interface CommsRecipientsWithInteractionOptions {
     broadcastId?: string;
     journeyId?: string;
     /** The interaction to look for (its id). */
@@ -174,11 +174,11 @@ interface CommsRecipientsWithInteractionQuery {
 }
 ```
 
-### CommsRecipientsWithoutInteractionQuery
+### CommsRecipientsWithoutInteractionOptions
 Who a broadcast or journey reached that did NOT then do an interaction.
 
 ```ts
-interface CommsRecipientsWithoutInteractionQuery {
+interface CommsRecipientsWithoutInteractionOptions {
     broadcastId?: string;
     journeyId?: string;
     /** The interaction to look for (its id). */
@@ -210,19 +210,19 @@ interface CommsSettings {
 }
 ```
 
-### CommsSettingsGetResponse
+### CommsSettingsGetResult
 
 ```ts
-interface CommsSettingsGetResponse {
+interface CommsSettingsGetResult {
     ok: true;
     settings: CommsSettings;
 }
 ```
 
-### CommsSignupRequest
+### CommsSignupInput
 
 ```ts
-interface CommsSignupRequest {
+interface CommsSignupInput {
     email: string;
     /** Required: YOUR app's confirmation email — a template in this collection (SL.template) whose body uses `{{ action_url }}` for the confirm link (`{{ topics }}` li */
     templateId: string;
@@ -244,19 +244,19 @@ interface CommsSignupRequest {
 }
 ```
 
-### CommsSignupResponse
+### CommsSignupResult
 
 ```ts
-interface CommsSignupResponse {
+interface CommsSignupResult {
     ok: true;
     pending: true;
 }
 ```
 
-### CommsSubscribeRequest
+### CommsSubscribeInput
 
 ```ts
-interface CommsSubscribeRequest {
+interface CommsSubscribeInput {
     /** Optional: defaults to the signed-in user's own contact. */
     contactId?: string;
     subject: {
@@ -269,19 +269,19 @@ interface CommsSubscribeRequest {
 }
 ```
 
-### CommsSubscribeResponse
+### CommsSubscribeResult
 
 ```ts
-interface CommsSubscribeResponse {
+interface CommsSubscribeResult {
     ok: true;
     subscriptionId: string;
 }
 ```
 
-### CommsSubscriptionCheckQuery
+### CommsSubscriptionCheckOptions
 
 ```ts
-interface CommsSubscriptionCheckQuery {
+interface CommsSubscriptionCheckOptions {
     /** Optional: defaults to the signed-in user's own contact. */
     contactId?: string;
     subjectType: SubjectType;
@@ -290,10 +290,10 @@ interface CommsSubscriptionCheckQuery {
 }
 ```
 
-### CommsSubscriptionCheckResponse
+### CommsSubscriptionCheckResult
 
 ```ts
-interface CommsSubscriptionCheckResponse {
+interface CommsSubscriptionCheckResult {
     ok: true;
     subscribed: boolean;
 }
@@ -323,10 +323,10 @@ interface CommunicationEvent {
 type ConsentChannels = Partial<Record<BroadcastChannel, boolean>>;
 ```
 
-### LogBulkCommunicationEventsBody
+### LogBulkCommunicationEventsInput
 
 ```ts
-interface LogBulkCommunicationEventsBody {
+interface LogBulkCommunicationEventsInput {
     params: {
         broadcastId?: string;
         journeyId?: string;
@@ -337,10 +337,10 @@ interface LogBulkCommunicationEventsBody {
 }
 ```
 
-### LogCommunicationEventBody
+### LogCommunicationEventInput
 
 ```ts
-interface LogCommunicationEventBody {
+interface LogCommunicationEventInput {
     broadcastId?: string;
     journeyId?: string;
     userId?: string;
@@ -354,35 +354,19 @@ interface LogCommunicationEventBody {
 }
 ```
 
-### MessageAbout
-What a message is about (docs/comms.md, "What a message is about").
+### PushSubscribeResult
 
 ```ts
-interface MessageAbout {
-    appId?: string;
-    /** What kind of record: `'booking'`, `'entry'`, `'case'`. */
-    type: string;
-    id: string;
-    view?: string;
-    params?: Record<string, string>;
-    /** A short label to show without looking the record up: `'Sat 3pm, table for 4'`. */
-    label?: string;
-}
-```
-
-### PushSubscribeResponse
-
-```ts
-interface PushSubscribeResponse {
+interface PushSubscribeResult {
     ok: true;
     id: string;
 }
 ```
 
-### PushVapidResponse
+### PushVapidResult
 
 ```ts
-interface PushVapidResponse {
+interface PushVapidResult {
     publicKey: string;
 }
 ```
@@ -402,29 +386,29 @@ interface RecipientWithOutcome {
 }
 ```
 
-### RegisterEmailMethodRequest
+### RegisterEmailMethodInput
 
 ```ts
-interface RegisterEmailMethodRequest {
+interface RegisterEmailMethodInput {
     contactId?: string;
     email?: string;
     userId?: string;
 }
 ```
 
-### RegisterMethodResponse
+### RegisterMethodResult
 
 ```ts
-interface RegisterMethodResponse {
+interface RegisterMethodResult {
     ok: true;
     contactId: string;
 }
 ```
 
-### RegisterPushMethodRequest
+### RegisterPushMethodInput
 
 ```ts
-interface RegisterPushMethodRequest {
+interface RegisterPushMethodInput {
     /** Optional: defaults to the signed-in user's own contact. */
     contactId?: string;
     endpoint: string;
@@ -436,20 +420,20 @@ interface RegisterPushMethodRequest {
 }
 ```
 
-### RegisterSmsMethodRequest
+### RegisterSmsMethodInput
 
 ```ts
-interface RegisterSmsMethodRequest {
+interface RegisterSmsMethodInput {
     contactId?: string;
     phone?: string;
     userId?: string;
 }
 ```
 
-### SubscriptionsResolveRequest
+### SubscriptionsResolveInput
 
 ```ts
-interface SubscriptionsResolveRequest {
+interface SubscriptionsResolveInput {
     subject: {
         type: SubjectType;
         id: string;
@@ -463,10 +447,10 @@ interface SubscriptionsResolveRequest {
 }
 ```
 
-### SubscriptionsResolveResponse
+### SubscriptionsResolveResult
 
 ```ts
-interface SubscriptionsResolveResponse {
+interface SubscriptionsResolveResult {
     ok: true;
     subject: {
         type: SubjectType;
@@ -520,11 +504,11 @@ interface TransactionalSendError {
 }
 ```
 
-### TransactionalSendRequest
+### TransactionalSendInput
 Send a single message to one contact using a template.
 
 ```ts
-interface TransactionalSendRequest {
+interface TransactionalSendInput {
     /** CRM contact UUID */
     contactId: string;
     /** A saved template's id. */
@@ -557,7 +541,7 @@ interface TransactionalSendRequest {
     /** App context stored on the comms-events row */
     appId?: string;
     /** What the message is about: the record it was sent for and the admin screen that shows it, so it is a link in Messages, on the contact's Activity, and on the con */
-    about?: MessageAbout;
+    about?: AboutTarget;
     /** `'service'` (a confirmation, a reminder, an update): an asked-for channel the person turned off, or a suppressed email, is refused (`transactional.opted_out`). */
     category?: 'service';
     /** Files to attach (email only; at most 5, 10 MB in all). */
@@ -565,10 +549,16 @@ interface TransactionalSendRequest {
 }
 ```
 
-### TransactionalSendResponse
+### TransactionalSendResult
 
 ```ts
-interface TransactionalSendResponse {
+type TransactionalSendResult = TransactionalSendSuccess | TransactionalSendError;
+```
+
+### TransactionalSendSuccess
+
+```ts
+interface TransactionalSendSuccess {
     ok: true;
     /** The channel the message was actually sent on */
     channel: 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet';
@@ -577,12 +567,6 @@ interface TransactionalSendResponse {
     /** Attachments that couldn't be made, and why (the email went without them) */
     attachmentsLeftOut?: string[];
 }
-```
-
-### TransactionalSendResult
-
-```ts
-type TransactionalSendResult = TransactionalSendResponse | TransactionalSendError;
 ```
 
 ### TypedMessage
@@ -597,10 +581,10 @@ interface TypedMessage {
 }
 ```
 
-### UnsubscribeQuery
+### UnsubscribeOptions
 
 ```ts
-interface UnsubscribeQuery {
+interface UnsubscribeOptions {
     /** Optional: defaults to the signed-in user's own contact. */
     contactId?: string;
     topic?: string;
@@ -609,10 +593,10 @@ interface UnsubscribeQuery {
 }
 ```
 
-### UnsubscribeResponse
+### UnsubscribeResult
 
 ```ts
-interface UnsubscribeResponse {
+interface UnsubscribeResult {
     ok: true;
     applied?: {
         channels?: Record<string, boolean>;

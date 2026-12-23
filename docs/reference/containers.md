@@ -10,10 +10,10 @@ Container Tracking API.
 ### containers
 
 - `containers.list`: List containers (public), a page at a time.
-  `list(named: { collectionId: string } & PublicListContainersParams): Promise<ListResult<Container>>`
+  `list(named: { collectionId: string } & PublicListContainersOptions): Promise<ListResult<Container>>`
   Uses [ListResult](shared-types.md#listresult).
 - `containers.get`: Get a single container (public).
-  `get(containerId: string, named: { collectionId: string } & GetContainerParams): Promise<Container>`
+  `get(containerId: string, named: { collectionId: string } & ContainerGetOptions): Promise<Container>`
 - `containers.listItems`: List current contents of a container (public), a page at a time.
   `listItems(params: { collectionId: string; containerId: string } & ListOptions): Promise<ListResult<ContainerItem>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
@@ -27,27 +27,27 @@ Container Tracking API.
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `containers.admin.create`: Create a new container (admin).
-  `create(params: { collectionId: string } & CreateContainerInput): Promise<Container>`
+  `create(params: { collectionId: string } & ContainerInput): Promise<AdminContainer>`
 - `containers.admin.list`: List containers (admin), a page at a time.
-  `list(named: { collectionId: string } & ListContainersParams): Promise<ListResult<Container>>`
+  `list(named: { collectionId: string } & ContainerListOptions): Promise<ListResult<AdminContainer>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `containers.admin.listForItem`: Reverse lookup — find all containers currently holding a specific item (admin).
-  `listForItem(named: { collectionId: string } & FindContainersForItemParams): Promise<FindContainersForItemResponse>`
+  `listForItem(named: { collectionId: string } & FindContainersForItemOptions): Promise<FindContainersForItemResult>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `containers.admin.get`: Get a single container by ID (admin).
-  `get(containerId: string, named: { collectionId: string } & GetContainerParams): Promise<Container>`
+  `get(containerId: string, named: { collectionId: string } & ContainerGetOptions): Promise<AdminContainer>`
 - `containers.admin.update`: Partially update a container (admin).
-  `update(containerId: string, params: { collectionId: string } & UpdateContainerInput): Promise<Container>`
+  `update(containerId: string, params: { collectionId: string } & ContainerUpdateInput): Promise<AdminContainer>`
 - `containers.admin.remove`: Soft-delete a container (admin).
   `remove(containerId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `containers.admin.listItems`: List items currently (or historically) inside a container (admin).
-  `listItems(named: { collectionId: string; containerId: string } & ListContainerItemsParams): Promise<ListResult<ContainerItem>>`
+  `listItems(named: { collectionId: string; containerId: string } & ContainerItemListOptions): Promise<ListResult<AdminContainerItem>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `containers.admin.addItems`: Add one or more items to a container (admin).
-  `addItems(containerId: string, params: { collectionId: string } & AddContainerItemsInput): Promise<AddContainerItemsResponse>`
+  `addItems(containerId: string, params: { collectionId: string } & AddContainerItemsInput): Promise<AddContainerItemsResult>`
 - `containers.admin.removeItems`: Soft-remove items from a container (admin).
-  `removeItems(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput): Promise<RemoveContainerItemsResponse>`
+  `removeItems(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput): Promise<RemoveContainerItemsResult>`
 
 ## Types
 
@@ -68,11 +68,32 @@ interface AddContainerItemsInput {
 }
 ```
 
-### AddContainerItemsResponse
+### AddContainerItemsResult
 
 ```ts
-interface AddContainerItemsResponse {
-    items: ContainerItem[];
+interface AddContainerItemsResult {
+    items: AdminContainerItem[];
+}
+```
+
+### AdminContainer
+What the business gets: the container with its organisation and, when deleted, when.
+
+```ts
+interface AdminContainer extends Container {
+    orgId: string;
+    deletedAt?: string;
+    children?: AdminContainer[];
+    items?: AdminContainerItem[];
+}
+```
+
+### AdminContainerItem
+What the business gets: the item with its organisation.
+
+```ts
+interface AdminContainerItem extends ContainerItem {
+    orgId: string;
 }
 ```
 
@@ -83,7 +104,6 @@ A physical or logical container entity.
 interface Container {
     /** UUID primary key */
     id: string;
-    orgId: string;
     collectionId: string;
     /** Domain label describing what kind of container this is. */
     containerType: string;
@@ -107,8 +127,40 @@ interface Container {
     createdAt: string;
     /** ISO 8601 */
     updatedAt: string;
-    /** ISO 8601 soft-delete timestamp; present only for deleted containers */
-    deletedAt?: string;
+}
+```
+
+### ContainerGetOptions
+
+```ts
+interface ContainerGetOptions {
+    /** When `true`, recursively embed child containers up to `treeDepth` levels */
+    tree?: boolean;
+    /** Max nesting depth for the tree; default unlimited */
+    treeDepth?: number;
+    /** When `true`, embed the current `items` array */
+    includeContents?: boolean;
+}
+```
+
+### ContainerInput
+Request body for `POST /containers` — creates a new container.
+
+```ts
+interface ContainerInput {
+    /** Required — domain label for this container */
+    containerType: string;
+    /** Human-readable reference / barcode */
+    ref?: string;
+    name?: string;
+    description?: string;
+    /** Default `'active'` */
+    status?: ContainerStatus;
+    metadata?: Record<string, any>;
+    /** UUID of the parent container; omit to create a top-level container */
+    parentContainerId?: string;
+    /** A place that doesn't move (a bin), rather than something carried (a pallet). */
+    fixed?: boolean;
 }
 ```
 
@@ -118,7 +170,6 @@ A membership record linking a single item to a container.
 ```ts
 interface ContainerItem {
     id: string;
-    orgId: string;
     containerId: string;
     collectionId?: string;
     itemType: ContainerItemType;
@@ -139,6 +190,16 @@ interface ContainerItem {
 }
 ```
 
+### ContainerItemListOptions
+`containers.admin.listItems` options.
+
+```ts
+interface ContainerItemListOptions extends ListOptions {
+    /** When `true`, include removed items (full membership log); default `false` */
+    history?: boolean;
+}
+```
+
 ### ContainerItemType
 What a container holds: items (proofs) and tags.
 
@@ -147,85 +208,11 @@ What a container holds: items (proofs) and tags.
 export type ContainerItemType = 'tag' | 'proof';
 ```
 
-### ContainerStatus
-Lifecycle status of a container.
-
-```ts
-type ContainerStatus = 'active' | 'archived' | string;
-```
-
-### CreateContainerInput
-Request body for `POST /containers` — creates a new container.
-
-```ts
-interface CreateContainerInput {
-    /** Required — domain label for this container */
-    containerType: string;
-    /** Human-readable reference / barcode */
-    ref?: string;
-    name?: string;
-    description?: string;
-    /** Default `'active'` */
-    status?: ContainerStatus;
-    metadata?: Record<string, any>;
-    /** UUID of the parent container; omit to create a top-level container */
-    parentContainerId?: string;
-    /** A place that doesn't move (a bin), rather than something carried (a pallet). */
-    fixed?: boolean;
-}
-```
-
-### FindContainersForItemParams
-`containers.admin.listForItem` options: the item to look for, plus `limit` (default 50) and `cursor`.
-
-```ts
-interface FindContainersForItemParams extends ListOptions {
-    /** Required */
-    itemType: ContainerItemType;
-    /** Required: a tag's id, or an item's proof id (or its uid, `itm_…`) */
-    itemId: string;
-    /** For an item: its product. */
-    productId?: string;
-}
-```
-
-### FindContainersForItemResponse
-What listForItem answers: the item's current membership rows in `items` (each has `containerId`) and those containers.
-
-```ts
-interface FindContainersForItemResponse extends ListResult<ContainerItem> {
-    containers: Container[];
-}
-```
-
-### GetContainerParams
-
-```ts
-interface GetContainerParams {
-    /** When `true`, recursively embed child containers up to `treeDepth` levels */
-    tree?: boolean;
-    /** Max nesting depth for the tree; default unlimited */
-    treeDepth?: number;
-    /** When `true`, embed the current `items` array */
-    includeContents?: boolean;
-}
-```
-
-### ListContainerItemsParams
-`containers.admin.listItems` options.
-
-```ts
-interface ListContainerItemsParams extends ListOptions {
-    /** When `true`, include removed items (full membership log); default `false` */
-    history?: boolean;
-}
-```
-
-### ListContainersParams
+### ContainerListOptions
 `containers.admin.list` / `containers.list` options: the filters, plus `limit` (default 100) and `cursor`.
 
 ```ts
-interface ListContainersParams extends ListOptions {
+interface ContainerListOptions extends ListOptions {
     /** Filter by container type label */
     containerType?: string;
     /** Filter by status */
@@ -239,11 +226,58 @@ interface ListContainersParams extends ListOptions {
 }
 ```
 
-### PublicListContainersParams
+### ContainerStatus
+Lifecycle status of a container.
+
+```ts
+type ContainerStatus = 'active' | 'archived' | string;
+```
+
+### ContainerUpdateInput
+Request body for `PATCH /containers/:id`.
+
+```ts
+interface ContainerUpdateInput {
+    containerType?: string;
+    ref?: string;
+    name?: string;
+    description?: string;
+    status?: ContainerStatus;
+    metadata?: Record<string, any>;
+    /** Pass `null` to promote the container to top-level. */
+    parentContainerId?: string | null;
+    fixed?: boolean;
+}
+```
+
+### FindContainersForItemOptions
+`containers.admin.listForItem` options: the item to look for, plus `limit` (default 50) and `cursor`.
+
+```ts
+interface FindContainersForItemOptions extends ListOptions {
+    /** Required */
+    itemType: ContainerItemType;
+    /** Required: a tag's id, or an item's proof id (or its uid, `itm_…`) */
+    itemId: string;
+    /** For an item: its product. */
+    productId?: string;
+}
+```
+
+### FindContainersForItemResult
+What listForItem answers: the item's current membership rows in `items` (each has `containerId`) and those containers.
+
+```ts
+interface FindContainersForItemResult extends ListResult<AdminContainerItem> {
+    containers: AdminContainer[];
+}
+```
+
+### PublicListContainersOptions
 What `containers.list` takes: the public list is always the active containers, so it has no `status` or `ref`.
 
 ```ts
-type PublicListContainersParams = Omit<ListContainersParams, 'status' | 'ref'>;
+type PublicListContainersOptions = Omit<ContainerListOptions, 'status' | 'ref'>;
 ```
 
 ### RemoveContainerItemsInput
@@ -256,28 +290,11 @@ interface RemoveContainerItemsInput {
 }
 ```
 
-### RemoveContainerItemsResponse
+### RemoveContainerItemsResult
 
 ```ts
-interface RemoveContainerItemsResponse {
+interface RemoveContainerItemsResult {
     success: true;
     removedCount: number;
-}
-```
-
-### UpdateContainerInput
-Request body for `PATCH /containers/:id`.
-
-```ts
-interface UpdateContainerInput {
-    containerType?: string;
-    ref?: string;
-    name?: string;
-    description?: string;
-    status?: ContainerStatus;
-    metadata?: Record<string, any>;
-    /** Pass `null` to promote the container to top-level. */
-    parentContainerId?: string | null;
-    fixed?: boolean;
 }
 ```

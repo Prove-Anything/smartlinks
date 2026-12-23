@@ -83,7 +83,7 @@ export interface TagEmbedded {
 // ─── Admin request bodies ─────────────────────────────────────────────────────
 
 /** Request body to create a single tag mapping. */
-export interface CreateTagRequest {
+export interface TagInput {
   tagId:            string           // Required
   productId?:       string
   variantId?:       string
@@ -98,13 +98,13 @@ export interface CreateTagRequest {
 }
 
 /** Request body to batch-create tags. `force` applies to all entries in the batch. */
-export interface BatchCreateTagRequest {
-  tags:  Omit<CreateTagRequest, 'force'>[]
+export interface BatchCreateTagInput {
+  tags:  Omit<TagInput, 'force'>[]
   force?: boolean
 }
 
 /** Partial update request — `metadata` is deep-merged with existing values. */
-export interface UpdateTagRequest {
+export interface TagUpdateInput {
   productId?:  string
   variantId?:  string
   batchId?:    string
@@ -121,7 +121,7 @@ export interface UpdateTagRequest {
 // ─── Admin response types ─────────────────────────────────────────────────────
 
 /** Returned when creating a single tag (`wasUpdated: true` when force triggered an update). */
-export interface CreateTagResponse extends Tag {
+export interface TagCreateResult extends Tag {
   wasUpdated?: boolean
 }
 
@@ -142,13 +142,10 @@ export interface BatchCreateResult {
   }
 }
 
-export interface UpdateTagResponse extends Tag {}
-export interface GetTagResponse extends Tag {}
-
 // ─── List / filter ────────────────────────────────────────────────────────────
 
 /** `tags.admin.list` options: the filters, plus `limit` and `cursor`. */
-export interface ListTagsRequest extends ListOptions {
+export interface TagListOptions extends ListOptions {
   productId?: string
   variantId?: string
   batchId?:   string
@@ -166,7 +163,7 @@ export interface ListTagsRequest extends ListOptions {
  * `embed` — comma-separated: `'product'`, `'proof'`, `'container'`, `'ref'`
  * Every tag found comes back in the one answer: a look-up by ids is never paged.
  */
-export interface LookupTagsRequest {
+export interface LookupTagsInput {
   tagIds: string[]
   embed?: string
 }
@@ -176,21 +173,9 @@ export interface LookupTagsRequest {
  * `embed` — comma-separated: `'product'`, `'proof'`, `'container'`, `'ref'`
  * The linked tags come back a page at a time: `limit` (default 50) and `cursor`.
  */
-export interface ByRefRequest extends ListOptions {
+export interface ByRefOptions extends ListOptions {
   refType: string
   refId:   string
-  embed?:  string
-}
-
-/**
- * Query parameters for admin and public GET by-ref requests, plus `limit` (default 50) and `cursor`.
- */
-export interface ReverseTagLookupParams extends ListOptions {
-  /** Required — polymorphic ref type */
-  refType: string
-  /** Required — UUID of the referenced object */
-  refId:   string
-  /** Optional embed string (public endpoint only) */
   embed?:  string
 }
 
@@ -200,7 +185,7 @@ export interface ReverseTagLookupParams extends ListOptions {
  * Response from the collection-scoped single-tag public endpoint.
  * `GET /public/collection/:collectionId/tags/:tagId?embed=product,proof,ref`
  */
-export interface PublicGetTagResponse {
+export interface PublicGetTagResult {
   tag:      Tag
   embedded: TagEmbedded
 }
@@ -210,7 +195,7 @@ export interface PublicGetTagResponse {
  * `POST /public/collection/:collectionId/tags/lookup`
  * `GET  /public/collection/:collectionId/tags/lookup?tagIds=...`
  */
-export interface TagLookupResponse extends ListResult<Tag> {
+export interface TagLookupResult extends ListResult<Tag> {
   /** How many tags were found. */
   count:    number
   embedded: TagEmbedded
@@ -221,6 +206,6 @@ export interface TagLookupResponse extends ListResult<Tag> {
  * `GET  /public/collection/:collectionId/tags/by-ref?refType=&refId=&embed=`
  * `POST /public/collection/:collectionId/tags/by-ref`
  */
-export interface ByRefResponse extends ListResult<Tag> {
+export interface ByRefResult extends ListResult<Tag> {
   embedded: TagEmbedded
 }

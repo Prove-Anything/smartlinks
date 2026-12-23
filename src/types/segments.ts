@@ -95,7 +95,7 @@ export interface SegmentRecord {
 // update body: Partial<Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>>
 
 /** `segments.admin.list` options: the filters, plus `limit` and `cursor`. */
-export interface ListSegmentsQuery extends ListOptions {
+export interface SegmentListOptions extends ListOptions {
   appId?: string
   filterType?: 'dynamic' | 'static'
 }
@@ -108,6 +108,6 @@ export interface SegmentCalculateResult {
 }
 
 /** What `segments.admin.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note. */
-export interface SegmentRecipientsResponse extends ListResult<import('./comms').Recipient> {
+export interface RecipientsResult extends ListResult<import('./contact').Contact> {
   note?: string
 }

@@ -7,7 +7,7 @@ import { request, post, put, patch, del, getBaseURL } from '../http'
 import { formatMinor } from '../utils/money'
 import type {
   ShopPublicConfig,
-  ShopProductsParams,
+  ShopProductsOptions,
   ShopProductList,
   ShopProductPage,
   ShopOrderRequestInput,
@@ -24,17 +24,17 @@ import type {
   ShopPrice,
   ShopPriceInput,
   ShopPriceUpdate,
-  ShopPriceListParams,
+  ShopPriceListOptions,
   ShopAdminOrder,
-  ShopOrderListParams,
+  ShopOrderListOptions,
   ShopShipInput,
   ShopRefundInput,
   ShopDiscountQuote,
   ShopDiscountCode,
   ShopDiscountCodeInput,
   ShopDiscountCodeUpdate,
-  ShopDiscountListParams,
-  ShopOrderExportParams,
+  ShopDiscountListOptions,
+  ShopOrderExportOptions,
   ShopOrderExport,
   ShopStockLevel,
   ShopImportSaleInput,
@@ -81,7 +81,7 @@ export namespace shop {
    * while (page.nextCursor) page = await shop.products({ collectionId, limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function products(named: { collectionId: string } & ShopProductsParams): Promise<ShopProductList> {
+  export async function products(named: { collectionId: string } & ShopProductsOptions): Promise<ShopProductList> {
     checkArgs("shop.products({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     // productIds goes as one comma list, as it always has.
@@ -348,7 +348,7 @@ export namespace shop {
      * const { items, nextCursor, count } = await shop.admin.listPrices({ collectionId, productId: 'soap', active: true })
      * ```
      */
-    export async function listPrices(named: { collectionId: string } & ShopPriceListParams): Promise<ListResult<ShopPrice>> {
+    export async function listPrices(named: { collectionId: string } & ShopPriceListOptions): Promise<ListResult<ShopPrice>> {
     checkArgs("shop.admin.listPrices({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
       return request(`${adm(collectionId)}/prices${listQuery(params)}`)
@@ -382,7 +382,7 @@ export namespace shop {
      * Discount codes, a page at a time, with how many orders used each (`uses`) and how many checkouts are paying
      * with it now (`paying`). Filter with `active`, search the code with `q`.
      */
-    export async function listDiscounts(named: { collectionId: string } & ShopDiscountListParams): Promise<ListResult<ShopDiscountCode>> {
+    export async function listDiscounts(named: { collectionId: string } & ShopDiscountListOptions): Promise<ListResult<ShopDiscountCode>> {
       checkArgs("shop.admin.listDiscounts({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       return request(`${adm(collectionId)}/discounts${listQuery(params)}`)
@@ -437,7 +437,7 @@ export namespace shop {
      * ```
      * @throws `INVALID_INPUT` (a date that isn't YYYY-MM-DD, or `from` after `to`)
      */
-    export async function exportOrders(params: { collectionId: string } & ShopOrderExportParams): Promise<ShopOrderExport> {
+    export async function exportOrders(params: { collectionId: string } & ShopOrderExportOptions): Promise<ShopOrderExport> {
       checkArgs("shop.admin.exportOrders({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params
       const q = new URLSearchParams()
@@ -488,7 +488,7 @@ export namespace shop {
      * while (page.nextCursor) page = await shop.admin.listOrders({ collectionId, status: 'paid', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    export async function listOrders(named: { collectionId: string } & ShopOrderListParams): Promise<ListResult<ShopAdminOrder>> {
+    export async function listOrders(named: { collectionId: string } & ShopOrderListOptions): Promise<ListResult<ShopAdminOrder>> {
     checkArgs("shop.admin.listOrders({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
       return request(`${adm(collectionId)}/orders${listQuery(params)}`)

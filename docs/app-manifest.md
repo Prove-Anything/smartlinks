@@ -16,7 +16,7 @@ The manifest always references the admin config via its `admin` field. Consumers
 │ Platform boot sequence                                          │
 │                                                                 │
 │  1. GET /collection/:id/widgets                                 │
-│       └─→ CollectionWidgetsResponse { apps: [...] }            │
+│       └─→ CollectionWidgetsResult { apps: [...] }            │
 │              each app has: manifest, widget bundle, container   │
 │                                                                 │
 │  2. manifest.admin  ──→  "app.admin.json"  (pointer only)      │
@@ -884,7 +884,7 @@ import type {
   AppBundle,             // { js, css, source?, styles? }
   AppManifestFiles,      // { js: { umd, esm? }, css? }
   CollectionAppWidget,   // one app in the /widgets response
-  CollectionWidgetsResponse,
+  CollectionWidgetsResult,
   // Executor types
   ExecutorContext,       // { collectionId, appId, SL }
   SEOInput,

@@ -122,7 +122,7 @@ interface ChainVerifyResult {
   message:      string
 }
 
-interface CreateAttestationInput {
+interface AttestationInput {
   subjectType:     AttestationSubjectType  // required
   subjectId:       string                  // required
   attestationType: string                  // required

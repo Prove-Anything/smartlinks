@@ -10,21 +10,23 @@ Platform sign-in for the people who run a collection, and the tokens the SDK car
 ### auth
 
 - `auth.login`: Login with email and password. Sets the bearerToken for subsequent API calls.
-  `login(params: { email: string; password: string }): Promise<LoginResponse>`
+  `login(params: { email: string; password: string }): Promise<LoginResult>`
 - `auth.logout`: Logout (clears bearerToken for future API calls).
   `logout(): void`
 - `auth.verifyToken`: Verifies the current bearerToken (or a provided token). Returns user/account info if valid.
-  `verifyToken(token?: string): Promise<VerifyTokenResponse>`
+  `verifyToken(token?: string): Promise<VerifyTokenResult>`
 - `auth.requestPublicJWT`: Requests a JWT for the current user and a specific collection/product/proof Validates if the user has access to the resource, and returns a JWT
   `requestPublicJWT(proofId: string, params: { collectionId: string; productId: string }): Promise<string>`
 - `auth.registerUser`: Tries to register a new user account. Can return a bearer token, or a Firebase token
-  `registerUser(user: UserAccountRegistrationRequest): Promise<LoginResponse>`
+  `registerUser(user: UserAccountRegistrationInput): Promise<LoginResult>`
 - `auth.getLocation`: Gets a best-effort coarse location for the current anonymous caller.
-  `getLocation(options: AuthLocationCacheOptions = {}): Promise<AuthLocation>`
+  `getLocation(options: AuthLocationCacheOptions = {}): Promise<GeoLocation>`
+  Uses [GeoLocation](shared-types.md#geolocation).
 - `auth.clearCachedLocation`: Clears the cached anonymous auth location, if present.
   `clearCachedLocation(storageKey: string = DEFAULT_AUTH_LOCATION_CACHE_KEY): void`
 - `auth.getAccount`: Gets current account information for the logged in user. Returns user, owner, account, and location objects.
-  `getAccount(): Promise<AccountInfoResponse>`
+  `getAccount(): Promise<AccountInfoResult>`
+  Uses [GeoLocation](shared-types.md#geolocation).
 
 ### auth.admin
 
@@ -75,10 +77,10 @@ interface AccountFirebaseInfo {
 }
 ```
 
-### AccountInfoResponse
+### AccountInfoResult
 
 ```ts
-interface AccountInfoResponse {
+interface AccountInfoResult {
     id: string;
     uid: string;
     userId: string;
@@ -106,20 +108,8 @@ interface AccountInfoResponse {
     clients?: Record<string, AccountClientInfo>;
     sites?: Record<string, boolean>;
     whitelabel?: Record<string, any>;
-    location?: AuthLocation | null;
+    location?: GeoLocation | null;
     prefs?: Record<string, any>;
-    [key: string]: any;
-}
-```
-
-### AuthLocation
-
-```ts
-interface AuthLocation {
-    latitude?: number;
-    longitude?: number;
-    area?: number;
-    country?: string;
     [key: string]: any;
 }
 ```
@@ -135,10 +125,10 @@ interface AuthLocationCacheOptions {
 }
 ```
 
-### LoginResponse
+### LoginResult
 
 ```ts
-type LoginResponse = {
+type LoginResult = {
     id: string;
     name: string;
     email: string;
@@ -147,10 +137,10 @@ type LoginResponse = {
 };
 ```
 
-### UserAccountRegistrationRequest
+### UserAccountRegistrationInput
 
 ```ts
-interface UserAccountRegistrationRequest {
+interface UserAccountRegistrationInput {
     /** User's display name */
     name: string;
     /** Optional user email */
@@ -168,10 +158,10 @@ interface UserAccountRegistrationRequest {
 }
 ```
 
-### VerifyTokenResponse
+### VerifyTokenResult
 
 ```ts
-type VerifyTokenResponse = {
+type VerifyTokenResult = {
     valid: boolean;
     id?: string;
     name?: string;

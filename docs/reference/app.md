@@ -27,22 +27,22 @@ The business's reads of value lists: every value, retired ones included.
   `list(params: { collectionId: string; appId: string; source: string } & (ListOptions & { q?: string; version?: string })): Promise<import('../types/appOptions').AppOptionsList>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `app.options.admin.setList`: Save a value list's values, in order (admins). Codes never change and are never lost: a value left out stays, switched off, at the end. → the list as saved.
-  `setList(listId: string, params: { collectionId: string; appId: string; values: import('../types/appOptions').AppOptionValueInput[] }): Promise<import('../types/appOptions').AppOptionsResponse>`
+  `setList(listId: string, params: { collectionId: string; appId: string; values: import('../types/appOptions').AppOptionValueInput[] }): Promise<import('../types/appOptions').AppOptionsResult>`
 
 ### app.cases
 
 An app's cases: things to be worked through to a close, such as a repair or a support request.
 
 - `app.cases.create`: Create a new case POST /cases
-  `create(params: { collectionId: string; appId: string } & CreateCaseInput & BotCheckOptions): Promise<AppCase>`
+  `create(params: { collectionId: string; appId: string } & CaseInput & BotCheckOptions): Promise<AppCase>`
   Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.cases.list`: List cases with optional query parameters GET /cases
-  `list(named: { collectionId: string; appId: string } & CaseListQueryParams): Promise<ListResult<AppCase>>`
+  `list(named: { collectionId: string; appId: string } & CaseListOptions): Promise<ListResult<AppCase>>`
   Uses [DateRange](shared-types.md#daterange), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `app.cases.get`: Get a single case by ID GET /cases/:caseId
   `get(caseId: string, params: { collectionId: string; appId: string }): Promise<AppCase>`
 - `app.cases.update`: Update a case PATCH /cases/:caseId Admin can update any field, public (owner) can only update data and owner zones
-  `update(caseId: string, params: { collectionId: string; appId: string } & UpdateCaseInput): Promise<AppCase>`
+  `update(caseId: string, params: { collectionId: string; appId: string } & CaseUpdateInput): Promise<AppCase>`
 - `app.cases.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.cases.adminIf(isAdmin).get(…)`. Always admin is `app.cases.admin.get(…)`; always public is `app.cases.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof cases`
@@ -53,14 +53,14 @@ An app's cases: things to be worked through to a close, such as a repair or a su
 The same calls through the admin route: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `app.cases.admin.create`: {@link cases.create} through the admin route.
-  `create(params: { collectionId: string; appId: string } & CreateCaseInput): Promise<AdminAppCase>`
+  `create(params: { collectionId: string; appId: string } & CaseInput): Promise<AdminAppCase>`
 - `app.cases.admin.list`: {@link cases.list} through the admin route.
-  `list(named: { collectionId: string; appId: string } & CaseListQueryParams): Promise<ListResult<AdminAppCase>>`
+  `list(named: { collectionId: string; appId: string } & CaseListOptions): Promise<ListResult<AdminAppCase>>`
   Uses [DateRange](shared-types.md#daterange), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `app.cases.admin.get`: {@link cases.get} through the admin route.
   `get(caseId: string, params: { collectionId: string; appId: string }): Promise<AdminAppCase>`
 - `app.cases.admin.update`: {@link cases.update} through the admin route.
-  `update(caseId: string, params: { collectionId: string; appId: string } & UpdateCaseInput): Promise<AdminAppCase>`
+  `update(caseId: string, params: { collectionId: string; appId: string } & CaseUpdateInput): Promise<AdminAppCase>`
 - `app.cases.admin.query`: The standard query on an app's cases (admin only): filter, sort, page, count and total in one call, reaching into a case's own fields by path (docs/standard-query.md). POST /admin/collection/:collectionId/app/:appId/cases/query
   `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
   Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
@@ -71,28 +71,28 @@ The same calls through the admin route: the business's own view and actions (Stu
   `remove(caseId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `app.cases.admin.aggregate`: Get aggregate statistics for cases POST /cases/aggregate
-  `aggregate(params: { collectionId: string; appId: string } & AggregateRequest): Promise<AggregateResponse>`
+  `aggregate(params: { collectionId: string; appId: string } & AggregateInput): Promise<AggregateResult>`
 - `app.cases.admin.summary`: Get case summary (admin only) POST /cases/summary
-  `summary(params: { collectionId: string; appId: string } & CaseSummaryRequest): Promise<CaseSummaryResponse>`
+  `summary(params: { collectionId: string; appId: string } & CaseSummaryInput): Promise<CaseSummaryResult>`
 - `app.cases.admin.appendHistory`: Append an entry to case history (admin only) POST /cases/:caseId/history
   `appendHistory(caseId: string, params: { collectionId: string; appId: string } & AppendHistoryInput): Promise<AppCase>`
 - `app.cases.admin.related`: Get related threads and records for a case (admin only), both whole in one answer. For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`. GET /cases/:caseId/related
-  `related(caseId: string, params: { collectionId: string; appId: string }): Promise<RelatedResponse>`
+  `related(caseId: string, params: { collectionId: string; appId: string }): Promise<RelatedResult>`
 
 ### app.threads
 
 An app's threads: conversations made of replies, such as comments or Q&A.
 
 - `app.threads.create`: Create a new thread POST /threads
-  `create(params: { collectionId: string; appId: string } & CreateThreadInput & BotCheckOptions): Promise<AppThread>`
+  `create(params: { collectionId: string; appId: string } & ThreadInput & BotCheckOptions): Promise<AppThread>`
   Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.threads.list`: List threads with optional query parameters GET /threads
-  `list(named: { collectionId: string; appId: string } & ThreadListQueryParams): Promise<ListResult<AppThread>>`
+  `list(named: { collectionId: string; appId: string } & ThreadListOptions): Promise<ListResult<AppThread>>`
   Uses [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `app.threads.get`: Get a single thread by ID GET /threads/:threadId
   `get(threadId: string, params: { collectionId: string; appId: string }): Promise<AppThread>`
 - `app.threads.update`: Update a thread PATCH /threads/:threadId Admin can update any field, public (owner) can only update body, tags, data, owner
-  `update(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput): Promise<AppThread>`
+  `update(threadId: string, params: { collectionId: string; appId: string } & ThreadUpdateInput): Promise<AppThread>`
 - `app.threads.reply`: Add a reply to a thread POST /threads/:threadId/reply Atomically appends to replies array, increments replyCount, updates lastReplyAt
   `reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput & BotCheckOptions): Promise<AppThread>`
   Uses [BotCheckOptions](shared-types.md#botcheckoptions).
@@ -108,14 +108,14 @@ An app's threads: conversations made of replies, such as comments or Q&A.
 The same calls through the admin route: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `app.threads.admin.create`: {@link threads.create} through the admin route.
-  `create(params: { collectionId: string; appId: string } & CreateThreadInput): Promise<AdminAppThread>`
+  `create(params: { collectionId: string; appId: string } & ThreadInput): Promise<AdminAppThread>`
 - `app.threads.admin.list`: {@link threads.list} through the admin route.
-  `list(named: { collectionId: string; appId: string } & ThreadListQueryParams): Promise<ListResult<AdminAppThread>>`
+  `list(named: { collectionId: string; appId: string } & ThreadListOptions): Promise<ListResult<AdminAppThread>>`
   Uses [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `app.threads.admin.get`: {@link threads.get} through the admin route.
   `get(threadId: string, params: { collectionId: string; appId: string }): Promise<AdminAppThread>`
 - `app.threads.admin.update`: {@link threads.update} through the admin route.
-  `update(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput): Promise<AdminAppThread>`
+  `update(threadId: string, params: { collectionId: string; appId: string } & ThreadUpdateInput): Promise<AdminAppThread>`
 - `app.threads.admin.reply`: {@link threads.reply} through the admin route.
   `reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput): Promise<AdminAppThread>`
 - `app.threads.admin.query`: The standard query on an app's threads (admin only): filter, sort, page, count and total in one call, reaching into a thread's own fields by path (docs/standard-query.md). POST /admin/collection/:collectionId/app/:appId/threads/query
@@ -128,29 +128,29 @@ The same calls through the admin route: the business's own view and actions (Stu
   `remove(threadId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `app.threads.admin.aggregate`: Get aggregate statistics for threads POST /threads/aggregate
-  `aggregate(params: { collectionId: string; appId: string } & AggregateRequest): Promise<AggregateResponse>`
+  `aggregate(params: { collectionId: string; appId: string } & AggregateInput): Promise<AggregateResult>`
 
 ### app.records
 
 An app's records: its own data, one document each, optionally tied to a product, proof or other thing.
 
 - `app.records.create`: Create a new record POST /records
-  `create(params: { collectionId: string; appId: string } & CreateRecordInput & BotCheckOptions): Promise<CreateRecordResponse>`
+  `create(params: { collectionId: string; appId: string } & RecordInput & BotCheckOptions): Promise<RecordCreateResult>`
   Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.records.list`: List records with optional query parameters GET /records
-  `list(named: { collectionId: string; appId: string } & RecordListQueryParams): Promise<ListResult<AppRecord>>`
+  `list(named: { collectionId: string; appId: string } & RecordListOptions): Promise<ListResult<AppRecord>>`
   Uses [DateRange](shared-types.md#daterange), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `app.records.get`: Get a single record by ID GET /records/:recordId
   `get(recordId: string, params: { collectionId: string; appId: string }): Promise<AppRecord>`
 - `app.records.update`: Change a record: only the top-level fields given. `data` is one field, so giving `data` REPLACES the whole document: to change one key, read the record and send all of `data` back. This is the route a record's owner uses, and they may change only `data` and `owner`; `app.records.admin.update` may change any field. PATCH /records/:recordId
-  `update(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput): Promise<AppRecord>`
+  `update(recordId: string, params: { collectionId: string; appId: string } & RecordUpdateInput): Promise<AppRecord>`
 - `app.records.updateWithToken`: Amend the `data` zone of a record using an anonymous edit token. PATCH /records/:recordId (public endpoint, no auth)
   `updateWithToken(recordId: string, params: { collectionId: string; appId: string; data: Record<string, unknown>; editToken: string }): Promise<AppRecord>`
 - `app.records.match`: Match records against a runtime target scope. Returns `{ items, nextCursor, count, strategy }`: `items` are the records whose scope is satisfied by the target, most specific first, and `count` is how many matched. Without a `limit` it answers up to 100. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/match
   `match(params: { collectionId: string; appId: string } & MatchRecordsInput): Promise<MatchResult>`
   Uses [ListResult](shared-types.md#listresult).
 - `app.records.resolveAll`: Resolve every applicable record for a product context in one call. Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all tiers, deduplicated and in the order proof, batch, variant, product, rule, collection (within one tier, highest `specificity` first), each as `{ record, matchedAt, specificity }`. Without a `limit` it answers up to 500. Give a `limit` (in `input`) to page:
-  `resolveAll(params: { collectionId: string; appId: string } & ResolveAllParams): Promise<ResolveAllResult>`
+  `resolveAll(params: { collectionId: string; appId: string } & ResolveAllOptions): Promise<ResolveAllResult>`
   Uses [ListResult](shared-types.md#listresult).
 - `app.records.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.records.adminIf(isAdmin).get(…)`. Always admin is `app.records.admin.get(…)`; always public is `app.records.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
@@ -162,18 +162,18 @@ An app's records: its own data, one document each, optionally tied to a product,
 The same calls through the admin route: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `app.records.admin.create`: {@link records.create} through the admin route.
-  `create(params: { collectionId: string; appId: string } & CreateRecordInput): Promise<AdminAppRecord>`
+  `create(params: { collectionId: string; appId: string } & RecordInput): Promise<AdminAppRecord>`
 - `app.records.admin.list`: {@link records.list} through the admin route.
-  `list(named: { collectionId: string; appId: string } & RecordListQueryParams): Promise<ListResult<AdminAppRecord>>`
+  `list(named: { collectionId: string; appId: string } & RecordListOptions): Promise<ListResult<AdminAppRecord>>`
   Uses [DateRange](shared-types.md#daterange), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `app.records.admin.get`: {@link records.get} through the admin route.
   `get(recordId: string, params: { collectionId: string; appId: string }): Promise<AdminAppRecord>`
 - `app.records.admin.update`: `records.update` through the admin route: any field may change. `data`, if given, replaces the whole document.
-  `update(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput): Promise<AdminAppRecord>`
+  `update(recordId: string, params: { collectionId: string; appId: string } & RecordUpdateInput): Promise<AdminAppRecord>`
 - `app.records.admin.match`: {@link records.match} through the admin route.
   `match(params: { collectionId: string; appId: string } & MatchRecordsInput): Promise<AdminMatchResult>`
 - `app.records.admin.resolveAll`: {@link records.resolveAll} through the admin route.
-  `resolveAll(params: { collectionId: string; appId: string } & ResolveAllParams): Promise<AdminResolveAllResult>`
+  `resolveAll(params: { collectionId: string; appId: string } & ResolveAllOptions): Promise<AdminResolveAllResult>`
 - `app.records.admin.query`: The standard query on an app's records (admin only): filter, sort, page, count and total in one call, reaching into a record's own fields by path, and following a record to its `product` and its `contact`. POST /admin/collection/:collectionId/app/:appId/records/query
   `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
   Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
@@ -184,17 +184,17 @@ The same calls through the admin route: the business's own view and actions (Stu
   `remove(recordId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `app.records.admin.aggregate`: Get aggregate statistics for records POST /records/aggregate
-  `aggregate(params: { collectionId: string; appId: string } & AggregateRequest): Promise<AggregateResponse>`
+  `aggregate(params: { collectionId: string; appId: string } & AggregateInput): Promise<AggregateResult>`
 - `app.records.admin.restore`: Restore a soft-deleted record. POST /records/:recordId/restore (admin only)
   `restore(recordId: string, params: { collectionId: string; appId: string }): Promise<AppRecord>`
 - `app.records.admin.upsert`: Upsert a record: updates the one already there, otherwise creates it. The one already there is found by `ref` (within its `recordType`), or, when `singletonPer` is given, by that: the one record of this `recordType` for the collection, product, variant, batch or proof named. The answer's `created` says which happened. Scope, specificity, and ref are canonicalized on write. POST /records/upsert (admin only)
-  `upsert(params: { collectionId: string; appId: string } & UpsertRecordInput): Promise<UpsertRecordResponse>`
+  `upsert(params: { collectionId: string; appId: string } & RecordUpsertInput): Promise<RecordUpsertResult>`
 - `app.records.admin.bulkUpsert`: Upsert up to 500 records in a single transaction. Each row is individually error-isolated — a failure on one row does not abort the others. POST /records/bulk-upsert (admin only)
   `bulkUpsert(params: { collectionId: string; appId: string; records: BulkUpsertItem[] }): Promise<BulkUpsertResult>`
 - `app.records.admin.bulkDelete`: Soft-delete records in bulk. Supports two modes: - **refs mode**: explicit list of refs (max 1000) - **scope mode**: delete by scope anchor (productId / variantId / etc.)
   `bulkDelete(params: { collectionId: string; appId: string } & BulkDeleteInput): Promise<BulkDeleteResult>`
 - `app.records.admin.previewRule`: Preview which products in the collection match a given facetRule. Admin only. Use for live "matches N products" feedback while authoring a rule. POST /records/preview-rule
-  `previewRule(params: { collectionId: string; appId: string } & PreviewRuleParams): Promise<PreviewRuleResult>`
+  `previewRule(params: { collectionId: string; appId: string } & PreviewRuleOptions): Promise<PreviewRuleResult>`
 
 ## Types
 
@@ -269,11 +269,11 @@ interface AdminResolveAllResult extends ResolveAllResult {
 }
 ```
 
-### AggregateRequest
+### AggregateInput
 Request body for aggregate endpoints
 
 ```ts
-interface AggregateRequest {
+interface AggregateInput {
     filters?: {
         status?: string;
         category?: string; // cases only
@@ -313,11 +313,11 @@ interface AggregateRequest {
 }
 ```
 
-### AggregateResponse
+### AggregateResult
 Response from aggregate endpoints
 
 ```ts
-interface AggregateResponse {
+interface AggregateResult {
     groups?: ({
         count?: number;
     } & Record<string, unknown>)[];
@@ -376,6 +376,21 @@ interface AppObject {
 }
 ```
 
+### AppObjectListOptions
+Common query parameters for list endpoints.
+
+```ts
+interface AppObjectListOptions extends ListOptions {
+    includeDeleted?: boolean; // admin only: a public list refuses it (400 UNKNOWN_PARAMETER)
+    status?: string; // exact or in:a,b,c. app.records: admin only (a public list always returns active records and refuses `status`).
+    productId?: string;
+    /** Created on or after `gte`, on or before `lte`. */
+    createdAt?: DateRange;
+    /** Last changed on or after `gte`, on or before `lte`. */
+    updatedAt?: DateRange;
+}
+```
+
 ### AppOption
 One entry a picker shows.
 
@@ -422,10 +437,10 @@ type AppOptionsList =
 };
 ```
 
-### AppOptionsResponse
+### AppOptionsResult
 
 ```ts
-type AppOptionsResponse = 
+type AppOptionsResult = 
 /** `all`: every entry. */
 {
     items: AppOption[];
@@ -590,58 +605,11 @@ interface BulkUpsertResult {
 }
 ```
 
-### CaseListQueryParams
-Query parameters for listing cases
-
-```ts
-interface CaseListQueryParams extends ListQueryParams {
-    category?: string;
-    priority?: string; // gte:N / lte:N
-    ref?: string;
-    proofId?: string;
-    contactId?: string; // admin only
-    /** Only those for this company (a company's id). */
-    companyId?: string;
-    assignedTo?: string; // admin only
-    /** Closed on or after `gte`, on or before `lte`. */
-    closedAt?: DateRange;
-    /** Sort keys, most important first: `[{ priority: 'desc' }, { createdAt: 'asc' }]`. */
-    orderBy?: OrderBy<'createdAt' | 'updatedAt' | 'closedAt' | 'priority' | 'status' | 'category' | 'ref' | 'customId' | 'sourceSystem'>;
-}
-```
-
-### CaseSummaryRequest
-Request for case summary
-
-```ts
-interface CaseSummaryRequest {
-    period?: {
-        from: string;
-        to: string;
-    }; // ISO 8601 date range
-}
-```
-
-### CaseSummaryResponse
-Response from case summary endpoint
-
-```ts
-interface CaseSummaryResponse {
-    total: number;
-    byStatus: Record<string, number>;
-    byPriority: Record<string, number>;
-    trend: {
-        week: string;
-        count: number;
-    }[];
-}
-```
-
-### CreateCaseInput
+### CaseInput
 Input for creating a new case
 
 ```ts
-interface CreateCaseInput {
+interface CaseInput {
     visibility?: Visibility; // default 'owner'
     ref?: string;
     status?: string; // default 'open'
@@ -659,78 +627,68 @@ interface CreateCaseInput {
 }
 ```
 
-### CreateRecordInput
-Input for creating a new record
+### CaseListOptions
+Query parameters for listing cases
 
 ```ts
-interface CreateRecordInput {
-    recordType?: string;
-    visibility?: Visibility;
+interface CaseListOptions extends AppObjectListOptions {
+    category?: string;
+    priority?: string; // gte:N / lte:N
     ref?: string;
-    status?: string;
-    productId?: string | null;
-    variantId?: string | null;
-    batchId?: string | null;
-    proofId?: string | null;
-    contactId?: string;
-    /** The company it is for: a company's id (docs/companies.md). */
+    proofId?: string;
+    contactId?: string; // admin only
+    /** Only those for this company (a company's id). */
     companyId?: string;
-    authorId?: string;
-    authorType?: string;
-    parentType?: string;
-    parentId?: string;
-    startsAt?: string | null;
-    expiresAt?: string | null;
-    scopeType?: string | null;
-    scopeId?: string | null;
-    customId?: string | null;
-    sourceSystem?: string | null;
-    /** Opt-in singleton cardinality. */
-    singletonPer?: string;
+    assignedTo?: string; // admin only
+    /** Closed on or after `gte`, on or before `lte`. */
+    closedAt?: DateRange;
+    /** Sort keys, most important first: `[{ priority: 'desc' }, { createdAt: 'asc' }]`. */
+    orderBy?: OrderBy<'createdAt' | 'updatedAt' | 'closedAt' | 'priority' | 'status' | 'category' | 'ref' | 'customId' | 'sourceSystem'>;
+}
+```
+
+### CaseSummaryInput
+Request for case summary
+
+```ts
+interface CaseSummaryInput {
+    period?: {
+        from: string;
+        to: string;
+    }; // ISO 8601 date range
+}
+```
+
+### CaseSummaryResult
+Response from case summary endpoint
+
+```ts
+interface CaseSummaryResult {
+    total: number;
+    byStatus: Record<string, number>;
+    byPriority: Record<string, number>;
+    trend: {
+        week: string;
+        count: number;
+    }[];
+}
+```
+
+### CaseUpdateInput
+Input for updating a case
+
+```ts
+interface CaseUpdateInput {
     data?: Record<string, unknown>;
     owner?: Record<string, unknown>;
     admin?: Record<string, unknown>;
-    metadata?: Record<string, unknown>;
-    /** Facet rule (rule records only). */
-    facetRule?: FacetRule | null;
-}
-```
-
-### CreateRecordResponse
-Response from `app.records.create()` when the caller is anonymous and the app's `publicCreate.records.anonymous.edit.editToken` policy is `true`.
-
-```ts
-interface CreateRecordResponse extends AppRecord {
-    /** Short-lived edit token. */
-    editToken?: string;
-}
-```
-
-### CreateThreadInput
-Input for creating a new thread
-
-```ts
-interface CreateThreadInput {
-    visibility?: Visibility; // default 'owner'
-    slug?: string;
-    title?: string;
-    status?: string; // default 'open'
-    authorId?: string;
-    authorType?: string;
-    productId?: string;
-    proofId?: string;
-    contactId?: string;
-    /** The company it is for: a company's id (docs/companies.md). */
-    companyId?: string;
-    parentType?: string;
-    parentId?: string;
-    body?: Record<string, unknown>;
-    tags?: string[];
-    data?: Record<string, unknown>;
-    owner?: Record<string, unknown>;
-    admin?: Record<string, unknown>; // admin only
-    /** Optional atomic first reply. */
-    firstReply?: ReplyInput;
+    status?: string;
+    priority?: number;
+    category?: string;
+    assignedTo?: string;
+    ref?: string;
+    /** The company it is for: a company's id, or `null` for none. */
+    companyId?: string | null;
 }
 ```
 
@@ -753,21 +711,6 @@ interface FacetRuleClause {
     facetKey: string;
     /** One or more facet value keys that satisfy the clause (OR semantics). */
     anyOf: string[];
-}
-```
-
-### ListQueryParams
-Common query parameters for list endpoints.
-
-```ts
-interface ListQueryParams extends ListOptions {
-    includeDeleted?: boolean; // admin only: a public list refuses it (400 UNKNOWN_PARAMETER)
-    status?: string; // exact or in:a,b,c. app.records: admin only (a public list always returns active records and refuses `status`).
-    productId?: string;
-    /** Created on or after `gte`, on or before `lte`. */
-    createdAt?: DateRange;
-    /** Last changed on or after `gte`, on or before `lte`. */
-    updatedAt?: DateRange;
 }
 ```
 
@@ -828,11 +771,11 @@ type MatchedAt = 'rule' // the record has a facet rule, and the context's facets
 
 ```
 
-### PreviewRuleParams
+### PreviewRuleOptions
 Request body for the preview-rule endpoint.
 
 ```ts
-interface PreviewRuleParams {
+interface PreviewRuleOptions {
     /** The facet rule to evaluate (same validation as on record create). */
     facetRule: FacetRule;
     /** Filter to a specific record type for context. */
@@ -860,11 +803,58 @@ interface PreviewRuleResult {
 }
 ```
 
-### RecordListQueryParams
+### RecordCreateResult
+Response from `app.records.create()` when the caller is anonymous and the app's `publicCreate.records.anonymous.edit.editToken` policy is `true`.
+
+```ts
+interface RecordCreateResult extends AppRecord {
+    /** Short-lived edit token. */
+    editToken?: string;
+}
+```
+
+### RecordInput
+Input for creating a new record
+
+```ts
+interface RecordInput {
+    recordType?: string;
+    visibility?: Visibility;
+    ref?: string;
+    status?: string;
+    productId?: string | null;
+    variantId?: string | null;
+    batchId?: string | null;
+    proofId?: string | null;
+    contactId?: string;
+    /** The company it is for: a company's id (docs/companies.md). */
+    companyId?: string;
+    authorId?: string;
+    authorType?: string;
+    parentType?: string;
+    parentId?: string;
+    startsAt?: string | null;
+    expiresAt?: string | null;
+    scopeType?: string | null;
+    scopeId?: string | null;
+    customId?: string | null;
+    sourceSystem?: string | null;
+    /** Opt-in singleton cardinality. */
+    singletonPer?: string;
+    data?: Record<string, unknown>;
+    owner?: Record<string, unknown>;
+    admin?: Record<string, unknown>;
+    metadata?: Record<string, unknown>;
+    /** Facet rule (rule records only). */
+    facetRule?: FacetRule | null;
+}
+```
+
+### RecordListOptions
 Query parameters for listing records
 
 ```ts
-interface RecordListQueryParams extends ListQueryParams {
+interface RecordListOptions extends AppObjectListOptions {
     /** Admin: any status or `in:a,b,c` filter is allowed. */
     status?: string;
     recordType?: string;
@@ -921,11 +911,77 @@ interface RecordTarget {
 }
 ```
 
-### RelatedResponse
+### RecordUpdateInput
+Input for updating a record
+
+```ts
+interface RecordUpdateInput {
+    data?: Record<string, unknown>;
+    owner?: Record<string, unknown>;
+    admin?: Record<string, unknown>;
+    status?: string;
+    visibility?: Visibility;
+    ref?: string;
+    recordType?: string;
+    productId?: string | null;
+    variantId?: string | null;
+    batchId?: string | null;
+    proofId?: string | null;
+    startsAt?: string | null;
+    expiresAt?: string | null;
+    scopeType?: string | null;
+    scopeId?: string | null;
+    customId?: string | null;
+    sourceSystem?: string | null;
+    /** The company it is for: a company's id, or `null` for none. */
+    companyId?: string | null;
+    metadata?: Record<string, unknown>;
+    /** Set/clear facet rule. */
+    facetRule?: FacetRule | null;
+}
+```
+
+### RecordUpsertInput
+Request body for the upsert endpoint.
+
+```ts
+interface RecordUpsertInput {
+    /** The lookup key: the record of this `recordType` with this `ref` is updated, or one is created. */
+    ref?: string;
+    recordType?: string;
+    productId?: string | null;
+    variantId?: string | null;
+    batchId?: string | null;
+    proofId?: string | null;
+    customId?: string | null;
+    sourceSystem?: string | null;
+    startsAt?: string | null;
+    expiresAt?: string | null;
+    status?: string | null;
+    data?: Record<string, unknown> | null;
+    metadata?: Record<string, unknown> | null;
+    /** Facet rule (rule records only). */
+    facetRule?: FacetRule | null;
+    /** One record of this `recordType` per collection, product, variant, batch or proof. */
+    singletonPer?: 'collection' | 'product' | 'variant' | 'batch' | 'proof';
+}
+```
+
+### RecordUpsertResult
+Response from the upsert endpoint — includes AppRecord plus a created flag.
+
+```ts
+interface RecordUpsertResult extends AppRecord {
+    /** true if the record was newly created, false if updated */
+    created: boolean;
+}
+```
+
+### RelatedResult
 Response from case related endpoint
 
 ```ts
-interface RelatedResponse {
+interface RelatedResult {
     threads: AppThread[];
     records: AppRecord[];
 }
@@ -958,18 +1014,6 @@ interface ReplyInput {
 }
 ```
 
-### ResolveAllContext
-
-```ts
-interface ResolveAllContext {
-    productId?: string;
-    variantId?: string;
-    batchId?: string;
-    proofId?: string;
-    facets?: Record<string, string[]>;
-}
-```
-
 ### ResolveAllEntry
 
 ```ts
@@ -982,11 +1026,11 @@ interface ResolveAllEntry {
 }
 ```
 
-### ResolveAllParams
+### ResolveAllOptions
 Request body for the resolve-all endpoint.
 
 ```ts
-interface ResolveAllParams {
+interface ResolveAllOptions {
     /** Product context to evaluate records against. */
     context: {
         productId?: string;
@@ -1019,17 +1063,45 @@ Response from the resolve-all endpoint: `items` are every applicable record sort
 ```ts
 interface ResolveAllResult extends ListResult<ResolveAllEntry> {
     /** The context echoed back from the request (for verification). */
-    context: ResolveAllContext;
+    context: RecordTarget;
     /** true if the result was capped at the safety limit. */
     truncated: boolean;
 }
 ```
 
-### ThreadListQueryParams
+### ThreadInput
+Input for creating a new thread
+
+```ts
+interface ThreadInput {
+    visibility?: Visibility; // default 'owner'
+    slug?: string;
+    title?: string;
+    status?: string; // default 'open'
+    authorId?: string;
+    authorType?: string;
+    productId?: string;
+    proofId?: string;
+    contactId?: string;
+    /** The company it is for: a company's id (docs/companies.md). */
+    companyId?: string;
+    parentType?: string;
+    parentId?: string;
+    body?: Record<string, unknown>;
+    tags?: string[];
+    data?: Record<string, unknown>;
+    owner?: Record<string, unknown>;
+    admin?: Record<string, unknown>; // admin only
+    /** Optional atomic first reply. */
+    firstReply?: ReplyInput;
+}
+```
+
+### ThreadListOptions
 Query parameters for listing threads
 
 ```ts
-interface ThreadListQueryParams extends ListQueryParams {
+interface ThreadListOptions extends AppObjectListOptions {
     slug?: string;
     authorId?: string;
     /** Disambiguates the parent entity kind (e.g. "memory", "case", "proof"). */
@@ -1051,59 +1123,11 @@ interface ThreadListQueryParams extends ListQueryParams {
 }
 ```
 
-### UpdateCaseInput
-Input for updating a case
-
-```ts
-interface UpdateCaseInput {
-    data?: Record<string, unknown>;
-    owner?: Record<string, unknown>;
-    admin?: Record<string, unknown>;
-    status?: string;
-    priority?: number;
-    category?: string;
-    assignedTo?: string;
-    ref?: string;
-    /** The company it is for: a company's id, or `null` for none. */
-    companyId?: string | null;
-}
-```
-
-### UpdateRecordInput
-Input for updating a record
-
-```ts
-interface UpdateRecordInput {
-    data?: Record<string, unknown>;
-    owner?: Record<string, unknown>;
-    admin?: Record<string, unknown>;
-    status?: string;
-    visibility?: Visibility;
-    ref?: string;
-    recordType?: string;
-    productId?: string | null;
-    variantId?: string | null;
-    batchId?: string | null;
-    proofId?: string | null;
-    startsAt?: string | null;
-    expiresAt?: string | null;
-    scopeType?: string | null;
-    scopeId?: string | null;
-    customId?: string | null;
-    sourceSystem?: string | null;
-    /** The company it is for: a company's id, or `null` for none. */
-    companyId?: string | null;
-    metadata?: Record<string, unknown>;
-    /** Set/clear facet rule. */
-    facetRule?: FacetRule | null;
-}
-```
-
-### UpdateThreadInput
+### ThreadUpdateInput
 Input for updating a thread
 
 ```ts
-interface UpdateThreadInput {
+interface ThreadUpdateInput {
     body?: Record<string, unknown>;
     tags?: string[];
     data?: Record<string, unknown>;
@@ -1115,42 +1139,6 @@ interface UpdateThreadInput {
     visibility?: Visibility;
     /** The company it is for: a company's id, or `null` for none. */
     companyId?: string | null;
-}
-```
-
-### UpsertRecordInput
-Request body for the upsert endpoint.
-
-```ts
-interface UpsertRecordInput {
-    /** The lookup key: the record of this `recordType` with this `ref` is updated, or one is created. */
-    ref?: string;
-    recordType?: string;
-    productId?: string | null;
-    variantId?: string | null;
-    batchId?: string | null;
-    proofId?: string | null;
-    customId?: string | null;
-    sourceSystem?: string | null;
-    startsAt?: string | null;
-    expiresAt?: string | null;
-    status?: string | null;
-    data?: Record<string, unknown> | null;
-    metadata?: Record<string, unknown> | null;
-    /** Facet rule (rule records only). */
-    facetRule?: FacetRule | null;
-    /** One record of this `recordType` per collection, product, variant, batch or proof. */
-    singletonPer?: 'collection' | 'product' | 'variant' | 'batch' | 'proof';
-}
-```
-
-### UpsertRecordResponse
-Response from the upsert endpoint — includes AppRecord plus a created flag.
-
-```ts
-interface UpsertRecordResponse extends AppRecord {
-    /** true if the record was newly created, false if updated */
-    created: boolean;
 }
 ```
 

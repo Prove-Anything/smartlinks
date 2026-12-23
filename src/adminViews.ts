@@ -11,6 +11,8 @@
 // docs/admin-views.md.
 
 import type { AdminView } from './types/appManifest'
+import type { AboutTarget } from './types/comms'
+export type { AboutTarget }
 
 export type { AdminView }
 
@@ -369,16 +371,6 @@ export type Destination =
   | 'settings.signIn' | 'media' | 'app'
   | (string & {})
 
-/** What a message is about (the same shape as `comms.admin.sendTransactional`'s `about`). Ids only. */
-export interface DestinationAbout {
-  appId?: string
-  type: string
-  id: string
-  view?: string
-  params?: Record<string, string>
-  label?: string
-}
-
 /** Params for `open`: ids as strings, plus `about` (messages) and `params` (`app`). */
 export interface OpenParams {
   contactId?: string
@@ -397,10 +389,10 @@ export interface OpenParams {
   appId?: string
   view?: string
   /** `message.compose` / `message.log`: the record the message is about, so it is logged against it. */
-  about?: DestinationAbout
+  about?: AboutTarget
   /** `app`: that app's view params. */
   params?: Record<string, string>
-  [key: string]: string | DestinationAbout | Record<string, string> | undefined
+  [key: string]: string | AboutTarget | Record<string, string> | undefined
 }
 
 export interface OpenResult {
@@ -415,11 +407,11 @@ let listening = false
 const openWaiters = new Map<string, (r: OpenResult) => void>()
 const listWaiters = new Set<(list: string[]) => void>()
 
-function cleanAbout(a: unknown): DestinationAbout | undefined {
+function cleanAbout(a: unknown): AboutTarget | undefined {
   if (!a || typeof a !== 'object') return undefined
   const o = a as Record<string, unknown>
   if (typeof o.type !== 'string' || typeof o.id !== 'string' || !o.type || !o.id) return undefined
-  const out: DestinationAbout = { type: o.type, id: o.id }
+  const out: AboutTarget = { type: o.type, id: o.id }
   if (typeof o.appId === 'string') out.appId = o.appId
   if (typeof o.view === 'string') out.view = o.view
   if (typeof o.label === 'string') out.label = o.label

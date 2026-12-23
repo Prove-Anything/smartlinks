@@ -11,9 +11,9 @@ Accounts for programs, not people: create one, give it a key, and say which coll
   `list(params: { collectionId: string } & ListOptions): Promise<ServiceAccountList>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `serviceAccounts.admin.create`: Make a service account → `{ serviceAccount, key }`. Show the key once — it can't be read again. You can't give it more access than you have. POST /service-accounts
-  `create(params: { collectionId: string } & CreateServiceAccountInput): Promise<CreateServiceAccountResult>`
+  `create(params: { collectionId: string } & ServiceAccountInput): Promise<ServiceAccountCreateResult>`
 - `serviceAccounts.admin.update`: Rename it (home collection only) and/or change its access on this collection. PUT /service-accounts/:id
-  `update(id: string, params: { collectionId: string } & UpdateServiceAccountInput): Promise<ServiceAccount>`
+  `update(id: string, params: { collectionId: string } & ServiceAccountUpdateInput): Promise<ServiceAccount>`
 - `serviceAccounts.admin.newKey`: Give it a new key → `{ key }` (shown once; home collection only); the old key stops working within a minute. POST /service-accounts/:id/key
   `newKey(id: string, params: { collectionId: string }): Promise<ServiceAccountKeyResult>`
 - `serviceAccounts.admin.addTo`: Let it work on another collection too, or change its access there. Call on its home collection; you must be an admin of `input.collectionId` as well, and can't give more access than you have there. POST /service-accounts/:id/collections
@@ -25,25 +25,6 @@ Accounts for programs, not people: create one, give it a key, and say which coll
   Uses [Deleted](shared-types.md#deleted).
 
 ## Types
-
-### CreateServiceAccountInput
-
-```ts
-interface CreateServiceAccountInput {
-    name: string;
-    access: ServiceAccountAccess;
-}
-```
-
-### CreateServiceAccountResult
-A new service account and its key.
-
-```ts
-interface CreateServiceAccountResult {
-    serviceAccount: ServiceAccount;
-    key: string;
-}
-```
 
 ### ServiceAccount
 One of a collection's service accounts.
@@ -97,6 +78,25 @@ interface ServiceAccountCollection {
 }
 ```
 
+### ServiceAccountCreateResult
+A new service account and its key.
+
+```ts
+interface ServiceAccountCreateResult {
+    serviceAccount: ServiceAccount;
+    key: string;
+}
+```
+
+### ServiceAccountInput
+
+```ts
+interface ServiceAccountInput {
+    name: string;
+    access: ServiceAccountAccess;
+}
+```
+
 ### ServiceAccountKeyResult
 A replacement key; the old one stops working (within a minute everywhere).
 
@@ -116,10 +116,10 @@ interface ServiceAccountList extends ListResult<ServiceAccount> {
 }
 ```
 
-### UpdateServiceAccountInput
+### ServiceAccountUpdateInput
 
 ```ts
-interface UpdateServiceAccountInput {
+interface ServiceAccountUpdateInput {
     name?: string;
     access?: ServiceAccountAccess;
 }

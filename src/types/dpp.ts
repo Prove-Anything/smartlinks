@@ -194,7 +194,7 @@ export interface DppPassportVersion {
 }
 
 /** `dpp.passports.admin.list` options: the filters, plus `limit` and `cursor`. */
-export interface DppPassportListQuery extends ListOptions {
+export interface DppPassportListOptions extends ListOptions {
   productId?: string
   batchId?: string
   proofId?: string

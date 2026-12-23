@@ -135,7 +135,7 @@ const claimUrl = `https://example.com/claim/${ticket.id}`   // send this to the 
 - `proofs.admin.create` is an admin call.
 - Until someone claims it, the proof's `userId` is the admin who created it. See
   [Is this proof claimed?](#is-this-proof-claimed).
-- `ProofCreateRequest` also lists `virtual`. Leave it out: the create call does not read it.
+- `ProofInput` also lists `virtual`. Leave it out: the create call does not read it.
 - For which fields go in `data`, `values` and `admin`, see
   [proof-product-data-scoping.md](proof-product-data-scoping.md).
 
@@ -437,7 +437,7 @@ await proofs.claim(proofId, {
 | `products.admin.listSerials({ collectionId, productId, count? })` | `GET /admin/collection/:collectionId/products/:productId/getSN` | An admin |
 
 Both claim calls answer a `Proof` and take a
-[ProofClaimRequest](reference/proofs.md#proofclaimrequest). The API reads two of its fields:
+[ProofClaimInput](reference/proofs.md#proofclaimrequest). The API reads two of its fields:
 
 - `data`: becomes the new proof's `values` (tag, serial and auto-generated claims).
 - `comms`: the messages to send, by role: `{ claimer: { templateId, … } }`.

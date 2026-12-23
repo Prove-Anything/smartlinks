@@ -430,10 +430,10 @@ function getProductUrl(product: Product, collection: Collection) {
 The utility function is fully typed:
 
 ```typescript
-import type { PortalPathParams } from '@evrythng/smartlinks'
+import type { PortalPathOptions } from '@evrythng/smartlinks'
 import type { Product, Collection } from '@evrythng/smartlinks'
 
-const params: PortalPathParams = {
+const params: PortalPathOptions = {
   collection: myCollection,
   product: myProduct
 }

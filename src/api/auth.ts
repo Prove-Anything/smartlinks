@@ -1,11 +1,11 @@
 import { checkArgs } from "../args"
 import { post, request, setBearerToken, getApiHeaders, hasAuthCredentials, isProxyEnabled, invalidateCache } from "../http"
 import { SmartlinksApiError } from "../types/error"
-import type { UserAccountRegistrationRequest, AccountInfoResponse, AuthLocation, AuthLocationCacheOptions } from "../types/auth"
+import type { UserAccountRegistrationInput, AccountInfoResult, GeoLocation, AuthLocationCacheOptions } from "../types/auth"
 
-export type { AccountInfoResponse, AuthLocation, AuthLocationCacheOptions } from "../types/auth"
+export type { AccountInfoResult, GeoLocation, AuthLocationCacheOptions } from "../types/auth"
 
-export type LoginResponse = {
+export type LoginResult = {
   id: string
   name: string
   email: string
@@ -13,7 +13,7 @@ export type LoginResponse = {
   account: Record<string, any>
 }
 
-export type VerifyTokenResponse = {
+export type VerifyTokenResult = {
   valid: boolean
   id?: string
   name?: string
@@ -25,7 +25,7 @@ const DEFAULT_AUTH_LOCATION_CACHE_KEY = 'smartlinks.auth.location'
 const DEFAULT_AUTH_LOCATION_TTL_MS = 30 * 60 * 1000
 
 type CachedAuthLocation = {
-  value: AuthLocation
+  value: GeoLocation
   expiresAt: number
 }
 
@@ -40,7 +40,7 @@ function getSessionStorage(): Storage | undefined {
   return undefined
 }
 
-function readCachedLocation(storageKey: string): AuthLocation | null {
+function readCachedLocation(storageKey: string): GeoLocation | null {
   const now = Date.now()
 
   if (inMemoryAuthLocationCache && inMemoryAuthLocationCache.expiresAt > now) {
@@ -72,7 +72,7 @@ function readCachedLocation(storageKey: string): AuthLocation | null {
   }
 }
 
-function writeCachedLocation(storageKey: string, value: AuthLocation, ttlMs: number): void {
+function writeCachedLocation(storageKey: string, value: GeoLocation, ttlMs: number): void {
   const cached: CachedAuthLocation = {
     value,
     expiresAt: Date.now() + ttlMs,
@@ -114,10 +114,10 @@ export namespace auth {
    * Login with email and password.
    * Sets the bearerToken for subsequent API calls.
    */
-  export async function login(params: { email: string; password: string }): Promise<LoginResponse> {
+  export async function login(params: { email: string; password: string }): Promise<LoginResult> {
     checkArgs("auth.login({ email, password })", arguments, false)
     const { email, password } = params
-    const res = await post<LoginResponse>("/public/auth/login", { email, password })
+    const res = await post<LoginResult>("/public/auth/login", { email, password })
     setBearerToken(res.bearerToken)
     invalidateCache()
     return res
@@ -135,13 +135,13 @@ export namespace auth {
    * Verifies the current bearerToken (or a provided token).
    * Returns user/account info if valid.
    */
-  export async function verifyToken(token?: string): Promise<VerifyTokenResponse> {
+  export async function verifyToken(token?: string): Promise<VerifyTokenResult> {
     // Use the provided token, or the one from getApiHeaders
     const headers = { ...getApiHeaders() }
     if (token) {
       headers["AUTHORIZATION"] = `Bearer ${token}`
     }
-    const result = await post<VerifyTokenResponse>("/public/auth/verify", {}, headers)
+    const result = await post<VerifyTokenResult>("/public/auth/verify", {}, headers)
     if (token && result.valid) {
       setBearerToken(token)
       invalidateCache()
@@ -165,9 +165,9 @@ export namespace auth {
   /**
    * Tries to register a new user account. Can return a bearer token, or a Firebase token
    */
-  export async function registerUser(user: UserAccountRegistrationRequest): Promise<LoginResponse> {
+  export async function registerUser(user: UserAccountRegistrationInput): Promise<LoginResult> {
     // Use the provided token, or the one from getApiHeaders
-    const res = await post<LoginResponse>("/public/auth/register", user)
+    const res = await post<LoginResult>("/public/auth/register", user)
     if (res.bearerToken) {
       setBearerToken(res.bearerToken)
       invalidateCache()
@@ -188,7 +188,7 @@ export namespace auth {
    * By default the result is cached in session storage for 30 minutes so apps
    * can reuse coarse location context without repeatedly hitting the endpoint.
    */
-  export async function getLocation(options: AuthLocationCacheOptions = {}): Promise<AuthLocation> {
+  export async function getLocation(options: AuthLocationCacheOptions = {}): Promise<GeoLocation> {
     const cache = options.cache ?? 'session'
     const ttlMs = options.ttlMs ?? DEFAULT_AUTH_LOCATION_TTL_MS
     const storageKey = options.storageKey ?? DEFAULT_AUTH_LOCATION_CACHE_KEY
@@ -198,7 +198,7 @@ export namespace auth {
       if (cached) return cached
     }
 
-    const location = await request<AuthLocation>("/public/auth/location")
+    const location = await request<GeoLocation>("/public/auth/location")
 
     if (cache === 'session') {
       writeCachedLocation(storageKey, location, ttlMs)
@@ -232,7 +232,7 @@ export namespace auth {
    * no token set yet — the request must be forwarded to the parent to determine
    * whether the user is authenticated.
    */
-  export async function getAccount(): Promise<AccountInfoResponse> {
+  export async function getAccount(): Promise<AccountInfoResult> {
     if (!hasAuthCredentials() && !isProxyEnabled()) {
       throw new SmartlinksApiError(
         'Not authenticated: no bearer token or API key is set.',
@@ -240,7 +240,7 @@ export namespace auth {
         { code: 401, errorCode: 'NOT_AUTHENTICATED', message: 'Not authenticated: no bearer token or API key is set.', details: { local: true } },
       )
     }
-    return request<AccountInfoResponse>("/public/auth/account")
+    return request<AccountInfoResult>("/public/auth/account")
   }
 
   /**

@@ -166,7 +166,7 @@ export interface StudioHomeLayout {
  * `adminCards.admin.list` → the whole dashboard in one call: the cards to show are in `items`, in display
  * order. It is not paged, so `nextCursor` is always `null`.
  */
-export interface AdminCardsResponse extends ListResult<AdminCard> {
+export interface AdminCardsResult extends ListResult<AdminCard> {
   /** Cards the layout hides (for the "add a card" picker). */
   hidden: AdminCard[]
   layout: StudioHomeLayout | null

@@ -268,7 +268,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 
 | SDK 2 | SDK 3 | Note |
 |---|---|---|
-| `ContactSchema` | `ContactSchemaResponse` |  |
+| `ContactSchema` | `ContactSchemaResult` |  |
 | `MobileAdminBundleManifest` | `AdminMobileBundleManifest` |  |
 | `CompanyPage` | `ListResult` | The same shape: `{ items, nextCursor, count? }`. |
 | `CompanyPageOptions` | `ListOptions` | The same `limit` and `cursor`. |
@@ -618,12 +618,443 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `facets.publicQuery` | `facets.counts` | It returns counts per facet value, not rows. |
 | `comms.queryByUser` | `comms.admin.listByUser` | A filtered list. |
 | `comms.queryRecipientIds` | `comms.admin.listRecipientIds` | A filtered list. |
-| `ProductQueryRequest` | `ProductSearchRequest` |  |
-| `QueryOrdersRequest` | `OrderSearchRequest` |  |
-| `AdminInteractionsQueryRequest` | `ListInteractionEventsRequest` |  |
-| `FacetQueryRequest` | `FacetCountsRequest` |  |
-| `FacetQueryResponse` | `FacetCountsResponse` |  |
+| `ProductQueryRequest` | `ProductSearchOptions` |  |
+| `QueryOrdersRequest` | `OrderSearchOptions` |  |
+| `AdminInteractionsQueryRequest` | `InteractionEventListOptions` |  |
+| `FacetQueryRequest` | `FacetCountsInput` |  |
+| `FacetQueryResponse` | `FacetCountsResult` |  |
 | `broadcasts.sendBroadcast` | `broadcasts.admin.send` | A second name for `send`. |
+| `ProductCreateRequest` | `ProductInput` |  |
+| `FacetValueDefinition` | `FacetValue` |  |
+| `MagicLinkVerifyResponse` | `AuthLoginResult` |  |
+| `ContactResponse` | `Contact` |  |
+| `TemplatePublic` | `TemplateBase` |  |
+| `AppendInteractionBody` | `InteractionEventBase` |  |
+| `AnalyticsCountryRequest` | `LegacyAnalyticsInput` |  |
+| `UpdateTagResponse` | `Tag` |  |
+| `GetTagResponse` | `Tag` |  |
+| `CreateOrderResponse` | `Order` |  |
+| `GetOrderResponse` | `Order` |  |
+| `UpdateOrderResponse` | `Order` |  |
+| `AddItemsResponse` | `Order` |  |
+| `RemoveItemsResponse` | `Order` |  |
+| `GetOrderItemsParams` | `ListOptions` |  |
+| `LocationScan` | `TagScanEvent` |  |
+| `LocationRequest` | `ListOptions` |  |
+| `GetCrateResponse` | `Crate` |  |
+| `CreateCrateResponse` | `Crate` |  |
+| `UpdateCrateResponse` | `Crate` |  |
+| `AnalyticsLocation` | `GeoLocation` |  |
+| `AuthLocation` | `GeoLocation` |  |
+| `BatchUpdateRequest` | `BatchInput` | What you write is `BatchInput`, for a create and for an update. |
+| `BatchCreateRequest` | `BatchInput` | What you write is `BatchInput`, for a create and for an update. |
+| `ReverseTagLookupParams` | `ByRefOptions` |  |
+| `UserProfile` | `AuthKitUser` |  |
+| `PasswordResetRequestResponse` | `AuthKitActionResult` |  |
+| `EmailVerificationActionResponse` | `AuthKitActionResult` |  |
+| `MagicLinkSendResponse` | `AuthKitActionResult` |  |
+| `ScopedFieldOption` | `FieldOption` |  |
+| `CancelTransferOptions` | `TransferOptions` |  |
+| `AcceptTransferOptions` | `TransferOptions` |  |
+| `ContactUpdateRequest` | `ContactInput` | What you write is `ContactInput`, for a create and for an update. |
+| `ContactCreateRequest` | `ContactInput` | What you write is `ContactInput`, for a create and for an update. |
+| `BroadcastRecipientsResponse` | `RecipientsResult` |  |
+| `SegmentRecipientsResponse` | `RecipientsResult` |  |
+| `BroadcastSendTestRequest` | `BroadcastPreviewInput` |  |
+| `TemplateRenderSourceResponse` | `TemplateRenderResult` |  |
+| `ResolveAllContext` | `RecordTarget` |  |
+| `DestinationAbout` | `AboutTarget` |  |
+| `MessageAbout` | `AboutTarget` |  |
+| `CollectionApp` | `AppConfig` |  |
+| `Recipient` | `Contact` | A recipient is a contact. |
+| `BatchResponse` | `Batch` | What a visitor gets. `batches.admin` calls answer `AdminBatch`, which adds the `admin` zone. |
+| `VariantResponse` | `Variant` | What a visitor gets. `variants.admin` calls answer `AdminVariant`, which adds the `admin` zone. |
+| `InteractionTypeRecord` | `AdminInteractionType` | What `interactions.admin` calls answer. The public `interactions.list` and `get` answer `InteractionType`: how it is shown and the flags a visitor may see, with no effects. |
+| `adminViews.DestinationAbout` | `adminViews.AboutTarget` | One type for what a message or a destination is about: `AboutTarget`. |
+| `PortalPathParams` | `PortalPathOptions` |  |
+| `Gs1DigitalLinkParams` | `Gs1DigitalLinkOptions` |  |
+| `ConditionParams` | `ConditionOptions` |  |
+| `LoginResponse` | `LoginResult` |  |
+| `VerifyTokenResponse` | `VerifyTokenResult` |  |
+| `AccountInfoResponse` | `AccountInfoResult` |  |
+| `UserAccountRegistrationRequest` | `UserAccountRegistrationInput` |  |
+| `CommsRecipientIdsQuery` | `CommsRecipientIdsOptions` |  |
+| `CommsRecipientsWithoutInteractionQuery` | `CommsRecipientsWithoutInteractionOptions` |  |
+| `CommsRecipientsWithInteractionQuery` | `CommsRecipientsWithInteractionOptions` |  |
+| `LogCommunicationEventBody` | `LogCommunicationEventInput` |  |
+| `LogBulkCommunicationEventsBody` | `LogBulkCommunicationEventsInput` |  |
+| `CommsSettingsGetResponse` | `CommsSettingsGetResult` |  |
+| `CommsPublicTopicsResponse` | `CommsPublicTopicsResult` |  |
+| `UnsubscribeQuery` | `UnsubscribeOptions` |  |
+| `UnsubscribeResponse` | `UnsubscribeResult` |  |
+| `CommsConsentUpsertRequest` | `CommsConsentUpsertInput` |  |
+| `CommsPreferencesUpsertRequest` | `CommsPreferencesUpsertInput` |  |
+| `CommsSubscribeRequest` | `CommsSubscribeInput` |  |
+| `CommsSubscribeResponse` | `CommsSubscribeResult` |  |
+| `CommsSubscriptionCheckQuery` | `CommsSubscriptionCheckOptions` |  |
+| `CommsSubscriptionCheckResponse` | `CommsSubscriptionCheckResult` |  |
+| `CommsListMethodsQuery` | `CommsListMethodsOptions` |  |
+| `CommsListMethodsResponse` | `CommsListMethodsResult` |  |
+| `RegisterEmailMethodRequest` | `RegisterEmailMethodInput` |  |
+| `RegisterSmsMethodRequest` | `RegisterSmsMethodInput` |  |
+| `RegisterMethodResponse` | `RegisterMethodResult` |  |
+| `SubscriptionsResolveRequest` | `SubscriptionsResolveInput` |  |
+| `SubscriptionsResolveResponse` | `SubscriptionsResolveResult` |  |
+| `LotPayload` | `LotData` |  |
+| `LotCreateInput` | `LotInput` |  |
+| `ListLotsParams` | `LotListOptions` |  |
+| `ResolveLotResponse` | `ResolveLotResult` |  |
+| `VariantCreateRequest` | `VariantInput` |  |
+| `VariantUpdateRequest` | `VariantUpdateInput` |  |
+| `BroadcastSendRequest` | `BroadcastSendInput` |  |
+| `ProductClaimCreateInput` | `ProductClaimInput` |  |
+| `ProductClaimCreateRequestBody` | `ProductClaimDetails` |  |
+| `ProductSearchRequest` | `ProductSearchOptions` |  |
+| `ProductUpdateRequest` | `ProductUpdateInput` |  |
+| `TranslationLookupSingleRequest` | `TranslationLookupSingleInput` |  |
+| `TranslationLookupBatchRequest` | `TranslationLookupBatchInput` |  |
+| `TranslationLookupRequest` | `TranslationLookupInput` |  |
+| `TranslationLookupResponse` | `TranslationLookupResult` |  |
+| `ResolvedTranslationResponse` | `ResolvedTranslationResult` |  |
+| `TranslationListParams` | `TranslationListOptions` |  |
+| `TranslationUpdateRequest` | `TranslationUpdateInput` |  |
+| `FacetGetParams` | `FacetGetOptions` |  |
+| `FacetListParams` | `FacetListOptions` |  |
+| `FacetListResponse` | `FacetListResult` |  |
+| `FacetNamespaceListResponse` | `FacetNamespaceListResult` |  |
+| `FacetCountsRequest` | `FacetCountsInput` |  |
+| `FacetCountsResponse` | `FacetCountsResult` |  |
+| `FacetValueGetParams` | `FacetValueGetOptions` |  |
+| `FacetValueListParams` | `FacetValueListOptions` |  |
+| `FacetValueListResponse` | `FacetValueListResult` |  |
+| `FacetValueResponse` | `FacetValueResult` |  |
+| `PublicFacetListParams` | `PublicFacetListOptions` |  |
+| `CollectionCreateRequest` | `CollectionInput` |  |
+| `CollectionUpdateRequest` | `CollectionUpdateInput` |  |
+| `HubAvailabilityResponse` | `HubAvailabilityResult` |  |
+| `ProofCreateRequest` | `ProofInput` |  |
+| `ProofUpdateRequest` | `ProofUpdateInput` |  |
+| `ProofClaimRequest` | `ProofClaimInput` |  |
+| `CreateGrantOptions` | `GrantCreateOptions` |  |
+| `QrShortCodeLookupResponse` | `QrShortCodeLookupResult` |  |
+| `ByRefRequest` | `ByRefOptions` |  |
+| `UpdateProfileResponse` | `ProfileUpdateResult` |  |
+| `SuccessResponse` | `SuccessResult` |  |
+| `AuthLoginResponse` | `AuthLoginResult` |  |
+| `RefreshResponse` | `RefreshResult` |  |
+| `LogoutResponse` | `LogoutResult` |  |
+| `PhoneSendCodeResponse` | `PhoneSendCodeResult` |  |
+| `PhoneVerifyResponse` | `PhoneVerifyResult` |  |
+| `VerifyResetTokenResponse` | `VerifyResetTokenResult` |  |
+| `PasswordResetCompleteResponse` | `PasswordResetCompleteResult` |  |
+| `EmailVerifyTokenResponse` | `EmailVerifyTokenResult` |  |
+| `SendWhatsAppRequest` | `SendWhatsAppInput` |  |
+| `SendWhatsAppResponse` | `SendWhatsAppResult` |  |
+| `ExchangeWhatsAppSessionResponse` | `ExchangeWhatsAppSessionResult` |  |
+| `VerifyWhatsAppResponse` | `VerifyWhatsAppResult` |  |
+| `WhatsAppStatusResponse` | `WhatsAppStatusResult` |  |
+| `SendSmsVerifyRequest` | `SendSmsVerifyInput` |  |
+| `SendSmsVerifyResponse` | `SendSmsVerifyResult` |  |
+| `VerifySmsResponse` | `VerifySmsResult` |  |
+| `UpsertContactRequest` | `ContactUpsertInput` |  |
+| `UpsertContactResponse` | `ContactUpsertResult` |  |
+| `AuthKitSetIdentityResponse` | `AuthKitSetIdentityResult` |  |
+| `AuthKitSettingsResponse` | `AuthKitSettingsResult` |  |
+| `AuthKitSetupRequest` | `AuthKitSetupInput` |  |
+| `AuthKitSetupResponse` | `AuthKitSetupResult` |  |
+| `FunctionListResponse` | `FunctionListResult` |  |
+| `SaveConditionRequest` | `SaveConditionInput` |  |
+| `AppsConfigResponse` | `AppsConfigResult` |  |
+| `RegisterDomainResponse` | `RegisterDomainResult` |  |
+| `ProofFindQuery` | `ProofFindOptions` |  |
+| `ProofValuesUpdateRequest` | `ProofValuesUpdateInput` |  |
+| `AppConfigurationResponse` | `AppConfigurationResult` |  |
+| `GetWidgetInstanceOptions` | `WidgetInstanceGetOptions` |  |
+| `ListAssetsOptions` | `AssetListOptions` |  |
+| `UpdateAssetOptions` | `AssetUpdateOptions` |  |
+| `DeleteAssetOptions` | `AssetDeleteOptions` |  |
+| `UploadTokenResponse` | `UploadTokenResult` |  |
+| `CreateResumableUploadOptions` | `ResumableUploadCreateOptions` |  |
+| `SearchBatchesRequest` | `BatchesSearchOptions` |  |
+| `UpdateClaimDataRequest` | `ClaimDataUpdateInput` |  |
+| `AssignClaimsRequest` | `AssignClaimsInput` |  |
+| `CreateClaimSetTagRequest` | `ClaimSetTagInput` |  |
+| `CreateClaimSetRequest` | `ClaimSetInput` |  |
+| `UpdateClaimSetRequest` | `ClaimSetUpdateInput` |  |
+| `AssignClaimsResponse` | `AssignClaimsResult` |  |
+| `UpdateClaimDataResponse` | `ClaimDataUpdateResult` |  |
+| `ImportClaimSetTagsRequest` | `ImportClaimSetTagsInput` |  |
+| `ImportClaimSetTagsResponse` | `ImportClaimSetTagsResult` |  |
+| `CreateClaimSetTagResponse` | `ClaimSetTagCreateResult` |  |
+| `CreateClaimSetRangeRequest` | `ClaimSetRangeInput` |  |
+| `UpdateClaimSetRangeRequest` | `ClaimSetRangeUpdateInput` |  |
+| `AddClaimSetRangeMemberRequest` | `AddClaimSetRangeMemberInput` |  |
+| `AddClaimSetRangeMemberResponse` | `AddClaimSetRangeMemberResult` |  |
+| `CloseClaimSetRangeResponse` | `CloseClaimSetRangeResult` |  |
+| `ImportClaimSetRangeUidsRequest` | `ImportClaimSetRangeUidsInput` |  |
+| `ImportClaimSetRangeUidsResponse` | `ImportClaimSetRangeUidsResult` |  |
+| `AssignClaimSetRangeRequest` | `AssignClaimSetRangeInput` |  |
+| `AssignClaimSetRangeResponse` | `AssignClaimSetRangeResult` |  |
+| `CreatePartnerClaimSetRequest` | `PartnerClaimSetInput` |  |
+| `TagCodeAttachRequest` | `TagCodeAttachInput` |  |
+| `PushVapidResponse` | `PushVapidResult` |  |
+| `PushSubscribeResponse` | `PushSubscribeResult` |  |
+| `RegisterPushMethodRequest` | `RegisterPushMethodInput` |  |
+| `CommsSignupRequest` | `CommsSignupInput` |  |
+| `CommsSignupResponse` | `CommsSignupResult` |  |
+| `TransactionalSendRequest` | `TransactionalSendInput` |  |
+| `TransactionalSendResponse` | `TransactionalSendSuccess` |  |
+| `NfcValidateRequest` | `NfcValidateInput` |  |
+| `NfcValidateResponse` | `NfcValidateResult` |  |
+| `NfcClaimTagRequest` | `NfcClaimTagInput` |  |
+| `ContactDuplicatesResponse` | `ContactDuplicatesResult` |  |
+| `ContactMergeResponse` | `ContactMergeResult` |  |
+| `ContactLinkLoginResponse` | `ContactLinkLoginResult` |  |
+| `ContactSearchParams` | `ContactSearchOptions` |  |
+| `PublicContactUpsertRequest` | `PublicContactUpsertInput` |  |
+| `PublicContactUpsertResponse` | `PublicContactUpsertResult` |  |
+| `UserSearchResponse` | `UserSearchResult` |  |
+| `PublicGetMyContactResponse` | `PublicGetMyContactResult` |  |
+| `PublicUpdateMyContactResponse` | `PublicUpdateMyContactResult` |  |
+| `ContactSchemaResponse` | `ContactSchemaResult` |  |
+| `ListBroadcastsQuery` | `BroadcastListOptions` |  |
+| `BroadcastPreviewRequest` | `BroadcastPreviewInput` |  |
+| `BroadcastPreviewResponse` | `BroadcastPreviewResult` |  |
+| `BroadcastSendTestResponse` | `BroadcastSendTestResult` |  |
+| `BroadcastSendManualRequest` | `BroadcastSendManualInput` |  |
+| `BroadcastSendManualResponse` | `BroadcastSendManualResult` |  |
+| `BroadcastAppendEventBody` | `BroadcastAppendEventInput` |  |
+| `BroadcastAppendBulkBody` | `BroadcastAppendBulkInput` |  |
+| `ListSegmentsQuery` | `SegmentListOptions` |  |
+| `CreateUserGroupRequest` | `UserGroupInput` |  |
+| `UpdateUserGroupRequest` | `UserGroupUpdateInput` |  |
+| `AddUserGroupMemberRequest` | `AddUserGroupMemberInput` |  |
+| `UserGroupHistoryParams` | `UserGroupHistoryOptions` |  |
+| `OperativeCreateInput` | `OperativeInput` |  |
+| `DeviceCreateInput` | `DeviceInput` |  |
+| `ShortLinkCreateInput` | `ShortLinkInput` |  |
+| `CreateServiceAccountInput` | `ServiceAccountInput` |  |
+| `UpdateServiceAccountInput` | `ServiceAccountUpdateInput` |  |
+| `CreateServiceAccountResult` | `ServiceAccountCreateResult` |  |
+| `SignInHistoryParams` | `SignInHistoryOptions` |  |
+| `StaffSignInHistoryParams` | `StaffSignInHistoryOptions` |  |
+| `DppPassportListQuery` | `DppPassportListOptions` |  |
+| `CreateWorkOrderInput` | `WorkOrderInput` |  |
+| `UpdateWorkOrderInput` | `WorkOrderUpdateInput` |  |
+| `WorkOrderListParams` | `WorkOrderListOptions` |  |
+| `ListJourneysQuery` | `JourneyListOptions` |  |
+| `CreateJourneyBody` | `JourneyInput` |  |
+| `UpdateJourneyBody` | `JourneyUpdateInput` |  |
+| `JourneyStatsRequest` | `JourneyStatsInput` |  |
+| `JourneyStatsResponse` | `JourneyStatsResult` |  |
+| `JourneyStepRecipientsRequest` | `JourneyStepRecipientsInput` |  |
+| `JourneyFunnelReportRequest` | `JourneyFunnelReportInput` |  |
+| `JourneyFunnelReportResponse` | `JourneyFunnelReportResult` |  |
+| `TemplateRenderRequest` | `TemplateRenderInput` |  |
+| `TemplateRenderResponse` | `TemplateRenderResult` |  |
+| `TemplateRenderSourceRequest` | `TemplateRenderSourceInput` |  |
+| `ListInteractionEventsRequest` | `InteractionEventListOptions` |  |
+| `AdminInteractionsCountsByOutcomeRequest` | `AdminInteractionsCountsByOutcomeInput` |  |
+| `AdminInteractionsAggregateRequest` | `AdminInteractionsAggregateInput` |  |
+| `AdminInteractionsAggregateResponse` | `AdminInteractionsAggregateResult` |  |
+| `PublicInteractionsCountsByOutcomeRequest` | `PublicInteractionsCountsByOutcomeInput` |  |
+| `PublicInteractionsByUserRequest` | `PublicInteractionsByUserInput` |  |
+| `UpdateInteractionBody` | `InteractionUpdateInput` |  |
+| `CreateInteractionTypeBody` | `InteractionTypeInput` |  |
+| `UpdateInteractionTypeBody` | `InteractionTypeUpdateInput` |  |
+| `ListInteractionTypesQuery` | `InteractionTypeListOptions` |  |
+| `SubmitInteractionResponse` | `SubmitInteractionResult` |  |
+| `AnalyticsClassicReportRequest` | `AnalyticsClassicReportInput` |  |
+| `AnalyticsFilterRequest` | `AnalyticsFilterOptions` |  |
+| `AnalyticsSummaryRequest` | `AnalyticsSummaryInput` |  |
+| `AnalyticsSummaryResponse` | `AnalyticsSummaryResult` |  |
+| `AnalyticsTimeseriesRequest` | `AnalyticsTimeseriesInput` |  |
+| `AnalyticsTimeseriesResponse` | `AnalyticsTimeseriesResult` |  |
+| `AnalyticsBreakdownRequest` | `AnalyticsBreakdownInput` |  |
+| `AnalyticsBreakdownResponse` | `AnalyticsBreakdownResult` |  |
+| `AnalyticsEventsRequest` | `AnalyticsEventsInput` |  |
+| `AnalyticsEventsResponse` | `AnalyticsEventsResult` |  |
+| `LegacyAnalyticsRequest` | `LegacyAnalyticsInput` |  |
+| `AnalyticsDashboardResponse` | `AnalyticsDashboardResult` |  |
+| `AnalyticsProductsResponse` | `AnalyticsProductsResult` |  |
+| `AnalyticsQrCodesResponse` | `AnalyticsQrCodesResult` |  |
+| `AnalyticsTagsResponse` | `AnalyticsTagsResult` |  |
+| `AnalyticsWeeklyRequest` | `AnalyticsWeeklyInput` |  |
+| `LocationPayload` | `LocationInput` |  |
+| `LocationSearchQuery` | `LocationSearchOptions` |  |
+| `ListJobsQuery` | `JobListOptions` |  |
+| `EnqueueAsyncJobRequest` | `EnqueueAsyncJobInput` |  |
+| `EnqueueAsyncJobResponse` | `EnqueueAsyncJobResult` |  |
+| `AdminCardsResponse` | `AdminCardsResult` |  |
+| `ConversationActionParams` | `ConversationActionOptions` |  |
+| `ConversationPanelRequest` | `ConversationPanelInput` |  |
+| `ConversationSuggestRequest` | `ConversationSuggestInput` |  |
+| `AddressResponse` | `AddressResult` |  |
+| `CreateTagRequest` | `TagInput` |  |
+| `BatchCreateTagRequest` | `BatchCreateTagInput` |  |
+| `UpdateTagRequest` | `TagUpdateInput` |  |
+| `CreateTagResponse` | `TagCreateResult` |  |
+| `ListTagsRequest` | `TagListOptions` |  |
+| `LookupTagsRequest` | `LookupTagsInput` |  |
+| `PublicGetTagResponse` | `PublicGetTagResult` |  |
+| `TagLookupResponse` | `TagLookupResult` |  |
+| `ByRefResponse` | `ByRefResult` |  |
+| `CreateOrderRequest` | `OrderInput` |  |
+| `GetOrderParams` | `OrderGetOptions` |  |
+| `UpdateOrderRequest` | `OrderUpdateInput` |  |
+| `ListOrdersRequest` | `OrderListOptions` |  |
+| `AddItemsRequest` | `AddItemsInput` |  |
+| `RemoveItemsRequest` | `RemoveItemsInput` |  |
+| `OrderSearchRequest` | `OrderSearchOptions` |  |
+| `ReportsParams` | `ReportsOptions` |  |
+| `ReportsResponse` | `ReportsResult` |  |
+| `OrderAnalyticsResponse` | `OrderAnalyticsResult` |  |
+| `TimelineRequest` | `TimelineInput` |  |
+| `BulkAnalyticsRequest` | `BulkAnalyticsInput` |  |
+| `BulkAnalyticsResponse` | `BulkAnalyticsResult` |  |
+| `SummaryRequest` | `SummaryInput` |  |
+| `CollectionSummaryResponse` | `CollectionSummaryResult` |  |
+| `ListCratesRequest` | `CrateListOptions` |  |
+| `CreateCrateRequest` | `CrateInput` |  |
+| `UpdateCrateRequest` | `CrateUpdateInput` |  |
+| `CreateAttestationInput` | `AttestationInput` |  |
+| `ModerateAttestationResponse` | `ModerateAttestationResult` |  |
+| `ListAttestationsResponse` | `AttestationListResult` |  |
+| `CreateOwnerAttestationResponse` | `OwnerAttestationCreateResult` |  |
+| `PublicListAttestationsResponse` | `PublicListAttestationsResult` |  |
+| `AttestationSummaryResponse` | `AttestationSummaryResult` |  |
+| `PublicAttestationSummaryResponse` | `PublicAttestationSummaryResult` |  |
+| `AttestationLatestResponse` | `AttestationLatestResult` |  |
+| `PublicAttestationLatestResponse` | `PublicAttestationLatestResult` |  |
+| `AttestationTreeSummaryResponse` | `AttestationTreeSummaryResult` |  |
+| `PublicAttestationTreeSummaryResponse` | `PublicAttestationTreeSummaryResult` |  |
+| `AttestationTreeLatestResponse` | `AttestationTreeLatestResult` |  |
+| `PublicAttestationTreeLatestResponse` | `PublicAttestationTreeLatestResult` |  |
+| `ListAttestationsParams` | `AttestationListOptions` |  |
+| `AttestationSummaryParams` | `AttestationSummaryOptions` |  |
+| `AttestationLatestParams` | `AttestationLatestOptions` |  |
+| `AttestationVerifyParams` | `AttestationVerifyOptions` |  |
+| `AttestationTreeSummaryParams` | `AttestationTreeSummaryOptions` |  |
+| `AttestationTreeLatestParams` | `AttestationTreeLatestOptions` |  |
+| `CreateContainerInput` | `ContainerInput` |  |
+| `UpdateContainerInput` | `ContainerUpdateInput` |  |
+| `FindContainersForItemResponse` | `FindContainersForItemResult` |  |
+| `AddContainerItemsResponse` | `AddContainerItemsResult` |  |
+| `RemoveContainerItemsResponse` | `RemoveContainerItemsResult` |  |
+| `ListContainersParams` | `ContainerListOptions` |  |
+| `PublicListContainersParams` | `PublicListContainersOptions` |  |
+| `GetContainerParams` | `ContainerGetOptions` |  |
+| `ListContainerItemsParams` | `ContainerItemListOptions` |  |
+| `FindContainersForItemParams` | `FindContainersForItemOptions` |  |
+| `MfaChallengeSendResponse` | `MfaChallengeSendResult` |  |
+| `MfaFinalizeResponse` | `MfaFinalizeResult` |  |
+| `MfaEnrollSendResponse` | `MfaEnrollSendResult` |  |
+| `MfaTotpEnrollResponse` | `MfaTotpEnrollResult` |  |
+| `MfaEnrolledResponse` | `MfaEnrolledResult` |  |
+| `MfaFactorsResponse` | `MfaFactorsResult` |  |
+| `AuthKitInviteRequest` | `AuthKitInviteInput` |  |
+| `AuthKitInviteResponse` | `AuthKitInviteResult` |  |
+| `AuthKitRedirectDomainsResponse` | `AuthKitRedirectDomainsResult` |  |
+| `AIModel` | `AiModel` |  |
+| `AIModelListParams` | `AiModelListOptions` |  |
+| `AIModelListResponse` | `AiModelListResult` |  |
+| `VoiceSessionRequest` | `VoiceSessionInput` |  |
+| `VoiceSessionResponse` | `VoiceSessionResult` |  |
+| `EphemeralTokenRequest` | `EphemeralTokenInput` |  |
+| `EphemeralTokenResponse` | `EphemeralTokenResult` |  |
+| `TranscriptionResponse` | `TranscriptionResult` |  |
+| `TTSRequest` | `TtsInput` |  |
+| `GeneratePodcastRequest` | `GeneratePodcastInput` |  |
+| `GeneratePodcastResponse` | `GeneratePodcastResult` |  |
+| `AIGenerateContentRequest` | `AiGenerateContentInput` |  |
+| `AIGenerateImageRequest` | `AiGenerateImageInput` |  |
+| `AISearchPhotosRequest` | `AiSearchPhotosInput` |  |
+| `AISearchPhotosPhoto` | `AiSearchPhotosPhoto` |  |
+| `AISearchPhotosResponse` | `AiSearchPhotosResult` |  |
+| `AIGeneratedImage` | `AiGeneratedImage` |  |
+| `AIGenerateImageResponse` | `AiGenerateImageResult` |  |
+| `AIGenerateContentCandidate` | `AiGenerateContentCandidate` |  |
+| `AIGenerateContentResponse` | `AiGenerateContentResult` |  |
+| `AIUploadedFile` | `AiUploadedFile` |  |
+| `AICacheRef` | `AiCacheRef` |  |
+| `AgentRunRequest` | `AgentRunInput` |  |
+| `PublicAgentRunRequest` | `PublicAgentRunInput` |  |
+| `AgentToolsQuery` | `AgentToolsOptions` |  |
+| `CatalogResponse` | `CatalogResult` |  |
+| `AppHistoryQuery` | `AppHistoryOptions` |  |
+| `ServerFunctionAiRequest` | `ServerFunctionAiInput` |  |
+| `PublicViewParams` | `PublicViewOptions` |  |
+| `CollectionWidgetsResponse` | `CollectionWidgetsResult` |  |
+| `GetCollectionWidgetsOptions` | `CollectionWidgetsGetOptions` |  |
+| `AggregateRequest` | `AggregateInput` |  |
+| `AggregateResponse` | `AggregateResult` |  |
+| `ListQueryParams` | `AppObjectListOptions` |  |
+| `CreateCaseInput` | `CaseInput` |  |
+| `UpdateCaseInput` | `CaseUpdateInput` |  |
+| `CaseSummaryRequest` | `CaseSummaryInput` |  |
+| `CaseSummaryResponse` | `CaseSummaryResult` |  |
+| `CaseListQueryParams` | `CaseListOptions` |  |
+| `CreateThreadInput` | `ThreadInput` |  |
+| `UpdateThreadInput` | `ThreadUpdateInput` |  |
+| `ThreadListQueryParams` | `ThreadListOptions` |  |
+| `UpsertRecordInput` | `RecordUpsertInput` |  |
+| `UpsertRecordResponse` | `RecordUpsertResult` |  |
+| `CreateRecordInput` | `RecordInput` |  |
+| `UpdateRecordInput` | `RecordUpdateInput` |  |
+| `RecordListQueryParams` | `RecordListOptions` |  |
+| `ResolveAllParams` | `ResolveAllOptions` |  |
+| `PreviewRuleParams` | `PreviewRuleOptions` |  |
+| `RelatedResponse` | `RelatedResult` |  |
+| `CreateRecordResponse` | `RecordCreateResult` |  |
+| `CreateBookingInput` | `BookingInput` |  |
+| `UpdateBookingInput` | `BookingUpdateInput` |  |
+| `BookingListQueryParams` | `BookingListFilters` |  |
+| `CreateSlotInput` | `SlotInput` |  |
+| `UpdateSlotInput` | `SlotUpdateInput` |  |
+| `SlotListQueryParams` | `SlotListFilters` |  |
+| `CreateBlockInput` | `BlockInput` |  |
+| `BlockListQueryParams` | `BlockListFilters` |  |
+| `FreeBusyQuery` | `FreeBusyOptions` |  |
+| `FreeBusyResponse` | `FreeBusyResult` |  |
+| `ShopPriceListParams` | `ShopPriceListOptions` |  |
+| `ShopProductsParams` | `ShopProductsOptions` |  |
+| `ShopDiscountListParams` | `ShopDiscountListOptions` |  |
+| `ShopOrderListParams` | `ShopOrderListOptions` |  |
+| `ShopOrderExportParams` | `ShopOrderExportOptions` |  |
+| `PaymentSetupRequest` | `PaymentSetupInput` |  |
+| `PaymentListParams` | `PaymentListOptions` |  |
+| `CreateLoyaltySchemeBody` | `LoyaltySchemeInput` |  |
+| `UpdateLoyaltySchemeBody` | `LoyaltySchemeUpdateInput` |  |
+| `CreateLoyaltyEarningRuleBody` | `LoyaltyEarningRuleInput` |  |
+| `UpdateLoyaltyEarningRuleBody` | `LoyaltyEarningRuleUpdateInput` |  |
+| `RecordLoyaltyTransactionBody` | `RecordLoyaltyTransactionInput` |  |
+| `CreateFlowInput` | `FlowInput` |  |
+| `UpdateFlowInput` | `FlowUpdateInput` |  |
+| `ListFlowsQuery` | `FlowListOptions` |  |
+| `ListRunsQuery` | `RunListOptions` |  |
+| `ListRunItemsQuery` | `RunItemListOptions` |  |
+| `ListSecretsQuery` | `SecretListOptions` |  |
+| `ResearchFetchRequest` | `ResearchFetchInput` |  |
+| `AppOptionsResponse` | `AppOptionsResult` |  |
+| `IssueWalletPassRequest` | `IssueWalletPassInput` |  |
+| `PutFileRequest` | `PutFileInput` |  |
+| `FetchFileRequest` | `FetchFileInput` |  |
+| `ListFilesQuery` | `FileListOptions` |  |
+| `ExtractFileRequest` | `ExtractFileInput` |  |
+| `ExtractFileResponse` | `ExtractFileResult` |  |
+| `ReadFileResponse` | `ReadFileResult` |  |
+| `FileLinkResponse` | `FileLinkResult` |  |
+| `SaveKnowledgeSetRequest` | `SaveKnowledgeSetInput` |  |
+| `UpdateKnowledgeSetRequest` | `KnowledgeSetUpdateInput` |  |
+| `AddKnowledgeSourceRequest` | `AddKnowledgeSourceInput` |  |
+| `UpdateKnowledgeSourceRequest` | `KnowledgeSourceUpdateInput` |  |
+| `KnowledgeSearchRequest` | `KnowledgeSearchOptions` |  |
+| `PaginatedResponse` | `PaginatedResult` |  |
+| `SubscriptionListParams` | `SubscriptionListFilters` |  |
+| `ProductWriteInput` | `ProductInput` |  |
+| `utils.ConditionParams` | `utils.ConditionOptions` | Also exported at the top level, where the upgrade tool renames it. |
+| `utils.Gs1DigitalLinkParams` | `utils.Gs1DigitalLinkOptions` | Also exported at the top level, where the upgrade tool renames it. |
+| `utils.PortalPathParams` | `utils.PortalPathOptions` | Also exported at the top level, where the upgrade tool renames it. |
 
 **Removed** (no like-for-like call):
 
@@ -641,8 +1072,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ClaimSetRangeTagsPage` | Use `ListResult<ClaimSetRangeTag>`. What `claimSets.ranges.admin.tags` returns: the list is `items`. |
 | `comms.queryRecipientsWithAction` | Use `comms.admin.listRecipientsWithInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids, or of `{ id, outcome }` with `includeOutcome: true`. |
 | `comms.queryRecipientsWithoutAction` | Use `comms.admin.listRecipientsWithoutInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids. |
-| `CommsRecipientsWithActionQuery` | Use `CommsRecipientsWithInteractionQuery`. `actionId` is `interactionId`. |
-| `CommsRecipientsWithoutActionQuery` | Use `CommsRecipientsWithoutInteractionQuery`. `actionId` is `interactionId`. |
+| `CommsRecipientsWithActionQuery` | Use `CommsRecipientsWithInteractionOptions`. `actionId` is `interactionId`. |
+| `CommsRecipientsWithoutActionQuery` | Use `CommsRecipientsWithoutInteractionOptions`. `actionId` is `interactionId`. |
 | `ContactListResponse` | Use `ListResult<Contact>`. What `contacts.admin.list` returns: the list is `items`. |
 | `ContactSearchResponse` | Use `ListResult<Contact>`. What `contacts.admin.search` returns: the list is `items`. |
 | `ContainerItemsResponse` | Use `ListResult<ContainerItem>`. What `containers.admin.listItems` and `containers.listItems` return: the list is `items`. |
@@ -681,7 +1112,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `order.getOrderIdsByAttribute` | Use `orders.admin.search`. The API never had this address, so the call could only fail. Use `orders.admin.search` with `productId`, `batchId` or `variantId` in `query`, and read the ids from `items`. |
 | `order.lookup` | Use `orders.admin.search`. The API never had this address, so the call could only fail. Find the orders that hold items with `orders.admin.search(collectionId, { query: { items: [{ itemType, itemId }] } })`. |
 | `PaymentList` | Use `ListResult<PaymentRecord>`. What `payments.admin.intents` returns: the list is `items`. |
-| `product.find` | Use `products.search`. A different body (type ProductSearchRequest). Returns a list and pages with `limit` + `cursor`. |
+| `product.find` | Use `products.search`. A different body (type ProductSearchOptions). Returns a list and pages with `limit` + `cursor`. |
 | `product.publicFind` | Use `products.get` when you know the id, `products.search` to search. The server retired this route some time ago. |
 | `ProductQueryResponse` | Use `ListResult<Product> & { meta?: ProductSearchMeta; }`. What `products.search` returns: the list is `items`. |
 | `PublicListContainersResponse` | Use `ListResult<Container>`. What `containers.list` returns: the list is `items`. |
@@ -703,7 +1134,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `VariantCreateRequest.id` | The server generates the variant id. Don't send one. |
 | `MatchedAt 'facet' and 'universal'` | The API never answers them: `matchedAt` is `rule`, `proof`, `batch`, `variant`, `product` or `collection`. `tiers` in `app.records.resolveAll` takes the same six, so `'facet'` goes from there too. |
 | `ProofCreateRequest.virtual` | `proofs.create` never read it, so it did nothing. Drop it. |
-| `ProofClaimRequest.[any other key]` | Use `ProofClaimRequest.data`. `proofs.claim` and `proofs.claimProduct` read `data` and `comms` only: a field passed beside them was never stored. Put what the claimer fills in under `data`: `proofs.claim(proofId, { collectionId, productId, data: { purchaseDate } })`. |
+| `ProofClaimRequest.[any other key]` | Use `ProofClaimInput.data`. `proofs.claim` and `proofs.claimProduct` read `data` and `comms` only: a field passed beside them was never stored. Put what the claimer fills in under `data`: `proofs.claim(proofId, { collectionId, productId, data: { purchaseDate } })`. |
 | `claimSet.makeClaim` | The API has no such route (every call was a 404). Assign a tag with `claimSets.admin.assignClaims`, or attach one to a thing with `tagCodes.admin.attach`. |
 | `DeleteCrateResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 | `DeleteOrderResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
@@ -711,7 +1142,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `AddServiceAccountToCollectionInput` | `serviceAccounts.admin.addTo(id, { collectionId, otherCollectionId, access })` names its fields directly. |
 | `ShopSort` | Use `OrderBy<'amount' \| 'createdAt' \| 'name'>`. `shop.products` sorts with the standard `orderBy` (see its `sort` option). |
 | `SignInHistoryPage` | Use `ListResult<SignInEntry>`. Every list answers `{ items, nextCursor }` as `ListResult`. |
-| `LookupTagsQueryRequest` | Use `LookupTagsRequest`. `tagIds` is a list, not a comma-separated string. |
+| `LookupTagsQueryRequest` | Use `LookupTagsInput`. `tagIds` is a list, not a comma-separated string. |
 | `ConversationPanelPayload` | Use `AdminCardPayload`. One name per thing: a panel function returns an `AdminCardPayload`. |
 | `GetAssetOptions` | Use `AssetPlace`. `assets.get(assetId, place)` takes the id first; `AssetPlace` is `{ collectionId, productId?, proofId? }`. |
 | `RemoveAssetOptions` | Use `AssetPlace`. `assets.admin.removeScoped(assetId, place)` takes the id first; `AssetPlace` is `{ collectionId, productId?, proofId? }`. |
@@ -725,6 +1156,18 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `PublicContactUpsertRequest.notes` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
 | `PublicContactUpsertRequest.avatarUrl` | The contact step takes only what a visitor typed. The API never read it here: a signed-in member can set it with `contacts.updateMine` where the contacts settings allow. |
 | `PublicContactUpsertRequest.externalIds` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
+| `CommsSettingsPatchBody` | Use `Partial<CommsSettings>`. Write `Partial<CommsSettings>`. |
+| `RecipientsPage` | Use `RecipientsResult`. Nothing answered with it. Recipient lists answer `RecipientsResult`. |
+| `LoyaltyScheme.owner` | Use `AdminLoyaltyScheme.owner`. Only `loyalty.admin` calls answer it. |
+| `LoyaltyScheme.admin` | Use `AdminLoyaltyScheme.admin`. Only `loyalty.admin` calls answer it. |
+| `LoyaltyEarningRule.data` | Use `AdminLoyaltyEarningRule.data`. Only `loyalty.admin` calls answer it. |
+| `Lot.selector` | Use `AdminLot.selector`. Only `lots.admin` calls answer it. |
+| `Lot.createdBy` | Use `AdminLot.createdBy`. Only `lots.admin` calls answer it. |
+| `Lot.updatedBy` | Use `AdminLot.updatedBy`. Only `lots.admin` calls answer it. |
+| `Lot.deletedAt` | Use `AdminLot.deletedAt`. Only `lots.admin` calls answer it. |
+| `Container.orgId` | Use `AdminContainer.orgId`. Only `containers.admin` calls answer it. |
+| `Container.deletedAt` | Use `AdminContainer.deletedAt`. Only `containers.admin` calls answer it. |
+| `ContainerItem.orgId` | Use `AdminContainerItem.orgId`. Only `containers.admin` calls answer it. |
 
 **Changed again during the SDK 3 alphas** (only an app already on an alpha has these names; `smartlinks-upgrade` makes each change once, going by the version it recorded in `.smartlinks-upgrade.json`):
 

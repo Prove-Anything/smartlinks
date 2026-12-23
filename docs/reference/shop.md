@@ -12,7 +12,7 @@ Selling: the shop's products and prices, the basket and checkout, and orders, di
 - `shop.config`: What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates, policies, and `ready` (false until the shop can take payments).
   `config(params: { collectionId: string }): Promise<ShopPublicConfig>`
 - `shop.products`: What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account). A page at a time: page with `limit` (50 unless you say) and `cursor`. The shop's `currency` and its `categories` (with how many products each has) come beside the list. Pass `productIds` for just those products.
-  `products(named: { collectionId: string } & ShopProductsParams): Promise<ShopProductList>`
+  `products(named: { collectionId: string } & ShopProductsOptions): Promise<ShopProductList>`
   Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `shop.product`: A product's own page: its name, full description, all its pictures, and the options a buyer chooses from (each with its price and stock). Put one in the basket as `{ productId, variantId }`.
   `product(productId: string, params: { collectionId: string }): Promise<ShopProductPage>`
@@ -63,7 +63,7 @@ The seller's side: settings, Stripe, prices and orders (collection admins).
 - `shop.admin.connectStatus`: Whether Stripe is connected, and whether it can take payments and pay out yet.
   `connectStatus(params: { collectionId: string }): Promise<ShopConnectStatus>`
 - `shop.admin.listPrices`: The shop's prices, a page at a time. Filter by product, currency, app, or whether it is on sale (`active`). `count` is how many match in all.
-  `listPrices(named: { collectionId: string } & ShopPriceListParams): Promise<ListResult<ShopPrice>>`
+  `listPrices(named: { collectionId: string } & ShopPriceListOptions): Promise<ListResult<ShopPrice>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `shop.admin.setPrice`: Put a product (or variant) on sale, or change its price in that currency (one price per product per currency). @throws `INVALID_INPUT`, `APP_NOT_INSTALLED`
   `setPrice(params: { collectionId: string } & ShopPriceInput): Promise<ShopPrice>`
@@ -73,7 +73,7 @@ The seller's side: settings, Stripe, prices and orders (collection admins).
   `removePrice(priceId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `shop.admin.listDiscounts`: Discount codes, a page at a time, with how many orders used each (`uses`) and how many checkouts are paying with it now (`paying`). Filter with `active`, search the code with `q`.
-  `listDiscounts(named: { collectionId: string } & ShopDiscountListParams): Promise<ListResult<ShopDiscountCode>>`
+  `listDiscounts(named: { collectionId: string } & ShopDiscountListOptions): Promise<ListResult<ShopDiscountCode>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `shop.admin.getDiscount`: One discount code by id (admin only).
   `getDiscount(discountId: string, params: { collectionId: string }): Promise<ShopDiscountCode>`
@@ -85,14 +85,14 @@ The seller's side: settings, Stripe, prices and orders (collection admins).
   `removeDiscount(discountId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `shop.admin.exportOrders`: Orders as a spreadsheet: one row per order (reference, date paid, customer, items, totals in pounds and pence, discount, VAT, refunds, delivery address). Save `csv` as `filename`.
-  `exportOrders(params: { collectionId: string } & ShopOrderExportParams): Promise<ShopOrderExport>`
+  `exportOrders(params: { collectionId: string } & ShopOrderExportOptions): Promise<ShopOrderExport>`
 - `shop.admin.summary`: Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers, and how many orders still have something to post. The last 30 days unless `from` / `to` (days, both included; at most 400).
   `summary(params: { collectionId: string; from?: string; to?: string }): Promise<ShopSummary>`
 - `shop.admin.listStockLevels`: How many are left to sell of every product that tracks stock, with its low-stock level and how many buyers are `waiting` for it to come back. A page at a time (`limit`, `cursor`).
   `listStockLevels(named: { collectionId: string } & ListOptions): Promise<ListResult<ShopStockLevel>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `shop.admin.listOrders`: Shop orders, newest first, a page at a time. Unpaid and expired checkouts are left out unless asked for. `count` is how many match in all.
-  `listOrders(named: { collectionId: string } & ShopOrderListParams): Promise<ListResult<ShopAdminOrder>>`
+  `listOrders(named: { collectionId: string } & ShopOrderListOptions): Promise<ListResult<ShopAdminOrder>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `shop.admin.getOrder`: One shop order by id, as the business sees it (admin only).
   `getOrder(orderId: string, params: { collectionId: string }): Promise<ShopAdminOrder>`
@@ -395,11 +395,11 @@ interface ShopDiscountCodeInput {
 type ShopDiscountCodeUpdate = Partial<ShopDiscountCodeInput>;
 ```
 
-### ShopDiscountListParams
+### ShopDiscountListOptions
 `shop.admin.listDiscounts` options: the filters, plus `limit` and `cursor`.
 
 ```ts
-interface ShopDiscountListParams extends ListOptions {
+interface ShopDiscountListOptions extends ListOptions {
     active?: boolean;
     /** Part of the code. */
     q?: string;
@@ -626,11 +626,11 @@ interface ShopOrderExport {
 }
 ```
 
-### ShopOrderExportParams
+### ShopOrderExportOptions
 `shop.admin.exportOrders`: which orders go in the spreadsheet.
 
 ```ts
-interface ShopOrderExportParams {
+interface ShopOrderExportOptions {
     /** First day, YYYY-MM-DD (inclusive), on the date paid (UTC). */
     from?: string;
     /** Last day, YYYY-MM-DD (inclusive). */
@@ -670,11 +670,11 @@ interface ShopOrderLine {
 }
 ```
 
-### ShopOrderListParams
+### ShopOrderListOptions
 `shop.admin.listOrders` options: the filters, plus `limit` and `cursor`.
 
 ```ts
-interface ShopOrderListParams extends ListOptions {
+interface ShopOrderListOptions extends ListOptions {
     /** One status or several, comma-separated. */
     status?: string;
     contactId?: string;
@@ -770,11 +770,11 @@ interface ShopPriceInput {
 }
 ```
 
-### ShopPriceListParams
+### ShopPriceListOptions
 `shop.admin.listPrices` options: the filters, plus `limit` and `cursor`.
 
 ```ts
-interface ShopPriceListParams extends ListOptions {
+interface ShopPriceListOptions extends ListOptions {
     productId?: string;
     currency?: string;
     active?: boolean;
@@ -860,11 +860,11 @@ interface ShopProductPage {
 }
 ```
 
-### ShopProductsParams
+### ShopProductsOptions
 `shop.products` options: the filters, `orderBy`, and `limit` / `cursor`.
 
 ```ts
-interface ShopProductsParams extends ListOptions {
+interface ShopProductsOptions extends ListOptions {
     /** Only these products (a basket's, say). */
     productIds?: string[];
     /** Only products in this category (a `ShopCategory.key`). */

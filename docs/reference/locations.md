@@ -19,11 +19,11 @@ Places: shops, venues and sites.
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `locations.admin.createGlobal`: Platform: Create a global location (super admin; requires features.adminApps) POST /platform/location
-  `createGlobal(params: LocationPayload): Promise<Location>`
+  `createGlobal(params: LocationInput): Promise<Location>`
 - `locations.admin.create`: Admin: Create a collection-scoped location POST /admin/collection/:collectionId/location
-  `create(named: { collectionId: string } & LocationPayload): Promise<Location>`
+  `create(named: { collectionId: string } & LocationInput): Promise<Location>`
 - `locations.admin.search`: Admin: Search locations to pick during setup (combines collection + global). `q` is the search text. `limit` says how many (default 20, at most 100) and `cursor` is the previous page's `nextCursor`. `orderBy` sorts by one field: `name` (the default), `countryCode` or `countryName`. GET /admin/collection/:collectionId/location/search
-  `search(params: { collectionId: string } & LocationSearchQuery): Promise<ListResult<Location>>`
+  `search(params: { collectionId: string } & LocationSearchOptions): Promise<ListResult<Location>>`
   Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 
 ## Types
@@ -70,17 +70,17 @@ interface Location {
 }
 ```
 
-### LocationPayload
+### LocationInput
 
 ```ts
-type LocationPayload = Omit<Location, 'id' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'>;
+type LocationInput = Omit<Location, 'id' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'>;
 ```
 
-### LocationSearchQuery
+### LocationSearchOptions
 `locations.admin.search` options: the filters, plus `limit` and `cursor`.
 
 ```ts
-interface LocationSearchQuery extends ListOptions {
+interface LocationSearchOptions extends ListOptions {
     /** Search text. */
     q?: string;
     category?: string;

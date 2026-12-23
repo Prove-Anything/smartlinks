@@ -292,6 +292,9 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
       for (const spec of st.exportClause.elements) {
         const name = (spec.propertyName || spec.name).text
         const hit = [...idx.renames.keys(), ...idx.removed.keys()].find((n) => n === name || n.startsWith(name + '.'))
+        // A whole name that only changed name: re-export the new one under the old, so nothing that imports it from this file changes.
+        const plainTo = hit === name && idx.renames.get(name)
+        if (plainTo && /^[A-Za-z0-9_$]+$/.test(plainTo)) { edits.push({ start: spec.getStart(sf), end: spec.getEnd(), text: `${spec.isTypeOnly ? 'type ' : ''}${plainTo} as ${spec.name.text}` }); continue }
         if (hit) push('by-hand', spec, name, { note: `Re-exported from the SDK here. \`${name}\` is ${idx.renames.has(hit) ? 'renamed' : 'gone'} in SDK 3: change the re-export, then whatever imports it from this file.` })
       }
     }
@@ -707,6 +710,16 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   }
 
   const visit = (node) => {
+    // `import('@proveanything/smartlinks').Old`: a type named without importing it.
+    if (ts.isImportTypeNode(node) && node.qualifier && ts.isIdentifier(node.qualifier) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal) && SDK.test(node.argument.literal.text)) {
+      const to = idx.renames.get(node.qualifier.text)
+      if (to && /^[A-Za-z0-9_$]+$/.test(to)) edits.push({ start: node.qualifier.getStart(sf), end: node.qualifier.getEnd(), text: to })
+    }
+    // `SL.Old` as a type, where SL is the whole SDK (`import * as SL`).
+    if (ts.isQualifiedName(node) && ts.isIdentifier(node.left) && namespaces.has(symbolOf(node.left))) {
+      const to = idx.renames.get(node.right.text)
+      if (to && /^[A-Za-z0-9_$]+$/.test(to)) edits.push({ start: node.right.getStart(sf), end: node.right.getEnd(), text: to })
+    }
     if (ts.isIdentifier(node)) {
       const sym = symbolOf(node)
       const imp = sym && imports.get(sym)
@@ -1011,6 +1024,24 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     const plan = planFor(imp.decl)
     if ([...imports.values()].some((i) => i.imported === to) || (imp.local === imp.imported && declared(to))) plan.remove.add(imp.spec)
     else plan.rename.set(imp.spec, imp.local === imp.imported ? to : `${to} as ${imp.local}`)
+  }
+
+  // `export { Old }` of a name imported from the SDK: when the import changes name, export the new one under the old,
+  // so nothing that imports it from this file changes.
+  for (const st of sf.statements) {
+    if (!ts.isExportDeclaration(st) || st.moduleSpecifier || !st.exportClause || !ts.isNamedExports(st.exportClause)) continue
+    for (const spec of st.exportClause.elements) {
+      const target = checker.getExportSpecifierLocalTargetSymbol(spec)
+      const imp = target && imports.get(target)
+      const plan = imp && specEdits.get(imp.decl)
+      if (!plan) continue
+      let now = null
+      if (plan.rename.has(imp.spec)) now = plan.rename.get(imp.spec).split(' as ').pop()
+      else if (plan.remove.has(imp.spec)) { const to = idx.renames.get(imp.imported) || goneHeads.get(imp.imported); const other = [...imports.values()].find((i) => i.imported === to); now = other ? other.local : null }
+      if (!now || now === imp.local) continue
+      if (spec.propertyName) edits.push({ start: spec.propertyName.getStart(sf), end: spec.propertyName.getEnd(), text: now })
+      else edits.push({ start: spec.name.getStart(sf), end: spec.name.getEnd(), text: `${now} as ${spec.name.text}` })
+    }
   }
 
   // Each import is changed in place, name by name, so its layout stays as the author had it.

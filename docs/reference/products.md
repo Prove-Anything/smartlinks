@@ -16,15 +16,15 @@ The products in a collection: read them (public), and create, change, search and
   `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<Product>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
 - `products.search`: Search products in a collection: free text, the product filters, sorting and paging. Public by default; `products.admin.search` is the same call as the business. POST /public/collection/:collectionId/products/search
-  `search(params: { collectionId: string } & ProductSearchRequest): Promise<ListResult<Product> & { meta?: ProductSearchMeta }>`
-  Uses [ProductSearchRequest](shared-types.md#productsearchrequest), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
+  `search(params: { collectionId: string } & ProductSearchOptions): Promise<ListResult<Product> & { meta?: ProductSearchMeta }>`
+  Uses [ProductSearchOptions](shared-types.md#productsearchoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
 - `products.listAssets`: A product's assets (images, documents), a page at a time.
   `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
 - `products.getByClaim`: Look up a claim on a product by the claim's id (public).
   `getByClaim(claimId: string, params: { collectionId: string; productId: string }): Promise<unknown>`
 - `products.createClaim`: Create a claim on a product (public).
-  `createClaim(params: { collectionId: string; productId: string } & ProductClaimCreateRequestBody): Promise<unknown>`
+  `createClaim(params: { collectionId: string; productId: string } & ProductClaimDetails): Promise<unknown>`
 - `products.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `products.adminIf(isAdmin).get(…)`. Always admin is `products.admin.get(…)`; always public is `products.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof products`
@@ -41,16 +41,16 @@ The same calls through the admin route: the business's own view and actions (Stu
   `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<AdminProduct>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product), [JsonValue](shared-types.md#jsonvalue).
 - `products.admin.search`: {@link products.search} through the admin route.
-  `search(params: { collectionId: string } & ProductSearchRequest): Promise<ListResult<AdminProduct> & { meta?: ProductSearchMeta }>`
-  Uses [ProductSearchRequest](shared-types.md#productsearchrequest), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product), [JsonValue](shared-types.md#jsonvalue).
+  `search(params: { collectionId: string } & ProductSearchOptions): Promise<ListResult<AdminProduct> & { meta?: ProductSearchMeta }>`
+  Uses [ProductSearchOptions](shared-types.md#productsearchoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product), [JsonValue](shared-types.md#jsonvalue).
 - `products.admin.listAssets`: {@link products.listAssets} through the admin route.
   `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AdminAsset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
 - `products.admin.create`: Create a product (admin only).
-  `create(params: { collectionId: string } & ProductCreateRequest): Promise<AdminProduct>`
-  Uses [Product](shared-types.md#product), [JsonValue](shared-types.md#jsonvalue).
+  `create(params: { collectionId: string } & ProductInput): Promise<AdminProduct>`
+  Uses [AdditionalGtin](shared-types.md#additionalgtin), [AssetRef](shared-types.md#assetref), [ProductFacetMap](shared-types.md#productfacetmap), [JsonValue](shared-types.md#jsonvalue), [Product](shared-types.md#product).
 - `products.admin.update`: Change a product (admin only).
-  `update(productId: string, params: { collectionId: string } & ProductUpdateRequest): Promise<AdminProduct>`
+  `update(productId: string, params: { collectionId: string } & ProductUpdateInput): Promise<AdminProduct>`
   Uses [Product](shared-types.md#product), [JsonValue](shared-types.md#jsonvalue).
 - `products.admin.remove`: Delete a product (admin only).
   `remove(productId: string, params: { collectionId: string }): Promise<Deleted>`
@@ -89,10 +89,16 @@ interface AdminProduct extends Product {
 }
 ```
 
-### ProductClaimCreateInput
+### ProductClaimDetails
 
 ```ts
-interface ProductClaimCreateInput extends ProductKey {
+type ProductClaimDetails = Omit<ProductClaimInput, 'collectionId' | 'id'>;
+```
+
+### ProductClaimInput
+
+```ts
+interface ProductClaimInput extends ProductKey {
     claimId: string;
     email?: string;
     name?: string;
@@ -100,18 +106,6 @@ interface ProductClaimCreateInput extends ProductKey {
     data?: Record<string, JsonValue>;
     options?: Record<string, JsonValue>;
 }
-```
-
-### ProductClaimCreateRequestBody
-
-```ts
-type ProductClaimCreateRequestBody = Omit<ProductClaimCreateInput, 'collectionId' | 'id'>;
-```
-
-### ProductCreateRequest
-
-```ts
-type ProductCreateRequest = ProductWriteInput;
 ```
 
 ### ProductImageUrlInput
@@ -122,30 +116,10 @@ interface ProductImageUrlInput {
 }
 ```
 
-### ProductSearchMeta
-How a products.search() was run: returned as `meta` beside the list.
+### ProductInput
 
 ```ts
-interface ProductSearchMeta {
-    apiVersion?: 'v1';
-    mode?: 'canonical-products' | 'legacy-product-compatibility';
-    source?: 'postgres' | 'firestore' | 'compatibility-layer';
-    queryMode?: 'canonical' | 'compatibility';
-    unsupportedFilters?: string[];
-    supportedSortFields?: string[];
-}
-```
-
-### ProductUpdateRequest
-
-```ts
-type ProductUpdateRequest = Partial<Omit<ProductWriteInput, 'id'>>;
-```
-
-### ProductWriteInput
-
-```ts
-interface ProductWriteInput {
+interface ProductInput {
     id?: string;
     name: string;
     description?: string | null;
@@ -168,4 +142,24 @@ interface ProductWriteInput {
     extra?: Record<string, JsonValue>;
     validCollections?: string[];
 }
+```
+
+### ProductSearchMeta
+How a products.search() was run: returned as `meta` beside the list.
+
+```ts
+interface ProductSearchMeta {
+    apiVersion?: 'v1';
+    mode?: 'canonical-products' | 'legacy-product-compatibility';
+    source?: 'postgres' | 'firestore' | 'compatibility-layer';
+    queryMode?: 'canonical' | 'compatibility';
+    unsupportedFilters?: string[];
+    supportedSortFields?: string[];
+}
+```
+
+### ProductUpdateInput
+
+```ts
+type ProductUpdateInput = Partial<Omit<ProductInput, 'id'>>;
 ```

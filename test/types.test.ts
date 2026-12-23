@@ -61,11 +61,14 @@ describe('the SDK types keep to their rules', () => {
       export interface AdminOrder extends Order {}
       export interface Till { id: string; open: boolean }
       export interface Other { id: string; when: string }
+      export interface CreateOrderInput { note: string; count: number }
+      export interface AIThing { model: string; tokens: number }
       export namespace products {
         export async function get(id: string): Promise<Product> { return null as any }
         export async function copy(id: string): Promise<ProductCopy> { return null as any }
         export async function wrap(id: string): Promise<Wrapper> { return null as any }
         export async function old(id: string): Promise<ProductResponse> { return null as any }
+        export async function make(input: CreateOrderInput): Promise<AIThing> { return null as any }
         export namespace admin {
           export async function get(id: string): Promise<AdminProduct> { return null as any }
         }
@@ -84,14 +87,17 @@ describe('the SDK types keep to their rules', () => {
     `)
     const found = breachesOf(readSurface(ts, entry)).map((b: any) => `${b.rule} ${b.name}`).sort()
     assert.deepEqual(found, [
+      'acronym AIThing',
       'admin-adds-nothing AdminOrder',
       'admin-not-extension tills.admin.get',
       'admin-same-type orders.admin.get',
       'alias ProductResponse',
       'empty-extends AdminOrder',
       'empty-extends Wrapper',
+      'old-ending ProductResponse',
       'same-shape ProductCopy',
       'unused Lonely',
+      'verb-first CreateOrderInput',
     ])
   })
 })

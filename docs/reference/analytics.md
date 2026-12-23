@@ -21,7 +21,7 @@ Send a tag event (a scan) for a collection.
 
 - `analytics.tag.track`: Fire-and-forget tag analytics event. Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
   `track(event: TagAnalyticsEvent & AnalyticsTrackOptions): AnalyticsTrackResult`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [AnalyticsLocation](shared-types.md#analyticslocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
 
 ### analytics.browser
 
@@ -29,7 +29,7 @@ Helpers for a page: they add the session, visitor, device, page and campaign to 
 
 - `analytics.browser.configure`: Set defaults for every event the browser helpers send: fixed fields, a function that supplies fields at send time, and whether campaign parameters are read from the address.
   `configure(config: AnalyticsBrowserConfig): void`
-  Uses [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent), [AnalyticsLocation](shared-types.md#analyticslocation).
+  Uses [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent), [GeoLocation](shared-types.md#geolocation).
 - `analytics.browser.getSessionId`: This visit's session id; made on first use.
   `getSessionId(): AnalyticsSessionId | undefined`
   Uses [AnalyticsSessionId](shared-types.md#analyticssessionid).
@@ -44,24 +44,24 @@ Helpers for a page: they add the session, visitor, device, page and campaign to 
   Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
 - `analytics.browser.setLocation`: Set the location that later tag events carry; null clears it.
   `setLocation(location: TagAnalyticsEvent['location'] | null): void`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [AnalyticsLocation](shared-types.md#analyticslocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
 - `analytics.browser.clearLocation`: Stop adding a location to later events.
   `clearLocation(): void`
 - `analytics.browser.getLocation`: The location later events will carry, if one is set.
   `getLocation(): TagAnalyticsEvent['location'] | undefined`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [AnalyticsLocation](shared-types.md#analyticslocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
 - `analytics.browser.detectDevice`: The kind of device this browser is on.
   `detectDevice(): CollectionAnalyticsEvent['deviceType']`
   Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
 - `analytics.browser.captureLocation`: Ask the browser where the device is (the visitor is asked to allow it) and keep the answer for later events. Null when refused or unavailable.
   `captureLocation(options: AnalyticsGeolocationCaptureOptions = {}): Promise<TagAnalyticsEvent['location'] | null>`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [AnalyticsLocation](shared-types.md#analyticslocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
 - `analytics.browser.trackCollection`: Send a web event after filling in what the browser knows: session, visitor, device, page, referrer and campaign. Nothing to await: the event is queued. Use this, not `analytics.collection.track`, from a page.
   `trackCollection(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
   Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
 - `analytics.browser.trackTag`: Send a tag event after filling in what the browser knows (session, visitor, device, location). Nothing to await: the event is queued.
   `trackTag(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [AnalyticsLocation](shared-types.md#analyticslocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
 - `analytics.browser.trackPageView`: Record that the visitor saw a page: `trackCollection` with `eventType` already `'page_view'`. Pass `collectionId` and whatever the page is about (`productId`, `appId`).
   `trackPageView(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
   Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
@@ -70,7 +70,7 @@ Helpers for a page: they add the session, visitor, device, page and campaign to 
   Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
 - `analytics.browser.trackTagScan`: Record a tag scan: `trackTag` with `eventType` already `'scan_tag'`.
   `trackTagScan(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [AnalyticsLocation](shared-types.md#analyticslocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
 - `analytics.browser.bindPageViews`: Record a page view on load and on every later change of address in a single-page app. Returns the function that stops it.
   `bindPageViews(binding: AnalyticsPageViewBindingOptions = {}): () => void`
   Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
@@ -83,47 +83,47 @@ Helpers for a page: they add the session, visitor, device, page and campaign to 
 The reports: totals, counts over time and breakdowns (admin only).
 
 - `analytics.admin.summary`: Totals for a period, with the filters given (admin only).
-  `summary(params: { collectionId: string } & AnalyticsSummaryRequest): Promise<AnalyticsSummaryResponse>`
+  `summary(params: { collectionId: string } & AnalyticsSummaryInput): Promise<AnalyticsSummaryResult>`
 - `analytics.admin.timeseries`: A count for each day, week or month of a period (admin only).
-  `timeseries(params: { collectionId: string } & AnalyticsTimeseriesRequest): Promise<AnalyticsTimeseriesResponse>`
+  `timeseries(params: { collectionId: string } & AnalyticsTimeseriesInput): Promise<AnalyticsTimeseriesResult>`
 - `analytics.admin.breakdown`: A count for each value of one field, such as page, country or device (admin only).
-  `breakdown(params: { collectionId: string } & AnalyticsBreakdownRequest): Promise<AnalyticsBreakdownResponse>`
+  `breakdown(params: { collectionId: string } & AnalyticsBreakdownInput): Promise<AnalyticsBreakdownResult>`
 - `analytics.admin.events`: The raw events behind the reports, newest first unless `orderBy` says otherwise. Returns `{ items, nextCursor, source, sort }`: the event rows are in `items`; `nextCursor` is `null` on the last page. Page with `limit` and `cursor`; the time window is `from` / `to`.
-  `events(params: { collectionId: string } & AnalyticsEventsRequest): Promise<AnalyticsEventsResponse>`
+  `events(params: { collectionId: string } & AnalyticsEventsInput): Promise<AnalyticsEventsResult>`
   Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `analytics.admin.web`: The older web dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`.
-  `web(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>`
+  `web(params: { collectionId: string } & LegacyAnalyticsInput): Promise<AnalyticsDashboardResult>`
 - `analytics.admin.clicks`: The older link-clicks dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`.
-  `clicks(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>`
+  `clicks(params: { collectionId: string } & LegacyAnalyticsInput): Promise<AnalyticsDashboardResult>`
 - `analytics.admin.tagScans`: The older tag-scans dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`.
-  `tagScans(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>`
+  `tagScans(params: { collectionId: string } & LegacyAnalyticsInput): Promise<AnalyticsDashboardResult>`
 - `analytics.admin.products`: The older per-product report (admin only).
-  `products(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsProductsResponse>`
+  `products(params: { collectionId: string } & LegacyAnalyticsInput): Promise<AnalyticsProductsResult>`
 - `analytics.admin.qrCodes`: The older per-QR-code report (admin only).
-  `qrCodes(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsQrCodesResponse>`
+  `qrCodes(params: { collectionId: string } & LegacyAnalyticsInput): Promise<AnalyticsQrCodesResult>`
 - `analytics.admin.tags`: The older per-tag report (admin only).
-  `tags(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsTagsResponse>`
+  `tags(params: { collectionId: string } & LegacyAnalyticsInput): Promise<AnalyticsTagsResult>`
 - `analytics.admin.weekly`: A count for each week of a period (admin only).
-  `weekly(params: { collectionId: string } & AnalyticsWeeklyRequest): Promise<AnalyticsTimeseriesResponse>`
+  `weekly(params: { collectionId: string } & AnalyticsWeeklyInput): Promise<AnalyticsTimeseriesResult>`
 - `analytics.admin.country`: A count for each country (admin only).
-  `country(params: { collectionId: string } & AnalyticsCountryRequest): Promise<AnalyticsBreakdownResponse>`
+  `country(params: { collectionId: string } & LegacyAnalyticsInput): Promise<AnalyticsBreakdownResult>`
 - `analytics.admin.topPages`: The most-viewed pages in a period (admin only).
-  `topPages(params: { collectionId: string } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>`
+  `topPages(params: { collectionId: string } & AnalyticsClassicReportInput): Promise<AnalyticsBreakdownResult>`
 - `analytics.admin.topReferrers`: The sites that sent the most visitors in a period (admin only).
-  `topReferrers(params: { collectionId: string } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>`
+  `topReferrers(params: { collectionId: string } & AnalyticsClassicReportInput): Promise<AnalyticsBreakdownResult>`
 - `analytics.admin.topCampaigns`: The campaigns that brought the most visitors in a period (admin only).
-  `topCampaigns(params: { collectionId: string } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>`
+  `topCampaigns(params: { collectionId: string } & AnalyticsClassicReportInput): Promise<AnalyticsBreakdownResult>`
 - `analytics.admin.topSources`: The campaign sources that brought the most visitors in a period (admin only).
-  `topSources(params: { collectionId: string } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>`
+  `topSources(params: { collectionId: string } & AnalyticsClassicReportInput): Promise<AnalyticsBreakdownResult>`
 - `analytics.admin.topDestinations`: The outside sites visitors clicked through to most in a period (admin only).
-  `topDestinations(params: { collectionId: string } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>`
+  `topDestinations(params: { collectionId: string } & AnalyticsClassicReportInput): Promise<AnalyticsBreakdownResult>`
 
 ## Types
 
-### AnalyticsBreakdownRequest
+### AnalyticsBreakdownInput
 
 ```ts
-interface AnalyticsBreakdownRequest extends AnalyticsFilterRequest {
+interface AnalyticsBreakdownInput extends AnalyticsFilterOptions {
     source: AnalyticsSource;
     dimension: EventAnalyticsDimension | TagAnalyticsDimension;
     metric?: AnalyticsMetric;
@@ -132,10 +132,10 @@ interface AnalyticsBreakdownRequest extends AnalyticsFilterRequest {
 }
 ```
 
-### AnalyticsBreakdownResponse
+### AnalyticsBreakdownResult
 
 ```ts
-interface AnalyticsBreakdownResponse {
+interface AnalyticsBreakdownResult {
     source: AnalyticsSource;
     dimension: string;
     metric: AnalyticsMetric;
@@ -172,23 +172,16 @@ interface AnalyticsBrowserConfig {
     defaultTagEvent?: Partial<TagAnalyticsEvent>;
     getCollectionDefaults?: () => Partial<CollectionAnalyticsEvent> | undefined;
     getTagDefaults?: () => Partial<TagAnalyticsEvent> | undefined;
-    getLocation?: () => AnalyticsLocation | null | undefined;
+    getLocation?: () => GeoLocation | null | undefined;
 }
 ```
 
-### AnalyticsClassicReportRequest
+### AnalyticsClassicReportInput
 
 ```ts
-interface AnalyticsClassicReportRequest extends AnalyticsFilterRequest {
+interface AnalyticsClassicReportInput extends AnalyticsFilterOptions {
     metric?: AnalyticsMetric;
     limit?: number;
-}
-```
-
-### AnalyticsCountryRequest
-
-```ts
-interface AnalyticsCountryRequest extends LegacyAnalyticsRequest {
 }
 ```
 
@@ -208,41 +201,41 @@ interface AnalyticsDashboardMetrics {
 }
 ```
 
-### AnalyticsDashboardResponse
+### AnalyticsDashboardResult
 
 ```ts
-interface AnalyticsDashboardResponse {
+interface AnalyticsDashboardResult {
     metrics: AnalyticsDashboardMetrics;
     charts: AnalyticsDashboardCharts;
     locationData: any[];
 }
 ```
 
-### AnalyticsEventsRequest
+### AnalyticsEventsInput
 Paging is `limit` (default 100) and `cursor`: pass the previous page's `nextCursor`.
 
 ```ts
-interface AnalyticsEventsRequest extends AnalyticsFilterRequest, ListOptions {
+interface AnalyticsEventsInput extends AnalyticsFilterOptions, ListOptions {
     source: AnalyticsSource;
     /** Sort by the event's time: `[{ timestamp: 'asc' }]` or `[{ timestamp: 'desc' }]` (the default). */
     orderBy?: OrderBy<'timestamp'>;
 }
 ```
 
-### AnalyticsEventsResponse
+### AnalyticsEventsResult
 `{ items, nextCursor, source, sort }`: the event rows are in `items`.
 
 ```ts
-interface AnalyticsEventsResponse extends ListResult<Record<string, any>> {
+interface AnalyticsEventsResult extends ListResult<Record<string, any>> {
     source: AnalyticsSource;
     sort: 'ASC' | 'DESC';
 }
 ```
 
-### AnalyticsFilterRequest
+### AnalyticsFilterOptions
 
 ```ts
-interface AnalyticsFilterRequest {
+interface AnalyticsFilterOptions {
     source?: AnalyticsSource;
     from?: string;
     to?: string;
@@ -346,10 +339,10 @@ interface AnalyticsPageViewBindingOptions {
 }
 ```
 
-### AnalyticsProductsResponse
+### AnalyticsProductsResult
 
 ```ts
-interface AnalyticsProductsResponse {
+interface AnalyticsProductsResult {
     products: string[];
     rows: AnalyticsProductsRow[];
 }
@@ -375,10 +368,10 @@ interface AnalyticsQrCodeRow {
 }
 ```
 
-### AnalyticsQrCodesResponse
+### AnalyticsQrCodesResult
 
 ```ts
-type AnalyticsQrCodesResponse = AnalyticsQrCodeRow[];
+type AnalyticsQrCodesResult = AnalyticsQrCodeRow[];
 ```
 
 ### AnalyticsSource
@@ -415,18 +408,18 @@ interface AnalyticsSummaryData {
 }
 ```
 
-### AnalyticsSummaryRequest
+### AnalyticsSummaryInput
 
 ```ts
-interface AnalyticsSummaryRequest extends AnalyticsFilterRequest {
+interface AnalyticsSummaryInput extends AnalyticsFilterOptions {
     source: AnalyticsSource;
 }
 ```
 
-### AnalyticsSummaryResponse
+### AnalyticsSummaryResult
 
 ```ts
-interface AnalyticsSummaryResponse {
+interface AnalyticsSummaryResult {
     source: AnalyticsSource;
     summary: AnalyticsSummaryData;
 }
@@ -445,28 +438,28 @@ interface AnalyticsTagRow {
 }
 ```
 
-### AnalyticsTagsResponse
+### AnalyticsTagsResult
 
 ```ts
-interface AnalyticsTagsResponse {
+interface AnalyticsTagsResult {
     tags: AnalyticsTagRow[];
 }
 ```
 
-### AnalyticsTimeseriesRequest
+### AnalyticsTimeseriesInput
 
 ```ts
-interface AnalyticsTimeseriesRequest extends AnalyticsFilterRequest {
+interface AnalyticsTimeseriesInput extends AnalyticsFilterOptions {
     source: AnalyticsSource;
     granularity: AnalyticsGranularity;
     metric: AnalyticsMetric;
 }
 ```
 
-### AnalyticsTimeseriesResponse
+### AnalyticsTimeseriesResult
 
 ```ts
-interface AnalyticsTimeseriesResponse {
+interface AnalyticsTimeseriesResult {
     source: AnalyticsSource;
     granularity: AnalyticsGranularity;
     metric: AnalyticsMetric;
@@ -514,10 +507,10 @@ interface AnalyticsVisitorIdOptions {
 }
 ```
 
-### AnalyticsWeeklyRequest
+### AnalyticsWeeklyInput
 
 ```ts
-interface AnalyticsWeeklyRequest extends LegacyAnalyticsRequest {
+interface AnalyticsWeeklyInput extends LegacyAnalyticsInput {
     group?: 'count' | 'unique';
 }
 ```
@@ -528,10 +521,10 @@ interface AnalyticsWeeklyRequest extends LegacyAnalyticsRequest {
 type EventAnalyticsDimension = 'eventType' | 'country' | 'linkId' | 'href' | 'path' | 'appId' | 'destinationAppId' | 'deviceType' | 'isExternal' | 'productId' | 'proofId' | 'batchId' | 'variantId' | 'sessionId' | 'metadata' | 'source';
 ```
 
-### LegacyAnalyticsRequest
+### LegacyAnalyticsInput
 
 ```ts
-interface LegacyAnalyticsRequest {
+interface LegacyAnalyticsInput {
     collection?: string;
     collectionId?: string;
     productId?: string;
@@ -566,7 +559,7 @@ interface TagAnalyticsEvent extends AnalyticsStandardEventFields {
     claimId?: string;
     deviceType?: string;
     path?: string;
-    location?: AnalyticsLocation;
+    location?: GeoLocation;
     isAdmin?: boolean;
     /** Only relevant if you're logging a redirect-style event yourself. */
     redirectMode?: string;

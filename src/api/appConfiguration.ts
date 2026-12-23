@@ -4,14 +4,14 @@ import { request, post, del } from "../http"
 import * as cache from "../cache"
 import { collections as collectionApi } from "./collection"
 import {
-  CollectionWidgetsResponse,
-  GetCollectionWidgetsOptions
+  CollectionWidgetsResult,
+  CollectionWidgetsGetOptions
 } from "../types/appManifest"
-import type { AppsConfigResponse } from "../types/collection"
+import type { AppsConfigResult } from "../types/collection"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type {
-  GetWidgetInstanceOptions,
+  WidgetInstanceGetOptions,
   WidgetInstance,
   WidgetInstanceSummary,
   SystemBlock,
@@ -323,17 +323,17 @@ export namespace appConfiguration {
    * ```
    */
   export async function getWidgetInstance<TWidget = any>(
-    opts: GetWidgetInstanceOptions
+    opts: WidgetInstanceGetOptions
   ): Promise<WidgetInstance<TWidget>> {
     return widgetInstanceOf<TWidget>(opts, await getConfig(widgetScope(opts)))
   }
 
-  function widgetScope(opts: Omit<GetWidgetInstanceOptions, 'widgetId'> & { widgetId?: string }): AppConfigOptions {
+  function widgetScope(opts: Omit<WidgetInstanceGetOptions, 'widgetId'> & { widgetId?: string }): AppConfigOptions {
     const { widgetId: _widgetId, ...configOpts } = opts
     return configOpts
   }
 
-  function widgetInstanceOf<TWidget>(opts: GetWidgetInstanceOptions, config: any): WidgetInstance<TWidget> {
+  function widgetInstanceOf<TWidget>(opts: WidgetInstanceGetOptions, config: any): WidgetInstance<TWidget> {
     const widgets = getWidgetsMap(config)
     const instance = widgets[opts.widgetId]
 
@@ -360,7 +360,7 @@ export namespace appConfiguration {
    * ```
    */
   export async function listWidgetInstances(
-    opts: Omit<GetWidgetInstanceOptions, 'widgetId'>
+    opts: Omit<WidgetInstanceGetOptions, 'widgetId'>
   ): Promise<WidgetInstanceSummary[]> {
     return widgetSummaries(await getConfig(opts))
   }
@@ -460,12 +460,12 @@ export namespace appConfiguration {
     }
 
     /** One widget instance from the business's view of the config. Takes what the public call takes. */
-    export async function getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>> {
+    export async function getWidgetInstance<TWidget = any>(opts: WidgetInstanceGetOptions): Promise<WidgetInstance<TWidget>> {
       return widgetInstanceOf<TWidget>(opts, await getConfig(widgetScope(opts)))
     }
 
     /** Every widget instance in the business's view of the config. */
-    export async function listWidgetInstances(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]> {
+    export async function listWidgetInstances(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]> {
       return widgetSummaries(await getConfig(opts))
     }
 
@@ -619,15 +619,15 @@ export namespace appConfiguration {
    * const { items: fresh } = await appConfiguration.listWidgets({ collectionId, force: true });
    * ```
    */
-  export async function listWidgets(params: { collectionId: string } & GetCollectionWidgetsOptions
-  ): Promise<CollectionWidgetsResponse> {
+  export async function listWidgets(params: { collectionId: string } & CollectionWidgetsGetOptions
+  ): Promise<CollectionWidgetsResult> {
     checkArgs("appConfiguration.listWidgets({ collectionId, … })", arguments, false)
     const { collectionId, ...options } = params
     let path = `/public/collection/${encodeURIComponent(collectionId)}/app/widgets`;
     if (options?.force) {
       path += '?force=true';
     }
-    return request<CollectionWidgetsResponse>(path);
+    return request<CollectionWidgetsResult>(path);
   }
 
   const APP_CONFIG_CACHE_TTL = 5 * 60 * 1000 // 5 minutes
@@ -690,12 +690,12 @@ export namespace appConfiguration {
    * ```
    */
   export async function getAppConfig(params: { collectionId: string } & { force?: boolean }
-  ): Promise<AppsConfigResponse> {
+  ): Promise<AppsConfigResult> {
     checkArgs("appConfiguration.getAppConfig({ collectionId, … })", arguments, false)
     const { collectionId, ...options } = params
     const key = appConfigCacheKey(collectionId)
     if (options?.force) cache.invalidate(key)
-    return cache.getOrFetch<AppsConfigResponse>(
+    return cache.getOrFetch<AppsConfigResult>(
       key,
       () => collectionApi.getAppsConfig(collectionId),
       { ttl: APP_CONFIG_CACHE_TTL, storage: 'session' }
@@ -751,7 +751,7 @@ export namespace appConfiguration {
   export function isFeatureEnabledSync(flag: string, params: { collectionId: string }): boolean | undefined {
     checkArgs("appConfiguration.isFeatureEnabledSync(flag, { collectionId })", arguments, true)
     const { collectionId } = params
-    const cfg = cache.peek<AppsConfigResponse>(appConfigCacheKey(collectionId))
+    const cfg = cache.peek<AppsConfigResult>(appConfigCacheKey(collectionId))
     if (!cfg) return undefined
     return resolveFeature(cfg.system, flag)
   }
@@ -793,7 +793,7 @@ export namespace appConfiguration {
   export function isEnabledSync(key: string, params: { collectionId: string }): boolean | undefined {
     checkArgs("appConfiguration.isEnabledSync(key, { collectionId })", arguments, true)
     const { collectionId } = params
-    const cfg = cache.peek<AppsConfigResponse>(appConfigCacheKey(collectionId))
+    const cfg = cache.peek<AppsConfigResult>(appConfigCacheKey(collectionId))
     if (!cfg) return undefined
     return resolveEnabled(cfg, key)
   }

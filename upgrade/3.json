@@ -74,7 +74,7 @@
     {
       "kind": "renamed",
       "name": "ContactSchema",
-      "to": "ContactSchemaResponse",
+      "to": "ContactSchemaResult",
       "mechanical": true,
       "what": "type",
       "note": ""
@@ -2831,7 +2831,7 @@
     {
       "kind": "removed",
       "name": "CommsRecipientsWithActionQuery",
-      "to": "CommsRecipientsWithInteractionQuery",
+      "to": "CommsRecipientsWithInteractionOptions",
       "mechanical": false,
       "what": "type",
       "note": "`actionId` is `interactionId`."
@@ -2839,7 +2839,7 @@
     {
       "kind": "removed",
       "name": "CommsRecipientsWithoutActionQuery",
-      "to": "CommsRecipientsWithoutInteractionQuery",
+      "to": "CommsRecipientsWithoutInteractionOptions",
       "mechanical": false,
       "what": "type",
       "note": "`actionId` is `interactionId`."
@@ -3148,7 +3148,7 @@
       "name": "product.find",
       "to": "products.search",
       "mechanical": false,
-      "note": "A different body (type ProductSearchRequest). Returns a list and pages with `limit` + `cursor`."
+      "note": "A different body (type ProductSearchOptions). Returns a list and pages with `limit` + `cursor`."
     },
     {
       "kind": "removed",
@@ -3317,7 +3317,7 @@
     {
       "kind": "removed",
       "name": "ProofClaimRequest.[any other key]",
-      "to": "ProofClaimRequest.data",
+      "to": "ProofClaimInput.data",
       "mechanical": false,
       "what": "field",
       "note": "`proofs.claim` and `proofs.claimProduct` read `data` and `comms` only: a field passed beside them was never stored. Put what the claimer fills in under `data`: `proofs.claim(proofId, { collectionId, productId, data: { purchaseDate } })`."
@@ -4029,7 +4029,7 @@
         "cursor",
         "orderBy"
       ],
-      "note": "`sort: 'starts_at:desc'` becomes `orderBy: [{ startsAt: 'desc' }]` (fields: startsAt, endsAt, createdAt, updatedAt, status, ref, customId, sourceSystem). `from` / `to` are unchanged. Server functions (`ctx.sl.bookings.query`) still take `sort` and `offset`: that type (BookingListQueryParams) was not changed."
+      "note": "`sort: 'starts_at:desc'` becomes `orderBy: [{ startsAt: 'desc' }]` (fields: startsAt, endsAt, createdAt, updatedAt, status, ref, customId, sourceSystem). `from` / `to` are unchanged. Server functions (`ctx.sl.bookings.query`) still take `sort` and `offset`: that type (BookingListFilters) was not changed."
     },
     {
       "kind": "list",
@@ -4354,7 +4354,7 @@
         "limit",
         "cursor"
       ],
-      "note": "FindContainersForItemParams now extends ListOptions. Now paged (50 at a time): follow nextCursor.",
+      "note": "FindContainersForItemOptions now extends ListOptions. Now paged (50 at a time): follow nextCursor.",
       "firstPageOnly": true
     },
     {
@@ -4525,7 +4525,7 @@
         "limit",
         "cursor"
       ],
-      "note": "FacetValueListParams now extends ListOptions. A facet's values are now paged (50 at a time): follow nextCursor to get them all.",
+      "note": "FacetValueListOptions now extends ListOptions. A facet's values are now paged (50 at a time): follow nextCursor to get them all.",
       "firstPageOnly": true
     },
     {
@@ -4661,7 +4661,7 @@
       "paged": false,
       "optionsRemoved": [],
       "optionsAdded": [],
-      "note": "`functions` is `items`. `FunctionListResponse` is now that list type. A fixed set: always returned whole, with no `limit` or `cursor`."
+      "note": "`functions` is `items`. `FunctionListResult` is now that list type. A fixed set: always returned whole, with no `limit` or `cursor`."
     },
     {
       "kind": "list",
@@ -4985,7 +4985,7 @@
       "typesRemoved": [
         "ListLotsResponse"
       ],
-      "note": "ListLotsParams now extends ListOptions; `search` is now `q`. Now paged (50 at a time): follow nextCursor.",
+      "note": "LotListOptions now extends ListOptions; `search` is now `q`. Now paged (50 at a time): follow nextCursor.",
       "firstPageOnly": true
     },
     {
@@ -5465,7 +5465,7 @@
         "cursor",
         "expand"
       ],
-      "note": "Not paged: it returns the newest `limit` (default 100), or every proof matching `filterBy`. Page through proofs with `proofs.admin.query`. ProofFindQuery now extends ListOptions: `includes: ['assets']` is now `expand: ['assets']`, and `cursor` is new (limit was already there, default 100). The type keeps its open index signature, so a leftover `includes` still compiles but the API refuses it."
+      "note": "Not paged: it returns the newest `limit` (default 100), or every proof matching `filterBy`. Page through proofs with `proofs.admin.query`. ProofFindOptions now extends ListOptions: `includes: ['assets']` is now `expand: ['assets']`, and `cursor` is new (limit was already there, default 100). The type keeps its open index signature, so a leftover `includes` still compiles but the API refuses it."
     },
     {
       "kind": "list",
@@ -5786,7 +5786,7 @@
         "limit",
         "cursor"
       ],
-      "note": "ByRefRequest now extends ListOptions (limit and cursor go at the top of the body). Now paged (50 at a time): follow nextCursor.",
+      "note": "ByRefOptions now extends ListOptions (limit and cursor go at the top of the body). Now paged (50 at a time): follow nextCursor.",
       "firstPageOnly": true
     },
     {
@@ -15664,7 +15664,7 @@
     {
       "kind": "renamed",
       "name": "ProductQueryRequest",
-      "to": "ProductSearchRequest",
+      "to": "ProductSearchOptions",
       "mechanical": true,
       "what": "type",
       "note": "",
@@ -15683,7 +15683,7 @@
     {
       "kind": "renamed",
       "name": "QueryOrdersRequest",
-      "to": "OrderSearchRequest",
+      "to": "OrderSearchOptions",
       "mechanical": true,
       "what": "type",
       "note": "",
@@ -15692,7 +15692,7 @@
     {
       "kind": "renamed",
       "name": "AdminInteractionsQueryRequest",
-      "to": "ListInteractionEventsRequest",
+      "to": "InteractionEventListOptions",
       "mechanical": true,
       "what": "type",
       "note": "",
@@ -15701,7 +15701,7 @@
     {
       "kind": "renamed",
       "name": "FacetQueryRequest",
-      "to": "FacetCountsRequest",
+      "to": "FacetCountsInput",
       "mechanical": true,
       "what": "type",
       "note": "",
@@ -15710,7 +15710,7 @@
     {
       "kind": "renamed",
       "name": "FacetQueryResponse",
-      "to": "FacetCountsResponse",
+      "to": "FacetCountsResult",
       "mechanical": true,
       "what": "type",
       "note": "",
@@ -15719,7 +15719,7 @@
     {
       "kind": "removed",
       "name": "LookupTagsQueryRequest",
-      "to": "LookupTagsRequest",
+      "to": "LookupTagsInput",
       "mechanical": false,
       "what": "type",
       "note": "`tagIds` is a list, not a comma-separated string."
@@ -22739,6 +22739,3993 @@
       "what": "field",
       "since": "3.0.0-alpha.21",
       "note": "The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`."
+    },
+    {
+      "kind": "renamed",
+      "name": "ProductCreateRequest",
+      "to": "ProductInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetValueDefinition",
+      "to": "FacetValue",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "MagicLinkVerifyResponse",
+      "to": "AuthLoginResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactResponse",
+      "to": "Contact",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TemplatePublic",
+      "to": "TemplateBase",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AppendInteractionBody",
+      "to": "InteractionEventBase",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsCountryRequest",
+      "to": "LegacyAnalyticsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateTagResponse",
+      "to": "Tag",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "GetTagResponse",
+      "to": "Tag",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateOrderResponse",
+      "to": "Order",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "GetOrderResponse",
+      "to": "Order",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateOrderResponse",
+      "to": "Order",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AddItemsResponse",
+      "to": "Order",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RemoveItemsResponse",
+      "to": "Order",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "GetOrderItemsParams",
+      "to": "ListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LocationScan",
+      "to": "TagScanEvent",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LocationRequest",
+      "to": "ListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "GetCrateResponse",
+      "to": "Crate",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateCrateResponse",
+      "to": "Crate",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateCrateResponse",
+      "to": "Crate",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsLocation",
+      "to": "GeoLocation",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AuthLocation",
+      "to": "GeoLocation",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "removed",
+      "name": "CommsSettingsPatchBody",
+      "to": "Partial<CommsSettings>",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "Write `Partial<CommsSettings>`."
+    },
+    {
+      "kind": "renamed",
+      "name": "BatchUpdateRequest",
+      "to": "BatchInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "What you write is `BatchInput`, for a create and for an update."
+    },
+    {
+      "kind": "renamed",
+      "name": "BatchCreateRequest",
+      "to": "BatchInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "What you write is `BatchInput`, for a create and for an update."
+    },
+    {
+      "kind": "renamed",
+      "name": "ReverseTagLookupParams",
+      "to": "ByRefOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UserProfile",
+      "to": "AuthKitUser",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PasswordResetRequestResponse",
+      "to": "AuthKitActionResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "EmailVerificationActionResponse",
+      "to": "AuthKitActionResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "MagicLinkSendResponse",
+      "to": "AuthKitActionResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ScopedFieldOption",
+      "to": "FieldOption",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CancelTransferOptions",
+      "to": "TransferOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AcceptTransferOptions",
+      "to": "TransferOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactUpdateRequest",
+      "to": "ContactInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "What you write is `ContactInput`, for a create and for an update."
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactCreateRequest",
+      "to": "ContactInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "What you write is `ContactInput`, for a create and for an update."
+    },
+    {
+      "kind": "renamed",
+      "name": "BroadcastRecipientsResponse",
+      "to": "RecipientsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SegmentRecipientsResponse",
+      "to": "RecipientsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BroadcastSendTestRequest",
+      "to": "BroadcastPreviewInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TemplateRenderSourceResponse",
+      "to": "TemplateRenderResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ResolveAllContext",
+      "to": "RecordTarget",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "DestinationAbout",
+      "to": "AboutTarget",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "MessageAbout",
+      "to": "AboutTarget",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CollectionApp",
+      "to": "AppConfig",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "Recipient",
+      "to": "Contact",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "A recipient is a contact."
+    },
+    {
+      "kind": "removed",
+      "name": "RecipientsPage",
+      "to": "RecipientsResult",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "Nothing answered with it. Recipient lists answer `RecipientsResult`."
+    },
+    {
+      "kind": "renamed",
+      "name": "BatchResponse",
+      "to": "Batch",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "What a visitor gets. `batches.admin` calls answer `AdminBatch`, which adds the `admin` zone."
+    },
+    {
+      "kind": "renamed",
+      "name": "VariantResponse",
+      "to": "Variant",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "What a visitor gets. `variants.admin` calls answer `AdminVariant`, which adds the `admin` zone."
+    },
+    {
+      "kind": "renamed",
+      "name": "InteractionTypeRecord",
+      "to": "AdminInteractionType",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "What `interactions.admin` calls answer. The public `interactions.list` and `get` answer `InteractionType`: how it is shown and the flags a visitor may see, with no effects."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyScheme.owner",
+      "to": "AdminLoyaltyScheme.owner",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.22",
+      "note": "Only `loyalty.admin` calls answer it."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyScheme.admin",
+      "to": "AdminLoyaltyScheme.admin",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.22",
+      "note": "Only `loyalty.admin` calls answer it."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyEarningRule.data",
+      "to": "AdminLoyaltyEarningRule.data",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.22",
+      "note": "Only `loyalty.admin` calls answer it."
+    },
+    {
+      "kind": "renamed",
+      "name": "adminViews.DestinationAbout",
+      "to": "adminViews.AboutTarget",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "One type for what a message or a destination is about: `AboutTarget`."
+    },
+    {
+      "kind": "renamed",
+      "name": "PortalPathParams",
+      "to": "PortalPathOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "Gs1DigitalLinkParams",
+      "to": "Gs1DigitalLinkOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ConditionParams",
+      "to": "ConditionOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LoginResponse",
+      "to": "LoginResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "VerifyTokenResponse",
+      "to": "VerifyTokenResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AccountInfoResponse",
+      "to": "AccountInfoResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UserAccountRegistrationRequest",
+      "to": "UserAccountRegistrationInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsRecipientIdsQuery",
+      "to": "CommsRecipientIdsOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsRecipientsWithoutInteractionQuery",
+      "to": "CommsRecipientsWithoutInteractionOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsRecipientsWithInteractionQuery",
+      "to": "CommsRecipientsWithInteractionOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LogCommunicationEventBody",
+      "to": "LogCommunicationEventInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LogBulkCommunicationEventsBody",
+      "to": "LogBulkCommunicationEventsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsSettingsGetResponse",
+      "to": "CommsSettingsGetResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsPublicTopicsResponse",
+      "to": "CommsPublicTopicsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UnsubscribeQuery",
+      "to": "UnsubscribeOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UnsubscribeResponse",
+      "to": "UnsubscribeResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsConsentUpsertRequest",
+      "to": "CommsConsentUpsertInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsPreferencesUpsertRequest",
+      "to": "CommsPreferencesUpsertInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsSubscribeRequest",
+      "to": "CommsSubscribeInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsSubscribeResponse",
+      "to": "CommsSubscribeResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsSubscriptionCheckQuery",
+      "to": "CommsSubscriptionCheckOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsSubscriptionCheckResponse",
+      "to": "CommsSubscriptionCheckResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsListMethodsQuery",
+      "to": "CommsListMethodsOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsListMethodsResponse",
+      "to": "CommsListMethodsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RegisterEmailMethodRequest",
+      "to": "RegisterEmailMethodInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RegisterSmsMethodRequest",
+      "to": "RegisterSmsMethodInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RegisterMethodResponse",
+      "to": "RegisterMethodResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SubscriptionsResolveRequest",
+      "to": "SubscriptionsResolveInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SubscriptionsResolveResponse",
+      "to": "SubscriptionsResolveResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LotPayload",
+      "to": "LotData",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LotCreateInput",
+      "to": "LotInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListLotsParams",
+      "to": "LotListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ResolveLotResponse",
+      "to": "ResolveLotResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "VariantCreateRequest",
+      "to": "VariantInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "VariantUpdateRequest",
+      "to": "VariantUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BroadcastSendRequest",
+      "to": "BroadcastSendInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ProductClaimCreateInput",
+      "to": "ProductClaimInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ProductClaimCreateRequestBody",
+      "to": "ProductClaimDetails",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ProductSearchRequest",
+      "to": "ProductSearchOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ProductUpdateRequest",
+      "to": "ProductUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TranslationLookupSingleRequest",
+      "to": "TranslationLookupSingleInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TranslationLookupBatchRequest",
+      "to": "TranslationLookupBatchInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TranslationLookupRequest",
+      "to": "TranslationLookupInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TranslationLookupResponse",
+      "to": "TranslationLookupResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ResolvedTranslationResponse",
+      "to": "ResolvedTranslationResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TranslationListParams",
+      "to": "TranslationListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TranslationUpdateRequest",
+      "to": "TranslationUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetGetParams",
+      "to": "FacetGetOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetListParams",
+      "to": "FacetListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetListResponse",
+      "to": "FacetListResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetNamespaceListResponse",
+      "to": "FacetNamespaceListResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetCountsRequest",
+      "to": "FacetCountsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetCountsResponse",
+      "to": "FacetCountsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetValueGetParams",
+      "to": "FacetValueGetOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetValueListParams",
+      "to": "FacetValueListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetValueListResponse",
+      "to": "FacetValueListResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FacetValueResponse",
+      "to": "FacetValueResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicFacetListParams",
+      "to": "PublicFacetListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CollectionCreateRequest",
+      "to": "CollectionInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CollectionUpdateRequest",
+      "to": "CollectionUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "HubAvailabilityResponse",
+      "to": "HubAvailabilityResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ProofCreateRequest",
+      "to": "ProofInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ProofUpdateRequest",
+      "to": "ProofUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ProofClaimRequest",
+      "to": "ProofClaimInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateGrantOptions",
+      "to": "GrantCreateOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "QrShortCodeLookupResponse",
+      "to": "QrShortCodeLookupResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ByRefRequest",
+      "to": "ByRefOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateProfileResponse",
+      "to": "ProfileUpdateResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SuccessResponse",
+      "to": "SuccessResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AuthLoginResponse",
+      "to": "AuthLoginResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RefreshResponse",
+      "to": "RefreshResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LogoutResponse",
+      "to": "LogoutResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PhoneSendCodeResponse",
+      "to": "PhoneSendCodeResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PhoneVerifyResponse",
+      "to": "PhoneVerifyResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "VerifyResetTokenResponse",
+      "to": "VerifyResetTokenResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PasswordResetCompleteResponse",
+      "to": "PasswordResetCompleteResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "EmailVerifyTokenResponse",
+      "to": "EmailVerifyTokenResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SendWhatsAppRequest",
+      "to": "SendWhatsAppInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SendWhatsAppResponse",
+      "to": "SendWhatsAppResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ExchangeWhatsAppSessionResponse",
+      "to": "ExchangeWhatsAppSessionResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "VerifyWhatsAppResponse",
+      "to": "VerifyWhatsAppResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "WhatsAppStatusResponse",
+      "to": "WhatsAppStatusResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SendSmsVerifyRequest",
+      "to": "SendSmsVerifyInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SendSmsVerifyResponse",
+      "to": "SendSmsVerifyResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "VerifySmsResponse",
+      "to": "VerifySmsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpsertContactRequest",
+      "to": "ContactUpsertInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpsertContactResponse",
+      "to": "ContactUpsertResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AuthKitSetIdentityResponse",
+      "to": "AuthKitSetIdentityResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AuthKitSettingsResponse",
+      "to": "AuthKitSettingsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AuthKitSetupRequest",
+      "to": "AuthKitSetupInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AuthKitSetupResponse",
+      "to": "AuthKitSetupResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FunctionListResponse",
+      "to": "FunctionListResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SaveConditionRequest",
+      "to": "SaveConditionInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AppsConfigResponse",
+      "to": "AppsConfigResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RegisterDomainResponse",
+      "to": "RegisterDomainResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ProofFindQuery",
+      "to": "ProofFindOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ProofValuesUpdateRequest",
+      "to": "ProofValuesUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AppConfigurationResponse",
+      "to": "AppConfigurationResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "GetWidgetInstanceOptions",
+      "to": "WidgetInstanceGetOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListAssetsOptions",
+      "to": "AssetListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateAssetOptions",
+      "to": "AssetUpdateOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "DeleteAssetOptions",
+      "to": "AssetDeleteOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UploadTokenResponse",
+      "to": "UploadTokenResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateResumableUploadOptions",
+      "to": "ResumableUploadCreateOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SearchBatchesRequest",
+      "to": "BatchesSearchOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateClaimDataRequest",
+      "to": "ClaimDataUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AssignClaimsRequest",
+      "to": "AssignClaimsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateClaimSetTagRequest",
+      "to": "ClaimSetTagInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateClaimSetRequest",
+      "to": "ClaimSetInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateClaimSetRequest",
+      "to": "ClaimSetUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AssignClaimsResponse",
+      "to": "AssignClaimsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateClaimDataResponse",
+      "to": "ClaimDataUpdateResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ImportClaimSetTagsRequest",
+      "to": "ImportClaimSetTagsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ImportClaimSetTagsResponse",
+      "to": "ImportClaimSetTagsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateClaimSetTagResponse",
+      "to": "ClaimSetTagCreateResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateClaimSetRangeRequest",
+      "to": "ClaimSetRangeInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateClaimSetRangeRequest",
+      "to": "ClaimSetRangeUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AddClaimSetRangeMemberRequest",
+      "to": "AddClaimSetRangeMemberInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AddClaimSetRangeMemberResponse",
+      "to": "AddClaimSetRangeMemberResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CloseClaimSetRangeResponse",
+      "to": "CloseClaimSetRangeResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ImportClaimSetRangeUidsRequest",
+      "to": "ImportClaimSetRangeUidsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ImportClaimSetRangeUidsResponse",
+      "to": "ImportClaimSetRangeUidsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AssignClaimSetRangeRequest",
+      "to": "AssignClaimSetRangeInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AssignClaimSetRangeResponse",
+      "to": "AssignClaimSetRangeResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreatePartnerClaimSetRequest",
+      "to": "PartnerClaimSetInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TagCodeAttachRequest",
+      "to": "TagCodeAttachInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PushVapidResponse",
+      "to": "PushVapidResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PushSubscribeResponse",
+      "to": "PushSubscribeResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RegisterPushMethodRequest",
+      "to": "RegisterPushMethodInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsSignupRequest",
+      "to": "CommsSignupInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CommsSignupResponse",
+      "to": "CommsSignupResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TransactionalSendRequest",
+      "to": "TransactionalSendInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TransactionalSendResponse",
+      "to": "TransactionalSendSuccess",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "NfcValidateRequest",
+      "to": "NfcValidateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "NfcValidateResponse",
+      "to": "NfcValidateResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "NfcClaimTagRequest",
+      "to": "NfcClaimTagInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactDuplicatesResponse",
+      "to": "ContactDuplicatesResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactMergeResponse",
+      "to": "ContactMergeResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactLinkLoginResponse",
+      "to": "ContactLinkLoginResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactSearchParams",
+      "to": "ContactSearchOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicContactUpsertRequest",
+      "to": "PublicContactUpsertInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicContactUpsertResponse",
+      "to": "PublicContactUpsertResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UserSearchResponse",
+      "to": "UserSearchResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicGetMyContactResponse",
+      "to": "PublicGetMyContactResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicUpdateMyContactResponse",
+      "to": "PublicUpdateMyContactResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactSchemaResponse",
+      "to": "ContactSchemaResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListBroadcastsQuery",
+      "to": "BroadcastListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BroadcastPreviewRequest",
+      "to": "BroadcastPreviewInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BroadcastPreviewResponse",
+      "to": "BroadcastPreviewResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BroadcastSendTestResponse",
+      "to": "BroadcastSendTestResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BroadcastSendManualRequest",
+      "to": "BroadcastSendManualInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BroadcastSendManualResponse",
+      "to": "BroadcastSendManualResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BroadcastAppendEventBody",
+      "to": "BroadcastAppendEventInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BroadcastAppendBulkBody",
+      "to": "BroadcastAppendBulkInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListSegmentsQuery",
+      "to": "SegmentListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateUserGroupRequest",
+      "to": "UserGroupInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateUserGroupRequest",
+      "to": "UserGroupUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AddUserGroupMemberRequest",
+      "to": "AddUserGroupMemberInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UserGroupHistoryParams",
+      "to": "UserGroupHistoryOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "OperativeCreateInput",
+      "to": "OperativeInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "DeviceCreateInput",
+      "to": "DeviceInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ShortLinkCreateInput",
+      "to": "ShortLinkInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateServiceAccountInput",
+      "to": "ServiceAccountInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateServiceAccountInput",
+      "to": "ServiceAccountUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateServiceAccountResult",
+      "to": "ServiceAccountCreateResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SignInHistoryParams",
+      "to": "SignInHistoryOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "StaffSignInHistoryParams",
+      "to": "StaffSignInHistoryOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "DppPassportListQuery",
+      "to": "DppPassportListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateWorkOrderInput",
+      "to": "WorkOrderInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateWorkOrderInput",
+      "to": "WorkOrderUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "WorkOrderListParams",
+      "to": "WorkOrderListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListJourneysQuery",
+      "to": "JourneyListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateJourneyBody",
+      "to": "JourneyInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateJourneyBody",
+      "to": "JourneyUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "JourneyStatsRequest",
+      "to": "JourneyStatsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "JourneyStatsResponse",
+      "to": "JourneyStatsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "JourneyStepRecipientsRequest",
+      "to": "JourneyStepRecipientsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "JourneyFunnelReportRequest",
+      "to": "JourneyFunnelReportInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "JourneyFunnelReportResponse",
+      "to": "JourneyFunnelReportResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TemplateRenderRequest",
+      "to": "TemplateRenderInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TemplateRenderResponse",
+      "to": "TemplateRenderResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TemplateRenderSourceRequest",
+      "to": "TemplateRenderSourceInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListInteractionEventsRequest",
+      "to": "InteractionEventListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AdminInteractionsCountsByOutcomeRequest",
+      "to": "AdminInteractionsCountsByOutcomeInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AdminInteractionsAggregateRequest",
+      "to": "AdminInteractionsAggregateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AdminInteractionsAggregateResponse",
+      "to": "AdminInteractionsAggregateResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicInteractionsCountsByOutcomeRequest",
+      "to": "PublicInteractionsCountsByOutcomeInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicInteractionsByUserRequest",
+      "to": "PublicInteractionsByUserInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateInteractionBody",
+      "to": "InteractionUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateInteractionTypeBody",
+      "to": "InteractionTypeInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateInteractionTypeBody",
+      "to": "InteractionTypeUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListInteractionTypesQuery",
+      "to": "InteractionTypeListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SubmitInteractionResponse",
+      "to": "SubmitInteractionResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsClassicReportRequest",
+      "to": "AnalyticsClassicReportInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsFilterRequest",
+      "to": "AnalyticsFilterOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsSummaryRequest",
+      "to": "AnalyticsSummaryInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsSummaryResponse",
+      "to": "AnalyticsSummaryResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsTimeseriesRequest",
+      "to": "AnalyticsTimeseriesInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsTimeseriesResponse",
+      "to": "AnalyticsTimeseriesResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsBreakdownRequest",
+      "to": "AnalyticsBreakdownInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsBreakdownResponse",
+      "to": "AnalyticsBreakdownResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsEventsRequest",
+      "to": "AnalyticsEventsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsEventsResponse",
+      "to": "AnalyticsEventsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LegacyAnalyticsRequest",
+      "to": "LegacyAnalyticsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsDashboardResponse",
+      "to": "AnalyticsDashboardResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsProductsResponse",
+      "to": "AnalyticsProductsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsQrCodesResponse",
+      "to": "AnalyticsQrCodesResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsTagsResponse",
+      "to": "AnalyticsTagsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AnalyticsWeeklyRequest",
+      "to": "AnalyticsWeeklyInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LocationPayload",
+      "to": "LocationInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LocationSearchQuery",
+      "to": "LocationSearchOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListJobsQuery",
+      "to": "JobListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "EnqueueAsyncJobRequest",
+      "to": "EnqueueAsyncJobInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "EnqueueAsyncJobResponse",
+      "to": "EnqueueAsyncJobResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AdminCardsResponse",
+      "to": "AdminCardsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ConversationActionParams",
+      "to": "ConversationActionOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ConversationPanelRequest",
+      "to": "ConversationPanelInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ConversationSuggestRequest",
+      "to": "ConversationSuggestInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AddressResponse",
+      "to": "AddressResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateTagRequest",
+      "to": "TagInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BatchCreateTagRequest",
+      "to": "BatchCreateTagInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateTagRequest",
+      "to": "TagUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateTagResponse",
+      "to": "TagCreateResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListTagsRequest",
+      "to": "TagListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "LookupTagsRequest",
+      "to": "LookupTagsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicGetTagResponse",
+      "to": "PublicGetTagResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TagLookupResponse",
+      "to": "TagLookupResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ByRefResponse",
+      "to": "ByRefResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateOrderRequest",
+      "to": "OrderInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "GetOrderParams",
+      "to": "OrderGetOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateOrderRequest",
+      "to": "OrderUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListOrdersRequest",
+      "to": "OrderListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AddItemsRequest",
+      "to": "AddItemsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RemoveItemsRequest",
+      "to": "RemoveItemsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "OrderSearchRequest",
+      "to": "OrderSearchOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ReportsParams",
+      "to": "ReportsOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ReportsResponse",
+      "to": "ReportsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "OrderAnalyticsResponse",
+      "to": "OrderAnalyticsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TimelineRequest",
+      "to": "TimelineInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BulkAnalyticsRequest",
+      "to": "BulkAnalyticsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BulkAnalyticsResponse",
+      "to": "BulkAnalyticsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SummaryRequest",
+      "to": "SummaryInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CollectionSummaryResponse",
+      "to": "CollectionSummaryResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListCratesRequest",
+      "to": "CrateListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateCrateRequest",
+      "to": "CrateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateCrateRequest",
+      "to": "CrateUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateAttestationInput",
+      "to": "AttestationInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ModerateAttestationResponse",
+      "to": "ModerateAttestationResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListAttestationsResponse",
+      "to": "AttestationListResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateOwnerAttestationResponse",
+      "to": "OwnerAttestationCreateResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicListAttestationsResponse",
+      "to": "PublicListAttestationsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AttestationSummaryResponse",
+      "to": "AttestationSummaryResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicAttestationSummaryResponse",
+      "to": "PublicAttestationSummaryResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AttestationLatestResponse",
+      "to": "AttestationLatestResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicAttestationLatestResponse",
+      "to": "PublicAttestationLatestResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AttestationTreeSummaryResponse",
+      "to": "AttestationTreeSummaryResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicAttestationTreeSummaryResponse",
+      "to": "PublicAttestationTreeSummaryResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AttestationTreeLatestResponse",
+      "to": "AttestationTreeLatestResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicAttestationTreeLatestResponse",
+      "to": "PublicAttestationTreeLatestResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListAttestationsParams",
+      "to": "AttestationListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AttestationSummaryParams",
+      "to": "AttestationSummaryOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AttestationLatestParams",
+      "to": "AttestationLatestOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AttestationVerifyParams",
+      "to": "AttestationVerifyOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AttestationTreeSummaryParams",
+      "to": "AttestationTreeSummaryOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AttestationTreeLatestParams",
+      "to": "AttestationTreeLatestOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateContainerInput",
+      "to": "ContainerInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateContainerInput",
+      "to": "ContainerUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FindContainersForItemResponse",
+      "to": "FindContainersForItemResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AddContainerItemsResponse",
+      "to": "AddContainerItemsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RemoveContainerItemsResponse",
+      "to": "RemoveContainerItemsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListContainersParams",
+      "to": "ContainerListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicListContainersParams",
+      "to": "PublicListContainersOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "GetContainerParams",
+      "to": "ContainerGetOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListContainerItemsParams",
+      "to": "ContainerItemListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FindContainersForItemParams",
+      "to": "FindContainersForItemOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "MfaChallengeSendResponse",
+      "to": "MfaChallengeSendResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "MfaFinalizeResponse",
+      "to": "MfaFinalizeResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "MfaEnrollSendResponse",
+      "to": "MfaEnrollSendResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "MfaTotpEnrollResponse",
+      "to": "MfaTotpEnrollResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "MfaEnrolledResponse",
+      "to": "MfaEnrolledResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "MfaFactorsResponse",
+      "to": "MfaFactorsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AuthKitInviteRequest",
+      "to": "AuthKitInviteInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AuthKitInviteResponse",
+      "to": "AuthKitInviteResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AuthKitRedirectDomainsResponse",
+      "to": "AuthKitRedirectDomainsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AIModel",
+      "to": "AiModel",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AIModelListParams",
+      "to": "AiModelListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AIModelListResponse",
+      "to": "AiModelListResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "VoiceSessionRequest",
+      "to": "VoiceSessionInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "VoiceSessionResponse",
+      "to": "VoiceSessionResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "EphemeralTokenRequest",
+      "to": "EphemeralTokenInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "EphemeralTokenResponse",
+      "to": "EphemeralTokenResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TranscriptionResponse",
+      "to": "TranscriptionResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "TTSRequest",
+      "to": "TtsInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "GeneratePodcastRequest",
+      "to": "GeneratePodcastInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "GeneratePodcastResponse",
+      "to": "GeneratePodcastResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AIGenerateContentRequest",
+      "to": "AiGenerateContentInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AIGenerateImageRequest",
+      "to": "AiGenerateImageInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AISearchPhotosRequest",
+      "to": "AiSearchPhotosInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AISearchPhotosPhoto",
+      "to": "AiSearchPhotosPhoto",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AISearchPhotosResponse",
+      "to": "AiSearchPhotosResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AIGeneratedImage",
+      "to": "AiGeneratedImage",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AIGenerateImageResponse",
+      "to": "AiGenerateImageResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AIGenerateContentCandidate",
+      "to": "AiGenerateContentCandidate",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AIGenerateContentResponse",
+      "to": "AiGenerateContentResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AIUploadedFile",
+      "to": "AiUploadedFile",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AICacheRef",
+      "to": "AiCacheRef",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AgentRunRequest",
+      "to": "AgentRunInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicAgentRunRequest",
+      "to": "PublicAgentRunInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AgentToolsQuery",
+      "to": "AgentToolsOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CatalogResponse",
+      "to": "CatalogResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AppHistoryQuery",
+      "to": "AppHistoryOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ServerFunctionAiRequest",
+      "to": "ServerFunctionAiInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicViewParams",
+      "to": "PublicViewOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CollectionWidgetsResponse",
+      "to": "CollectionWidgetsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "GetCollectionWidgetsOptions",
+      "to": "CollectionWidgetsGetOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AggregateRequest",
+      "to": "AggregateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AggregateResponse",
+      "to": "AggregateResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListQueryParams",
+      "to": "AppObjectListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateCaseInput",
+      "to": "CaseInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateCaseInput",
+      "to": "CaseUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CaseSummaryRequest",
+      "to": "CaseSummaryInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CaseSummaryResponse",
+      "to": "CaseSummaryResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CaseListQueryParams",
+      "to": "CaseListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateThreadInput",
+      "to": "ThreadInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateThreadInput",
+      "to": "ThreadUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ThreadListQueryParams",
+      "to": "ThreadListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpsertRecordInput",
+      "to": "RecordUpsertInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpsertRecordResponse",
+      "to": "RecordUpsertResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateRecordInput",
+      "to": "RecordInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateRecordInput",
+      "to": "RecordUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RecordListQueryParams",
+      "to": "RecordListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ResolveAllParams",
+      "to": "ResolveAllOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PreviewRuleParams",
+      "to": "PreviewRuleOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RelatedResponse",
+      "to": "RelatedResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateRecordResponse",
+      "to": "RecordCreateResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateBookingInput",
+      "to": "BookingInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateBookingInput",
+      "to": "BookingUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BookingListQueryParams",
+      "to": "BookingListFilters",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateSlotInput",
+      "to": "SlotInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateSlotInput",
+      "to": "SlotUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SlotListQueryParams",
+      "to": "SlotListFilters",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateBlockInput",
+      "to": "BlockInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "BlockListQueryParams",
+      "to": "BlockListFilters",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FreeBusyQuery",
+      "to": "FreeBusyOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FreeBusyResponse",
+      "to": "FreeBusyResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ShopPriceListParams",
+      "to": "ShopPriceListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ShopProductsParams",
+      "to": "ShopProductsOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ShopDiscountListParams",
+      "to": "ShopDiscountListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ShopOrderListParams",
+      "to": "ShopOrderListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ShopOrderExportParams",
+      "to": "ShopOrderExportOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PaymentSetupRequest",
+      "to": "PaymentSetupInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PaymentListParams",
+      "to": "PaymentListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateLoyaltySchemeBody",
+      "to": "LoyaltySchemeInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateLoyaltySchemeBody",
+      "to": "LoyaltySchemeUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateLoyaltyEarningRuleBody",
+      "to": "LoyaltyEarningRuleInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateLoyaltyEarningRuleBody",
+      "to": "LoyaltyEarningRuleUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "RecordLoyaltyTransactionBody",
+      "to": "RecordLoyaltyTransactionInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "CreateFlowInput",
+      "to": "FlowInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateFlowInput",
+      "to": "FlowUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListFlowsQuery",
+      "to": "FlowListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListRunsQuery",
+      "to": "RunListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListRunItemsQuery",
+      "to": "RunItemListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListSecretsQuery",
+      "to": "SecretListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ResearchFetchRequest",
+      "to": "ResearchFetchInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AppOptionsResponse",
+      "to": "AppOptionsResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "IssueWalletPassRequest",
+      "to": "IssueWalletPassInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PutFileRequest",
+      "to": "PutFileInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FetchFileRequest",
+      "to": "FetchFileInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ListFilesQuery",
+      "to": "FileListOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ExtractFileRequest",
+      "to": "ExtractFileInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ExtractFileResponse",
+      "to": "ExtractFileResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ReadFileResponse",
+      "to": "ReadFileResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "FileLinkResponse",
+      "to": "FileLinkResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SaveKnowledgeSetRequest",
+      "to": "SaveKnowledgeSetInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateKnowledgeSetRequest",
+      "to": "KnowledgeSetUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "AddKnowledgeSourceRequest",
+      "to": "AddKnowledgeSourceInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "UpdateKnowledgeSourceRequest",
+      "to": "KnowledgeSourceUpdateInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "KnowledgeSearchRequest",
+      "to": "KnowledgeSearchOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "PaginatedResponse",
+      "to": "PaginatedResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "SubscriptionListParams",
+      "to": "SubscriptionListFilters",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ProductWriteInput",
+      "to": "ProductInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "utils.ConditionParams",
+      "to": "utils.ConditionOptions",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "Also exported at the top level, where the upgrade tool renames it."
+    },
+    {
+      "kind": "renamed",
+      "name": "utils.Gs1DigitalLinkParams",
+      "to": "utils.Gs1DigitalLinkOptions",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "Also exported at the top level, where the upgrade tool renames it."
+    },
+    {
+      "kind": "renamed",
+      "name": "utils.PortalPathParams",
+      "to": "utils.PortalPathOptions",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.22",
+      "note": "Also exported at the top level, where the upgrade tool renames it."
+    },
+    {
+      "kind": "removed",
+      "name": "Lot.selector",
+      "to": "AdminLot.selector",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.22",
+      "note": "Only `lots.admin` calls answer it."
+    },
+    {
+      "kind": "removed",
+      "name": "Lot.createdBy",
+      "to": "AdminLot.createdBy",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.22",
+      "note": "Only `lots.admin` calls answer it."
+    },
+    {
+      "kind": "removed",
+      "name": "Lot.updatedBy",
+      "to": "AdminLot.updatedBy",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.22",
+      "note": "Only `lots.admin` calls answer it."
+    },
+    {
+      "kind": "removed",
+      "name": "Lot.deletedAt",
+      "to": "AdminLot.deletedAt",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.22",
+      "note": "Only `lots.admin` calls answer it."
+    },
+    {
+      "kind": "removed",
+      "name": "Container.orgId",
+      "to": "AdminContainer.orgId",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.22",
+      "note": "Only `containers.admin` calls answer it."
+    },
+    {
+      "kind": "removed",
+      "name": "Container.deletedAt",
+      "to": "AdminContainer.deletedAt",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.22",
+      "note": "Only `containers.admin` calls answer it."
+    },
+    {
+      "kind": "removed",
+      "name": "ContainerItem.orgId",
+      "to": "AdminContainerItem.orgId",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.22",
+      "note": "Only `containers.admin` calls answer it."
     }
   ]
 }

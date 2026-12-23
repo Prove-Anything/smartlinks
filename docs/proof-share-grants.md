@@ -283,7 +283,7 @@ not in app config.
 
 ```typescript
 namespace proof {
-  createGrant(collectionId, productId, proofId, options: CreateGrantOptions): Promise<ProofGrant>
+  createGrant(collectionId, productId, proofId, options: GrantCreateOptions): Promise<ProofGrant>
   listGrants(collectionId, productId, proofId): Promise<ProofGrant[]>
   revokeGrant(collectionId, productId, proofId, grantId): Promise<void>
   redeemGrant(collectionId, productId, proofId, token, options?: RedeemGrantOptions): Promise<RedeemGrantResult>
@@ -295,7 +295,7 @@ function getGrantToken(): string | undefined
 
 type GrantScope = 'read' | 'comment' | 'contribute' | 'admin' | 'verify_owner'
 
-interface CreateGrantOptions {
+interface GrantCreateOptions {
   scope: GrantScope[]                                   // at least one
   audience?: { kind: 'public_link' } | { kind: 'named'; email?: string; userId?: string }
   expiresAt?: Date | string

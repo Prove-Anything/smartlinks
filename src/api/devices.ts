@@ -1,5 +1,5 @@
 import { request, post } from "../http"
-import type { Device, DeviceCreateInput, DeviceCreated, DevicePairingCode, DevicePaired, DeviceListOptions } from "../types/badges"
+import type { Device, DeviceInput, DeviceCreated, DevicePairingCode, DevicePaired, DeviceListOptions } from "../types/badges"
 import type { ListResult } from "../types/list"
 
 const enc = encodeURIComponent
@@ -49,7 +49,7 @@ export namespace devices {
      * const { device, code } = await devices.admin.create({ collectionId, name: 'Kitchen tablet', userGroups: ['floor-devices'] })
      * ```
      */
-    export async function create(params: { collectionId: string } & DeviceCreateInput): Promise<DeviceCreated> {
+    export async function create(params: { collectionId: string } & DeviceInput): Promise<DeviceCreated> {
       const { collectionId, ...input } = params
       return post<DeviceCreated>(adm(collectionId), input)
     }

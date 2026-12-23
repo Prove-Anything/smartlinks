@@ -349,7 +349,7 @@ export interface CollectionInfo {
 /**
  * Parameters for condition validation
  */
-export interface ConditionParams {
+export interface ConditionOptions {
   /** The condition set to validate (if not using conditionId) */
   condition?: ConditionSet
   /** ID of a condition to load and validate */
@@ -398,7 +398,7 @@ type ConditionDebugState = {
   label?: string
 }
 
-type InternalConditionParams = ConditionParams & {
+type InternalConditionParams = ConditionOptions & {
   __conditionDebugState?: ConditionDebugState
 }
 
@@ -441,7 +441,7 @@ function getGlobalConditionDebugOptions(): boolean | ConditionDebugOptions | und
   return undefined
 }
 
-function resolveConditionDebugState(params: ConditionParams): ConditionDebugState | undefined {
+function resolveConditionDebugState(params: ConditionOptions): ConditionDebugState | undefined {
   const globalOptions = getGlobalConditionDebugOptions()
   const localOptions = params.debugConditions
   const mergedOptions: ConditionDebugOptions = {
@@ -641,7 +641,7 @@ async function evaluateConditionEntry(condition: Condition, params: InternalCond
  * })
  * ```
  */
-export async function validateCondition(params: ConditionParams): Promise<boolean> {
+export async function validateCondition(params: ConditionOptions): Promise<boolean> {
   const internalParams = params as InternalConditionParams
   internalParams.__conditionDebugState ??= resolveConditionDebugState(params)
   const debugState = internalParams.__conditionDebugState
@@ -759,7 +759,7 @@ export async function validateCondition(params: ConditionParams): Promise<boolea
 /**
  * Validate country-based condition
  */
-async function validateCountry(condition: CountryCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateCountry(condition: CountryCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   const country = params.user?.location?.country
 
   if (!country) {
@@ -946,7 +946,7 @@ export function versionRulePasses(
 /**
  * Validate version-based condition
  */
-async function validateVersion(condition: VersionCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateVersion(condition: VersionCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   // The caller's version when it gives one (null = the default); otherwise the one on the link.
   const given = params.stats?.version
   const version = (given === undefined ? linkVersion() : given) || null
@@ -967,7 +967,7 @@ async function validateVersion(condition: VersionCondition, params: ConditionPar
 /**
  * Validate device/platform condition
  */
-async function validateDevice(condition: DeviceCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateDevice(condition: DeviceCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   const displays = condition.displays
   const platform = params.stats?.platform
   const mobile = params.stats?.mobile
@@ -1053,7 +1053,7 @@ async function validateNestedCondition(condition: NestedCondition, params: Inter
 /**
  * Validate user-based condition
  */
-async function validateUser(condition: UserCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateUser(condition: UserCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   const userType = condition.userType
 
   switch (userType) {
@@ -1139,7 +1139,7 @@ async function validateUser(condition: UserCondition, params: ConditionParams): 
 /**
  * Validate product-based condition
  */
-async function validateProduct(condition: ProductCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateProduct(condition: ProductCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   const productId = params.product?.id
 
   // No product ID available
@@ -1162,7 +1162,7 @@ async function validateProduct(condition: ProductCondition, params: ConditionPar
 /**
  * Validate tag-based condition
  */
-async function validateTag(condition: TagCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateTag(condition: TagCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   const productId = params.product?.id
 
   // No product
@@ -1204,7 +1204,7 @@ async function validateTag(condition: TagCondition, params: ConditionParams): Pr
 /**
  * Validate date-based condition
  */
-async function validateDate(condition: DateCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateDate(condition: DateCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   const now = Date.now()
 
   switch (condition.dateTest) {
@@ -1251,7 +1251,7 @@ async function validateDate(condition: DateCondition, params: ConditionParams): 
 /**
  * Validate geofence-based condition
  */
-async function validateGeofence(condition: GeofenceCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateGeofence(condition: GeofenceCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   let lat: number | undefined
   let lng: number | undefined
 
@@ -1310,7 +1310,7 @@ async function validateGeofence(condition: GeofenceCondition, params: ConditionP
 /**
  * Validate value comparison condition
  */
-async function validateValue(condition: ValueCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateValue(condition: ValueCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   // Navigate to field value using dot notation
   const fieldPath = condition.field.split('.')
   let base: any = params
@@ -1373,7 +1373,7 @@ async function validateValue(condition: ValueCondition, params: ConditionParams)
 /**
  * Validate facet-based condition
  */
-async function validateFacet(condition: FacetCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateFacet(condition: FacetCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   const { facetKey, matchMode = 'any', values = [] } = condition
   const facets = params.product?.facets
 
@@ -1457,7 +1457,7 @@ async function validateFacet(condition: FacetCondition, params: ConditionParams)
 /**
  * Validate item status condition
  */
-async function validateItemStatus(condition: ItemStatusCondition, params: ConditionParams): Promise<ConditionCheckResult> {
+async function validateItemStatus(condition: ItemStatusCondition, params: ConditionOptions): Promise<ConditionCheckResult> {
   switch (condition.statusType) {
     case 'isClaimable':
       return {

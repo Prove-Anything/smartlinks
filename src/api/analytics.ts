@@ -8,26 +8,25 @@ import type {
   AnalyticsLinkClickInput,
   AnalyticsLinkBindingOptions,
   AnalyticsPageViewBindingOptions,
-  AnalyticsClassicReportRequest,
+  AnalyticsClassicReportInput,
   AnalyticsVisitorIdOptions,
   AnalyticsSessionId,
   CollectionAnalyticsEvent,
   TagAnalyticsEvent,
-  AnalyticsSummaryRequest,
-  AnalyticsSummaryResponse,
-  AnalyticsTimeseriesRequest,
-  AnalyticsTimeseriesResponse,
-  AnalyticsBreakdownRequest,
-  AnalyticsBreakdownResponse,
-  AnalyticsEventsRequest,
-  AnalyticsEventsResponse,
-  LegacyAnalyticsRequest,
-  AnalyticsDashboardResponse,
-  AnalyticsProductsResponse,
-  AnalyticsQrCodesResponse,
-  AnalyticsTagsResponse,
-  AnalyticsWeeklyRequest,
-  AnalyticsCountryRequest,
+  AnalyticsSummaryInput,
+  AnalyticsSummaryResult,
+  AnalyticsTimeseriesInput,
+  AnalyticsTimeseriesResult,
+  AnalyticsBreakdownInput,
+  AnalyticsBreakdownResult,
+  AnalyticsEventsInput,
+  AnalyticsEventsResult,
+  LegacyAnalyticsInput,
+  AnalyticsDashboardResult,
+  AnalyticsProductsResult,
+  AnalyticsQrCodesResult,
+  AnalyticsTagsResult,
+  AnalyticsWeeklyInput
 } from "../types/analytics"
 
 export type {
@@ -38,26 +37,25 @@ export type {
   AnalyticsLinkClickInput,
   AnalyticsLinkBindingOptions,
   AnalyticsPageViewBindingOptions,
-  AnalyticsClassicReportRequest,
+  AnalyticsClassicReportInput,
   AnalyticsVisitorIdOptions,
   AnalyticsSessionId,
   CollectionAnalyticsEvent,
   TagAnalyticsEvent,
-  AnalyticsSummaryRequest,
-  AnalyticsSummaryResponse,
-  AnalyticsTimeseriesRequest,
-  AnalyticsTimeseriesResponse,
-  AnalyticsBreakdownRequest,
-  AnalyticsBreakdownResponse,
-  AnalyticsEventsRequest,
-  AnalyticsEventsResponse,
-  LegacyAnalyticsRequest,
-  AnalyticsDashboardResponse,
-  AnalyticsProductsResponse,
-  AnalyticsQrCodesResponse,
-  AnalyticsTagsResponse,
-  AnalyticsWeeklyRequest,
-  AnalyticsCountryRequest,
+  AnalyticsSummaryInput,
+  AnalyticsSummaryResult,
+  AnalyticsTimeseriesInput,
+  AnalyticsTimeseriesResult,
+  AnalyticsBreakdownInput,
+  AnalyticsBreakdownResult,
+  AnalyticsEventsInput,
+  AnalyticsEventsResult,
+  LegacyAnalyticsInput,
+  AnalyticsDashboardResult,
+  AnalyticsProductsResult,
+  AnalyticsQrCodesResult,
+  AnalyticsTagsResult,
+  AnalyticsWeeklyInput
 }
 
 const analyticsBrowserState: {
@@ -712,13 +710,13 @@ export namespace analytics {
   export namespace admin {
     async function classicBreakdown(
       collectionId: string,
-      body: AnalyticsClassicReportRequest,
+      body: AnalyticsClassicReportInput,
       config: {
         dimension: 'metadata' | 'href'
         metadataKey?: string
         defaultEventType?: string
       }
-    ): Promise<AnalyticsBreakdownResponse> {
+    ): Promise<AnalyticsBreakdownResult> {
       const {
         metric = 'count',
         limit = 10,
@@ -740,24 +738,24 @@ export namespace analytics {
     }
 
     /** Totals for a period, with the filters given (admin only). */
-    export async function summary(params: { collectionId: string } & AnalyticsSummaryRequest
-    ): Promise<AnalyticsSummaryResponse> {
+    export async function summary(params: { collectionId: string } & AnalyticsSummaryInput
+    ): Promise<AnalyticsSummaryResult> {
     checkArgs("analytics.admin.summary({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/summary`, body)
     }
 
     /** A count for each day, week or month of a period (admin only). */
-    export async function timeseries(params: { collectionId: string } & AnalyticsTimeseriesRequest
-    ): Promise<AnalyticsTimeseriesResponse> {
+    export async function timeseries(params: { collectionId: string } & AnalyticsTimeseriesInput
+    ): Promise<AnalyticsTimeseriesResult> {
     checkArgs("analytics.admin.timeseries({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/timeseries`, body)
     }
 
     /** A count for each value of one field, such as page, country or device (admin only). */
-    export async function breakdown(params: { collectionId: string } & AnalyticsBreakdownRequest
-    ): Promise<AnalyticsBreakdownResponse> {
+    export async function breakdown(params: { collectionId: string } & AnalyticsBreakdownInput
+    ): Promise<AnalyticsBreakdownResult> {
     checkArgs("analytics.admin.breakdown({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/breakdown`, body)
@@ -777,16 +775,16 @@ export namespace analytics {
      * }
      * ```
      */
-    export async function events(params: { collectionId: string } & AnalyticsEventsRequest
-    ): Promise<AnalyticsEventsResponse> {
+    export async function events(params: { collectionId: string } & AnalyticsEventsInput
+    ): Promise<AnalyticsEventsResult> {
     checkArgs("analytics.admin.events({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/events`, body)
     }
 
     /** The older web dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`. */
-    export async function web(params: { collectionId: string } & LegacyAnalyticsRequest
-    ): Promise<AnalyticsDashboardResponse> {
+    export async function web(params: { collectionId: string } & LegacyAnalyticsInput
+    ): Promise<AnalyticsDashboardResult> {
     checkArgs("analytics.admin.web({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/web`, body)
@@ -796,8 +794,8 @@ export namespace analytics {
      * The older link-clicks dashboard report (admin only). New code uses `summary`, `timeseries` and
      * `breakdown`.
      */
-    export async function clicks(params: { collectionId: string } & LegacyAnalyticsRequest
-    ): Promise<AnalyticsDashboardResponse> {
+    export async function clicks(params: { collectionId: string } & LegacyAnalyticsInput
+    ): Promise<AnalyticsDashboardResult> {
     checkArgs("analytics.admin.clicks({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/clicks`, body)
@@ -807,56 +805,56 @@ export namespace analytics {
      * The older tag-scans dashboard report (admin only). New code uses `summary`, `timeseries` and
      * `breakdown`.
      */
-    export async function tagScans(params: { collectionId: string } & LegacyAnalyticsRequest
-    ): Promise<AnalyticsDashboardResponse> {
+    export async function tagScans(params: { collectionId: string } & LegacyAnalyticsInput
+    ): Promise<AnalyticsDashboardResult> {
     checkArgs("analytics.admin.tagScans({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/tag-scans`, body)
     }
 
     /** The older per-product report (admin only). */
-    export async function products(params: { collectionId: string } & LegacyAnalyticsRequest
-    ): Promise<AnalyticsProductsResponse> {
+    export async function products(params: { collectionId: string } & LegacyAnalyticsInput
+    ): Promise<AnalyticsProductsResult> {
     checkArgs("analytics.admin.products({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/products`, body)
     }
 
     /** The older per-QR-code report (admin only). */
-    export async function qrCodes(params: { collectionId: string } & LegacyAnalyticsRequest
-    ): Promise<AnalyticsQrCodesResponse> {
+    export async function qrCodes(params: { collectionId: string } & LegacyAnalyticsInput
+    ): Promise<AnalyticsQrCodesResult> {
     checkArgs("analytics.admin.qrCodes({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/qr-codes`, body)
     }
 
     /** The older per-tag report (admin only). */
-    export async function tags(params: { collectionId: string } & LegacyAnalyticsRequest
-    ): Promise<AnalyticsTagsResponse> {
+    export async function tags(params: { collectionId: string } & LegacyAnalyticsInput
+    ): Promise<AnalyticsTagsResult> {
     checkArgs("analytics.admin.tags({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/tags`, body)
     }
 
     /** A count for each week of a period (admin only). */
-    export async function weekly(params: { collectionId: string } & AnalyticsWeeklyRequest
-    ): Promise<AnalyticsTimeseriesResponse> {
+    export async function weekly(params: { collectionId: string } & AnalyticsWeeklyInput
+    ): Promise<AnalyticsTimeseriesResult> {
     checkArgs("analytics.admin.weekly({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/weekly`, body)
     }
 
     /** A count for each country (admin only). */
-    export async function country(params: { collectionId: string } & AnalyticsCountryRequest
-    ): Promise<AnalyticsBreakdownResponse> {
+    export async function country(params: { collectionId: string } & LegacyAnalyticsInput
+    ): Promise<AnalyticsBreakdownResult> {
     checkArgs("analytics.admin.country({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/country`, body)
     }
 
     /** The most-viewed pages in a period (admin only). */
-    export async function topPages(params: { collectionId: string } & AnalyticsClassicReportRequest
-    ): Promise<AnalyticsBreakdownResponse> {
+    export async function topPages(params: { collectionId: string } & AnalyticsClassicReportInput
+    ): Promise<AnalyticsBreakdownResult> {
     checkArgs("analytics.admin.topPages({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return classicBreakdown(collectionId, body, {
@@ -867,8 +865,8 @@ export namespace analytics {
     }
 
     /** The sites that sent the most visitors in a period (admin only). */
-    export async function topReferrers(params: { collectionId: string } & AnalyticsClassicReportRequest
-    ): Promise<AnalyticsBreakdownResponse> {
+    export async function topReferrers(params: { collectionId: string } & AnalyticsClassicReportInput
+    ): Promise<AnalyticsBreakdownResult> {
     checkArgs("analytics.admin.topReferrers({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return classicBreakdown(collectionId, body, {
@@ -879,8 +877,8 @@ export namespace analytics {
     }
 
     /** The campaigns that brought the most visitors in a period (admin only). */
-    export async function topCampaigns(params: { collectionId: string } & AnalyticsClassicReportRequest
-    ): Promise<AnalyticsBreakdownResponse> {
+    export async function topCampaigns(params: { collectionId: string } & AnalyticsClassicReportInput
+    ): Promise<AnalyticsBreakdownResult> {
     checkArgs("analytics.admin.topCampaigns({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return classicBreakdown(collectionId, body, {
@@ -891,8 +889,8 @@ export namespace analytics {
     }
 
     /** The campaign sources that brought the most visitors in a period (admin only). */
-    export async function topSources(params: { collectionId: string } & AnalyticsClassicReportRequest
-    ): Promise<AnalyticsBreakdownResponse> {
+    export async function topSources(params: { collectionId: string } & AnalyticsClassicReportInput
+    ): Promise<AnalyticsBreakdownResult> {
     checkArgs("analytics.admin.topSources({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return classicBreakdown(collectionId, body, {
@@ -903,8 +901,8 @@ export namespace analytics {
     }
 
     /** The outside sites visitors clicked through to most in a period (admin only). */
-    export async function topDestinations(params: { collectionId: string } & AnalyticsClassicReportRequest
-    ): Promise<AnalyticsBreakdownResponse> {
+    export async function topDestinations(params: { collectionId: string } & AnalyticsClassicReportInput
+    ): Promise<AnalyticsBreakdownResult> {
     checkArgs("analytics.admin.topDestinations({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
       return classicBreakdown(collectionId, body, {

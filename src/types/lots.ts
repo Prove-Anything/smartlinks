@@ -14,7 +14,7 @@ export type LotSelector =
   | { mode: 'products'; productIds: string[] }                            // explicit list
 
 /** Shared lot data (single source of truth — not copied to batches). */
-export interface LotPayload {
+export interface LotData {
   manufacturedAt?: string | null
   expiresAt?: string | null
   location?: string | null
@@ -30,39 +30,43 @@ export interface Lot {
   name?: string | null
   description?: string | null
   status: LotStatus
-  selector: LotSelector
   /** Omitted on list summaries. */
-  payload?: LotPayload
+  payload?: LotData
   /** Optional lot-level redirect/destination; wins over the product's destination on a lot hit. */
   destination?: Record<string, any> | null
   productCount: number
   /** Materialised member product ids. Omitted on list summaries. */
   productIds?: string[]
   resolvedAt?: string | null
-  createdBy?: string | null
-  updatedBy?: string | null
   createdAt: string
   updatedAt: string
+}
+
+/** What the business gets: the lot with the rule that picks its products, and who changed it. */
+export interface AdminLot extends Lot {
+  selector: LotSelector
+  createdBy?: string | null
+  updatedBy?: string | null
   /** Soft-delete timestamp (recoverable). `null` for live lots. Distinct from `status:'archived'`. */
   deletedAt?: string | null
 }
 
-export interface LotCreateInput {
+export interface LotInput {
   lotNumber: string
   name?: string
   description?: string
   selector?: LotSelector
-  payload?: LotPayload
+  payload?: LotData
   destination?: Record<string, any> | null
   status?: LotStatus
   /** Optional client-supplied id; the server generates one otherwise. */
   id?: string
 }
 
-export type LotUpdateInput = Partial<LotCreateInput>
+export type LotUpdateInput = Partial<LotInput>
 
 /** `lots.admin.list` / `lots.list` options: the filters, plus `limit` (default 50) and `cursor`. */
-export interface ListLotsParams extends ListOptions {
+export interface LotListOptions extends ListOptions {
   status?: LotStatus
   /** Search text. */
   q?: string
@@ -74,7 +78,7 @@ export interface ListLotsParams extends ListOptions {
 
 /** Member changes returned by resolve/update-with-selector-change. */
 export interface LotMemberDiff { added: string[]; removed: string[] }
-export interface ResolveLotResponse { lot: Lot; diff: LotMemberDiff }
+export interface ResolveLotResult { lot: Lot; diff: LotMemberDiff }
 
 export interface LotProductSummary { id: string; name?: string; gtin?: string | null }
 

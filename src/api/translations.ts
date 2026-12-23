@@ -13,15 +13,15 @@ import { trackTranslation, onActivity as onTranslationActivity, activity as tran
 import type { TranslationActivity } from '../translationActivity'
 import type {
   ResolvedTranslationItem,
-  ResolvedTranslationResponse,
+  ResolvedTranslationResult,
   TranslationHashOptions,
-  TranslationListParams,
-  TranslationLookupRequest,
-  TranslationLookupResponse,
+  TranslationListOptions,
+  TranslationLookupInput,
+  TranslationLookupResult,
   TranslationRecord,
   TranslationResolveOptions,
   TranslationRules,
-  TranslationUpdateRequest,
+  TranslationUpdateInput,
 } from '../types/translations'
 import type { ListResult, ListOptions } from '../types/list'
 import { listQuery } from '../list'
@@ -37,14 +37,14 @@ interface NormalizedLookupRequest {
     sourceLanguage?: string
     mode?: 'cache-fill' | 'cache-only'
     contentType?: string
-    context?: TranslationLookupRequest['context']
+    context?: TranslationLookupInput['context']
     returnMeta?: boolean
     texts: string[]
   }
   texts: string[]
 }
 
-function normalizeLookupRequest(body: TranslationLookupRequest): NormalizedLookupRequest {
+function normalizeLookupRequest(body: TranslationLookupInput): NormalizedLookupRequest {
   const texts = Array.isArray((body as { texts?: string[] }).texts)
     ? [...((body as { texts: string[] }).texts)]
     : typeof (body as { text?: string }).text === 'string'
@@ -155,8 +155,8 @@ export namespace translations {
    * order sent (public). From a page prefer `translations.resolve`, which asks only for what it hasn't already
    * got.
    */
-  export async function lookup(params: { collectionId: string } & TranslationLookupRequest
-  ): Promise<TranslationLookupResponse> {
+  export async function lookup(params: { collectionId: string } & TranslationLookupInput
+  ): Promise<TranslationLookupResult> {
     checkArgs("translations.lookup({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/translations/lookup`
@@ -169,7 +169,7 @@ export namespace translations {
       ? trackTranslation(normalized.targetLanguage, normalized.texts.length)
       : null
     try {
-      return await post<TranslationLookupResponse>(path, normalized.requestBody)
+      return await post<TranslationLookupResult>(path, normalized.requestBody)
     } finally {
       settle?.()
     }
@@ -200,8 +200,8 @@ export namespace translations {
    * in the order given; each carries its `index` in `texts`. `useLocalCache: false` always asks the server.
    */
   export async function resolve(
-    params: { collectionId: string } & TranslationLookupRequest & TranslationResolveOptions
-  ): Promise<ResolvedTranslationResponse> {
+    params: { collectionId: string } & TranslationLookupInput & TranslationResolveOptions
+  ): Promise<ResolvedTranslationResult> {
     checkArgs("translations.resolve({ collectionId, targetLanguage, text | texts, … })", arguments, false)
     const {
       collectionId,
@@ -211,7 +211,7 @@ export namespace translations {
       hashOptions,
       ...asked
     } = params
-    const body = asked as TranslationLookupRequest
+    const body = asked as TranslationLookupInput
     const normalized = normalizeLookupRequest(body)
 
     const hashes = await Promise.all(normalized.texts.map((text) => hashTranslationText(text, hashOptions)))
@@ -388,7 +388,7 @@ export namespace translations {
      * }
      * ```
      */
-    export async function list(named: { collectionId: string } & TranslationListParams
+    export async function list(named: { collectionId: string } & TranslationListOptions
     ): Promise<ListResult<TranslationRecord>> {
       checkArgs("translations.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
@@ -406,7 +406,7 @@ export namespace translations {
     }
 
     /** Change a saved translation, for example to correct its wording (admin only). */
-    export async function update(translationId: string, params: { collectionId: string } & TranslationUpdateRequest
+    export async function update(translationId: string, params: { collectionId: string } & TranslationUpdateInput
     ): Promise<TranslationRecord> {
       checkArgs("translations.admin.update(translationId, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params

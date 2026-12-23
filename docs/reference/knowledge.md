@@ -10,7 +10,7 @@ Knowledge search: make a collection's content searchable by meaning and keywords
 ### knowledge
 
 - `knowledge.search`: Search from a website, Portal or Hub: public sets, plus customer sets for a signed-in person. The options and the answer are the same as the admin `search`: `q` is what to look for, and the matches come back as `items`, best first, with the `query` and the search `mode` beside them. `limit` says how many matches to return (default 8, at most 25); `cursor` is the previous page's `nextCursor`.
-  `search(params: { collectionId: string } & KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
+  `search(params: { collectionId: string } & KnowledgeSearchOptions): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `knowledge.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `knowledge.adminIf(isAdmin).search(…)`. Always admin is `knowledge.admin.search(…)`; always public is `knowledge.search(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
@@ -25,11 +25,11 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `listSets(params: { collectionId: string } & ListOptions): Promise<ListResult<KnowledgeSet>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `knowledge.admin.upsertSet`: Create a set, or update the one with this key (admin).
-  `upsertSet(params: { collectionId: string } & SaveKnowledgeSetRequest): Promise<KnowledgeSet>`
+  `upsertSet(params: { collectionId: string } & SaveKnowledgeSetInput): Promise<KnowledgeSet>`
 - `knowledge.admin.getSet`: One set, by id or key (admin).
   `getSet(set: string, params: { collectionId: string }): Promise<KnowledgeSet>`
 - `knowledge.admin.updateSet`: Change a knowledge set: only the fields given (admin only).
-  `updateSet(set: string, params: { collectionId: string } & UpdateKnowledgeSetRequest): Promise<KnowledgeSet>`
+  `updateSet(set: string, params: { collectionId: string } & KnowledgeSetUpdateInput): Promise<KnowledgeSet>`
 - `knowledge.admin.removeSet`: Delete a set with its sources and passages (admin).
   `removeSet(set: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
@@ -37,9 +37,9 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `listSources(params: { collectionId: string; set: string } & ListOptions): Promise<ListResult<KnowledgeSource>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `knowledge.admin.addSource`: Add a source; feeds and pages are read in the background (admin).
-  `addSource(set: string, params: { collectionId: string } & AddKnowledgeSourceRequest): Promise<KnowledgeSource>`
+  `addSource(set: string, params: { collectionId: string } & AddKnowledgeSourceInput): Promise<KnowledgeSource>`
 - `knowledge.admin.updateSource`: Change a knowledge source: only the fields given (admin only).
-  `updateSource(sourceId: string, params: { collectionId: string } & UpdateKnowledgeSourceRequest): Promise<KnowledgeSource>`
+  `updateSource(sourceId: string, params: { collectionId: string } & KnowledgeSourceUpdateInput): Promise<KnowledgeSource>`
 - `knowledge.admin.removeSource`: Delete a knowledge source (admin only).
   `removeSource(sourceId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
@@ -50,15 +50,15 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `knowledge.admin.removeDocuments`: Remove pushed documents by `ref` (admin).
   `removeDocuments(sourceId: string, params: { collectionId: string; refs: string[] }): Promise<{ removed: number }>`
 - `knowledge.admin.search`: Search every set, staff ones included (admin). `q` is what to look for. The matches come back as `items`, best first, with the `query` and the search `mode` beside them. `limit` says how many matches to return (default 8, at most 25); `cursor` is the previous page's `nextCursor`.
-  `search(params: { collectionId: string } & KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
+  `search(params: { collectionId: string } & KnowledgeSearchOptions): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types
 
-### AddKnowledgeSourceRequest
+### AddKnowledgeSourceInput
 
 ```ts
-interface AddKnowledgeSourceRequest {
+interface AddKnowledgeSourceInput {
     kind: KnowledgeSourceKind;
     config?: {
         url?: string;
@@ -85,11 +85,11 @@ interface KnowledgeDocument {
 }
 ```
 
-### KnowledgeSearchRequest
+### KnowledgeSearchOptions
 What `knowledge.admin.search` and `knowledge.search` take.
 
 ```ts
-interface KnowledgeSearchRequest extends ListOptions {
+interface KnowledgeSearchOptions extends ListOptions {
     /** What to look for, in words. */
     q: string;
     /** Only these sets (ids or keys). */
@@ -160,6 +160,16 @@ interface KnowledgeSet {
 }
 ```
 
+### KnowledgeSetUpdateInput
+
+```ts
+interface KnowledgeSetUpdateInput {
+    name?: string;
+    description?: string | null;
+    visibility?: KnowledgeVisibility;
+}
+```
+
 ### KnowledgeSource
 
 ```ts
@@ -195,6 +205,19 @@ type KnowledgeSourceKind =
  | 'documents';
 ```
 
+### KnowledgeSourceUpdateInput
+
+```ts
+interface KnowledgeSourceUpdateInput {
+    config?: {
+        url?: string;
+        [key: string]: any;
+    };
+    name?: string;
+    refreshHours?: number | null;
+}
+```
+
 ### KnowledgeVisibility
 Who may search a set: anyone, signed-in people, or the business's own staff and assistants.
 
@@ -202,37 +225,14 @@ Who may search a set: anyone, signed-in people, or the business's own staff and 
 type KnowledgeVisibility = 'public' | 'customer' | 'staff';
 ```
 
-### SaveKnowledgeSetRequest
+### SaveKnowledgeSetInput
 
 ```ts
-interface SaveKnowledgeSetRequest {
+interface SaveKnowledgeSetInput {
     key: string;
     name: string;
     description?: string | null;
     /** Default `staff`. */
     visibility?: KnowledgeVisibility;
-}
-```
-
-### UpdateKnowledgeSetRequest
-
-```ts
-interface UpdateKnowledgeSetRequest {
-    name?: string;
-    description?: string | null;
-    visibility?: KnowledgeVisibility;
-}
-```
-
-### UpdateKnowledgeSourceRequest
-
-```ts
-interface UpdateKnowledgeSourceRequest {
-    config?: {
-        url?: string;
-        [key: string]: any;
-    };
-    name?: string;
-    refreshHours?: number | null;
 }
 ```

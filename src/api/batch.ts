@@ -2,11 +2,11 @@
 import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, put, del } from "../http"
-import { 
-  BatchResponse, 
-  BatchCreateRequest, 
-  BatchUpdateRequest,
-  SearchBatchesRequest,
+import {
+  AdminBatch,
+  Batch,
+  BatchInput,
+  BatchesSearchOptions,
   BatchTag
 } from "../types/batch"
 import type { ListResult, ListOptions } from "../types/list"
@@ -22,11 +22,11 @@ export namespace batches {
    * @param collectionId - Identifier of the parent collection
    * @param productId - Identifier of the parent product
    * @param batchId - Identifier of the batch
-   * @returns Promise resolving to a BatchResponse object
+   * @returns Promise resolving to a Batch object
    * @throws ErrorResponse if the request fails
    */
   export async function get(batchId: string, params: { collectionId: string; productId: string }
-  ): Promise<BatchResponse> {
+  ): Promise<Batch> {
     checkArgs("batches.get(batchId, { collectionId, productId })", arguments, true)
     const { collectionId, productId } = params
     const path = `/public/collection/${encodeURIComponent(
@@ -34,7 +34,7 @@ export namespace batches {
     )}/product/${encodeURIComponent(
       productId
     )}/batch/${encodeURIComponent(batchId)}`
-    return request<BatchResponse>(path)
+    return request<Batch>(path)
   }
 
   /**
@@ -48,11 +48,11 @@ export namespace batches {
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param batchId - Identifier of the batch
-     * @returns Promise resolving to a BatchResponse object
+     * @returns Promise resolving to a AdminBatch object
      * @throws ErrorResponse if the request fails
      */
     export async function get(batchId: string, params: { collectionId: string; productId: string }
-    ): Promise<BatchResponse> {
+    ): Promise<AdminBatch> {
       checkArgs("batches.admin.get(batchId, { collectionId, productId })", arguments, true)
       const { collectionId, productId } = params
       const path = `/admin/collection/${encodeURIComponent(
@@ -60,7 +60,7 @@ export namespace batches {
     )}/product/${encodeURIComponent(
       productId
     )}/batch/${encodeURIComponent(batchId)}`
-      return request<BatchResponse>(path)
+      return request<AdminBatch>(path)
     }
 
     /**
@@ -70,7 +70,7 @@ export namespace batches {
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param options - Paging: `limit` and `cursor`
-     * @returns Promise resolving to `{ items, nextCursor, count }`, where `items` are BatchResponse objects
+     * @returns Promise resolving to `{ items, nextCursor, count }`, where `items` are AdminBatch objects
      * @throws ErrorResponse if the request fails
      *
      * @example
@@ -81,13 +81,13 @@ export namespace batches {
      * ```
      */
     export async function list(params: { collectionId: string; productId: string } & ListOptions
-    ): Promise<ListResult<BatchResponse>> {
+    ): Promise<ListResult<AdminBatch>> {
       checkArgs("batches.admin.list({ collectionId, productId, … })", arguments, false)
       const { collectionId, productId, ...options } = params
       const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(productId)}/batch${listQuery({ limit: options.limit, cursor: options.cursor })}`
-      return request<ListResult<BatchResponse>>(path)
+      return request<ListResult<AdminBatch>>(path)
     }
 
     /**
@@ -95,17 +95,17 @@ export namespace batches {
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param data - Batch creation data
-     * @returns Promise resolving to a BatchResponse object
+     * @returns Promise resolving to a AdminBatch object
      * @throws ErrorResponse if the request fails
      */
-    export async function create(params: { collectionId: string; productId: string } & BatchCreateRequest
-    ): Promise<BatchResponse> {
+    export async function create(params: { collectionId: string; productId: string } & BatchInput
+    ): Promise<AdminBatch> {
       checkArgs("batches.admin.create({ collectionId, productId, … })", arguments, false)
       const { collectionId, productId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(productId)}/batch`
-      return post<BatchResponse>(path, data)
+      return post<AdminBatch>(path, data)
     }
 
     /**
@@ -114,11 +114,11 @@ export namespace batches {
      * @param productId - Identifier of the parent product
      * @param batchId - Identifier of the batch
      * @param data - Batch update data
-     * @returns Promise resolving to a BatchResponse object
+     * @returns Promise resolving to a AdminBatch object
      * @throws ErrorResponse if the request fails
      */
-    export async function update(batchId: string, params: { collectionId: string; productId: string } & BatchUpdateRequest
-    ): Promise<BatchResponse> {
+    export async function update(batchId: string, params: { collectionId: string; productId: string } & BatchInput
+    ): Promise<AdminBatch> {
       checkArgs("batches.admin.update(batchId, { collectionId, productId, … })", arguments, true)
       const { collectionId, productId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(
@@ -126,7 +126,7 @@ export namespace batches {
     )}/product/${encodeURIComponent(
       productId
     )}/batch/${encodeURIComponent(batchId)}`
-      return put<BatchResponse>(path, data)
+      return put<AdminBatch>(path, data)
     }
 
     /**
@@ -197,7 +197,7 @@ export namespace batches {
      *
      * @param collectionId - Identifier of the collection
      * @param params - Optional search parameters (`q`, `productId`) and paging (`limit`, `cursor`)
-     * @returns Promise resolving to `{ items, nextCursor }`, where `items` are the matching BatchResponse objects
+     * @returns Promise resolving to `{ items, nextCursor }`, where `items` are the matching AdminBatch objects
      * @throws ErrorResponse if the request fails
      *
      * @example
@@ -228,8 +228,8 @@ export namespace batches {
      * })
      * ```
      */
-    export async function searchInCollection(named: { collectionId: string } & SearchBatchesRequest
-    ): Promise<ListResult<BatchResponse>> {
+    export async function searchInCollection(named: { collectionId: string } & BatchesSearchOptions
+    ): Promise<ListResult<AdminBatch>> {
       checkArgs("batches.admin.searchInCollection({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const query = listQuery({
@@ -239,7 +239,7 @@ export namespace batches {
         cursor: params?.cursor,
       })
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/batch${query}`
-      return request<ListResult<BatchResponse>>(path)
+      return request<ListResult<AdminBatch>>(path)
     }
 
     /**
@@ -248,7 +248,7 @@ export namespace batches {
      * 
      * @param collectionId - Identifier of the collection
      * @param batchId - Batch ID to find
-     * @returns Promise resolving to a BatchResponse with productId
+     * @returns Promise resolving to a AdminBatch with productId
      * @throws ErrorResponse if the request fails (404 if not found)
      * 
      * @example
@@ -260,11 +260,11 @@ export namespace batches {
      * ```
      */
     export async function resolve(params: { collectionId: string; batchId: string }
-    ): Promise<BatchResponse> {
+    ): Promise<AdminBatch> {
       checkArgs("batches.admin.resolve({ collectionId, batchId })", arguments, false)
       const { collectionId, batchId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/batch/${encodeURIComponent(batchId)}`
-      return request<BatchResponse>(path)
+      return request<AdminBatch>(path)
     }
 
     /**

@@ -190,7 +190,7 @@ describe('SDK 3 types agree with what the API answers and reads', () => {
     const file = path.join(dir, 'use.ts')
     fs.writeFileSync(file, [
       `import { products, collections } from '${index}'`,
-      `import type { Proof, MatchedAt, ResolveAllParams, UpsertRecordInput, UploadPolicyConfig, UploadTokenPolicy, ProofClaimRequest, ProofCreateRequest } from '${index}'`,
+      `import type { Proof, MatchedAt, ResolveAllOptions, RecordUpsertInput, UploadPolicyConfig, UploadTokenPolicy, ProofClaimInput, ProofInput } from '${index}'`,
       'export async function use(c: string) {',
       // 1. a settings group may not exist
       "  const group = await collections.getSettings(c, { settingGroup: 'theme' })",
@@ -216,19 +216,19 @@ describe('SDK 3 types agree with what the API answers and reads', () => {
       "  const facet: MatchedAt = 'facet'",
       '  // @ts-expect-error never answered',
       "  const universal: MatchedAt = 'universal'",
-      "  const tiers: ResolveAllParams['tiers'] = ['rule', 'collection']",
+      "  const tiers: ResolveAllOptions['tiers'] = ['rule', 'collection']",
       '  // @ts-expect-error not a tier',
-      "  const noTier: ResolveAllParams['tiers'] = ['facet']",
+      "  const noTier: ResolveAllOptions['tiers'] = ['facet']",
       // 5. singletonPer on upsert
-      "  const one: UpsertRecordInput = { recordType: 'care', singletonPer: 'product', productId: 'p1' }",
+      "  const one: RecordUpsertInput = { recordType: 'care', singletonPer: 'product', productId: 'p1' }",
       '  // @ts-expect-error one of the five the server knows',
-      "  const shelf: UpsertRecordInput = { ref: 'x', singletonPer: 'shelf' }",
+      "  const shelf: RecordUpsertInput = { ref: 'x', singletonPer: 'shelf' }",
       // 7. what a claim and a create read
-      "  const claim: ProofClaimRequest = { data: { purchaseDate: '2026-02-17' } }",
+      "  const claim: ProofClaimInput = { data: { purchaseDate: '2026-02-17' } }",
       '  // @ts-expect-error a field beside data is not stored',
-      "  const loose: ProofClaimRequest = { purchaseDate: '2026-02-17' }",
+      "  const loose: ProofClaimInput = { purchaseDate: '2026-02-17' }",
       '  // @ts-expect-error never read by the create route',
-      '  const made: ProofCreateRequest = { virtual: true }',
+      '  const made: ProofInput = { virtual: true }',
       // 8. the upload policy can be private
       '  const policy: UploadPolicyConfig = { enabled: true, private: true }',
       "  const granted: UploadTokenPolicy = { requireLevel: 'anonymous', allowedMimeTypes: ['image/*'], maxFileSizeBytes: 1, reviewRequired: true, productId: null, proofId: null, private: true }",

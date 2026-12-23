@@ -2,14 +2,14 @@ import { checkArgs } from "../args"
 import { request, post, put, del } from "../http"
 import type {
   UserGroup,
-  CreateUserGroupRequest,
-  UpdateUserGroupRequest,
+  UserGroupInput,
+  UserGroupUpdateInput,
   UserGroupMember,
-  AddUserGroupMemberRequest,
+  AddUserGroupMemberInput,
   UserGroupRef,
   MyUserGroups,
   UserGroupChange,
-  UserGroupHistoryParams,
+  UserGroupHistoryOptions,
 } from "../types/userGroups"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
@@ -83,7 +83,7 @@ export namespace userGroups {
      * ```
      * @throws `KEY_INVALID` / `KEY_TAKEN` for a bad or already-used key
      */
-    export async function create(params: { collectionId: string } & CreateUserGroupRequest): Promise<UserGroup> {
+    export async function create(params: { collectionId: string } & UserGroupInput): Promise<UserGroup> {
       checkArgs("userGroups.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
       return post<UserGroup>(base(collectionId), data)
@@ -96,7 +96,7 @@ export namespace userGroups {
      *
      * @throws `KEY_FIXED` if you try to change a key that is already set
      */
-    export async function update(userGroupId: string, params: { collectionId: string } & UpdateUserGroupRequest): Promise<UserGroup> {
+    export async function update(userGroupId: string, params: { collectionId: string } & UserGroupUpdateInput): Promise<UserGroup> {
       checkArgs("userGroups.admin.update(userGroupId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       return put<UserGroup>(`${base(collectionId)}/${encodeURIComponent(userGroupId)}`, data)
@@ -135,7 +135,7 @@ export namespace userGroups {
      * await userGroups.admin.addMember(qc.id, { collectionId: 'coll_123', email: 'sam@example.com', name: 'Sam' })
      * ```
      */
-    export async function addMember(userGroupId: string, params: { collectionId: string } & AddUserGroupMemberRequest): Promise<UserGroup> {
+    export async function addMember(userGroupId: string, params: { collectionId: string } & AddUserGroupMemberInput): Promise<UserGroup> {
       checkArgs("userGroups.admin.addMember(userGroupId, { collectionId, … })", arguments, true)
       const { collectionId, ...who } = params
       return post<UserGroup>(`${base(collectionId)}/${encodeURIComponent(userGroupId)}/members`, who)
@@ -165,7 +165,7 @@ export namespace userGroups {
      * }
      * ```
      */
-    export async function history(named: { collectionId: string } & UserGroupHistoryParams): Promise<ListResult<UserGroupChange>> {
+    export async function history(named: { collectionId: string } & UserGroupHistoryOptions): Promise<ListResult<UserGroupChange>> {
       checkArgs("userGroups.admin.history({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const { userGroupId, ...query } = params

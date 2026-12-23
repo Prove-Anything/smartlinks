@@ -24,8 +24,8 @@ A collection is one business's space: its products, people and settings.
 - `collections.getSettings`: Retrieve a specific settings group for a collection. Public reads return the public view of the settings group. If the stored payload contains a top-level `admin` object, that block is omitted from public responses and included when `admin === true`.
   `getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<SettingsGroup<T> | null>`
 - `collections.getAppsConfig`: Retrieve all configured app module definitions for a collection (public endpoint), plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`, `entitledAppGroups`, `itemRecordMode`, etc.) in the same response. See docs/appConfig.md. Prefer `appConfiguration.getAppConfig()` / `isFeatureEnabled()` for entitlement reads — they call this endpoint under the hood and cache the result.
-  `getAppsConfig(collectionId: string): Promise<AppsConfigResponse>`
-  Uses [AppsConfigResponse](shared-types.md#appsconfigresponse).
+  `getAppsConfig(collectionId: string): Promise<AppsConfigResult>`
+  Uses [AppsConfigResult](shared-types.md#appsconfigresult).
 - `collections.inviteUser`: Invite a user to a collection by email (admin only). Creates or links their account in the login / auth-kit collection (`loginCollectionId`, default `'global'`) and emails them an invite (new account) or an added-to-collection notice (existing account); returns their `uid`. This does NOT grant access on its own — follow with {@link setUserAccess } to set their level (this mirrors the console flow).
   `inviteUser(collectionId: string, input: InviteUserInput): Promise<{ uid: string }>`
 - `collections.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `collections.adminIf(isAdmin).get(…)`. Always admin is `collections.admin.get(…)`; always public is `collections.get(…)`. Only functions both have can be called through it. It makes no request.
@@ -48,12 +48,12 @@ The same calls through the admin route: the business's own view and actions (Stu
   `list(options: ListOptions = {}): Promise<ListResult<AdminCollection>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Collection](shared-types.md#collection).
 - `collections.admin.checkHubAvailability`: Check whether a Hub subdomain name is available to claim (admin only).
-  `checkHubAvailability(collectionId: string, params: { name: string }): Promise<HubAvailabilityResponse>`
+  `checkHubAvailability(collectionId: string, params: { name: string }): Promise<HubAvailabilityResult>`
 - `collections.admin.claimHub`: Claim or rename the Hub subdomain for a collection (admin only).
   `claimHub(collectionId: string, params: { hubName: string }): Promise<AdminCollection>`
   Uses [Collection](shared-types.md#collection).
 - `collections.admin.registerDomain`: Connect one of the collection's own domains and start its certificate (admin only).
-  `registerDomain(collectionId: string, params: { domain: string; target?: DomainTarget }): Promise<RegisterDomainResponse>`
+  `registerDomain(collectionId: string, params: { domain: string; target?: DomainTarget }): Promise<RegisterDomainResult>`
 - `collections.admin.getDomainStatus`: Get the certificate status of the collection's own domain (admin only).
   `getDomainStatus(collectionId: string, params: { target?: DomainTarget } = {}): Promise<DomainStatus>`
 - `collections.admin.releaseDomain`: Remove the collection's links domain (admin only). It stops working straight away: QR codes, GS1 Digital Links and short links printed with it no longer open. Its certificate goes and `redirectUrl` is cleared. (Site domains are removed from the site's settings.)
@@ -61,10 +61,10 @@ The same calls through the admin route: the business's own view and actions (Stu
 - `collections.admin.updateSettings`: Update a specific settings group for a collection (admin endpoint). This writes through the admin endpoint, but root-level fields are still part of the public settings payload. Put confidential values under `settings.admin` if they should only be returned on admin reads.
   `updateSettings<T = any>(collectionId: string, params: { settingGroup: string; settings: Partial<T> }): Promise<AdminSettingsGroup<T>>`
 - `collections.admin.create`: Create a new collection (admin only).
-  `create(data: CollectionCreateRequest): Promise<AdminCollection>`
+  `create(data: CollectionInput): Promise<AdminCollection>`
   Uses [Collection](shared-types.md#collection).
 - `collections.admin.update`: Update a collection (admin only).
-  `update(collectionId: string, data: CollectionUpdateRequest): Promise<AdminCollection>`
+  `update(collectionId: string, data: CollectionUpdateInput): Promise<AdminCollection>`
   Uses [Collection](shared-types.md#collection).
 - `collections.admin.remove`: Delete a collection (admin only).
   `remove(collectionId: string): Promise<Deleted>`
@@ -117,10 +117,10 @@ A user's access level on a collection.
 type CollectionAccessLevel = 'Owner' | 'Admin' | 'Assigner' | 'Reporter' | 'User' | 'None';
 ```
 
-### CollectionCreateRequest
+### CollectionInput
 
 ```ts
-type CollectionCreateRequest = Omit<Collection, 'id' | 'shortId'>;
+type CollectionInput = Omit<Collection, 'id' | 'shortId'>;
 ```
 
 ### CollectionReadiness
@@ -146,10 +146,10 @@ interface CollectionRedirectConfig {
 }
 ```
 
-### CollectionUpdateRequest
+### CollectionUpdateInput
 
 ```ts
-type CollectionUpdateRequest = Partial<Omit<Collection, 'id' | 'shortId'>>;
+type CollectionUpdateInput = Partial<Omit<Collection, 'id' | 'shortId'>>;
 ```
 
 ### CollectionUser
@@ -236,11 +236,11 @@ interface GoogleManagedCertificate {
 }
 ```
 
-### HubAvailabilityResponse
+### HubAvailabilityResult
 Response from checking whether a Hub subdomain name is available.
 
 ```ts
-interface HubAvailabilityResponse {
+interface HubAvailabilityResult {
     /** Whether the name can be claimed by this collection */
     available: boolean;
     /** The full domain that was checked (e.g. "acme.smartlinks.host") */
@@ -292,11 +292,11 @@ interface ReadinessItem {
 }
 ```
 
-### RegisterDomainResponse
+### RegisterDomainResult
 `collections.admin.registerDomain`.
 
 ```ts
-type RegisterDomainResponse = Partial<CustomHostnameStatus> & {
+type RegisterDomainResult = Partial<CustomHostnameStatus> & {
     other?: DomainOtherHalf;
 };
 ```

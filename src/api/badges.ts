@@ -1,6 +1,6 @@
 import { request, post } from "../http"
 import type {
-  Badge, BadgeIssueInput, BadgeIssued, BadgeListOptions, OperativeCreateInput, Operative,
+  Badge, BadgeIssueInput, BadgeIssued, BadgeListOptions, OperativeInput, Operative,
   StepInInput, StepIn, StepInChallenge,
 } from "../types/badges"
 import type { ListResult } from "../types/list"
@@ -79,7 +79,7 @@ export namespace badges {
        * await badges.admin.issue({ collectionId, userId: jane.userId, kind: 'qr' })
        * ```
        */
-      export async function create(params: { collectionId: string } & OperativeCreateInput): Promise<Operative> {
+      export async function create(params: { collectionId: string } & OperativeInput): Promise<Operative> {
         const { collectionId, ...input } = params
         return post<Operative>(`${adm(collectionId)}/operatives`, input)
       }

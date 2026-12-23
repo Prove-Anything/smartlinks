@@ -73,10 +73,10 @@ It returns a **dashboard card's payload** (an `AdminCardPayload`, see [admin-car
 and Messages draws it:
 
 ```ts
-import type { AdminCardPayload, ConversationPanelRequest } from '@proveanything/smartlinks'
+import type { AdminCardPayload, ConversationPanelInput } from '@proveanything/smartlinks'
 
 export async function panelWarranties(ctx, event): Promise<AdminCardPayload> {
-  const { conversation } = event.body as ConversationPanelRequest
+  const { conversation } = event.body as ConversationPanelInput
   if (!conversation.contactId) return { empty: { text: 'Not a customer yet' } }
   const found = await ctx.sl.appRecords.query({ recordType: 'warranty', contactId: conversation.contactId, limit: 5 })
   if (!found.data.length) return { empty: { text: 'No warranties', action: { label: 'Register one', path: '/warranties/new' } } }

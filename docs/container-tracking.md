@@ -83,7 +83,7 @@ interface ContainerItem {
   metadata?:    Record<string, any>
 }
 
-interface CreateContainerInput {
+interface ContainerInput {
   containerType:      string        // required
   ref?:               string
   name?:              string
@@ -93,7 +93,7 @@ interface CreateContainerInput {
   parentContainerId?: string
 }
 
-interface UpdateContainerInput {
+interface ContainerUpdateInput {
   containerType?:     string
   ref?:               string
   name?:              string

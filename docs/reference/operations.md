@@ -139,28 +139,6 @@ interface BomsApi {
 }
 ```
 
-### CreateWorkOrderInput
-
-```ts
-interface CreateWorkOrderInput {
-    ref: string;
-    kind?: string;
-    productId?: string;
-    variantId?: string;
-    quantity?: number;
-    unit?: string;
-    dueAt?: string | null;
-    priority?: number;
-    orderId?: string;
-    orderItemId?: string;
-    parentId?: string;
-    outputBatchId?: string;
-    data?: Record<string, any>;
-    /** In order. */
-    stages?: WorkOrderStageInput[];
-}
-```
-
 ### MadeFromApi
 
 ```ts
@@ -597,13 +575,6 @@ interface StockWhereLine extends StockLine {
 }
 ```
 
-### UpdateWorkOrderInput
-`data` is merged into what is there.
-
-```ts
-type UpdateWorkOrderInput = Partial<Omit<CreateWorkOrderInput, 'ref' | 'stages' | 'parentId'>>;
-```
-
 ### WorkOrder
 The shared skeleton of a "job": what is being made, how many, by when, and where it has got to.
 
@@ -645,10 +616,32 @@ interface WorkOrder {
 }
 ```
 
-### WorkOrderListParams
+### WorkOrderInput
 
 ```ts
-interface WorkOrderListParams {
+interface WorkOrderInput {
+    ref: string;
+    kind?: string;
+    productId?: string;
+    variantId?: string;
+    quantity?: number;
+    unit?: string;
+    dueAt?: string | null;
+    priority?: number;
+    orderId?: string;
+    orderItemId?: string;
+    parentId?: string;
+    outputBatchId?: string;
+    data?: Record<string, any>;
+    /** In order. */
+    stages?: WorkOrderStageInput[];
+}
+```
+
+### WorkOrderListOptions
+
+```ts
+interface WorkOrderListOptions {
     status?: WorkOrderStatus | WorkOrderStatus[];
     appId?: string;
     productId?: string;
@@ -709,22 +702,29 @@ Operations: work orders, stock, bills of materials and made-from.
 type WorkOrderStatus = 'open' | 'on-hold' | 'blocked' | 'done' | 'cancelled';
 ```
 
+### WorkOrderUpdateInput
+`data` is merged into what is there.
+
+```ts
+type WorkOrderUpdateInput = Partial<Omit<WorkOrderInput, 'ref' | 'stages' | 'parentId'>>;
+```
+
 ### WorkOrdersApi
 
 ```ts
 interface WorkOrdersApi {
     /** By id or by ref. */
     get(idOrRef: string): Promise<WorkOrder | null>;
-    list(params?: WorkOrderListParams): Promise<{
+    list(params?: WorkOrderListOptions): Promise<{
         items: WorkOrder[];
         total: number;
         limit: number;
         offset: number;
     }>;
     /** @throws `REF_TAKEN` (409) */
-    create(input: CreateWorkOrderInput): Promise<WorkOrder>;
+    create(input: WorkOrderInput): Promise<WorkOrder>;
     /** @throws `REASON_REQUIRED` when the quantity changes without a reason */
-    update(idOrRef: string, patch: UpdateWorkOrderInput, opts?: {
+    update(idOrRef: string, patch: WorkOrderUpdateInput, opts?: {
         reason?: string;
     }): Promise<WorkOrder>;
     /** Hold it, block it, finish it, cancel it, or open it again. */

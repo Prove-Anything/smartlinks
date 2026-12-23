@@ -4,18 +4,18 @@ import { del, post, put, request } from "../http"
 import type {
   FacetDefinition,
   FacetDefinitionWriteInput,
-  FacetGetParams,
-  FacetListParams,
-  FacetListResponse,
-  FacetNamespaceListResponse,
-  FacetCountsRequest,
-  FacetCountsResponse,
-  FacetValueGetParams,
-  FacetValueListParams,
-  FacetValueListResponse,
-  FacetValueResponse,
+  FacetGetOptions,
+  FacetListOptions,
+  FacetListResult,
+  FacetNamespaceListResult,
+  FacetCountsInput,
+  FacetCountsResult,
+  FacetValueGetOptions,
+  FacetValueListOptions,
+  FacetValueListResult,
+  FacetValueResult,
   FacetValueWriteInput,
-  PublicFacetListParams,
+  PublicFacetListOptions,
 } from "../types/facets"
 import type { ListOptions } from "../types/list"
 import { listQuery } from "../list"
@@ -57,16 +57,16 @@ export namespace facets {
    * const { items } = await facets.list({ collectionId: 'coll_123', namespace: 'catalog' })
    * ```
    */
-  export async function list(named: { collectionId: string } & PublicFacetListParams
-  ): Promise<FacetListResponse> {
+  export async function list(named: { collectionId: string } & PublicFacetListOptions
+  ): Promise<FacetListResult> {
     checkArgs("facets.list({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const path = `/public/collection/${encodeURIComponent(collectionId)}/facets${buildQueryString(params)}`
-    return request<FacetListResponse>(path)
+    return request<FacetListResult>(path)
   }
 
   /** One facet definition by its key, as a visitor sees it (public). */
-  export async function get(facetKey: string, named: { collectionId: string } & PublicFacetListParams
+  export async function get(facetKey: string, named: { collectionId: string } & PublicFacetListOptions
   ): Promise<FacetDefinition> {
     checkArgs("facets.get(facetKey, { collectionId, … })", arguments, true)
     const { collectionId, ...params } = named
@@ -86,20 +86,20 @@ export namespace facets {
    * ```
    */
   export async function listValues(params: { collectionId: string; facetKey: string } & ListOptions
-  ): Promise<FacetValueListResponse> {
+  ): Promise<FacetValueListResult> {
     checkArgs("facets.listValues({ collectionId, facetKey, … })", arguments, false)
     const { collectionId, facetKey, ...options } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<FacetValueListResponse>(path)
+    return request<FacetValueListResult>(path)
   }
 
   /** One value of a facet, as a visitor sees it (public). */
   export async function getValue(valueKey: string, params: { collectionId: string; facetKey: string }
-  ): Promise<FacetValueResponse> {
+  ): Promise<FacetValueResult> {
     checkArgs("facets.getValue(valueKey, { collectionId, facetKey })", arguments, true)
     const { collectionId, facetKey } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values/${encodeURIComponent(valueKey)}`
-    return request<FacetValueResponse>(path)
+    return request<FacetValueResult>(path)
   }
 
   /**
@@ -115,12 +115,12 @@ export namespace facets {
    * const { items, buckets } = await facets.counts({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' })
    * ```
    */
-  export async function counts(params: { collectionId: string } & FacetCountsRequest
-  ): Promise<FacetCountsResponse> {
+  export async function counts(params: { collectionId: string } & FacetCountsInput
+  ): Promise<FacetCountsResult> {
     checkArgs("facets.counts({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/query`
-    return post<FacetCountsResponse>(path, searchBody("facets.counts({ collectionId, facetKeys?, q?, filter?, … })", body))
+    return post<FacetCountsResult>(path, searchBody("facets.counts({ collectionId, facetKeys?, q?, filter?, … })", body))
   }
 
   /**
@@ -133,11 +133,11 @@ export namespace facets {
    * ```
    */
   export async function namespaces(params: { collectionId: string }
-  ): Promise<FacetNamespaceListResponse> {
+  ): Promise<FacetNamespaceListResult> {
     checkArgs("facets.namespaces({ collectionId })", arguments, false)
     const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/namespaces`
-    return request<FacetNamespaceListResponse>(path)
+    return request<FacetNamespaceListResult>(path)
   }
 
   /**
@@ -155,12 +155,12 @@ export namespace facets {
      * items.map(f => f.key) // ["brand", "material", …]
      * ```
      */
-    export async function list(named: { collectionId: string } & FacetListParams
-    ): Promise<FacetListResponse> {
+    export async function list(named: { collectionId: string } & FacetListOptions
+    ): Promise<FacetListResult> {
       checkArgs("facets.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets${buildQueryString(params)}`
-      return request<FacetListResponse>(path)
+      return request<FacetListResult>(path)
     }
 
     /** Create a facet definition (admin only). */
@@ -176,7 +176,7 @@ export namespace facets {
      * One facet definition by its key, as the business sees it (admin only). A visitor's view is
      * `facets.get`.
      */
-    export async function get(facetKey: string, named: { collectionId: string } & FacetGetParams
+    export async function get(facetKey: string, named: { collectionId: string } & FacetGetOptions
     ): Promise<FacetDefinition> {
       checkArgs("facets.admin.get(facetKey, { collectionId, … })", arguments, true)
       const { collectionId, ...params } = named
@@ -218,39 +218,39 @@ export namespace facets {
      * }
      * ```
      */
-    export async function listValues(named: { collectionId: string; facetKey: string } & FacetValueListParams
-    ): Promise<FacetValueListResponse> {
+    export async function listValues(named: { collectionId: string; facetKey: string } & FacetValueListOptions
+    ): Promise<FacetValueListResult> {
       checkArgs("facets.admin.listValues({ collectionId, facetKey, … })", arguments, false)
       const { collectionId, facetKey, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values${listQuery(params)}`
-      return request<FacetValueListResponse>(path)
+      return request<FacetValueListResult>(path)
     }
 
     /** Add a value to a facet (admin only). */
     export async function createValue(params: { collectionId: string; facetKey: string } & FacetValueWriteInput
-    ): Promise<FacetValueResponse> {
+    ): Promise<FacetValueResult> {
       checkArgs("facets.admin.createValue({ collectionId, facetKey, … })", arguments, false)
       const { collectionId, facetKey, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values`
-      return post<FacetValueResponse>(path, data)
+      return post<FacetValueResult>(path, data)
     }
 
     /** One value of a facet, as the business sees it (admin only). A visitor's view is `facets.getValue`. */
-    export async function getValue(valueKey: string, named: { collectionId: string; facetKey: string } & FacetValueGetParams
-    ): Promise<FacetValueResponse> {
+    export async function getValue(valueKey: string, named: { collectionId: string; facetKey: string } & FacetValueGetOptions
+    ): Promise<FacetValueResult> {
       checkArgs("facets.admin.getValue(valueKey, { collectionId, facetKey, … })", arguments, true)
       const { collectionId, facetKey, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values/${encodeURIComponent(valueKey)}${buildQueryString(params)}`
-      return request<FacetValueResponse>(path)
+      return request<FacetValueResult>(path)
     }
 
     /** Change a value of a facet (admin only). */
     export async function updateValue(valueKey: string, params: { collectionId: string; facetKey: string } & FacetValueWriteInput
-    ): Promise<FacetValueResponse> {
+    ): Promise<FacetValueResult> {
       checkArgs("facets.admin.updateValue(valueKey, { collectionId, facetKey, … })", arguments, true)
       const { collectionId, facetKey, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values/${encodeURIComponent(valueKey)}`
-      return put<FacetValueResponse>(path, data)
+      return put<FacetValueResult>(path, data)
     }
 
     /** Delete a value of a facet (admin only). */
@@ -281,12 +281,12 @@ export namespace facets {
      * })
      * ```
      */
-    export async function counts(params: { collectionId: string } & FacetCountsRequest
-    ): Promise<FacetCountsResponse> {
+    export async function counts(params: { collectionId: string } & FacetCountsInput
+    ): Promise<FacetCountsResult> {
       checkArgs("facets.admin.counts({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/query`
-      return post<FacetCountsResponse>(path, searchBody("facets.admin.counts({ collectionId, facetKeys?, q?, filter?, … })", body))
+      return post<FacetCountsResult>(path, searchBody("facets.admin.counts({ collectionId, facetKeys?, q?, filter?, … })", body))
     }
 
     /**
@@ -299,11 +299,11 @@ export namespace facets {
      * ```
      */
     export async function namespaces(params: { collectionId: string }
-    ): Promise<FacetNamespaceListResponse> {
+    ): Promise<FacetNamespaceListResult> {
       checkArgs("facets.admin.namespaces({ collectionId })", arguments, false)
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/namespaces`
-      return request<FacetNamespaceListResponse>(path)
+      return request<FacetNamespaceListResult>(path)
     }
   }
 

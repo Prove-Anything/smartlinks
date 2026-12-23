@@ -2,7 +2,7 @@
 /**
  * Represents an App Configuration object.
  */
-export interface AppConfigurationResponse {
+export interface AppConfigurationResult {
   /** Unique identifier for the app configuration */
   id: string
   /** Name of the app configuration */
@@ -12,7 +12,7 @@ export interface AppConfigurationResponse {
 }
 
 /** Options for resolving a configured widget instance from app config. */
-export interface GetWidgetInstanceOptions {
+export interface WidgetInstanceGetOptions {
   appId: string
   collectionId?: string
   productId?: string

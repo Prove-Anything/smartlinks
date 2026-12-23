@@ -10,7 +10,7 @@ Variants of a product: a size or colour, with its own data and serial codes.
 ### variants
 
 - `variants.get`: Get a single variant by ID for a collection and product (public endpoint).
-  `get(variantId: string, params: { collectionId: string; productId: string }): Promise<VariantResponse>`
+  `get(variantId: string, params: { collectionId: string; productId: string }): Promise<Variant>`
 - `variants.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `variants.adminIf(isAdmin).get(…)`. Always admin is `variants.admin.get(…)`; always public is `variants.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof variants`
@@ -21,14 +21,14 @@ Variants of a product: a size or colour, with its own data and serial codes.
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `variants.admin.get`: Get a single variant by ID for a collection and product (admin only).
-  `get(variantId: string, params: { collectionId: string; productId: string }): Promise<VariantResponse>`
+  `get(variantId: string, params: { collectionId: string; productId: string }): Promise<AdminVariant>`
 - `variants.admin.list`: List the variants for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
-  `list(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<VariantResponse>>`
+  `list(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AdminVariant>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `variants.admin.create`: Create a new variant for a collection and product (admin only).
-  `create(params: { collectionId: string; productId: string } & VariantCreateRequest): Promise<VariantResponse>`
+  `create(params: { collectionId: string; productId: string } & VariantInput): Promise<AdminVariant>`
 - `variants.admin.update`: Update a variant for a collection and product (admin only).
-  `update(variantId: string, params: { collectionId: string; productId: string } & VariantUpdateRequest): Promise<VariantResponse>`
+  `update(variantId: string, params: { collectionId: string; productId: string } & VariantUpdateInput): Promise<AdminVariant>`
 - `variants.admin.remove`: Delete a variant for a collection and product (admin only).
   `remove(variantId: string, params: { collectionId: string; productId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
@@ -39,21 +39,21 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 ## Types
 
-### VariantCreateRequest
-Request payload for creating a new variant.
+### AdminVariant
+What the business gets: the variant with its admin zone.
 
 ```ts
-interface VariantCreateRequest {
-    name?: string;
-    [key: string]: any;
+interface AdminVariant extends Variant {
+    /** Admin-only zone (e.g. `lastSerialId`). */
+    admin?: Record<string, any>;
 }
 ```
 
-### VariantResponse
+### Variant
 Represents a Variant object.
 
 ```ts
-interface VariantResponse {
+interface Variant {
     id: string;
     name?: string | null;
     productId?: string;
@@ -63,17 +63,25 @@ interface VariantResponse {
     /** Present only on soft-deleted variants. */
     deleted?: boolean;
     deletedAt?: string; // ISO 8601
-    /** Admin-only zone (e.g. `lastSerialId`). */
-    admin?: Record<string, any>;
     [key: string]: any; // Additional (schemaless) variant fields
 }
 ```
 
-### VariantUpdateRequest
+### VariantInput
+Request payload for creating a new variant.
+
+```ts
+interface VariantInput {
+    name?: string;
+    [key: string]: any;
+}
+```
+
+### VariantUpdateInput
 Request payload for updating a variant.
 
 ```ts
-interface VariantUpdateRequest {
+interface VariantUpdateInput {
     name?: string;
     [key: string]: any;
 }

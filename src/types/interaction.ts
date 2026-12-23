@@ -8,7 +8,7 @@ import type { ListOptions, OrderBy } from './list'
  * Options for interactions.admin.listEvents(): the filters, the time window (`from` / `to`), plus `limit` and
  * `cursor` to page the list.
  */
-export interface ListInteractionEventsRequest extends ListOptions {
+export interface InteractionEventListOptions extends ListOptions {
   userId?: string
   contactId?: string
   appId?: string
@@ -27,7 +27,7 @@ export interface ListInteractionEventsRequest extends ListOptions {
   expand?: Array<'interaction'>
 }
 
-export interface AdminInteractionsCountsByOutcomeRequest {
+export interface AdminInteractionsCountsByOutcomeInput {
   appId?: string
   interactionId?: string
   scope?: string
@@ -38,7 +38,7 @@ export interface AdminInteractionsCountsByOutcomeRequest {
   idField?: IdField
 }
 
-export interface AdminInteractionsAggregateRequest {
+export interface AdminInteractionsAggregateInput {
   appId?: string
   interactionId?: string
   interactionIds?: string[]
@@ -55,7 +55,7 @@ export interface AdminInteractionsAggregateRequest {
   }
 }
 
-export interface AdminInteractionsAggregateResponse {
+export interface AdminInteractionsAggregateResult {
   groupBy: string
   aggregate: {
     field: string
@@ -78,7 +78,7 @@ export interface AdminInteractionsAggregateRow {
 // Deprecated: AdminActorIdsByInteractionRequest removed with flexible query endpoint
 
 // Public analytics inputs (Interactions)
-export interface PublicInteractionsCountsByOutcomeRequest {
+export interface PublicInteractionsCountsByOutcomeInput {
   appId: string
   interactionId: string
   scope?: string
@@ -91,7 +91,7 @@ export interface PublicInteractionsCountsByOutcomeRequest {
  * Options for interactions.myInteractions(): the filters, the time window (`from` / `to`), plus
  * `limit` and `cursor` to page the list.
  */
-export interface PublicInteractionsByUserRequest extends ListOptions {
+export interface PublicInteractionsByUserInput extends ListOptions {
   appId?: string
   interactionId?: string
   from?: string
@@ -141,9 +141,7 @@ export interface InteractionEventBase {
   [k: string]: any
 }
 
-export interface AppendInteractionBody extends InteractionEventBase {}
-
-export interface UpdateInteractionBody extends InteractionEventBase {
+export interface InteractionUpdateInput extends InteractionEventBase {
   eventId: string
   status?: 'active' | 'deleted'
 }
@@ -219,10 +217,27 @@ export interface InteractionDisplay {
   color?: string
 }
 
-export interface InteractionTypeRecord {
+/** The permission flags a visitor may see. */
+export type PublicInteractionPermissions = Pick<InteractionPermissions,
+  'enabled' | 'requireAuth' | 'allowPublicSubmit' | 'allowAnonymousSubmit' | 'uniquePerUser' | 'uniquePerAnonId' |
+  'allowPublicSummary' | 'allowAuthenticatedSummary' | 'allowOwnRead' | 'startAt' | 'endAt'>
+
+/** An interaction type as a visitor gets it: how it is shown and what it allows. */
+export interface InteractionType {
   id?: string
   collectionId: string
   appId: string
+  permissions?: PublicInteractionPermissions
+  data?: {
+    display?: InteractionDisplay
+    scopes?: Record<string, InteractionDisplay>
+    interactionType?: string
+  }
+  createdAt: string
+}
+
+/** What the business gets: every permission, the effects and the rest of `data`. */
+export interface AdminInteractionType extends InteractionType {
   permissions?: InteractionPermissions
   data?: {
     display?: InteractionDisplay
@@ -231,14 +246,13 @@ export interface InteractionTypeRecord {
     effects?: InteractionEffect[]
     [key: string]: unknown
   }
-  createdAt: string
 }
 
 /**
  * Body for interactions.admin.create(). The SERVER mints the type's id (a UUID) — read it from the
  * returned record. Prefer interactions.admin.ensureType(), which also finds an existing type by its key.
  */
-export interface CreateInteractionTypeBody {
+export interface InteractionTypeInput {
   /** @deprecated Ignored — the server mints the id. Use the `id` of the returned record (or ensureType). */
   id?: string
   appId: string
@@ -257,18 +271,18 @@ export interface EnsureInteractionTypeInput {
   data?: Record<string, unknown>
 }
 
-export interface UpdateInteractionTypeBody {
+export interface InteractionTypeUpdateInput {
   appId?: string
   permissions?: InteractionPermissions
   data?: Record<string, unknown>
 }
 
 /** Options for interactions.admin.list() / publicList(): `limit` and `cursor` page the list. */
-export interface ListInteractionTypesQuery extends ListOptions {
+export interface InteractionTypeListOptions extends ListOptions {
   appId?: string
 }
 
-export interface SubmitInteractionResponse {
+export interface SubmitInteractionResult {
   success: true
   eventId: string
 }

@@ -8,7 +8,7 @@ A collection's admin dashboard, built from cards its apps contribute: read the c
 ## Functions
 
 - `adminCards.admin.list`: The collection's dashboard: every card, in display order, with its cached payload and how fresh it is (`state`). Never waits on slow cards — those come back `stale` / `pending` and arrive later as a realtime `cards` change.
-  `list(params: { collectionId: string }): Promise<AdminCardsResponse>`
+  `list(params: { collectionId: string }): Promise<AdminCardsResult>`
   Uses [ListResult](shared-types.md#listresult), [AdminCard](shared-types.md#admincard).
 - `adminCards.admin.refresh`: Recompute one card now (the card's "refresh" button). Rate-limited per card.
   `refresh(cardId: string, params: { collectionId: string; appId: string }): Promise<AdminCard>`
@@ -19,11 +19,11 @@ A collection's admin dashboard, built from cards its apps contribute: read the c
 
 ## Types
 
-### AdminCardsResponse
+### AdminCardsResult
 `adminCards.admin.list` → the whole dashboard in one call: the cards to show are in `items`, in display order.
 
 ```ts
-interface AdminCardsResponse extends ListResult<AdminCard> {
+interface AdminCardsResult extends ListResult<AdminCard> {
     /** Cards the layout hides (for the "add a card" picker). */
     hidden: AdminCard[];
     layout: StudioHomeLayout | null;

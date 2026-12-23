@@ -8,19 +8,19 @@ Reading NFC tags: check that a tap is genuine, find what the tag points to, and 
 ## Functions
 
 - `nfc.claimTag`: Claim an NFC tag (public). POST /public/nfc/claimTag
-  `claimTag(data: NfcClaimTagRequest): Promise<NfcTagInfo>`
+  `claimTag(data: NfcClaimTagInput): Promise<NfcTagInfo>`
 - `nfc.validate`: Validate an NFC tag payload (public). POST /public/nfc/validate
-  `validate(data: NfcValidateRequest): Promise<NfcValidateResponse>`
+  `validate(data: NfcValidateInput): Promise<NfcValidateResult>`
 - `nfc.resolveTag`: Lookup a tag by its ID (public): every code that tag is known as, a page at a time. GET /public/nfc/findByTag/:tagId
   `resolveTag(params: { tagId: string }): Promise<ListResult<NfcTagInfo>>`
   Uses [ListResult](shared-types.md#listresult).
 
 ## Types
 
-### NfcClaimTagRequest
+### NfcClaimTagInput
 
 ```ts
-interface NfcClaimTagRequest {
+interface NfcClaimTagInput {
     claimSetId: string;
     codeId: string;
     data: Record<string, any>;
@@ -44,10 +44,10 @@ interface NfcTagInfo {
 }
 ```
 
-### NfcValidateRequest
+### NfcValidateInput
 
 ```ts
-interface NfcValidateRequest {
+interface NfcValidateInput {
     claimSetId: string;
     codeId: string;
     mirror?: string;
@@ -59,10 +59,10 @@ interface NfcValidateRequest {
 }
 ```
 
-### NfcValidateResponse
+### NfcValidateResult
 
 ```ts
-interface NfcValidateResponse {
+interface NfcValidateResult {
     claimSetId: string;
     codeId: string;
     tagId: string;

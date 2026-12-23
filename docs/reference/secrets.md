@@ -16,7 +16,7 @@ Sealed secrets: credentials kept on the server for integration flows and server 
   `removeOwn(name: string, params: { collectionId: string } & AppSecretOptions): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `secrets.admin.list`: List secrets as refs + masked hints + metadata (never values). Returns `{ items, nextCursor }`: the secrets are in `items`, newest first. The list is not paged, so `nextCursor` is always `null`. `purpose` narrows it to one purpose. GET /secrets
-  `list(params: { collectionId: string } & ListSecretsQuery): Promise<ListResult<SecretMeta>>`
+  `list(params: { collectionId: string } & SecretListOptions): Promise<ListResult<SecretMeta>>`
   Uses [ListResult](shared-types.md#listresult).
 - `secrets.admin.create`: Create a collection secret with a GENERATED ref. POST /secrets → { ref, hint }. Store the ref on a flow. For a secret your app's server functions read by name, use `put` instead.
   `create(params: { collectionId: string } & SetSecretInput): Promise<SetSecretResult>`
@@ -39,10 +39,10 @@ interface AppSecretOptions {
 }
 ```
 
-### ListSecretsQuery
+### SecretListOptions
 
 ```ts
-interface ListSecretsQuery {
+interface SecretListOptions {
     purpose?: string;
 }
 ```

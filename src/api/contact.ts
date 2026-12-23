@@ -2,7 +2,7 @@ import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, del, patch } from "../http"
 import type { ContactCompany } from "../types/companies"
-import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactSearchParams, PublicContactUpsertRequest, PublicContactUpsertResponse, UserSearchResponse, ContactPublic, ContactPatch, PublicGetMyContactResponse, PublicUpdateMyContactResponse, ContactSchemaResponse, ContactDuplicatesResponse, ContactMergeResponse, ContactLinkLoginResponse } from "../types"
+import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPublic, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult } from "../types"
 
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
 import type { ListResult, ListOptions } from "../types/list"
@@ -17,39 +17,39 @@ export namespace contacts {
 
   // Public contact upsert (privacy-safe): returns only ok + contactId
   /** Create or find the visitor's own contact from what they typed (public). */
-  export async function upsert(params: { collectionId: string } & PublicContactUpsertRequest
-  ): Promise<PublicContactUpsertResponse> {
+  export async function upsert(params: { collectionId: string } & PublicContactUpsertInput
+  ): Promise<PublicContactUpsertResult> {
     checkArgs("contacts.upsert({ collectionId, … })", arguments, false)
     const { collectionId, botCheckToken, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/contact`
-    return post<PublicContactUpsertResponse>(path, data, botCheckToken ? { 'X-Bot-Check': botCheckToken } : undefined)
+    return post<PublicContactUpsertResult>(path, data, botCheckToken ? { 'X-Bot-Check': botCheckToken } : undefined)
   }
 
   // Public: Get "my" contact (requires auth bearer token)
   /** The signed-in person's own contact (public). */
   export async function getMine(params: { collectionId: string }
-  ): Promise<PublicGetMyContactResponse> {
+  ): Promise<PublicGetMyContactResult> {
     checkArgs("contacts.getMine({ collectionId })", arguments, false)
     const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/contact/me`
-    return request<PublicGetMyContactResponse>(path)
+    return request<PublicGetMyContactResult>(path)
   }
 
   // Public: Update "my" contact (requires auth bearer token)
   /** Change the signed-in person's own contact: only the fields given (public). */
   export async function updateMine(params: { collectionId: string } & ContactPatch
-  ): Promise<PublicUpdateMyContactResponse> {
+  ): Promise<PublicUpdateMyContactResult> {
     checkArgs("contacts.updateMine({ collectionId, … })", arguments, false)
     const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/contact/me`
-    return patch<PublicUpdateMyContactResponse>(path, data)
+    return patch<PublicUpdateMyContactResult>(path, data)
   }
 
   /**
    * Public: Get the contact schema for a collection.
    * GET /public/collection/:collectionId/contact/schema
    *
-   * Returns a ContactSchemaResponse describing all publicly visible contact fields.
+   * Returns a ContactSchemaResult describing all publicly visible contact fields.
    * Core fields and collection-defined custom fields are merged into a single flat schema.
    *
    * Fields not in `publicVisibleFields` are stripped entirely from the response.
@@ -74,11 +74,11 @@ export namespace contacts {
    * ```
    */
   export async function getSchema(params: { collectionId: string }
-  ): Promise<ContactSchemaResponse> {
+  ): Promise<ContactSchemaResult> {
     checkArgs("contacts.getSchema({ collectionId })", arguments, false)
     const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/contact/schema`
-    return request<ContactSchemaResponse>(path)
+    return request<ContactSchemaResult>(path)
   }
 
   /**
@@ -127,11 +127,11 @@ export namespace contacts {
      * Create a contact (admin only). Every field is optional; a contact normally has an email or a phone. To
      * avoid a duplicate when the person may already be there, use `contacts.admin.upsert`.
      */
-    export async function create(params: { collectionId: string } & ContactCreateRequest): Promise<ContactResponse> {
+    export async function create(params: { collectionId: string } & ContactInput): Promise<Contact> {
       checkArgs("contacts.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts`
-      return post<ContactResponse>(path, data)
+      return post<Contact>(path, data)
     }
 
     /**
@@ -147,11 +147,11 @@ export namespace contacts {
      * ```
      */
     export async function list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })
-    ): Promise<ListResult<ContactResponse>> {
+    ): Promise<ListResult<Contact>> {
       checkArgs("contacts.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts${listQuery(params)}`
-      return request<ListResult<ContactResponse>>(path)
+      return request<ListResult<Contact>>(path)
     }
 
     /**
@@ -175,34 +175,34 @@ export namespace contacts {
       tags,
       tagsAll,
       ...rest
-    }: ContactSearchParams): Promise<ListResult<ContactResponse>> {
+    }: ContactSearchOptions): Promise<ListResult<Contact>> {
       // A comma list is sent the same way as an array: the parameter repeated.
       const many = (v?: string | string[]) =>
         v === undefined ? undefined : Array.isArray(v) ? v : v.split(",").map(t => t.trim())
       const qs = listQuery({ ...rest, tags: many(tags), tagsAll: many(tagsAll) })
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/search${qs}`
-      return request<ListResult<ContactResponse>>(path)
+      return request<ListResult<Contact>>(path)
     }
 
     /** One contact by id (admin only). `includeDeleted` also finds a deleted one. */
     export async function get(contactId: string, named: { collectionId: string } & { includeDeleted?: boolean }
-    ): Promise<ContactResponse> {
+    ): Promise<Contact> {
       checkArgs("contacts.admin.get(contactId, { collectionId, … })", arguments, true)
       const { collectionId, ...params } = named
       const query = new URLSearchParams()
       if (params?.includeDeleted !== undefined) query.set("includeDeleted", String(params.includeDeleted))
       const qs = query.toString()
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}${qs ? `?${qs}` : ""}`
-      return request<ContactResponse>(path)
+      return request<Contact>(path)
     }
 
     /** Change a contact: only the fields given (admin only). */
-    export async function update(contactId: string, params: { collectionId: string } & ContactUpdateRequest
-    ): Promise<ContactResponse> {
+    export async function update(contactId: string, params: { collectionId: string } & ContactInput
+    ): Promise<Contact> {
       checkArgs("contacts.admin.update(contactId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}`
-      return patch<ContactResponse>(path, data)
+      return patch<Contact>(path, data)
     }
 
     /** Delete a contact (admin only). */
@@ -219,37 +219,37 @@ export namespace contacts {
      * check its `deletedAt`. For a partial match use `contacts.admin.search`.
      */
     export async function resolve(named: { collectionId: string } & { email?: string; phone?: string }
-    ): Promise<ContactResponse> {
+    ): Promise<Contact> {
       checkArgs("contacts.admin.resolve({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const query = new URLSearchParams()
       if (params.email) query.set("email", params.email)
       if (params.phone) query.set("phone", params.phone)
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/lookup?${query.toString()}`
-      return request<ContactResponse>(path)
+      return request<Contact>(path)
     }
 
     /**
      * Find the contact with this email (or, failing that, this phone), or create one from what is given (admin
      * only). A contact that is already there comes back unchanged: nothing given overwrites it.
      */
-    export async function upsert(params: { collectionId: string } & ContactCreateRequest
-    ): Promise<ContactResponse> {
+    export async function upsert(params: { collectionId: string } & ContactInput
+    ): Promise<Contact> {
       checkArgs("contacts.admin.upsert({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/upsert`
-      return post<ContactResponse>(path, data)
+      return post<Contact>(path, data)
     }
 
     /**
      * Erase a contact's personal details for good, as a data-protection request requires (admin only). Unlike
      * `remove`, this can't be undone.
      */
-    export async function erase(contactId: string, params: { collectionId: string }): Promise<ContactResponse> {
+    export async function erase(contactId: string, params: { collectionId: string }): Promise<Contact> {
       checkArgs("contacts.admin.erase(contactId, { collectionId })", arguments, true)
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/erase`
-      return post<ContactResponse>(path, {})
+      return post<Contact>(path, {})
     }
 
     /**
@@ -274,11 +274,11 @@ export namespace contacts {
      * ```
      */
     export async function listDuplicates(named: { collectionId: string } & ListOptions
-    ): Promise<ContactDuplicatesResponse> {
+    ): Promise<ContactDuplicatesResult> {
       checkArgs("contacts.admin.listDuplicates({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/duplicates${listQuery(params)}`
-      return request<ContactDuplicatesResponse>(path)
+      return request<ContactDuplicatesResult>(path)
     }
 
     /**
@@ -294,11 +294,11 @@ export namespace contacts {
      * (`LOGIN_CONFLICT`) or are both members of the same loyalty scheme (`LOYALTY_CONFLICT`).
      */
     export async function merge(keepContactId: string, params: { collectionId: string; fromContactId: string }
-    ): Promise<ContactMergeResponse> {
+    ): Promise<ContactMergeResult> {
       checkArgs("contacts.admin.merge(keepContactId, { collectionId, fromContactId })", arguments, true)
       const { collectionId, fromContactId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(keepContactId)}/merge`
-      return post<ContactMergeResponse>(path, { fromContactId })
+      return post<ContactMergeResult>(path, { fromContactId })
     }
 
     /**
@@ -323,21 +323,21 @@ export namespace contacts {
      * ```
      */
     export async function linkLogin(userId: string, params: { collectionId: string }
-    ): Promise<ContactLinkLoginResponse> {
+    ): Promise<ContactLinkLoginResult> {
       checkArgs("contacts.admin.linkLogin(userId, { collectionId })", arguments, true)
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/link-login`
-      return post<ContactLinkLoginResponse>(path, { userId })
+      return post<ContactLinkLoginResult>(path, { userId })
     }
 
     // get user
     /** The user account behind a user id, as far as the business may see it (admin only). */
     export async function getUser(userId: string, params: { collectionId: string }
-    ): Promise<UserSearchResponse> {
+    ): Promise<UserSearchResult> {
       checkArgs("contacts.admin.getUser(userId, { collectionId })", arguments, true)
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/owner/${encodeURIComponent(userId)}`
-      return request<UserSearchResponse>(path)
+      return request<UserSearchResult>(path)
     }
 
     /**

@@ -9,7 +9,7 @@ import type { ListResult, ListOptions } from './list'
 // update body: Partial<Omit<BroadcastRecord, 'id' | 'collectionId' | 'createdAt'>>
 
 /** `broadcasts.admin.list` options: the app that owns them, plus `limit` and `cursor`. */
-export interface ListBroadcastsQuery extends ListOptions {
+export interface BroadcastListOptions extends ListOptions {
   appId?: string
 }
 
@@ -53,15 +53,9 @@ export interface BroadcastRecord {
   createdAt: string
 }
 
-// New broadcast helpers for recipients and sending flows
-/** What `broadcasts.admin.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note. */
-export interface BroadcastRecipientsResponse extends ListResult<import('./comms').Recipient> {
-  note?: string
-}
 
 
-
-export interface BroadcastPreviewRequest {
+export interface BroadcastPreviewInput {
   contactId?: string
   email?: string
   phone?: string
@@ -71,29 +65,19 @@ export interface BroadcastPreviewRequest {
   include?: { product?: boolean; proof?: boolean; user?: boolean; [k: string]: boolean | undefined }
 }
 
-export type BroadcastPreviewResponse =
+export type BroadcastPreviewResult =
   | { channel: 'email'; html: string; subject?: string; templateId?: string }
   | { channel: 'push'; payload: any; subject?: string }
   | { channel: 'sms'; body: string }
+export interface BroadcastSendTestResult { ok: boolean; id?: string; channel?: BroadcastChannel }
 
-export interface BroadcastSendTestRequest {
-  contactId?: string
-  email?: string
-  phone?: string
-  props?: Record<string, any>
-  channelOverride?: BroadcastChannel
-  hydrate?: boolean
-  include?: { product?: boolean; proof?: boolean; user?: boolean; [k: string]: boolean | undefined }
-}
-export interface BroadcastSendTestResponse { ok: boolean; id?: string; channel?: BroadcastChannel }
-
-export interface BroadcastSendManualRequest {
+export interface BroadcastSendManualInput {
   limit?: number
   offset?: number
   dryRun?: boolean
   sharedContext?: Record<string, any>
 }
-export interface BroadcastSendManualResponse {
+export interface BroadcastSendManualResult {
   ok: boolean
   counts: { sent: number; failed: number; skipped: number }
   page: { limit: number; offset: number; total: number }
@@ -107,7 +91,7 @@ export interface BroadcastSendManualResponse {
 }
 
 // Unified typed body for enqueueing production send
-export interface BroadcastSendRequest {
+export interface BroadcastSendInput {
   pageSize?: number
   maxPages?: number
   sharedContext?: Record<string, any>
@@ -116,7 +100,7 @@ export interface BroadcastSendRequest {
   include?: { product?: boolean; proof?: boolean; user?: boolean; [k: string]: boolean | undefined }
 }
 
-export interface BroadcastAppendEventBody {
+export interface BroadcastAppendEventInput {
   broadcastId: string
   contactId?: string
   channel?: BroadcastChannel
@@ -127,7 +111,7 @@ export interface BroadcastAppendEventBody {
   metadata?: Record<string, any>
 }
 
-export interface BroadcastAppendBulkBody {
+export interface BroadcastAppendBulkInput {
   ids: string[]
   idField?: string
   params: Record<string, any> // merged with collectionId server-side

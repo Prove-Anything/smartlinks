@@ -157,8 +157,17 @@ await products.adminIf(isAdmin).get(productId, { collectionId })  // admin if is
 ## Types
 
 - **One name per thing.** `Product` is what a visitor gets; `AdminProduct extends Product` is what the
-  business gets, and exists only where admin really gets more. What you write is `ProductInput`; an update
-  takes `Partial<ProductInput>`. No second names (`ProductResponse`, `ProductCreateRequest`).
+  business gets, and exists only where admin really gets more. No second names (`ProductResponse`).
+- **A name says what the type is for, by its ending:**
+  - `ProductInput`: what you write to create one. An update takes `ProductUpdateInput`, or
+    `Partial<ProductInput>` where they are the same.
+  - `ProductListOptions`, `ProductSearchOptions`: filters, paging and how to do it.
+  - `ProductSearchResult`: what a call answers when that is not the thing itself.
+  - Never `Request`, `Body`, `Params`, `Query`, `Payload` or `Response`.
+- **The thing comes first** for create, update, delete, list, get, search and upsert: `OrderInput`,
+  `OrderUpdateInput`, `OrderListOptions`. The thing is singular. Any other action keeps its own name
+  first, the same as the call: `AssignClaimsInput`, `AssignClaimsResult`.
+- **An acronym is written as a word:** `AiModel`, `TtsInput`.
 - **Admin extends public, never copies it.** An admin type adds only the fields public answers leave out.
 - **Fields that depend on who is signed in are optional on the public type:** the owner part of a record
   its owner sees, for example. That is the session's doing, not admin's.

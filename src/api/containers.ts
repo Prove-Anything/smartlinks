@@ -3,20 +3,20 @@ import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, patch, del, requestWithOptions } from "../http"
 import type {
-  Container,
+  Container, AdminContainer, AdminContainerItem,
   ContainerItem,
-  CreateContainerInput,
-  UpdateContainerInput,
+  ContainerInput,
+  ContainerUpdateInput,
   AddContainerItemsInput,
   RemoveContainerItemsInput,
-  ListContainersParams,
-  PublicListContainersParams,
-  GetContainerParams,
-  ListContainerItemsParams,
-  AddContainerItemsResponse,
-  RemoveContainerItemsResponse,
-  FindContainersForItemParams,
-  FindContainersForItemResponse,
+  ContainerListOptions,
+  PublicListContainersOptions,
+  ContainerGetOptions,
+  ContainerItemListOptions,
+  AddContainerItemsResult,
+  RemoveContainerItemsResult,
+  FindContainersForItemOptions,
+  FindContainersForItemResult,
 } from "../types/containers"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
@@ -79,7 +79,7 @@ export namespace containers {
    * const { items, nextCursor } = await containers.list({ collectionId: 'coll_123', containerType: 'cask', limit: 50 })
    * ```
    */
-  export async function list(named: { collectionId: string } & PublicListContainersParams
+  export async function list(named: { collectionId: string } & PublicListContainersOptions
   ): Promise<ListResult<Container>> {
     checkArgs("containers.list({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
@@ -99,7 +99,7 @@ export namespace containers {
    * @param params - Optional display options
    * @returns `Container`
    */
-  export async function get(containerId: string, named: { collectionId: string } & GetContainerParams
+  export async function get(containerId: string, named: { collectionId: string } & ContainerGetOptions
   ): Promise<Container> {
     checkArgs("containers.get(containerId, { collectionId, … })", arguments, true)
     const { collectionId, ...params } = named
@@ -148,8 +148,8 @@ export namespace containers {
      * Create a new container (admin).
      *
      * @param collectionId - Collection context
-     * @param data - Container definition; `containerType` is required
-     * @returns The created `Container` record
+     * @param data - AdminContainer definition; `containerType` is required
+     * @returns The created `AdminContainer` record
      *
      * @example
      * ```typescript
@@ -162,12 +162,12 @@ export namespace containers {
      * })
      * ```
      */
-    export async function create(params: { collectionId: string } & CreateContainerInput
-    ): Promise<Container> {
+    export async function create(params: { collectionId: string } & ContainerInput
+    ): Promise<AdminContainer> {
       checkArgs("containers.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers`
-      return post<Container>(path, data)
+      return post<AdminContainer>(path, data)
     }
 
     /**
@@ -177,7 +177,7 @@ export namespace containers {
      *
      * @param collectionId - Collection context
      * @param params - Optional filters, plus `limit` and `cursor`
-     * @returns `{ items: Container[], nextCursor: string | null }`
+     * @returns `{ items: AdminContainer[], nextCursor: string | null }`
      *
      * @example
      * ```typescript
@@ -198,13 +198,13 @@ export namespace containers {
      * const { items: roots } = await containers.admin.list({ collectionId: 'coll_123', topLevel: true })
      * ```
      */
-    export async function list(named: { collectionId: string } & ListContainersParams
-    ): Promise<ListResult<Container>> {
+    export async function list(named: { collectionId: string } & ContainerListOptions
+    ): Promise<ListResult<AdminContainer>> {
       checkArgs("containers.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const qs = listQuery(params)
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers${qs}`
-      return request<ListResult<Container>>(path)
+      return request<ListResult<AdminContainer>>(path)
     }
 
     /**
@@ -226,13 +226,13 @@ export namespace containers {
      * })
      * ```
      */
-    export async function listForItem(named: { collectionId: string } & FindContainersForItemParams
-    ): Promise<FindContainersForItemResponse> {
+    export async function listForItem(named: { collectionId: string } & FindContainersForItemOptions
+    ): Promise<FindContainersForItemResult> {
       checkArgs("containers.admin.listForItem({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const qs = listQuery(params)
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/find-for-item${qs}`
-      return request<FindContainersForItemResponse>(path)
+      return request<FindContainersForItemResult>(path)
     }
 
     /**
@@ -242,9 +242,9 @@ export namespace containers {
      * `?includeContents=true` to embed the current item list.
      *
      * @param collectionId - Collection context
-     * @param containerId - Container UUID
+     * @param containerId - AdminContainer UUID
      * @param params - Optional display options
-     * @returns `Container` (with optional `children` and `items` arrays)
+     * @returns `AdminContainer` (with optional `children` and `items` arrays)
      *
      * @example
      * ```typescript
@@ -260,13 +260,13 @@ export namespace containers {
      * })
      * ```
      */
-    export async function get(containerId: string, named: { collectionId: string } & GetContainerParams
-    ): Promise<Container> {
+    export async function get(containerId: string, named: { collectionId: string } & ContainerGetOptions
+    ): Promise<AdminContainer> {
       checkArgs("containers.admin.get(containerId, { collectionId, … })", arguments, true)
       const { collectionId, ...params } = named
       const qs = buildContainerQuery(params ?? {})
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}${qs}`
-      return request<Container>(path)
+      return request<AdminContainer>(path)
     }
 
     /**
@@ -276,9 +276,9 @@ export namespace containers {
      * Pass `parentContainerId: null` to promote a container to top-level.
      *
      * @param collectionId - Collection context
-     * @param containerId - Container UUID
+     * @param containerId - AdminContainer UUID
      * @param data - Fields to update
-     * @returns Updated `Container`
+     * @returns Updated `AdminContainer`
      *
      * @example
      * ```typescript
@@ -289,12 +289,12 @@ export namespace containers {
      * })
      * ```
      */
-    export async function update(containerId: string, params: { collectionId: string } & UpdateContainerInput
-    ): Promise<Container> {
+    export async function update(containerId: string, params: { collectionId: string } & ContainerUpdateInput
+    ): Promise<AdminContainer> {
       checkArgs("containers.admin.update(containerId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}`
-      return patch<Container>(path, data)
+      return patch<AdminContainer>(path, data)
     }
 
     /**
@@ -304,7 +304,7 @@ export namespace containers {
      * by admins.  Public API responses automatically exclude deleted containers.
      *
      * @param collectionId - Collection context
-     * @param containerId - Container UUID
+     * @param containerId - AdminContainer UUID
      * @returns `{ success: true }`
      */
     export async function remove(containerId: string, params: { collectionId: string }
@@ -326,9 +326,9 @@ export namespace containers {
      * (`limit`, `cursor`). The current contents come back whole.
      *
      * @param collectionId - Collection context
-     * @param containerId - Container UUID
+     * @param containerId - AdminContainer UUID
      * @param params - `history`, plus `limit` and `cursor`
-     * @returns `{ items: ContainerItem[], nextCursor: string | null }`
+     * @returns `{ items: AdminContainerItem[], nextCursor: string | null }`
      *
      * @example
      * ```typescript
@@ -339,13 +339,13 @@ export namespace containers {
      * const { items: history, nextCursor } = await containers.admin.listItems({ collectionId: 'coll_123', containerId: 'cask-uuid', history: true, limit: 200 })
      * ```
      */
-    export async function listItems(named: { collectionId: string; containerId: string } & ListContainerItemsParams
-    ): Promise<ListResult<ContainerItem>> {
+    export async function listItems(named: { collectionId: string; containerId: string } & ContainerItemListOptions
+    ): Promise<ListResult<AdminContainerItem>> {
       checkArgs("containers.admin.listItems({ collectionId, containerId, … })", arguments, false)
       const { collectionId, containerId, ...params } = named
       const qs = listQuery(params)
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/items${qs}`
-      return request<ListResult<ContainerItem>>(path)
+      return request<ListResult<AdminContainerItem>>(path)
     }
 
     /**
@@ -355,9 +355,9 @@ export namespace containers {
      * for denormalisation convenience.
      *
      * @param collectionId - Collection context
-     * @param containerId - Container UUID
+     * @param containerId - AdminContainer UUID
      * @param data - Items to add
-     * @returns `{ items: ContainerItem[] }` — the newly created membership records
+     * @returns `{ items: AdminContainerItem[] }` — the newly created membership records
      *
      * @example
      * ```typescript
@@ -371,22 +371,22 @@ export namespace containers {
      * ```
      */
     export async function addItems(containerId: string, params: { collectionId: string } & AddContainerItemsInput
-    ): Promise<AddContainerItemsResponse> {
+    ): Promise<AddContainerItemsResult> {
       checkArgs("containers.admin.addItems(containerId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/items`
-      return post<AddContainerItemsResponse>(path, data)
+      return post<AddContainerItemsResult>(path, data)
     }
 
     /**
      * Soft-remove items from a container (admin).
      *
-     * Sets `removedAt` on the specified `ContainerItem` records.  The records
+     * Sets `removedAt` on the specified `AdminContainerItem` records.  The records
      * are retained in the history log and can be queried with `history: true`.
      *
      * @param collectionId - Collection context
-     * @param containerId - Container UUID
-     * @param data - `ids` array of `ContainerItem` UUIDs to remove
+     * @param containerId - AdminContainer UUID
+     * @param data - `ids` array of `AdminContainerItem` UUIDs to remove
      * @returns `{ success: true, removedCount: number }`
      *
      * @example
@@ -399,11 +399,11 @@ export namespace containers {
      * ```
      */
     export async function removeItems(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput
-    ): Promise<RemoveContainerItemsResponse> {
+    ): Promise<RemoveContainerItemsResult> {
       checkArgs("containers.admin.removeItems(containerId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/items`
-      return requestWithOptions<RemoveContainerItemsResponse>(path, {
+      return requestWithOptions<RemoveContainerItemsResult>(path, {
         method:  'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify(data),

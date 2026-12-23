@@ -10,17 +10,17 @@ Things people do that a business wants to count: votes, entries, sign-ups.
 ### interactions
 
 - `interactions.submitPublicEvent`: POST /api/v1/public/collection/:collectionId/interactions/submit
-  `submitPublicEvent(params: { collectionId: string } & AppendInteractionBody): Promise<SubmitInteractionResponse | SubmitInteractionError>`
+  `submitPublicEvent(params: { collectionId: string } & InteractionEventBase): Promise<SubmitInteractionResult | SubmitInteractionError>`
 - `interactions.countsByOutcome`: How many events an interaction has had, by outcome: the votes for each option, for example (public).
-  `countsByOutcome(params: { collectionId: string; body: PublicInteractionsCountsByOutcomeRequest; authToken?: string }): Promise<OutcomeCount[]>`
+  `countsByOutcome(params: { collectionId: string; body: PublicInteractionsCountsByOutcomeInput; authToken?: string }): Promise<OutcomeCount[]>`
 - `interactions.myInteractions`: The signed-in person's own interaction events (where the type allows it), a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /public/collection/:collectionId/interactions/by-user
-  `myInteractions(params: { collectionId: string; body: PublicInteractionsByUserRequest; authToken?: string }): Promise<ListResult<InteractionEventRow>>`
+  `myInteractions(params: { collectionId: string; body: PublicInteractionsByUserInput; authToken?: string }): Promise<ListResult<InteractionEventRow>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `interactions.list`: Public: list the collection's interaction types, optionally only one app's. GET /public/collection/:collectionId/interactions
-  `list(params: { collectionId: string } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>`
+  `list(params: { collectionId: string } & InteractionTypeListOptions): Promise<ListResult<InteractionType>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `interactions.get`: One interaction type by id, as a visitor sees it (public).
-  `get(id: string, params: { collectionId: string }): Promise<InteractionTypeRecord>`
+  `get(id: string, params: { collectionId: string }): Promise<InteractionType>`
 - `interactions.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `interactions.adminIf(isAdmin).get(…)`. Always admin is `interactions.admin.get(…)`; always public is `interactions.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof interactions`
@@ -31,40 +31,56 @@ Things people do that a business wants to count: votes, entries, sign-ups.
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `interactions.admin.listEvents`: POST /admin/collection/:collectionId/interactions/query Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. Sort with `orderBy: [{ timestamp: 'asc' }]`; bring each event's interaction type along with `expand: ['interaction']`.
-  `listEvents(params: { collectionId: string } & ListInteractionEventsRequest): Promise<ListResult<InteractionEventRow>>`
+  `listEvents(params: { collectionId: string } & InteractionEventListOptions): Promise<ListResult<InteractionEventRow>>`
   Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `interactions.admin.countsByOutcome`: POST /admin/collection/:collectionId/interactions/counts-by-outcome Returns array of { outcome, count }.
-  `countsByOutcome(params: { collectionId: string } & AdminInteractionsCountsByOutcomeRequest): Promise<OutcomeCount[]>`
+  `countsByOutcome(params: { collectionId: string } & AdminInteractionsCountsByOutcomeInput): Promise<OutcomeCount[]>`
   Uses [IdField](shared-types.md#idfield).
 - `interactions.admin.aggregate`: POST /admin/collection/:collectionId/interactions/aggregate Returns grouped numeric aggregates (sum, avg, min, max, count).
-  `aggregate(params: { collectionId: string } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>`
+  `aggregate(params: { collectionId: string } & AdminInteractionsAggregateInput): Promise<AdminInteractionsAggregateResult>`
 - `interactions.admin.aggregateByOutcome`: Legacy-friendly alias for aggregate().
-  `aggregateByOutcome(params: { collectionId: string } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>`
+  `aggregateByOutcome(params: { collectionId: string } & AdminInteractionsAggregateInput): Promise<AdminInteractionsAggregateResult>`
 - `interactions.admin.appendEvent`: POST /admin/collection/:collectionId/interactions/append Appends one interaction event.
-  `appendEvent(params: { collectionId: string } & AppendInteractionBody): Promise<{ success: true }>`
+  `appendEvent(params: { collectionId: string } & InteractionEventBase): Promise<{ success: true }>`
 - `interactions.admin.updateEvent`: Change an interaction event that was already recorded (admin only).
-  `updateEvent(params: { collectionId: string } & UpdateInteractionBody): Promise<{ success: true }>`
+  `updateEvent(params: { collectionId: string } & InteractionUpdateInput): Promise<{ success: true }>`
 - `interactions.admin.create`: Create an interaction type (admin only).
-  `create(params: { collectionId: string } & CreateInteractionTypeBody): Promise<InteractionTypeRecord>`
+  `create(params: { collectionId: string } & InteractionTypeInput): Promise<AdminInteractionType>`
 - `interactions.admin.list`: List the collection's interaction types (admin), optionally only one app's. GET /admin/collection/:collectionId/interactions
-  `list(params: { collectionId: string } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>`
+  `list(params: { collectionId: string } & InteractionTypeListOptions): Promise<ListResult<AdminInteractionType>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `interactions.admin.ensureType`: Find this app's interaction type by its readable `key` (data.interactionType), or create it. Returns the type record — its `id` is the server-minted UUID every event must use. ADMIN only (run it in your admin/setup screen), then store the id in your app config so public code can read it: `interactionIds: { vote: type.id }`. Safe to run on every setup.
-  `ensureType(params: { collectionId: string } & EnsureInteractionTypeInput): Promise<InteractionTypeRecord>`
+  `ensureType(params: { collectionId: string } & EnsureInteractionTypeInput): Promise<AdminInteractionType>`
 - `interactions.admin.get`: One interaction type by id, as the business sees it (admin only). A visitor's view is `interactions.get`.
-  `get(id: string, params: { collectionId: string }): Promise<InteractionTypeRecord>`
+  `get(id: string, params: { collectionId: string }): Promise<AdminInteractionType>`
 - `interactions.admin.update`: Change an interaction type: only the fields given (admin only).
-  `update(id: string, params: { collectionId: string } & UpdateInteractionTypeBody): Promise<InteractionTypeRecord>`
+  `update(id: string, params: { collectionId: string } & InteractionTypeUpdateInput): Promise<AdminInteractionType>`
 - `interactions.admin.remove`: Delete an interaction type (admin only).
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
 ## Types
 
-### AdminInteractionsAggregateRequest
+### AdminInteractionType
+What the business gets: every permission, the effects and the rest of `data`.
 
 ```ts
-interface AdminInteractionsAggregateRequest {
+interface AdminInteractionType extends InteractionType {
+    permissions?: InteractionPermissions;
+    data?: {
+        display?: InteractionDisplay;
+        scopes?: Record<string, InteractionDisplay>;
+        interactionType?: string;
+        effects?: InteractionEffect[];
+        [key: string]: unknown;
+    };
+}
+```
+
+### AdminInteractionsAggregateInput
+
+```ts
+interface AdminInteractionsAggregateInput {
     appId?: string;
     interactionId?: string;
     interactionIds?: string[];
@@ -82,10 +98,10 @@ interface AdminInteractionsAggregateRequest {
 }
 ```
 
-### AdminInteractionsAggregateResponse
+### AdminInteractionsAggregateResult
 
 ```ts
-interface AdminInteractionsAggregateResponse {
+interface AdminInteractionsAggregateResult {
     groupBy: string;
     aggregate: {
         field: string;
@@ -110,10 +126,10 @@ interface AdminInteractionsAggregateRow {
 }
 ```
 
-### AdminInteractionsCountsByOutcomeRequest
+### AdminInteractionsCountsByOutcomeInput
 
 ```ts
-interface AdminInteractionsCountsByOutcomeRequest {
+interface AdminInteractionsCountsByOutcomeInput {
     appId?: string;
     interactionId?: string;
     scope?: string;
@@ -144,26 +160,6 @@ interface AppRecordEffectConfig {
         variantId?: string;
         batchId?: string;
     };
-}
-```
-
-### AppendInteractionBody
-
-```ts
-interface AppendInteractionBody extends InteractionEventBase {
-}
-```
-
-### CreateInteractionTypeBody
-Body for interactions.admin.create().
-
-```ts
-interface CreateInteractionTypeBody {
-    /** @deprecated Ignored — the server mints the id. */
-    id?: string;
-    appId: string;
-    permissions?: InteractionPermissions;
-    data?: Record<string, unknown>;
 }
 ```
 
@@ -242,6 +238,30 @@ interface InteractionEventBase {
 }
 ```
 
+### InteractionEventListOptions
+Options for interactions.admin.listEvents(): the filters, the time window (`from` / `to`), plus `limit` and `cursor` to page the list.
+
+```ts
+interface InteractionEventListOptions extends ListOptions {
+    userId?: string;
+    contactId?: string;
+    appId?: string;
+    interactionId?: string;
+    scope?: string;
+    interactionIds?: string[];
+    broadcastId?: string;
+    outcome?: string | null;
+    from?: string;
+    to?: string;
+    includeDeleted?: boolean;
+    latestPerEventId?: boolean;
+    /** Sort by the event's time: `[{ timestamp: 'asc' }]` or `[{ timestamp: 'desc' }]`. */
+    orderBy?: OrderBy<'timestamp'>;
+    /** Bring each event's interaction type along: `['interaction']`. */
+    expand?: Array<'interaction'>;
+}
+```
+
 ### InteractionEventRow
 
 ```ts
@@ -299,55 +319,62 @@ interface InteractionPermissions {
 }
 ```
 
-### InteractionTypeRecord
+### InteractionType
+An interaction type as a visitor gets it: how it is shown and what it allows.
 
 ```ts
-interface InteractionTypeRecord {
+interface InteractionType {
     id?: string;
     collectionId: string;
     appId: string;
-    permissions?: InteractionPermissions;
+    permissions?: PublicInteractionPermissions;
     data?: {
         display?: InteractionDisplay;
         scopes?: Record<string, InteractionDisplay>;
         interactionType?: string;
-        effects?: InteractionEffect[];
-        [key: string]: unknown;
     };
     createdAt: string;
 }
 ```
 
-### ListInteractionEventsRequest
-Options for interactions.admin.listEvents(): the filters, the time window (`from` / `to`), plus `limit` and `cursor` to page the list.
+### InteractionTypeInput
+Body for interactions.admin.create().
 
 ```ts
-interface ListInteractionEventsRequest extends ListOptions {
-    userId?: string;
-    contactId?: string;
-    appId?: string;
-    interactionId?: string;
-    scope?: string;
-    interactionIds?: string[];
-    broadcastId?: string;
-    outcome?: string | null;
-    from?: string;
-    to?: string;
-    includeDeleted?: boolean;
-    latestPerEventId?: boolean;
-    /** Sort by the event's time: `[{ timestamp: 'asc' }]` or `[{ timestamp: 'desc' }]`. */
-    orderBy?: OrderBy<'timestamp'>;
-    /** Bring each event's interaction type along: `['interaction']`. */
-    expand?: Array<'interaction'>;
+interface InteractionTypeInput {
+    /** @deprecated Ignored — the server mints the id. */
+    id?: string;
+    appId: string;
+    permissions?: InteractionPermissions;
+    data?: Record<string, unknown>;
 }
 ```
 
-### ListInteractionTypesQuery
+### InteractionTypeListOptions
 Options for interactions.admin.list() / publicList(): `limit` and `cursor` page the list.
 
 ```ts
-interface ListInteractionTypesQuery extends ListOptions {
+interface InteractionTypeListOptions extends ListOptions {
     appId?: string;
+}
+```
+
+### InteractionTypeUpdateInput
+
+```ts
+interface InteractionTypeUpdateInput {
+    appId?: string;
+    permissions?: InteractionPermissions;
+    data?: Record<string, unknown>;
+}
+```
+
+### InteractionUpdateInput
+
+```ts
+interface InteractionUpdateInput extends InteractionEventBase {
+    eventId: string;
+    status?: 'active' | 'deleted';
 }
 ```
 
@@ -369,11 +396,18 @@ interface OutcomeCount {
 }
 ```
 
-### PublicInteractionsByUserRequest
+### PublicInteractionPermissions
+The permission flags a visitor may see.
+
+```ts
+type PublicInteractionPermissions = Pick<InteractionPermissions, 'enabled' | 'requireAuth' | 'allowPublicSubmit' | 'allowAnonymousSubmit' | 'uniquePerUser' | 'uniquePerAnonId' | 'allowPublicSummary' | 'allowAuthenticatedSummary' | 'allowOwnRead' | 'startAt' | 'endAt'>;
+```
+
+### PublicInteractionsByUserInput
 Options for interactions.myInteractions(): the filters, the time window (`from` / `to`), plus `limit` and `cursor` to page the list.
 
 ```ts
-interface PublicInteractionsByUserRequest extends ListOptions {
+interface PublicInteractionsByUserInput extends ListOptions {
     appId?: string;
     interactionId?: string;
     from?: string;
@@ -381,10 +415,10 @@ interface PublicInteractionsByUserRequest extends ListOptions {
 }
 ```
 
-### PublicInteractionsCountsByOutcomeRequest
+### PublicInteractionsCountsByOutcomeInput
 
 ```ts
-interface PublicInteractionsCountsByOutcomeRequest {
+interface PublicInteractionsCountsByOutcomeInput {
     appId: string;
     interactionId: string;
     scope?: string;
@@ -414,10 +448,10 @@ interface SubmitInteractionError {
 }
 ```
 
-### SubmitInteractionResponse
+### SubmitInteractionResult
 
 ```ts
-interface SubmitInteractionResponse {
+interface SubmitInteractionResult {
     success: true;
     eventId: string;
 }
@@ -455,25 +489,6 @@ interface TransactionalEffectConfig {
     };
     /** Override the appId logged on the comms event row. */
     appId?: string;
-}
-```
-
-### UpdateInteractionBody
-
-```ts
-interface UpdateInteractionBody extends InteractionEventBase {
-    eventId: string;
-    status?: 'active' | 'deleted';
-}
-```
-
-### UpdateInteractionTypeBody
-
-```ts
-interface UpdateInteractionTypeBody {
-    appId?: string;
-    permissions?: InteractionPermissions;
-    data?: Record<string, unknown>;
 }
 ```
 

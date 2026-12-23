@@ -99,7 +99,21 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
 
   test('renamed types follow their imports, type-only ones included', async () => {
     await run({ 'src/g.ts': "import { type ContactSchema, contact } from '@proveanything/smartlinks'\nexport function f(s: ContactSchema): ContactSchema[] { return [s] }\nexport const c = contact\n" })
-    assert.equal(read('src/g.ts'), "import { type ContactSchemaResponse, contact } from '@proveanything/smartlinks'\nexport function f(s: ContactSchemaResponse): ContactSchemaResponse[] { return [s] }\nexport const c = contact\n")
+    assert.equal(read('src/g.ts'), "import { type ContactSchemaResult, contact } from '@proveanything/smartlinks'\nexport function f(s: ContactSchemaResult): ContactSchemaResult[] { return [s] }\nexport const c = contact\n")
+  })
+
+  test('a renamed type keeps the file\'s own exported name, and is found when written without an import', async () => {
+    await run({
+      // re-exported straight from the SDK
+      'src/a.ts': "export type { ContactSchema, Contact } from '@proveanything/smartlinks'\n",
+      // imported, used and exported again
+      'src/b.ts': "import type { ContactSchema } from '@proveanything/smartlinks'\nexport const one = (s: ContactSchema) => s\nexport type { ContactSchema }\n",
+      // named without importing it, and through the whole SDK
+      'src/c.ts': "import * as SL from '@proveanything/smartlinks'\nexport const two = (s: import('@proveanything/smartlinks').ContactSchema, t: SL.ContactSchema) => [s, t]\n",
+    })
+    assert.equal(read('src/a.ts'), "export type { ContactSchemaResult as ContactSchema, Contact } from '@proveanything/smartlinks'\n")
+    assert.equal(read('src/b.ts'), "import type { ContactSchemaResult } from '@proveanything/smartlinks'\nexport const one = (s: ContactSchemaResult) => s\nexport type { ContactSchemaResult as ContactSchema }\n")
+    assert.equal(read('src/c.ts'), "import * as SL from '@proveanything/smartlinks'\nexport const two = (s: import('@proveanything/smartlinks').ContactSchemaResult, t: SL.ContactSchemaResult) => [s, t]\n")
   })
 
   test('a namespace that became plural: calls, `SL.` paths and imports follow, unused imports too', async () => {

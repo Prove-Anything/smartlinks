@@ -10,35 +10,35 @@ Postgres-backed Attestations API (v2).
 ### attestations
 
 - `attestations.list`: List attestations for a subject (public).
-  `list(named: { collectionId: string } & ListAttestationsParams): Promise<PublicListAttestationsResponse>`
+  `list(named: { collectionId: string } & AttestationListOptions): Promise<PublicListAttestationsResult>`
   Uses [ListOptions](shared-types.md#listoptions), [DateRange](shared-types.md#daterange), [ListResult](shared-types.md#listresult).
 - `attestations.create`: Create a public attestation — the counterpart to the admin {@link create}. Authorised two ways, same call (the server decides from the request): 1. the proof OWNER (identity, via `Authorization: Bearer <Firebase ID token>`) adds an attestation to their own item; or 2.
-  `create(params: { collectionId: string } & OwnerAttestationInput): Promise<CreateOwnerAttestationResponse>`
+  `create(params: { collectionId: string } & OwnerAttestationInput): Promise<OwnerAttestationCreateResult>`
 - `attestations.moderate`: Moderate a contributed attestation (proof OWNER by identity, or collection admin). `'approve'` releases it to its declared visibility; `'reject'` keeps it author + admin only. Only the `moderationStatus` changes — the hashed fact and its chain are untouched. Find pending items with {@link publicList } + `moderationStatus: 'pending'`. POST /public/collection/:collectionId/attestations/:attestationId/moderate
-  `moderate(attestationId: string, params: { collectionId: string } & ModerateAttestationInput): Promise<ModerateAttestationResponse>`
+  `moderate(attestationId: string, params: { collectionId: string } & ModerateAttestationInput): Promise<ModerateAttestationResult>`
 - `attestations.summary`: Time-series summary (public).
-  `summary(named: { collectionId: string } & AttestationSummaryParams): Promise<PublicAttestationSummaryResponse>`
+  `summary(named: { collectionId: string } & AttestationSummaryOptions): Promise<PublicAttestationSummaryResult>`
   Uses [DateRange](shared-types.md#daterange).
 - `attestations.latest`: Latest snapshot per `attestationType` (public).
-  `latest(named: { collectionId: string } & AttestationLatestParams): Promise<PublicAttestationLatestResponse>`
+  `latest(named: { collectionId: string } & AttestationLatestOptions): Promise<PublicAttestationLatestResult>`
 - `attestations.treeSummary`: Tree time-series summary (public).
-  `treeSummary(named: { collectionId: string } & AttestationTreeSummaryParams): Promise<PublicAttestationTreeSummaryResponse>`
+  `treeSummary(named: { collectionId: string } & AttestationTreeSummaryOptions): Promise<PublicAttestationTreeSummaryResult>`
   Uses [DateRange](shared-types.md#daterange).
 - `attestations.treeLatest`: Tree latest snapshot (public).
-  `treeLatest(named: { collectionId: string } & AttestationTreeLatestParams): Promise<PublicAttestationTreeLatestResponse>`
+  `treeLatest(named: { collectionId: string } & AttestationTreeLatestOptions): Promise<PublicAttestationTreeLatestResult>`
 - `attestations.containerList`: List attestations for a specific container (public shortcut).
-  `containerList(named: { collectionId: string; containerId: string } & (Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>)): Promise<PublicListAttestationsResponse>`
+  `containerList(named: { collectionId: string; containerId: string } & (Omit<AttestationListOptions, 'subjectType' | 'subjectId'>)): Promise<PublicListAttestationsResult>`
   Uses [ListOptions](shared-types.md#listoptions), [DateRange](shared-types.md#daterange), [ListResult](shared-types.md#listresult).
 - `attestations.containerSummary`: Time-series summary for a specific container (public shortcut).
-  `containerSummary(containerId: string, named: { collectionId: string } & (Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>)): Promise<PublicAttestationSummaryResponse>`
+  `containerSummary(containerId: string, named: { collectionId: string } & (Omit<AttestationSummaryOptions, 'subjectType' | 'subjectId'>)): Promise<PublicAttestationSummaryResult>`
   Uses [DateRange](shared-types.md#daterange).
 - `attestations.containerLatest`: Latest snapshot for a specific container (public shortcut).
-  `containerLatest(containerId: string, params: { collectionId: string }): Promise<PublicAttestationLatestResponse>`
+  `containerLatest(containerId: string, params: { collectionId: string }): Promise<PublicAttestationLatestResult>`
 - `attestations.containerTreeSummary`: Tree time-series summary rooted at a specific container (public shortcut).
-  `containerTreeSummary(containerId: string, named: { collectionId: string } & Omit<AttestationTreeSummaryParams, 'subjectId'>): Promise<PublicAttestationTreeSummaryResponse>`
+  `containerTreeSummary(containerId: string, named: { collectionId: string } & Omit<AttestationTreeSummaryOptions, 'subjectId'>): Promise<PublicAttestationTreeSummaryResult>`
   Uses [DateRange](shared-types.md#daterange).
 - `attestations.containerTreeLatest`: Tree latest snapshot rooted at a specific container (public shortcut).
-  `containerTreeLatest(containerId: string, named: { collectionId: string } & Pick<AttestationTreeLatestParams, 'includeItems'>): Promise<PublicAttestationTreeLatestResponse>`
+  `containerTreeLatest(containerId: string, named: { collectionId: string } & Pick<AttestationTreeLatestOptions, 'includeItems'>): Promise<PublicAttestationTreeLatestResult>`
 - `attestations.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `attestations.adminIf(isAdmin).list(…)`. Always admin is `attestations.admin.list(…)`; always public is `attestations.list(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof attestations`
@@ -49,24 +49,24 @@ Postgres-backed Attestations API (v2).
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `attestations.admin.create`: Create a single attestation (admin).
-  `create(params: { collectionId: string } & CreateAttestationInput): Promise<Attestation>`
+  `create(params: { collectionId: string } & AttestationInput): Promise<Attestation>`
 - `attestations.admin.createBatch`: Batch-create attestations (admin).
-  `createBatch(params: { collectionId: string; items: CreateAttestationInput[] }): Promise<Attestation[]>`
+  `createBatch(params: { collectionId: string; items: AttestationInput[] }): Promise<Attestation[]>`
 - `attestations.admin.list`: List attestations for a subject (admin).
-  `list(named: { collectionId: string } & ListAttestationsParams): Promise<ListAttestationsResponse>`
+  `list(named: { collectionId: string } & AttestationListOptions): Promise<AttestationListResult>`
   Uses [ListOptions](shared-types.md#listoptions), [DateRange](shared-types.md#daterange), [ListResult](shared-types.md#listresult).
 - `attestations.admin.summary`: Time-series summary of attestations (admin).
-  `summary(named: { collectionId: string } & AttestationSummaryParams): Promise<AttestationSummaryResponse>`
+  `summary(named: { collectionId: string } & AttestationSummaryOptions): Promise<AttestationSummaryResult>`
   Uses [DateRange](shared-types.md#daterange).
 - `attestations.admin.latest`: Latest snapshot — one record per `attestationType` (admin).
-  `latest(named: { collectionId: string } & AttestationLatestParams): Promise<AttestationLatestResponse>`
+  `latest(named: { collectionId: string } & AttestationLatestOptions): Promise<AttestationLatestResult>`
 - `attestations.admin.verify`: Verify the hash chain for a `(subjectType, subjectId, attestationType)` tuple (admin).
-  `verify(named: { collectionId: string } & AttestationVerifyParams): Promise<ChainVerifyResult>`
+  `verify(named: { collectionId: string } & AttestationVerifyOptions): Promise<ChainVerifyResult>`
 - `attestations.admin.treeSummary`: Tree time-series summary — aggregates across an entire container subtree (admin).
-  `treeSummary(named: { collectionId: string } & AttestationTreeSummaryParams): Promise<AttestationTreeSummaryResponse>`
+  `treeSummary(named: { collectionId: string } & AttestationTreeSummaryOptions): Promise<AttestationTreeSummaryResult>`
   Uses [DateRange](shared-types.md#daterange).
 - `attestations.admin.treeLatest`: Tree latest snapshot — most-recent record per type across a container subtree (admin).
-  `treeLatest(named: { collectionId: string } & AttestationTreeLatestParams): Promise<AttestationTreeLatestResponse>`
+  `treeLatest(named: { collectionId: string } & AttestationTreeLatestOptions): Promise<AttestationTreeLatestResult>`
 
 ## Types
 
@@ -130,10 +130,38 @@ Granularity used by the time-series summary endpoints.
 type AttestationGroupBy = 'hour' | 'day' | 'week' | 'month';
 ```
 
-### AttestationLatestParams
+### AttestationInput
+Request body for creating a single attestation (admin endpoint).
 
 ```ts
-interface AttestationLatestParams {
+interface AttestationInput {
+    /** Required — type of entity this attestation describes */
+    subjectType: AttestationSubjectType;
+    /** Required — UUID or identifier of the subject */
+    subjectId: string;
+    /** Required — domain label for this measurement/fact */
+    attestationType: string;
+    /** ISO 8601; defaults to `now()` when omitted */
+    recordedAt?: string;
+    /** Default `'public'` */
+    visibility?: AttestationVisibility;
+    /** Public data zone */
+    value?: Record<string, any>;
+    /** Owner-tier data zone */
+    ownerData?: Record<string, any>;
+    /** Admin-tier data zone */
+    adminData?: Record<string, any>;
+    unit?: string;
+    source?: string;
+    authorId?: string;
+    metadata?: Record<string, any>;
+}
+```
+
+### AttestationLatestOptions
+
+```ts
+interface AttestationLatestOptions {
     /** Required */
     subjectType: AttestationSubjectType;
     /** Required */
@@ -141,12 +169,36 @@ interface AttestationLatestParams {
 }
 ```
 
-### AttestationLatestResponse
+### AttestationLatestResult
 
 ```ts
-interface AttestationLatestResponse {
+interface AttestationLatestResult {
     latest: LatestAttestation[];
 }
+```
+
+### AttestationListOptions
+Paging is `limit` (default 100) and `cursor`: pass the previous page's `nextCursor`.
+
+```ts
+interface AttestationListOptions extends ListOptions {
+    /** Required */
+    subjectType: AttestationSubjectType;
+    /** Required */
+    subjectId: string;
+    attestationType?: string;
+    /** Filter by moderation state. */
+    moderationStatus?: AttestationModerationStatus;
+    /** Recorded on or after `gte`, on or before `lte` (both inclusive). */
+    recordedAt?: DateRange;
+}
+```
+
+### AttestationListResult
+What `attestations.admin.list` returns: `{ items, nextCursor }`.
+
+```ts
+type AttestationListResult = ListResult<Attestation>;
 ```
 
 ### AttestationModerationStatus
@@ -175,10 +227,10 @@ interface AttestationSummaryBucket {
 }
 ```
 
-### AttestationSummaryParams
+### AttestationSummaryOptions
 
 ```ts
-interface AttestationSummaryParams {
+interface AttestationSummaryOptions {
     /** Required */
     subjectType: AttestationSubjectType;
     /** Required */
@@ -196,18 +248,18 @@ interface AttestationSummaryParams {
 }
 ```
 
-### AttestationSummaryResponse
+### AttestationSummaryResult
 
 ```ts
-interface AttestationSummaryResponse {
+interface AttestationSummaryResult {
     summary: AttestationSummaryBucket[];
 }
 ```
 
-### AttestationTreeLatestParams
+### AttestationTreeLatestOptions
 
 ```ts
-interface AttestationTreeLatestParams {
+interface AttestationTreeLatestOptions {
     /** Required — root container UUID */
     subjectId: string;
     /** Include container items in BFS traversal; default `true` */
@@ -215,19 +267,19 @@ interface AttestationTreeLatestParams {
 }
 ```
 
-### AttestationTreeLatestResponse
+### AttestationTreeLatestResult
 
 ```ts
-interface AttestationTreeLatestResponse {
+interface AttestationTreeLatestResult {
     latest: LatestAttestation[];
     subjectCount: number;
 }
 ```
 
-### AttestationTreeSummaryParams
+### AttestationTreeSummaryOptions
 
 ```ts
-interface AttestationTreeSummaryParams {
+interface AttestationTreeSummaryOptions {
     /** Required — root container UUID */
     subjectId: string;
     /** Required */
@@ -244,20 +296,20 @@ interface AttestationTreeSummaryParams {
 }
 ```
 
-### AttestationTreeSummaryResponse
+### AttestationTreeSummaryResult
 
 ```ts
-interface AttestationTreeSummaryResponse {
+interface AttestationTreeSummaryResult {
     summary: AttestationSummaryBucket[];
     /** Number of distinct subjects aggregated in this response */
     subjectCount: number;
 }
 ```
 
-### AttestationVerifyParams
+### AttestationVerifyOptions
 
 ```ts
-interface AttestationVerifyParams {
+interface AttestationVerifyOptions {
     /** Required */
     subjectType: AttestationSubjectType;
     /** Required */
@@ -287,42 +339,6 @@ interface ChainVerifyResult {
 }
 ```
 
-### CreateAttestationInput
-Request body for creating a single attestation (admin endpoint).
-
-```ts
-interface CreateAttestationInput {
-    /** Required — type of entity this attestation describes */
-    subjectType: AttestationSubjectType;
-    /** Required — UUID or identifier of the subject */
-    subjectId: string;
-    /** Required — domain label for this measurement/fact */
-    attestationType: string;
-    /** ISO 8601; defaults to `now()` when omitted */
-    recordedAt?: string;
-    /** Default `'public'` */
-    visibility?: AttestationVisibility;
-    /** Public data zone */
-    value?: Record<string, any>;
-    /** Owner-tier data zone */
-    ownerData?: Record<string, any>;
-    /** Admin-tier data zone */
-    adminData?: Record<string, any>;
-    unit?: string;
-    source?: string;
-    authorId?: string;
-    metadata?: Record<string, any>;
-}
-```
-
-### CreateOwnerAttestationResponse
-
-```ts
-interface CreateOwnerAttestationResponse {
-    attestation: Attestation;
-}
-```
-
 ### LatestAttestation
 Returned by `/latest` — one entry per `attestationType`, containing the single most-recent record for that type.
 
@@ -331,30 +347,6 @@ interface LatestAttestation {
     attestationType: string;
     latest: Attestation;
 }
-```
-
-### ListAttestationsParams
-Paging is `limit` (default 100) and `cursor`: pass the previous page's `nextCursor`.
-
-```ts
-interface ListAttestationsParams extends ListOptions {
-    /** Required */
-    subjectType: AttestationSubjectType;
-    /** Required */
-    subjectId: string;
-    attestationType?: string;
-    /** Filter by moderation state. */
-    moderationStatus?: AttestationModerationStatus;
-    /** Recorded on or after `gte`, on or before `lte` (both inclusive). */
-    recordedAt?: DateRange;
-}
-```
-
-### ListAttestationsResponse
-What `attestations.admin.list` returns: `{ items, nextCursor }`.
-
-```ts
-type ListAttestationsResponse = ListResult<Attestation>;
 ```
 
 ### ModerateAttestationInput
@@ -366,10 +358,18 @@ interface ModerateAttestationInput {
 }
 ```
 
-### ModerateAttestationResponse
+### ModerateAttestationResult
 
 ```ts
-interface ModerateAttestationResponse {
+interface ModerateAttestationResult {
+    attestation: Attestation;
+}
+```
+
+### OwnerAttestationCreateResult
+
+```ts
+interface OwnerAttestationCreateResult {
     attestation: Attestation;
 }
 ```
@@ -395,49 +395,49 @@ interface OwnerAttestationInput {
 }
 ```
 
-### PublicAttestationLatestResponse
+### PublicAttestationLatestResult
 
 ```ts
-interface PublicAttestationLatestResponse {
+interface PublicAttestationLatestResult {
     latest: LatestAttestation[];
     audience: AttestationAudience;
 }
 ```
 
-### PublicAttestationSummaryResponse
+### PublicAttestationSummaryResult
 
 ```ts
-interface PublicAttestationSummaryResponse {
+interface PublicAttestationSummaryResult {
     summary: AttestationSummaryBucket[];
     audience: 'public';
 }
 ```
 
-### PublicAttestationTreeLatestResponse
+### PublicAttestationTreeLatestResult
 
 ```ts
-interface PublicAttestationTreeLatestResponse {
+interface PublicAttestationTreeLatestResult {
     latest: LatestAttestation[];
     audience: 'public';
     subjectCount: number;
 }
 ```
 
-### PublicAttestationTreeSummaryResponse
+### PublicAttestationTreeSummaryResult
 
 ```ts
-interface PublicAttestationTreeSummaryResponse {
+interface PublicAttestationTreeSummaryResult {
     summary: AttestationSummaryBucket[];
     audience: 'public';
     subjectCount: number;
 }
 ```
 
-### PublicListAttestationsResponse
+### PublicListAttestationsResult
 What `attestations.list` and `publicContainerList` return: `{ items, nextCursor, audience }`.
 
 ```ts
-interface PublicListAttestationsResponse extends ListResult<Attestation> {
+interface PublicListAttestationsResult extends ListResult<Attestation> {
     /** Resolved audience tier; governs which data zones are populated */
     audience: AttestationAudience;
 }

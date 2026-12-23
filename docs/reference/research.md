@@ -8,14 +8,14 @@ Fetch a web page on the server and pull out its content or structured data, with
 ## Functions
 
 - `research.admin.fetch`: Fetch + extract a web page: clean markdown, page metadata, and any schema.org JSON-LD (filtered by `type` when given). Firecrawl-primary, cached per collection. POST /admin/collection/:collectionId/research/fetch
-  `fetch(params: { collectionId: string } & ResearchFetchRequest): Promise<ResearchFetchResult>`
+  `fetch(params: { collectionId: string } & ResearchFetchInput): Promise<ResearchFetchResult>`
 
 ## Types
 
-### ResearchFetchRequest
+### ResearchFetchInput
 
 ```ts
-interface ResearchFetchRequest {
+interface ResearchFetchInput {
     /** Absolute URL to fetch (https). */
     url: string;
     /** schema.org @type filter for the returned JSON-LD, e.g. "Recipe" or "Product". */

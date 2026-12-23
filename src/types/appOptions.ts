@@ -16,7 +16,7 @@ export interface AppOption {
   order: number | null;
 }
 
-export type AppOptionsResponse =
+export type AppOptionsResult =
   /** `all`: every entry. `search`: the type is too large to send whole; these match `q`. */
   | { items: AppOption[]; version: string; mode: 'all' | 'search'; total?: number; unchanged?: undefined }
   /** You already hold this version. */

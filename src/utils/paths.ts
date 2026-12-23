@@ -1,7 +1,7 @@
 // src/utils/paths.ts
 import type { Product } from '../types/product'
 import type { Collection } from '../types/collection'
-import type { BatchResponse } from '../types/batch'
+import type { Batch } from '../types/batch'
 import type { Proof } from '../types/proof'
 import type { Lot } from '../types/lots'
 import { LINK_VERSION_PARAM } from './conditions'
@@ -10,7 +10,7 @@ import { LINK_VERSION_PARAM } from './conditions'
  * Parameters for building a portal path.
  * Pass in objects where available - the function will extract the needed properties.
  */
-export interface PortalPathParams {
+export interface PortalPathOptions {
   /**
    * Collection object (required) - provides shortId, optional portalUrl and optional shortCodeUrl
    * (the address its short links are printed on; `portalUrl` is used when it is absent)
@@ -24,7 +24,7 @@ export interface PortalPathParams {
    * Batch object (extracts id and expiryDate). GTIN product: `/10/{id}` and `?17={expiry}`.
    * No GTIN: `?batch={id}` (the expiry date is a GS1 value and is left out).
    */
-  batch?: BatchResponse
+  batch?: Batch
   /** Just a batch ID string (if you don't have the full batch object) */
   batchId?: string
   /** Variant object OR just a variant ID string. GTIN product: `/22/{id}`. No GTIN: `?variant={id}`. */
@@ -188,7 +188,7 @@ const PRODUCT_LOT_PARAM = 'lot'
  * // Returns: https://smartlinks.app/c/abc123/prod1?lot=LOT-2026-09
  * ```
  */
-export function buildPortalPath(params: PortalPathParams): string {
+export function buildPortalPath(params: PortalPathOptions): string {
   const { collection, product, productId, batch, batchId, variant, lot, proof, queryParams = {}, version, pathOnly = false } = params
 
   // Extract values from collection
@@ -351,7 +351,7 @@ function extractCode(v: string | { id?: string; serialNumber?: string } | undefi
   return v.serialNumber ?? v.id
 }
 
-export interface Gs1DigitalLinkParams {
+export interface Gs1DigitalLinkOptions {
   /**
    * Collection — provides the base domain (`portalUrl`; `shortCodeUrl` when the link carries the
    * `/gc/{shortId}` prefix), `shortId` (for `/gc` scoping) and custom-domain detection.
@@ -378,8 +378,8 @@ export interface Gs1DigitalLinkParams {
   variant?: string | { id: string }
   /** Batch / lot (AI 10). A string or an object with `id`. */
   lot?: string | { id: string }
-  /** Alias of `lot` (AI 10). A `BatchResponse` also contributes its expiry date (AI 17) unless `expiry` is set. */
-  batch?: BatchResponse | string
+  /** Alias of `lot` (AI 10). A `Batch` also contributes its expiry date (AI 17) unless `expiry` is set. */
+  batch?: Batch | string
   /** Serial (AI 21) — the specific item / proof. A string (serial / NFC / virtual id) or an object (`serialNumber` ?? `id`, e.g. a proof). */
   serial?: string | { id?: string; serialNumber?: string }
   /** Expiry date (AI 17). A `Date`, ISO string, or `YYMMDD` string. */
@@ -443,7 +443,7 @@ export interface Gs1DigitalLinkParams {
  * })
  * ```
  */
-export function buildGs1DigitalLink(params: Gs1DigitalLinkParams): string {
+export function buildGs1DigitalLink(params: Gs1DigitalLinkOptions): string {
   const { collection, product, expiry, linkType, ais = {}, queryParams = {}, version, pathOnly = false } = params
 
   const gtin = params.gtin ?? product?.gtin ?? undefined

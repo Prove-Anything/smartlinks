@@ -3,9 +3,9 @@ import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, put, del } from "../http"
 import {
-  Lot, LotCreateInput, LotUpdateInput,
-  ListLotsParams,
-  ResolveLotResponse, LotProductSummary,
+  Lot, AdminLot, LotInput, LotUpdateInput,
+  LotListOptions,
+  ResolveLotResult, LotProductSummary,
 } from "../types/lots"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
@@ -24,7 +24,7 @@ export namespace lots {
   function publicBase(collectionId: string): string {
     return `/public/collection/${encodeURIComponent(collectionId)}/lots`
   }
-  function lotsQuery(params: ListLotsParams = {}): string {
+  function lotsQuery(params: LotListOptions = {}): string {
     return listQuery({
       status: params.status,
       q: params.q,
@@ -49,7 +49,7 @@ export namespace lots {
    * const { items, nextCursor } = await lots.list({ collectionId: 'coll_123', productId: 'prod_789', limit: 50 })
    * ```
    */
-  export async function list(named: { collectionId: string } & Omit<ListLotsParams, 'includeDeleted'>): Promise<ListResult<Lot>> {
+  export async function list(named: { collectionId: string } & Omit<LotListOptions, 'includeDeleted'>): Promise<ListResult<Lot>> {
     checkArgs("lots.list({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     return request<ListResult<Lot>>(`${publicBase(collectionId)}${lotsQuery(params)}`)
@@ -88,10 +88,10 @@ export namespace lots {
     // ── Admin (writes + admin reads) ──
 
     /** Create a lot (resolves its selector into members). */
-    export async function create(params: { collectionId: string } & LotCreateInput): Promise<Lot> {
+    export async function create(params: { collectionId: string } & LotInput): Promise<AdminLot> {
       checkArgs("lots.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...lot } = params
-      return post<Lot>(adminBase(collectionId), lot)
+      return post<AdminLot>(adminBase(collectionId), lot)
     }
 
     /**
@@ -106,33 +106,33 @@ export namespace lots {
      * }
      * ```
      */
-    export async function list(named: { collectionId: string } & ListLotsParams): Promise<ListResult<Lot>> {
+    export async function list(named: { collectionId: string } & LotListOptions): Promise<ListResult<AdminLot>> {
       checkArgs("lots.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
-      return request<ListResult<Lot>>(`${adminBase(collectionId)}${lotsQuery(params)}`)
+      return request<ListResult<AdminLot>>(`${adminBase(collectionId)}${lotsQuery(params)}`)
     }
 
     /** Get the full lot record. Pass `{ includeDeleted: true }` to fetch a soft-deleted one. */
-    export async function get(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot> {
+    export async function get(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<AdminLot> {
       checkArgs("lots.admin.get(lotId, { collectionId, … })", arguments, true)
       const { collectionId, ...opts } = params
       const qs = opts.includeDeleted ? '?includeDeleted=true' : ''
-      return request<Lot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}${qs}`)
+      return request<AdminLot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}${qs}`)
     }
 
     /** Look up a lot by its number (case-insensitive) — used by scan/resolver flows. */
-    export async function getByNumber(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot> {
+    export async function getByNumber(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<AdminLot> {
       checkArgs("lots.admin.getByNumber(lotNumber, { collectionId, … })", arguments, true)
       const { collectionId, ...opts } = params
       const qs = opts.includeDeleted ? '?includeDeleted=true' : ''
-      return request<Lot>(`${adminBase(collectionId)}/by-number/${encodeURIComponent(lotNumber)}${qs}`)
+      return request<AdminLot>(`${adminBase(collectionId)}/by-number/${encodeURIComponent(lotNumber)}${qs}`)
     }
 
     /** Update a lot. Re-resolves members if the selector changed (response then carries `diff`). */
-    export async function update(lotId: string, params: { collectionId: string } & LotUpdateInput): Promise<Lot> {
+    export async function update(lotId: string, params: { collectionId: string } & LotUpdateInput): Promise<AdminLot> {
       checkArgs("lots.admin.update(lotId, { collectionId, … })", arguments, true)
       const { collectionId, ...lot } = params
-      return put<Lot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}`, lot)
+      return put<AdminLot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}`, lot)
     }
 
     /**
@@ -153,17 +153,17 @@ export namespace lots {
     }
 
     /** Restore a soft-deleted lot. Rejects (409) if a live lot now uses the same number. */
-    export async function restore(lotId: string, params: { collectionId: string }): Promise<Lot> {
+    export async function restore(lotId: string, params: { collectionId: string }): Promise<AdminLot> {
       checkArgs("lots.admin.restore(lotId, { collectionId })", arguments, true)
       const { collectionId } = params
-      return post<Lot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/restore`, {})
+      return post<AdminLot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/restore`, {})
     }
 
     /** Re-resolve members from the current selector; returns the lot + a member diff. */
-    export async function resolve(params: { collectionId: string; lotId: string }): Promise<ResolveLotResponse> {
+    export async function resolve(params: { collectionId: string; lotId: string }): Promise<ResolveLotResult> {
       checkArgs("lots.admin.resolve({ collectionId, lotId })", arguments, false)
       const { collectionId, lotId } = params
-      return post<ResolveLotResponse>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/resolve`, {})
+      return post<ResolveLotResult>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/resolve`, {})
     }
 
     /**

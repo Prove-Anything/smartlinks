@@ -15,17 +15,17 @@ import type {
   AdminBooking,
   BookingSlot,
   BookingAllocation,
-  CreateBookingInput,
-  UpdateBookingInput,
+  BookingInput,
+  BookingUpdateInput,
   MoveBookingInput,
   BookingListOptions,
-  CreateSlotInput,
-  UpdateSlotInput,
+  SlotInput,
+  SlotUpdateInput,
   SlotListOptions,
-  CreateBlockInput,
+  BlockInput,
   BlockListOptions,
-  FreeBusyQuery,
-  FreeBusyResponse,
+  FreeBusyOptions,
+  FreeBusyResult,
   BookingAccessOptions,
   BookingResourceRef,
   MessageBookersInput,
@@ -79,13 +79,13 @@ export namespace bookings {
    *
    * POST /bookings
    */
-  export async function create(params: { collectionId: string; appId: string } & CreateBookingInput & BotCheckOptions): Promise<Booking> {
+  export async function create(params: { collectionId: string; appId: string } & BookingInput & BotCheckOptions): Promise<Booking> {
     checkArgs("bookings.create({ collectionId, appId, … })", arguments, false)
     const { collectionId, appId, botCheckToken, ...input } = params
     return _create(false, collectionId, appId, input, botCheckToken)
   }
 
-  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateBookingInput, botCheckToken?: string): Promise<AdminBooking> {
+  async function _create(admin: boolean, collectionId: string, appId: string, input: BookingInput, botCheckToken?: string): Promise<AdminBooking> {
     return post<AdminBooking>(basePath(collectionId, appId, admin), input, botCheckToken ? { 'X-Bot-Check': botCheckToken } : undefined)
   }
 
@@ -223,15 +223,15 @@ export namespace bookings {
    * Public only when the app sets `publicRead.bookings.freebusy: true`.
    * GET /bookings/freebusy
    */
-  export async function freebusy(params: { collectionId: string; appId: string } & FreeBusyQuery): Promise<FreeBusyResponse> {
+  export async function freebusy(params: { collectionId: string; appId: string } & FreeBusyOptions): Promise<FreeBusyResult> {
     checkArgs("bookings.freebusy({ collectionId, appId, … })", arguments, false)
     const { collectionId, appId, ...q } = params
     return _freebusy(false, collectionId, appId, q)
   }
 
-  async function _freebusy(admin: boolean, collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse> {
+  async function _freebusy(admin: boolean, collectionId: string, appId: string, q: FreeBusyOptions): Promise<FreeBusyResult> {
     const params = { resources: q.resources.map(refString).join(','), from: q.from, to: q.to }
-    return request<FreeBusyResponse>(`${basePath(collectionId, appId, admin)}/freebusy${queryString(params)}`)
+    return request<FreeBusyResult>(`${basePath(collectionId, appId, admin)}/freebusy${queryString(params)}`)
   }
 
   // ==================== SLOTS ====================
@@ -294,14 +294,14 @@ export namespace bookings {
       }
 
       /** Create a slot (admin). POST /bookings/slots */
-      export async function create(params: { collectionId: string; appId: string } & CreateSlotInput): Promise<BookingSlot> {
+      export async function create(params: { collectionId: string; appId: string } & SlotInput): Promise<BookingSlot> {
       checkArgs("bookings.slots.admin.create({ collectionId, appId, … })", arguments, false)
       const { collectionId, appId, ...input } = params
         return post<BookingSlot>(`${basePath(collectionId, appId, true)}/slots`, input)
       }
 
       /** Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch */
-      export async function createMany(params: { collectionId: string; appId: string; slots: CreateSlotInput[] } & { seriesId?: string }): Promise<{ data: BookingSlot[] }> {
+      export async function createMany(params: { collectionId: string; appId: string; slots: SlotInput[] } & { seriesId?: string }): Promise<{ data: BookingSlot[] }> {
       checkArgs("bookings.slots.admin.createMany({ collectionId, appId, slots, … })", arguments, false)
       const { collectionId, appId, slots, ...opts } = params
         return post<{ data: BookingSlot[] }>(`${basePath(collectionId, appId, true)}/slots/batch`, { slots, seriesId: opts?.seriesId })
@@ -311,7 +311,7 @@ export namespace bookings {
        * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
        * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
        */
-      export async function update(slotId: string, params: { collectionId: string; appId: string } & UpdateSlotInput): Promise<BookingSlot> {
+      export async function update(slotId: string, params: { collectionId: string; appId: string } & SlotUpdateInput): Promise<BookingSlot> {
       checkArgs("bookings.slots.admin.update(slotId, { collectionId, appId, … })", arguments, true)
       const { collectionId, appId, ...input } = params
         return patch<BookingSlot>(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`, input)
@@ -360,7 +360,7 @@ export namespace bookings {
      */
     export namespace admin {
       /** Block out time on a resource so nobody can book it: a holiday or maintenance, for example (admin only). */
-      export async function create(params: { collectionId: string; appId: string } & CreateBlockInput): Promise<BookingAllocation> {
+      export async function create(params: { collectionId: string; appId: string } & BlockInput): Promise<BookingAllocation> {
       checkArgs("bookings.blocks.admin.create({ collectionId, appId, … })", arguments, false)
       const { collectionId, appId, ...input } = params
         return post<BookingAllocation>(`${basePath(collectionId, appId, true)}/blocks`, input)
@@ -400,7 +400,7 @@ export namespace bookings {
    */
   export namespace admin {
     /** {@link bookings.create} through the admin route. */
-    export async function create(params: { collectionId: string; appId: string } & CreateBookingInput): Promise<AdminBooking> {
+    export async function create(params: { collectionId: string; appId: string } & BookingInput): Promise<AdminBooking> {
     checkArgs("bookings.admin.create({ collectionId, appId, … })", arguments, false)
     const { collectionId, appId, ...input } = params
       return _create(true, collectionId, appId, input)
@@ -435,7 +435,7 @@ export namespace bookings {
     }
 
     /** {@link bookings.freebusy} through the admin route. */
-    export async function freebusy(params: { collectionId: string; appId: string } & FreeBusyQuery): Promise<FreeBusyResponse> {
+    export async function freebusy(params: { collectionId: string; appId: string } & FreeBusyOptions): Promise<FreeBusyResult> {
     checkArgs("bookings.admin.freebusy({ collectionId, appId, … })", arguments, false)
     const { collectionId, appId, ...q } = params
       return _freebusy(true, collectionId, appId, q)
@@ -509,7 +509,7 @@ export namespace bookings {
     }
 
     /** Update zones and descriptive fields (admin). PATCH /bookings/:bookingId */
-    export async function update(bookingId: string, params: { collectionId: string; appId: string } & UpdateBookingInput): Promise<Booking> {
+    export async function update(bookingId: string, params: { collectionId: string; appId: string } & BookingUpdateInput): Promise<Booking> {
       checkArgs("bookings.admin.update(bookingId, { collectionId, appId, … })", arguments, true)
       const { collectionId, appId, ...input } = params
       return patch<Booking>(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}`, input)

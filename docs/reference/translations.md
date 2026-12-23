@@ -16,7 +16,7 @@ A business's translations of its own text: translate texts for a page, and manag
 - `translations.normalizeText`: A text as it is compared for translation, so copies that differ only in ways that don't matter (see `TranslationHashOptions`) share one translation.
   `normalizeText(text: string, options?: TranslationHashOptions): string`
 - `translations.lookup`: Ask the server for the translations of these texts into `targetLanguage`: one item per text sent, in the order sent (public). From a page prefer `translations.resolve`, which asks only for what it hasn't already got.
-  `lookup(params: { collectionId: string } & TranslationLookupRequest): Promise<TranslationLookupResponse>`
+  `lookup(params: { collectionId: string } & TranslationLookupInput): Promise<TranslationLookupResult>`
   Uses [ListResult](shared-types.md#listresult).
 - `translations.onActivity`: Hear when content is being translated for the first time, in this window or in any app frame it embeds. Hosts use it to show a "translating this page" notice; apps never have to. Returns an unsubscribe function.
   `onActivity(cb: (activity: TranslationActivity) => void): () => void`
@@ -25,7 +25,7 @@ A business's translations of its own text: translate texts for a page, and manag
 - `translations.activity`: Whether a first-time translation is under way right now (see onActivity).
   `activity(): TranslationActivity`
 - `translations.resolve`: Translate these texts into `targetLanguage`, using the business's saved translations: answers come from this browser's saved copies first, and only the rest are asked of the server (public). One item per text, in the order given; each carries its `index` in `texts`. `useLocalCache: false` always asks the server.
-  `resolve(params: { collectionId: string } & TranslationLookupRequest & TranslationResolveOptions): Promise<ResolvedTranslationResponse>`
+  `resolve(params: { collectionId: string } & TranslationLookupInput & TranslationResolveOptions): Promise<ResolvedTranslationResult>`
 - `translations.clearLocalCache`: Forget this browser's saved translations, for one collection or for all.
   `clearLocalCache(collectionId?: string): Promise<void>`
 
@@ -34,12 +34,12 @@ A business's translations of its own text: translate texts for a page, and manag
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `translations.admin.list`: Admin: the collection's stored translations, a page at a time. Filter by language, content type, where the text appears (`contextKey`), a search (`q`), whether a person edited it (`isOverride`), or whether it misses the site's required wording (`termIssues`). `count` is how many match in all.
-  `list(named: { collectionId: string } & TranslationListParams): Promise<ListResult<TranslationRecord>>`
+  `list(named: { collectionId: string } & TranslationListOptions): Promise<ListResult<TranslationRecord>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `translations.admin.get`: One saved translation by id (admin only).
   `get(translationId: string, params: { collectionId: string }): Promise<TranslationRecord>`
 - `translations.admin.update`: Change a saved translation, for example to correct its wording (admin only).
-  `update(translationId: string, params: { collectionId: string } & TranslationUpdateRequest): Promise<TranslationRecord>`
+  `update(translationId: string, params: { collectionId: string } & TranslationUpdateInput): Promise<TranslationRecord>`
 - `translations.admin.summary`: Admin: how many translations exist per language, and how many a person has edited.
   `summary(params: { collectionId: string }): Promise<{ languages: Array<{ language: string; total: number; edited: number; issues?: number }> }>`
 - `translations.admin.places`: Admin: where translated text appears for one language (context keys), with counts. 50 a page unless you say.
@@ -63,10 +63,10 @@ interface ResolvedTranslationItem extends TranslationLookupItem {
 }
 ```
 
-### ResolvedTranslationResponse
+### ResolvedTranslationResult
 
 ```ts
-interface ResolvedTranslationResponse {
+interface ResolvedTranslationResult {
     targetLanguage: string;
     sourceLanguage?: string;
     mode?: TranslationLookupMode;
@@ -125,11 +125,11 @@ interface TranslationHashOptions {
 type TranslationItemStatus = 'cached' | 'generated' | 'miss' | 'passthrough' | 'local-cache' | (string & {});
 ```
 
-### TranslationListParams
+### TranslationListOptions
 `translations.admin.list` options: the filters, plus `limit` and `cursor`.
 
 ```ts
-interface TranslationListParams extends ListOptions {
+interface TranslationListOptions extends ListOptions {
     targetLanguage?: string;
     sourceLanguage?: string;
     contentType?: string;
@@ -141,13 +141,19 @@ interface TranslationListParams extends ListOptions {
 }
 ```
 
-### TranslationLookupBatchRequest
+### TranslationLookupBatchInput
 
 ```ts
-interface TranslationLookupBatchRequest extends TranslationLookupRequestBase {
+interface TranslationLookupBatchInput extends TranslationLookupRequestBase {
     text?: never;
     texts: string[];
 }
+```
+
+### TranslationLookupInput
+
+```ts
+type TranslationLookupInput = TranslationLookupSingleInput | TranslationLookupBatchInput;
 ```
 
 ### TranslationLookupItem
@@ -176,12 +182,6 @@ interface TranslationLookupItem {
 type TranslationLookupMode = 'cache-fill' | 'cache-only';
 ```
 
-### TranslationLookupRequest
-
-```ts
-type TranslationLookupRequest = TranslationLookupSingleRequest | TranslationLookupBatchRequest;
-```
-
 ### TranslationLookupRequestBase
 
 ```ts
@@ -197,21 +197,21 @@ interface TranslationLookupRequestBase {
 }
 ```
 
-### TranslationLookupResponse
+### TranslationLookupResult
 One item per text sent, in `items`.
 
 ```ts
-interface TranslationLookupResponse extends ListResult<TranslationLookupItem> {
+interface TranslationLookupResult extends ListResult<TranslationLookupItem> {
     targetLanguage: string;
     sourceLanguage?: string;
     mode?: TranslationLookupMode;
 }
 ```
 
-### TranslationLookupSingleRequest
+### TranslationLookupSingleInput
 
 ```ts
-interface TranslationLookupSingleRequest extends TranslationLookupRequestBase {
+interface TranslationLookupSingleInput extends TranslationLookupRequestBase {
     text: string;
     texts?: never;
 }
@@ -294,10 +294,10 @@ interface TranslationTerm {
 }
 ```
 
-### TranslationUpdateRequest
+### TranslationUpdateInput
 
 ```ts
-interface TranslationUpdateRequest {
+interface TranslationUpdateInput {
     translatedText?: string;
     isOverride?: boolean;
     quality?: TranslationQuality;

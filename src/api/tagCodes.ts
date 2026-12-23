@@ -1,6 +1,6 @@
 import { checkArgs } from "../args"
 import { post } from "../http"
-import { TagCodeRef, TagCodeAttachRequest, TagCodeState } from "../types"
+import { TagCodeRef, TagCodeAttachInput, TagCodeState } from "../types"
 
 /**
  * Tags on a collection's things (docs/tag-codes.md): what a scanned tag is, attaching it to an asset (a proof),
@@ -26,7 +26,7 @@ export namespace tagCodes {
      * Put a tag on an asset: its asset type (productId) and the asset itself (proofId). Refused when the tag
      * belongs to another organisation, or is already on another asset (detach it first).
      */
-    export async function attach(named: { collectionId: string } & TagCodeAttachRequest): Promise<TagCodeState> {
+    export async function attach(named: { collectionId: string } & TagCodeAttachInput): Promise<TagCodeState> {
       checkArgs("tagCodes.admin.attach({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       return post<TagCodeState>(`${base(collectionId)}/attach`, params)

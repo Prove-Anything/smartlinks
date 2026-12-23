@@ -11,7 +11,7 @@ One message sent to many contacts by email, SMS or push: write it, preview it, s
   `create(params: { collectionId: string } & (Omit<BroadcastRecord, 'id' | 'collectionId' | 'createdAt'>)): Promise<BroadcastRecord>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `broadcasts.admin.list`: The collection's broadcasts, a page at a time. Filter by the app that owns them (`appId`).
-  `list(params: { collectionId: string } & ListBroadcastsQuery): Promise<ListResult<BroadcastRecord>>`
+  `list(params: { collectionId: string } & BroadcastListOptions): Promise<ListResult<BroadcastRecord>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [BroadcastChannel](shared-types.md#broadcastchannel).
 - `broadcasts.admin.get`: One broadcast by id (admin only).
   `get(id: string, params: { collectionId: string }): Promise<BroadcastRecord>`
@@ -23,42 +23,42 @@ One message sent to many contacts by email, SMS or push: write it, preview it, s
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `broadcasts.admin.recipients`: The contacts a broadcast goes to (its segment), a page at a time. `count` is how many there are in all. A broadcast with no segment answers an empty page with a `note`.
-  `recipients(params: { collectionId: string; id: string } & ListOptions): Promise<BroadcastRecipientsResponse>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Contact](shared-types.md#contact).
+  `recipients(params: { collectionId: string; id: string } & ListOptions): Promise<RecipientsResult>`
+  Uses [ListOptions](shared-types.md#listoptions), [RecipientsResult](shared-types.md#recipientsresult).
 - `broadcasts.admin.preview`: Render a broadcast as one recipient would get it, without sending (admin only).
-  `preview(id: string, params: { collectionId: string } & BroadcastPreviewRequest): Promise<BroadcastPreviewResponse>`
+  `preview(id: string, params: { collectionId: string } & BroadcastPreviewInput): Promise<BroadcastPreviewResult>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `broadcasts.admin.send`: Queue a broadcast to be sent to its recipients (admin only).
-  `send(id: string, params: { collectionId: string } & BroadcastSendRequest): Promise<{ ok: true; enqueued: true }>`
+  `send(id: string, params: { collectionId: string } & BroadcastSendInput): Promise<{ ok: true; enqueued: true }>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `broadcasts.admin.sendTest`: Send a broadcast to a test address only (admin only).
-  `sendTest(id: string, params: { collectionId: string } & BroadcastSendTestRequest): Promise<BroadcastSendTestResponse>`
+  `sendTest(id: string, params: { collectionId: string } & BroadcastPreviewInput): Promise<BroadcastSendTestResult>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `broadcasts.admin.sendManual`: Send a broadcast in this request instead of queueing it, a slice of its recipients at a time (`limit`, `offset`); `dryRun` sends nothing (admin only).
-  `sendManual(id: string, params: { collectionId: string } & BroadcastSendManualRequest): Promise<BroadcastSendManualResponse>`
+  `sendManual(id: string, params: { collectionId: string } & BroadcastSendManualInput): Promise<BroadcastSendManualResult>`
 - `broadcasts.admin.append`: Record one broadcast event (admin only).
-  `append(params: { collectionId: string } & BroadcastAppendEventBody): Promise<AppendResult>`
+  `append(params: { collectionId: string } & BroadcastAppendEventInput): Promise<AppendResult>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel), [AppendResult](shared-types.md#appendresult).
 - `broadcasts.admin.appendBulk`: Record many broadcast events in one call (admin only).
-  `appendBulk(params: { collectionId: string } & BroadcastAppendBulkBody): Promise<AppendBulkResult>`
+  `appendBulk(params: { collectionId: string } & BroadcastAppendBulkInput): Promise<AppendBulkResult>`
   Uses [AppendBulkResult](shared-types.md#appendbulkresult).
 
 ## Types
 
-### BroadcastAppendBulkBody
+### BroadcastAppendBulkInput
 
 ```ts
-interface BroadcastAppendBulkBody {
+interface BroadcastAppendBulkInput {
     ids: string[];
     idField?: string;
     params: Record<string, any>; // merged with collectionId server-side
 }
 ```
 
-### BroadcastAppendEventBody
+### BroadcastAppendEventInput
 
 ```ts
-interface BroadcastAppendEventBody {
+interface BroadcastAppendEventInput {
     broadcastId: string;
     contactId?: string;
     channel?: BroadcastChannel;
@@ -70,10 +70,19 @@ interface BroadcastAppendEventBody {
 }
 ```
 
-### BroadcastPreviewRequest
+### BroadcastListOptions
+`broadcasts.admin.list` options: the app that owns them, plus `limit` and `cursor`.
 
 ```ts
-interface BroadcastPreviewRequest {
+interface BroadcastListOptions extends ListOptions {
+    appId?: string;
+}
+```
+
+### BroadcastPreviewInput
+
+```ts
+interface BroadcastPreviewInput {
     contactId?: string;
     email?: string;
     phone?: string;
@@ -89,10 +98,10 @@ interface BroadcastPreviewRequest {
 }
 ```
 
-### BroadcastPreviewResponse
+### BroadcastPreviewResult
 
 ```ts
-type BroadcastPreviewResponse = {
+type BroadcastPreviewResult = {
     channel: 'email';
     html: string;
     subject?: string;
@@ -105,15 +114,6 @@ type BroadcastPreviewResponse = {
     channel: 'sms';
     body: string;
 };
-```
-
-### BroadcastRecipientsResponse
-What `broadcasts.admin.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note.
-
-```ts
-interface BroadcastRecipientsResponse extends ListResult<import('./comms').Recipient> {
-    note?: string;
-}
 ```
 
 ### BroadcastRecord
@@ -159,10 +159,28 @@ interface BroadcastRecord {
 }
 ```
 
-### BroadcastSendManualRequest
+### BroadcastSendInput
 
 ```ts
-interface BroadcastSendManualRequest {
+interface BroadcastSendInput {
+    pageSize?: number;
+    maxPages?: number;
+    sharedContext?: Record<string, any>;
+    channel?: BroadcastChannel;
+    hydrate?: boolean;
+    include?: {
+        product?: boolean;
+        proof?: boolean;
+        user?: boolean;
+        [k: string]: boolean | undefined;
+    };
+}
+```
+
+### BroadcastSendManualInput
+
+```ts
+interface BroadcastSendManualInput {
     limit?: number;
     offset?: number;
     dryRun?: boolean;
@@ -170,10 +188,10 @@ interface BroadcastSendManualRequest {
 }
 ```
 
-### BroadcastSendManualResponse
+### BroadcastSendManualResult
 
 ```ts
-interface BroadcastSendManualResponse {
+interface BroadcastSendManualResult {
     ok: boolean;
     counts: {
         sent: number;
@@ -195,58 +213,12 @@ interface BroadcastSendManualResponse {
 }
 ```
 
-### BroadcastSendRequest
+### BroadcastSendTestResult
 
 ```ts
-interface BroadcastSendRequest {
-    pageSize?: number;
-    maxPages?: number;
-    sharedContext?: Record<string, any>;
-    channel?: BroadcastChannel;
-    hydrate?: boolean;
-    include?: {
-        product?: boolean;
-        proof?: boolean;
-        user?: boolean;
-        [k: string]: boolean | undefined;
-    };
-}
-```
-
-### BroadcastSendTestRequest
-
-```ts
-interface BroadcastSendTestRequest {
-    contactId?: string;
-    email?: string;
-    phone?: string;
-    props?: Record<string, any>;
-    channelOverride?: BroadcastChannel;
-    hydrate?: boolean;
-    include?: {
-        product?: boolean;
-        proof?: boolean;
-        user?: boolean;
-        [k: string]: boolean | undefined;
-    };
-}
-```
-
-### BroadcastSendTestResponse
-
-```ts
-interface BroadcastSendTestResponse {
+interface BroadcastSendTestResult {
     ok: boolean;
     id?: string;
     channel?: BroadcastChannel;
-}
-```
-
-### ListBroadcastsQuery
-`broadcasts.admin.list` options: the app that owns them, plus `limit` and `cursor`.
-
-```ts
-interface ListBroadcastsQuery extends ListOptions {
-    appId?: string;
 }
 ```

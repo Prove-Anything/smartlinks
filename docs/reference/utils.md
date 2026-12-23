@@ -6,13 +6,13 @@
 ## Functions
 
 - `utils.buildPortalPath`: Builds a portal path/URL based on the provided parameters.
-  `buildPortalPath(params: PortalPathParams): string`
-  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [BatchResponse](shared-types.md#batchresponse), [Lot](shared-types.md#lot), [Proof](shared-types.md#proof).
+  `buildPortalPath(params: PortalPathOptions): string`
+  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [Batch](shared-types.md#batch), [Lot](shared-types.md#lot), [Proof](shared-types.md#proof).
 - `utils.buildGs1DigitalLink`: Builds a GS1 Digital Link for a product, with full support for the standard Application Identifiers. Path qualifiers are emitted in the canonical GS1 order (`/01/{gtin}/22/{cpv}/10/{lot}/21/{serial}`); data attributes (expiry, production date, weights, …) become query params; `linkType` is appended for GS1 resolution.
-  `buildGs1DigitalLink(params: Gs1DigitalLinkParams): string`
-  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [BatchResponse](shared-types.md#batchresponse).
+  `buildGs1DigitalLink(params: Gs1DigitalLinkOptions): string`
+  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [Batch](shared-types.md#batch).
 - `utils.validateCondition`: Validates if a condition set passes based on the provided parameters.
-  `validateCondition(params: ConditionParams): Promise<boolean>`
+  `validateCondition(params: ConditionOptions): Promise<boolean>`
   Uses [ConditionSet](shared-types.md#conditionset).
 - `utils.linkVersion`: The version on the visitor's link: the `v` in the address, or `null` for the default version (no `v`, or an empty one).
   `linkVersion(location?: { search?: string | null; hash?: string | null } | null): string | null`
@@ -77,11 +77,11 @@ interface ConditionDebugOptions {
 }
 ```
 
-### ConditionParams
+### ConditionOptions
 Parameters for condition validation
 
 ```ts
-interface ConditionParams {
+interface ConditionOptions {
     /** The condition set to validate (if not using conditionId) */
     condition?: ConditionSet;
     /** ID of a condition to load and validate */
@@ -150,10 +150,10 @@ interface FreeTimesOptions {
 }
 ```
 
-### Gs1DigitalLinkParams
+### Gs1DigitalLinkOptions
 
 ```ts
-interface Gs1DigitalLinkParams {
+interface Gs1DigitalLinkOptions {
     /** Collection — provides the base domain (`portalUrl`; `shortCodeUrl` when the link carries the `/gc/{shortId}` prefix), `shortId` (for `/gc` scoping) and custom-d */
     collection?: Collection | {
         shortId?: string;
@@ -182,7 +182,7 @@ interface Gs1DigitalLinkParams {
         id: string;
     };
     /** Alias of `lot` (AI 10). */
-    batch?: BatchResponse | string;
+    batch?: Batch | string;
     /** Serial (AI 21) — the specific item / proof. */
     serial?: string | {
         id?: string;
@@ -232,11 +232,11 @@ Authenticity status for a specific item — a proof, resolved via an NFC tap or 
 type ItemContextStatus = 'valid' | 'rescan' | 'invalid' | 'not-found' | 'error';
 ```
 
-### PortalPathParams
+### PortalPathOptions
 Parameters for building a portal path.
 
 ```ts
-interface PortalPathParams {
+interface PortalPathOptions {
     /** Collection object (required) - provides shortId, optional portalUrl and optional shortCodeUrl (the address its short links are printed on; `portalUrl` is used w */
     collection: Collection | {
         shortId: string;
@@ -248,7 +248,7 @@ interface PortalPathParams {
     /** Just a product ID (if you don't have the full product) */
     productId?: string;
     /** Batch object (extracts id and expiryDate). */
-    batch?: BatchResponse;
+    batch?: Batch;
     /** Just a batch ID string (if you don't have the full batch object) */
     batchId?: string;
     /** Variant object OR just a variant ID string. */

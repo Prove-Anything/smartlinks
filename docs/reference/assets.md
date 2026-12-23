@@ -37,18 +37,18 @@ Files: images, video and documents attached to a collection, product or proof.
   `listForProof(params: { collectionId: string; productId: string; proofId: string; appId?: string } & ListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
 - `assets.list`: List assets for a given scope (a collection, a product or a proof). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
-  `list(options: ListAssetsOptions): Promise<ListResult<Asset>>`
+  `list(options: AssetListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
 - `assets.get`: One asset of a collection, a product or a proof (public).
   `get(assetId: string, params: AssetPlace): Promise<Asset>`
   Uses [Asset](shared-types.md#asset).
 - `assets.requestUploadToken`: Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement).
-  `requestUploadToken(options: RequestUploadTokenOptions): Promise<UploadTokenResponse>`
+  `requestUploadToken(options: RequestUploadTokenOptions): Promise<UploadTokenResult>`
 - `assets.uploadWithToken`: Upload a file using a single-use upload token (no admin auth required). Assets are created with `status: 'pending_review'` when the token policy has `reviewRequired: true`.
   `uploadWithToken(options: PublicTokenUploadOptions): Promise<Asset>`
   Uses [Asset](shared-types.md#asset).
 - `assets.createResumableUpload`: Open a resumable upload for a large file (e.g. video). The bytes are chunked directly to storage and can be paused/resumed — including after a page reload or app restart, by persisting `handle.id` and calling {@link resumeUpload}.
-  `createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle>`
+  `createResumableUpload(options: ResumableUploadCreateOptions): Promise<ResumableUploadHandle>`
   Uses [Asset](shared-types.md#asset).
 - `assets.resumeUpload`: Resume a previously-created resumable upload after a reload/app restart. Pass the persisted `handle.id` and the same `File`; the transfer continues from the offset storage already holds rather than restarting.
   `resumeUpload(handleId: string, file: File): Promise<ResumableUploadHandle>`
@@ -69,7 +69,7 @@ The business's own asset calls: every asset, any scope, with the admin route's e
   `uploadFromUrl(options: UploadFromUrlOptions): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.createResumableUpload`: Open a resumable upload as the business (the admin route). Takes what {@link createResumableUpload} takes.
-  `createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle>`
+  `createResumableUpload(options: ResumableUploadCreateOptions): Promise<ResumableUploadHandle>`
   Uses [Asset](shared-types.md#asset).
 - `assets.admin.list`: List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`, `size` or `assetType`).
   `list(options: AdminListAssetsOptions): Promise<ListResult<AdminAsset>>`
@@ -78,10 +78,10 @@ The business's own asset calls: every asset, any scope, with the admin route's e
   `get(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.update`: Update asset metadata (admin). Use `replaceFile` to swap the file.
-  `update(assetId: string, params: UpdateAssetOptions): Promise<AdminAsset>`
+  `update(assetId: string, params: AssetUpdateOptions): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.remove`: Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30). Recoverable via `assets.admin.restore` until purge runs.
-  `remove(assetId: string, options: DeleteAssetOptions): Promise<Deleted>`
+  `remove(assetId: string, options: AssetDeleteOptions): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `assets.admin.approve`: Approve a public upload that is waiting for review: it shows in public lists from now on, and its asset address works again. A decision can be changed later. An asset that was never under review answers 422 `NOT_UNDER_REVIEW`. Find what is waiting with `assets.admin.list({ collectionId, status: 'pending_review' })`.
   `approve(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
@@ -187,6 +187,16 @@ interface AssetApprovalStep {
 }
 ```
 
+### AssetDeleteOptions
+
+```ts
+interface AssetDeleteOptions {
+    collectionId: string;
+    /** Days before the file is purged from CDN (default 30) */
+    graceDays?: number;
+}
+```
+
 ### AssetField
 
 ```ts
@@ -226,6 +236,16 @@ interface AssetLinkOptions {
     collectionId: string;
     /** `view` (default for the public route): showing it in a page, about an hour, the same address for everyone in that hour so browsers cache it. */
     purpose?: 'view' | 'once';
+}
+```
+
+### AssetListOptions
+`assets.list` options: the scope, an optional app, and paging (`limit`, 50 unless you say, and `cursor`).
+
+```ts
+interface AssetListOptions extends ListOptions, AssetPlace {
+    /** Filter by app ID */
+    appId?: string;
 }
 ```
 
@@ -283,6 +303,20 @@ interface AssetRightsInput {
 }
 ```
 
+### AssetUpdateOptions
+
+```ts
+interface AssetUpdateOptions {
+    collectionId: string;
+    name?: string;
+    appId?: string;
+    labels?: string[];
+    metadata?: Record<string, any>;
+    /** Manually override the thumbnail URL */
+    thumbnail?: string;
+}
+```
+
 ### BulkDeleteAssetsOptions
 
 ```ts
@@ -290,44 +324,6 @@ interface BulkDeleteAssetsOptions {
     collectionId: string;
     assetIds: string[];
     graceDays?: number;
-}
-```
-
-### CreateResumableUploadOptions
-Options for opening a resumable upload.
-
-```ts
-interface CreateResumableUploadOptions extends AssetPlace {
-    file: File;
-    name?: string;
-    metadata?: Record<string, any>;
-    appId?: string;
-    /** Upload token id (from {@link requestUploadToken}) for public/unauthenticated uploads. */
-    token?: string;
-    /** Replace this asset's file instead of creating a new asset (admin). */
-    replaceAssetId?: string;
-    /** Keep the file private (with an upload `token`, the app's upload policy decides instead): its bytes go where only the API can read them, it gets no lasting addre */
-    private?: boolean;
-}
-```
-
-### DeleteAssetOptions
-
-```ts
-interface DeleteAssetOptions {
-    collectionId: string;
-    /** Days before the file is purged from CDN (default 30) */
-    graceDays?: number;
-}
-```
-
-### ListAssetsOptions
-`assets.list` options: the scope, an optional app, and paging (`limit`, 50 unless you say, and `cursor`).
-
-```ts
-interface ListAssetsOptions extends ListOptions, AssetPlace {
-    /** Filter by app ID */
-    appId?: string;
 }
 ```
 
@@ -378,6 +374,24 @@ interface ResumableStartOptions {
 }
 ```
 
+### ResumableUploadCreateOptions
+Options for opening a resumable upload.
+
+```ts
+interface ResumableUploadCreateOptions extends AssetPlace {
+    file: File;
+    name?: string;
+    metadata?: Record<string, any>;
+    appId?: string;
+    /** Upload token id (from {@link requestUploadToken}) for public/unauthenticated uploads. */
+    token?: string;
+    /** Replace this asset's file instead of creating a new asset (admin). */
+    replaceAssetId?: string;
+    /** Keep the file private (with an upload `token`, the app's upload policy decides instead): its bytes go where only the API can read them, it gets no lasting addre */
+    private?: boolean;
+}
+```
+
 ### ResumableUploadHandle
 A handle to a resumable upload.
 
@@ -393,20 +407,6 @@ interface ResumableUploadHandle {
     pause(): void;
     /** Resume a paused transfer. */
     resume(options?: ResumableStartOptions): Promise<Asset>;
-}
-```
-
-### UpdateAssetOptions
-
-```ts
-interface UpdateAssetOptions {
-    collectionId: string;
-    name?: string;
-    appId?: string;
-    labels?: string[];
-    metadata?: Record<string, any>;
-    /** Manually override the thumbnail URL */
-    thumbnail?: string;
 }
 ```
 
@@ -463,10 +463,10 @@ interface UploadTokenPolicy {
 }
 ```
 
-### UploadTokenResponse
+### UploadTokenResult
 
 ```ts
-interface UploadTokenResponse {
+interface UploadTokenResult {
     /** Pass as the X-Upload-Token header when uploading */
     tokenId: string;
     expiresAt: string;

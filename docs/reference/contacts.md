@@ -10,15 +10,15 @@ The people a business knows: its customers and leads.
 ### contacts
 
 - `contacts.upsert`: Create or find the visitor's own contact from what they typed (public).
-  `upsert(params: { collectionId: string } & PublicContactUpsertRequest): Promise<PublicContactUpsertResponse>`
+  `upsert(params: { collectionId: string } & PublicContactUpsertInput): Promise<PublicContactUpsertResult>`
   Uses [Contact](shared-types.md#contact), [ContactCustomFields](shared-types.md#contactcustomfields), [BotCheckOptions](shared-types.md#botcheckoptions).
 - `contacts.getMine`: The signed-in person's own contact (public).
-  `getMine(params: { collectionId: string }): Promise<PublicGetMyContactResponse>`
+  `getMine(params: { collectionId: string }): Promise<PublicGetMyContactResult>`
 - `contacts.updateMine`: Change the signed-in person's own contact: only the fields given (public).
-  `updateMine(params: { collectionId: string } & ContactPatch): Promise<PublicUpdateMyContactResponse>`
+  `updateMine(params: { collectionId: string } & ContactPatch): Promise<PublicUpdateMyContactResult>`
   Uses [Contact](shared-types.md#contact), [ContactCustomFields](shared-types.md#contactcustomfields).
 - `contacts.getSchema`: Public: Get the contact schema for a collection. GET /public/collection/:collectionId/contact/schema
-  `getSchema(params: { collectionId: string }): Promise<ContactSchemaResponse>`
+  `getSchema(params: { collectionId: string }): Promise<ContactSchemaResult>`
 - `contacts.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `contacts.adminIf(isAdmin).upsert(…)`. Always admin is `contacts.admin.upsert(…)`; always public is `contacts.upsert(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof contacts`
@@ -35,43 +35,44 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
   Uses [QueryDescription](shared-types.md#querydescription).
 - `contacts.admin.create`: Create a contact (admin only). Every field is optional; a contact normally has an email or a phone. To avoid a duplicate when the person may already be there, use `contacts.admin.upsert`.
-  `create(params: { collectionId: string } & ContactCreateRequest): Promise<ContactResponse>`
+  `create(params: { collectionId: string } & ContactInput): Promise<Contact>`
   Uses [Contact](shared-types.md#contact).
 - `contacts.admin.list`: The collection's contacts, a page at a time (admin only). Pass `includeDeleted: true` to include deleted contacts. For filters, sorting and totals use `contacts.admin.query` or `contacts.admin.search`. GET /admin/collection/:collectionId/contacts
-  `list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })): Promise<ListResult<ContactResponse>>`
+  `list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })): Promise<ListResult<Contact>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Contact](shared-types.md#contact).
 - `contacts.admin.search`: Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search
-  `search({ collectionId, tags, tagsAll, ...rest }: ContactSearchParams): Promise<ListResult<ContactResponse>>`
+  `search({ collectionId, tags, tagsAll, ...rest }: ContactSearchOptions): Promise<ListResult<Contact>>`
   Uses [ListOptions](shared-types.md#listoptions), [DateRange](shared-types.md#daterange), [ListResult](shared-types.md#listresult), [Contact](shared-types.md#contact).
 - `contacts.admin.get`: One contact by id (admin only). `includeDeleted` also finds a deleted one.
-  `get(contactId: string, named: { collectionId: string } & { includeDeleted?: boolean }): Promise<ContactResponse>`
+  `get(contactId: string, named: { collectionId: string } & { includeDeleted?: boolean }): Promise<Contact>`
   Uses [Contact](shared-types.md#contact).
 - `contacts.admin.update`: Change a contact: only the fields given (admin only).
-  `update(contactId: string, params: { collectionId: string } & ContactUpdateRequest): Promise<ContactResponse>`
+  `update(contactId: string, params: { collectionId: string } & ContactInput): Promise<Contact>`
   Uses [Contact](shared-types.md#contact).
 - `contacts.admin.remove`: Delete a contact (admin only).
   `remove(contactId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `contacts.admin.resolve`: The contact with exactly this email; or, when no email is given, with this phone (admin only). Throws a 404 `NOT_FOUND` when nobody has it, and a 400 when neither is given. A deleted contact is found too: check its `deletedAt`. For a partial match use `contacts.admin.search`.
-  `resolve(named: { collectionId: string } & { email?: string; phone?: string }): Promise<ContactResponse>`
+  `resolve(named: { collectionId: string } & { email?: string; phone?: string }): Promise<Contact>`
   Uses [Contact](shared-types.md#contact).
 - `contacts.admin.upsert`: Find the contact with this email (or, failing that, this phone), or create one from what is given (admin only). A contact that is already there comes back unchanged: nothing given overwrites it.
-  `upsert(params: { collectionId: string } & ContactCreateRequest): Promise<ContactResponse>`
+  `upsert(params: { collectionId: string } & ContactInput): Promise<Contact>`
   Uses [Contact](shared-types.md#contact).
 - `contacts.admin.erase`: Erase a contact's personal details for good, as a data-protection request requires (admin only). Unlike `remove`, this can't be undone.
-  `erase(contactId: string, params: { collectionId: string }): Promise<ContactResponse>`
+  `erase(contactId: string, params: { collectionId: string }): Promise<Contact>`
   Uses [Contact](shared-types.md#contact).
 - `contacts.admin.listDuplicates`: Admin: pairs of contacts that look like one person. GET /admin/collection/:collectionId/contacts/duplicates
-  `listDuplicates(named: { collectionId: string } & ListOptions): Promise<ContactDuplicatesResponse>`
+  `listDuplicates(named: { collectionId: string } & ListOptions): Promise<ContactDuplicatesResult>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `contacts.admin.merge`: Admin: fold contact `fromContactId` INTO contact `keepContactId`. POST /admin/collection/:collectionId/contacts/:keepContactId/merge
-  `merge(keepContactId: string, params: { collectionId: string; fromContactId: string }): Promise<ContactMergeResponse>`
+  `merge(keepContactId: string, params: { collectionId: string; fromContactId: string }): Promise<ContactMergeResult>`
   Uses [Contact](shared-types.md#contact).
 - `contacts.admin.linkLogin`: Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone. POST /admin/collection/:collectionId/contacts/link-login
-  `linkLogin(userId: string, params: { collectionId: string }): Promise<ContactLinkLoginResponse>`
+  `linkLogin(userId: string, params: { collectionId: string }): Promise<ContactLinkLoginResult>`
   Uses [Contact](shared-types.md#contact).
 - `contacts.admin.getUser`: The user account behind a user id, as far as the business may see it (admin only).
-  `getUser(userId: string, params: { collectionId: string }): Promise<UserSearchResponse>`
+  `getUser(userId: string, params: { collectionId: string }): Promise<UserSearchResult>`
+  Uses [Contact](shared-types.md#contact).
 - `contacts.admin.listCompanies`: The companies a person is at, their primary one first (admin only). All of them come in one page: `nextCursor` is always null. People's past companies are left out unless you pass `includeEnded: true`. The primary one is also on the contact itself, as `companyId`. GET /admin/collection/:collectionId/contacts/:contactId/companies
   `listCompanies(named: { collectionId: string; contactId: string; includeEnded?: boolean }): Promise<ListResult<ContactCompany>>`
   Uses [ListResult](shared-types.md#listresult), [CompanyContact](shared-types.md#companycontact), [Company](shared-types.md#company).
@@ -85,13 +86,6 @@ One of a person's companies, with the company's name (`contacts.admin.listCompan
 interface ContactCompany extends CompanyContact {
     company?: Pick<Company, "id" | "name">;
 }
-```
-
-### ContactCreateRequest
-What you send to create a contact.
-
-```ts
-type ContactCreateRequest = Partial<Omit<Contact, "id" | "orgId" | "companyId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
 ```
 
 ### ContactDuplicatePair
@@ -108,21 +102,28 @@ interface ContactDuplicatePair {
 }
 ```
 
-### ContactDuplicatesResponse
+### ContactDuplicatesResult
 What `contacts.admin.listDuplicates` returns: the pairs found in this call (`items`), and how far it looked.
 
 ```ts
-interface ContactDuplicatesResponse extends ListResult<ContactDuplicatePair> {
+interface ContactDuplicatesResult extends ListResult<ContactDuplicatePair> {
     /** How many contacts with a sign-in were checked in this call. */
     scanned: number;
 }
 ```
 
-### ContactLinkLoginResponse
+### ContactInput
+What you send to create a contact.
+
+```ts
+type ContactInput = Partial<Omit<Contact, "id" | "orgId" | "companyId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
+```
+
+### ContactLinkLoginResult
 What `contacts.admin.linkLogin` found.
 
 ```ts
-interface ContactLinkLoginResponse {
+interface ContactLinkLoginResult {
     /** The contact that carries the sign-in. */
     contactId: string;
     /** True when this call attached the sign-in to that contact (or merged a duplicate into it). */
@@ -131,11 +132,11 @@ interface ContactLinkLoginResponse {
 }
 ```
 
-### ContactMergeResponse
+### ContactMergeResult
 What `contacts.admin.merge` did.
 
 ```ts
-interface ContactMergeResponse {
+interface ContactMergeResult {
     /** The contact that was kept. */
     contactId: string;
     /** The contact that was retired (soft-deleted, marked `customFields.mergedInto`). */
@@ -190,12 +191,6 @@ interface ContactPublic {
 }
 ```
 
-### ContactResponse
-
-```ts
-type ContactResponse = Contact;
-```
-
 ### ContactSchemaProperty
 A single field property as returned by the contact schema endpoint.
 
@@ -226,11 +221,11 @@ interface ContactSchemaProperty {
 }
 ```
 
-### ContactSchemaResponse
+### ContactSchemaResult
 Response from GET /public/collection/:collectionId/contact/schema Core fields and collection-defined custom fields are merged into a single flat schema.
 
 ```ts
-interface ContactSchemaResponse {
+interface ContactSchemaResult {
     schema: {
         type: 'object';
         required?: string[];
@@ -246,11 +241,11 @@ interface ContactSchemaResponse {
 }
 ```
 
-### ContactSearchParams
+### ContactSearchOptions
 `contacts.admin.search` options: the collection, the filters, plus `limit` and `cursor`.
 
 ```ts
-interface ContactSearchParams extends ListOptions {
+interface ContactSearchOptions extends ListOptions {
     collectionId: string;
     q?: string;
     typeahead?: boolean;
@@ -295,53 +290,46 @@ interface ContactUiSchemaEntry {
 }
 ```
 
-### ContactUpdateRequest
-What you send to change a contact: only the fields to change.
-
-```ts
-type ContactUpdateRequest = Partial<ContactCreateRequest>;
-```
-
-### PublicContactUpsertRequest
+### PublicContactUpsertInput
 The contact step (public): what a visitor typed.
 
 ```ts
-type PublicContactUpsertRequest = Partial<Pick<Contact, "email" | "phone" | "firstName" | "lastName" | "displayName" | "company" | "locale" | "timezone">> & {
+type PublicContactUpsertInput = Partial<Pick<Contact, "email" | "phone" | "firstName" | "lastName" | "displayName" | "company" | "locale" | "timezone">> & {
     customFields?: ContactCustomFields;
 } & BotCheckOptions;
 ```
 
-### PublicContactUpsertResponse
+### PublicContactUpsertResult
 
 ```ts
-interface PublicContactUpsertResponse {
+interface PublicContactUpsertResult {
     ok: boolean;
     contactId: string;
 }
 ```
 
-### PublicGetMyContactResponse
+### PublicGetMyContactResult
 
 ```ts
-interface PublicGetMyContactResponse {
+interface PublicGetMyContactResult {
     ok: boolean;
     contact: ContactPublic | null;
 }
 ```
 
-### PublicUpdateMyContactResponse
+### PublicUpdateMyContactResult
 
 ```ts
-interface PublicUpdateMyContactResponse {
+interface PublicUpdateMyContactResult {
     ok: boolean;
     contact: ContactPublic;
 }
 ```
 
-### UserSearchResponse
+### UserSearchResult
 
 ```ts
-interface UserSearchResponse {
+interface UserSearchResult {
     user: {
         uid: string;
         displayName: string | null;
@@ -349,7 +337,7 @@ interface UserSearchResponse {
         phoneNumber: string | null;
         photoURL: string | null;
     };
-    contact: ContactResponse | null;
+    contact: Contact | null;
     existsAsContact: boolean;
 }
 ```

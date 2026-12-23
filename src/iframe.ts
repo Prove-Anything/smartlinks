@@ -13,7 +13,6 @@ export {
 export type {
   IframeResponderOptions,
   CachedData,
-  CollectionApp,
   RouteChangeMessage,
   SmartlinksIframeMessage,
   ProxyRequest,

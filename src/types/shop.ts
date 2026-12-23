@@ -76,7 +76,7 @@ export interface ShopPriceInput {
 export type ShopPriceUpdate = Partial<Omit<ShopPriceInput, 'productId' | 'variantId' | 'currency'>>
 
 /** `shop.admin.listPrices` options: the filters, plus `limit` and `cursor`. */
-export interface ShopPriceListParams extends ListOptions {
+export interface ShopPriceListOptions extends ListOptions {
   productId?: string
   currency?: string
   active?: boolean
@@ -270,7 +270,7 @@ export interface ShopCategory {
 }
 
 /** `shop.products` options: the filters, `orderBy`, and `limit` / `cursor`. */
-export interface ShopProductsParams extends ListOptions {
+export interface ShopProductsOptions extends ListOptions {
   /** Only these products (a basket's, say). */
   productIds?: string[]
   /** Only products in this category (a `ShopCategory.key`). */
@@ -471,7 +471,7 @@ export interface ShopDiscountCodeInput {
 export type ShopDiscountCodeUpdate = Partial<ShopDiscountCodeInput>
 
 /** `shop.admin.listDiscounts` options: the filters, plus `limit` and `cursor`. */
-export interface ShopDiscountListParams extends ListOptions {
+export interface ShopDiscountListOptions extends ListOptions {
   active?: boolean
   /** Part of the code. */
   q?: string
@@ -669,7 +669,7 @@ export interface ShopReceiptDetailsInput {
 }
 
 /** `shop.admin.listOrders` options: the filters, plus `limit` and `cursor`. */
-export interface ShopOrderListParams extends ListOptions {
+export interface ShopOrderListOptions extends ListOptions {
   /** One status or several, comma-separated. Unpaid and expired checkouts are left out unless asked for. */
   status?: string
   contactId?: string
@@ -684,7 +684,7 @@ export interface ShopOrderListParams extends ListOptions {
 }
 
 /** `shop.admin.exportOrders`: which orders go in the spreadsheet. */
-export interface ShopOrderExportParams {
+export interface ShopOrderExportOptions {
   /** First day, YYYY-MM-DD (inclusive), on the date paid (UTC). */
   from?: string
   /** Last day, YYYY-MM-DD (inclusive). */

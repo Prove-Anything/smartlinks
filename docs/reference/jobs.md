@@ -8,21 +8,21 @@ Background jobs: start one, follow it, and list a collection's jobs.
 ## Functions
 
 - `jobs.admin.list`: List visible jobs for a collection, newest first. GET /admin/collection/:collectionId/jobs
-  `list(params: { collectionId: string } & ListJobsQuery): Promise<ListResult<Job>>`
+  `list(params: { collectionId: string } & JobListOptions): Promise<ListResult<Job>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `jobs.admin.get`: Get a single job GET /admin/collection/:collectionId/jobs/:jobId
   `get(jobId: string, params: { collectionId: string }): Promise<Job>`
 - `jobs.admin.enqueue`: Start a background job for a collection. POST /admin/collection/:collectionId/async/jobs (202)
-  `enqueue(named: { collectionId: string } & EnqueueAsyncJobRequest): Promise<EnqueueAsyncJobResponse>`
+  `enqueue(named: { collectionId: string } & EnqueueAsyncJobInput): Promise<EnqueueAsyncJobResult>`
 - `jobs.admin.status`: How a job you started is getting on (may answer 404 once it has finished and been cleared away). GET /admin/collection/:collectionId/async/jobs/:jobId
   `status(jobId: string, params: { collectionId: string }): Promise<Job>`
 
 ## Types
 
-### EnqueueAsyncJobRequest
+### EnqueueAsyncJobInput
 
 ```ts
-interface EnqueueAsyncJobRequest {
+interface EnqueueAsyncJobInput {
     task: string;
     payload?: Record<string, any>;
     runAt?: string | Date;
@@ -32,10 +32,10 @@ interface EnqueueAsyncJobRequest {
 }
 ```
 
-### EnqueueAsyncJobResponse
+### EnqueueAsyncJobResult
 
 ```ts
-interface EnqueueAsyncJobResponse {
+interface EnqueueAsyncJobResult {
     id: number;
     task: string;
     runAt?: string;
@@ -62,20 +62,20 @@ interface Job {
 }
 ```
 
-### JobStatus
-
-```ts
-type JobStatus = 'queued' | 'running' | 'errored';
-```
-
-### ListJobsQuery
+### JobListOptions
 Options for jobs.admin.list(): `limit` and `cursor` page the list.
 
 ```ts
-interface ListJobsQuery extends ListOptions {
+interface JobListOptions extends ListOptions {
     state?: JobStatus;
     task?: string;
     from?: string;
     to?: string;
 }
+```
+
+### JobStatus
+
+```ts
+type JobStatus = 'queued' | 'running' | 'errored';
 ```

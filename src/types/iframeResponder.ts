@@ -4,7 +4,6 @@
 
 // Re-export existing types that should remain in SDK
 export type { AuthKitUser } from './authKit';
-export type { AppConfig as CollectionApp } from './collection';
 
 // Import for internal use
 import type { AppConfig } from './collection';

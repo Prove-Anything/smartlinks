@@ -534,7 +534,7 @@ if (saved) {
   version of that asset, with the same id and `assetUrl`. A 200 MB video can be swapped without touching the
   pages that show it.
 - The option and handle types are in the reference:
-  [CreateResumableUploadOptions](reference/assets.md#createresumableuploadoptions),
+  [ResumableUploadCreateOptions](reference/assets.md#createresumableuploadoptions),
   [ResumableUploadHandle](reference/assets.md#resumableuploadhandle).
 
 ---

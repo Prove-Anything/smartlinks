@@ -1,6 +1,6 @@
 import { checkArgs } from "../args"
 import { request, post } from "../http";
-import { Partner, PartnerClaimSet, CreatePartnerClaimSetRequest, PartnerTagHit, ClientErrorEvent } from "../types";
+import { Partner, PartnerClaimSet, PartnerClaimSetInput, PartnerTagHit, ClientErrorEvent } from "../types";
 import type { ListResult, ListOptions } from "../types/list";
 import { listQuery } from "../list";
 
@@ -59,7 +59,7 @@ export namespace partners {
     }
 
     /** A new claim set for the partner, on one of its tap domains (owners and admins). */
-    export async function createClaimSet(named: { partnerId: string } & CreatePartnerClaimSetRequest): Promise<PartnerClaimSet> {
+    export async function createClaimSet(named: { partnerId: string } & PartnerClaimSetInput): Promise<PartnerClaimSet> {
       checkArgs("partners.admin.createClaimSet({ partnerId, … })", arguments, false)
       const { partnerId, ...params } = named
       return post<PartnerClaimSet>(`/admin/partner/${encodeURIComponent(partnerId)}/claimSet`, params)

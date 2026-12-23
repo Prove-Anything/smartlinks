@@ -8,7 +8,7 @@ export type Geofence =
 
 // Derive payload from Location by omitting server-managed fields.
 // Fields in Location are optional where appropriate, so payload stays consistent.
-export type LocationPayload = Omit<
+export type LocationInput = Omit<
   Location,
   'id' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'
 >
@@ -34,7 +34,7 @@ export interface Location {
 }
 
 /** `locations.admin.search` options: the filters, plus `limit` and `cursor`. */
-export interface LocationSearchQuery extends ListOptions {
+export interface LocationSearchOptions extends ListOptions {
   /** Search text. */
   q?: string
   category?: string

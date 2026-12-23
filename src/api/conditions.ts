@@ -18,7 +18,7 @@ export interface SavedCondition extends ConditionSet {
   [key: string]: any
 }
 
-export type SaveConditionRequest = Omit<SavedCondition, "id" | "deleted">
+export type SaveConditionInput = Omit<SavedCondition, "id" | "deleted">
 
 /**
  * Saved conditions: named rule sets kept per collection (e.g. "UK only", "In the stadium"), so the same rule can be
@@ -103,14 +103,14 @@ export namespace conditions {
      * })
      * ```
      */
-    export async function create(params: { collectionId: string } & SaveConditionRequest): Promise<SavedCondition> {
+    export async function create(params: { collectionId: string } & SaveConditionInput): Promise<SavedCondition> {
       checkArgs("conditions.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
       return post<SavedCondition>(adm(collectionId), data)
     }
 
     /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
-    export async function update(conditionId: string, params: { collectionId: string } & Partial<SaveConditionRequest>): Promise<SavedCondition> {
+    export async function update(conditionId: string, params: { collectionId: string } & Partial<SaveConditionInput>): Promise<SavedCondition> {
       checkArgs("conditions.admin.update(conditionId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       return put<SavedCondition>(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`, data)

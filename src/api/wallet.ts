@@ -1,6 +1,6 @@
 import { checkArgs } from "../args"
 import { request, post, patch } from "../http"
-import type { WalletPass, WalletPassRef, WalletPassSummary, WalletPassContent, IssueWalletPassRequest } from "../types/wallet"
+import type { WalletPass, WalletPassRef, WalletPassSummary, WalletPassContent, IssueWalletPassInput } from "../types/wallet"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 
@@ -110,7 +110,7 @@ export namespace walletPasses {
     }
 
     /** Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass. */
-    export async function issue(params: { collectionId: string } & IssueWalletPassRequest): Promise<{ ok: true; pass: WalletPass }> {
+    export async function issue(params: { collectionId: string } & IssueWalletPassInput): Promise<{ ok: true; pass: WalletPass }> {
       checkArgs("walletPasses.admin.issue({ collectionId, … })", arguments, false)
       const { collectionId, ...input } = params
       return post(`${adm(collectionId)}/passes`, input)

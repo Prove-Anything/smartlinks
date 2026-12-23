@@ -2,9 +2,9 @@ import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, patch, del } from "../http"
 import type {
-  KnowledgeSet, SaveKnowledgeSetRequest, UpdateKnowledgeSetRequest,
-  KnowledgeSource, AddKnowledgeSourceRequest, UpdateKnowledgeSourceRequest,
-  KnowledgeDocument, KnowledgeSearchRequest, KnowledgeSearchResponse, KnowledgeSearchResult,
+  KnowledgeSet, SaveKnowledgeSetInput, KnowledgeSetUpdateInput,
+  KnowledgeSource, AddKnowledgeSourceInput, KnowledgeSourceUpdateInput,
+  KnowledgeDocument, KnowledgeSearchOptions, KnowledgeSearchResponse, KnowledgeSearchResult,
 } from "../types/knowledge"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
@@ -56,7 +56,7 @@ export namespace knowledge {
    * for (const r of items) console.log(r.title, r.heading, r.url, r.snippet)
    * ```
    */
-  export async function search(params: { collectionId: string } & KnowledgeSearchRequest
+  export async function search(params: { collectionId: string } & KnowledgeSearchOptions
   ): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>> {
     checkArgs("knowledge.search({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
@@ -85,7 +85,7 @@ export namespace knowledge {
     }
 
     /** Create a set, or update the one with this key (admin). */
-    export async function upsertSet(params: { collectionId: string } & SaveKnowledgeSetRequest): Promise<KnowledgeSet> {
+    export async function upsertSet(params: { collectionId: string } & SaveKnowledgeSetInput): Promise<KnowledgeSet> {
       checkArgs("knowledge.admin.upsertSet({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       return post(`${adm(collectionId)}/sets`, body)
@@ -99,7 +99,7 @@ export namespace knowledge {
     }
 
     /** Change a knowledge set: only the fields given (admin only). */
-    export async function updateSet(set: string, params: { collectionId: string } & UpdateKnowledgeSetRequest): Promise<KnowledgeSet> {
+    export async function updateSet(set: string, params: { collectionId: string } & KnowledgeSetUpdateInput): Promise<KnowledgeSet> {
       checkArgs("knowledge.admin.updateSet(set, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       return patch(`${adm(collectionId)}/sets/${enc(set)}`, body)
@@ -129,14 +129,14 @@ export namespace knowledge {
     }
 
     /** Add a source; feeds and pages are read in the background (admin). */
-    export async function addSource(set: string, params: { collectionId: string } & AddKnowledgeSourceRequest): Promise<KnowledgeSource> {
+    export async function addSource(set: string, params: { collectionId: string } & AddKnowledgeSourceInput): Promise<KnowledgeSource> {
       checkArgs("knowledge.admin.addSource(set, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       return post(`${adm(collectionId)}/sets/${enc(set)}/sources`, body)
     }
 
     /** Change a knowledge source: only the fields given (admin only). */
-    export async function updateSource(sourceId: string, params: { collectionId: string } & UpdateKnowledgeSourceRequest): Promise<KnowledgeSource> {
+    export async function updateSource(sourceId: string, params: { collectionId: string } & KnowledgeSourceUpdateInput): Promise<KnowledgeSource> {
       checkArgs("knowledge.admin.updateSource(sourceId, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       return patch(`${adm(collectionId)}/sources/${enc(sourceId)}`, body)
@@ -180,7 +180,7 @@ export namespace knowledge {
      * const { items, mode } = await knowledge.admin.search({ collectionId: 'coll_123', q: 'how do I descale', limit: 5 })
      * ```
      */
-    export async function search(params: { collectionId: string } & KnowledgeSearchRequest
+    export async function search(params: { collectionId: string } & KnowledgeSearchOptions
     ): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>> {
       checkArgs("knowledge.admin.search({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params

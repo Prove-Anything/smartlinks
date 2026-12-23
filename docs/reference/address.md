@@ -17,7 +17,7 @@ The business's address in one place (admin): its name, what its front page shows
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `address.admin.get`: Everything about the business's address: name, own domain, front page, websites that can take it, app pages.
-  `get(params: { collectionId: string }): Promise<AddressResponse>`
+  `get(params: { collectionId: string }): Promise<AddressResult>`
 - `address.admin.checkName`: Is this name free? (lower-case letters, numbers and hyphens)
   `checkName(params: { collectionId: string; name: string }): Promise<AddressNameAvailability>`
 - `address.admin.setName`: Choose (or change) the business's name: `<name>.smartlinks.host`. The previous name is released.
@@ -93,10 +93,10 @@ interface AddressPage {
 }
 ```
 
-### AddressResponse
+### AddressResult
 
 ```ts
-interface AddressResponse {
+interface AddressResult {
     /** The business's chosen name, or null when it hasn't chosen one (it uses `defaultHost`). */
     name: string | null;
     /** Its address on smartlinks.host: the chosen name, else the automatic one. */

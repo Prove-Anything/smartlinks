@@ -4,7 +4,7 @@
 import { checkArgs } from "../args"
 import { request, post } from "../http"
 import { listQuery } from "../list"
-import type { ListJobsQuery, Job, EnqueueAsyncJobRequest, EnqueueAsyncJobResponse } from "../types/jobs"
+import type { JobListOptions, Job, EnqueueAsyncJobInput, EnqueueAsyncJobResult } from "../types/jobs"
 import type { ListResult } from "../types/list"
 
 function enc(v: string) { return encodeURIComponent(v) }
@@ -27,7 +27,7 @@ export namespace jobs {
      * while (page.nextCursor) page = await jobs.admin.list({ collectionId: 'coll_123', state: 'errored', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    export async function list(params: { collectionId: string } & ListJobsQuery
+    export async function list(params: { collectionId: string } & JobListOptions
     ): Promise<ListResult<Job>> {
       checkArgs("jobs.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...query } = params
@@ -51,12 +51,12 @@ export namespace jobs {
      * Start a background job for a collection.
      * POST /admin/collection/:collectionId/async/jobs (202)
      */
-    export async function enqueue(named: { collectionId: string } & EnqueueAsyncJobRequest
-    ): Promise<EnqueueAsyncJobResponse> {
+    export async function enqueue(named: { collectionId: string } & EnqueueAsyncJobInput
+    ): Promise<EnqueueAsyncJobResult> {
       checkArgs("jobs.admin.enqueue({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
       const path = `/admin/collection/${enc(collectionId)}/async/jobs`
-      return post<EnqueueAsyncJobResponse>(path, params)
+      return post<EnqueueAsyncJobResult>(path, params)
     }
 
     /**

@@ -401,7 +401,7 @@ Tokens that resolve to `null` or `undefined` become an empty string.
 
 #### `loyalty`
 
-Awards loyalty points by evaluating `LoyaltyEarningRule` records configured against this interaction. Earning rules are managed separately via the Loyalty API. If no rules are configured, this effect is a no-op.
+Awards loyalty points by evaluating `AdminLoyaltyEarningRule` records configured against this interaction. Earning rules are managed separately via the Loyalty API. If no rules are configured, this effect is a no-op.
 
 ```json
 { "type": "loyalty", "config": {} }
@@ -522,21 +522,21 @@ Effects do **not** propagate errors back to the API caller.
 
 ```typescript
 import type {
-  AppendInteractionBody,          // Event body for appendEvent and submitPublicEvent
-  UpdateInteractionBody,          // Event body for updateEvent
-  SubmitInteractionResponse,      // { success: true; eventId: string }
+  InteractionEventBase,          // Event body for appendEvent and submitPublicEvent
+  InteractionUpdateInput,          // Event body for updateEvent
+  SubmitInteractionResult,      // { success: true; eventId: string }
   SubmitInteractionError,         // { error: 'FORBIDDEN'; reason: string }
   InteractionEventRow,            // Raw event record returned by query()
   OutcomeCount,                   // { outcome: string | null; count: number }
   InteractionPermissions,         // Full permissions config shape
-  InteractionTypeRecord,          // Definition record from create() / get()
-  CreateInteractionTypeBody,      // Body for create() — the server mints the id
+  AdminInteractionType,          // Definition record from create() / get()
+  InteractionTypeInput,      // Body for create() — the server mints the id
   EnsureInteractionTypeInput,     // Input for ensureType() — { appId, key, permissions?, display?, data? }
-  UpdateInteractionTypeBody,      // Body for update()
-  ListInteractionEventsRequest,  // query() filter options
-  AdminInteractionsCountsByOutcomeRequest,
-  PublicInteractionsCountsByOutcomeRequest,
-  PublicInteractionsByUserRequest,
+  InteractionTypeUpdateInput,      // Body for update()
+  InteractionEventListOptions,  // query() filter options
+  AdminInteractionsCountsByOutcomeInput,
+  PublicInteractionsCountsByOutcomeInput,
+  PublicInteractionsByUserInput,
   // Effects
   InteractionEffect,              // Single effect entry { type, config? }
   EffectType,                     // 'loyalty' | 'transactional' | 'webhook' | 'tag' | 'appRecord' | 'segment'

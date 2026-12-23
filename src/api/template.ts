@@ -5,11 +5,10 @@ import type {
   Template,
   TemplateInput,
   TemplateUpdate,
-  TemplatePublic,
-  TemplateRenderRequest,
-  TemplateRenderResponse,
-  TemplateRenderSourceRequest,
-  TemplateRenderSourceResponse,
+  TemplateBase,
+  TemplateRenderInput,
+  TemplateRenderResult,
+  TemplateRenderSourceInput
 } from "../types"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
@@ -27,28 +26,28 @@ export namespace templates {
    * @example
    * ```typescript
    * const { items, nextCursor } = await templates.listAllowed({ collectionId: 'coll_123', limit: 100 })
-   * items // TemplatePublic[]
+   * items // TemplateBase[]
    * ```
    */
-  export async function listAllowed(params: { collectionId: string } & ListOptions): Promise<ListResult<TemplatePublic>> {
+  export async function listAllowed(params: { collectionId: string } & ListOptions): Promise<ListResult<TemplateBase>> {
     checkArgs("templates.listAllowed({ collectionId, … })", arguments, false)
     const { collectionId, ...options } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/template/getAllowed${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<TemplatePublic>>(path)
+    return request<ListResult<TemplateBase>>(path)
   }
 
   /** One of a collection's templates, as a visitor sees it (public). */
-  export async function get(templateId: string, params: { collectionId: string }): Promise<TemplatePublic> {
+  export async function get(templateId: string, params: { collectionId: string }): Promise<TemplateBase> {
     checkArgs("templates.get(templateId, { collectionId })", arguments, true)
     const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/template/${encodeURIComponent(templateId)}`
-    return request<TemplatePublic>(path)
+    return request<TemplateBase>(path)
   }
 
   /** One of the platform's own templates, shared by every collection (public). */
-  export async function getGlobal(templateId: string): Promise<TemplatePublic> {
+  export async function getGlobal(templateId: string): Promise<TemplateBase> {
     const path = `/public/template/${encodeURIComponent(templateId)}`
-    return request<TemplatePublic>(path)
+    return request<TemplateBase>(path)
   }
 
   /**
@@ -58,14 +57,14 @@ export namespace templates {
    * @example
    * ```typescript
    * const { items, nextCursor } = await templates.listAllowedGlobal({ collectionId: 'coll_123', limit: 100 })
-   * items // TemplatePublic[]
+   * items // TemplateBase[]
    * ```
    */
-  export async function listAllowedGlobal(params: { collectionId: string } & ListOptions): Promise<ListResult<TemplatePublic>> {
+  export async function listAllowedGlobal(params: { collectionId: string } & ListOptions): Promise<ListResult<TemplateBase>> {
     checkArgs("templates.listAllowedGlobal({ collectionId, … })", arguments, false)
     const { collectionId, ...options } = params
     const path = `/public/template/getAllowed/${encodeURIComponent(collectionId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<TemplatePublic>>(path)
+    return request<ListResult<TemplateBase>>(path)
   }
 
   /**
@@ -139,22 +138,22 @@ export namespace templates {
 
     // Render a template by ID (admin)
     /** Render a saved template with the data given (admin only). */
-    export async function render(templateId: string, params: { collectionId: string } & TemplateRenderRequest
-    ): Promise<TemplateRenderResponse> {
+    export async function render(templateId: string, params: { collectionId: string } & TemplateRenderInput
+    ): Promise<TemplateRenderResult> {
       checkArgs("templates.admin.render(templateId, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/template/${encodeURIComponent(templateId)}/render`
-      return post<TemplateRenderResponse>(path, body)
+      return post<TemplateRenderResult>(path, body)
     }
 
     // Render from source (admin)
     /** Render template source that hasn't been saved, with the data given (admin only). */
-    export async function renderSource(params: { collectionId: string } & TemplateRenderSourceRequest
-    ): Promise<TemplateRenderSourceResponse> {
+    export async function renderSource(params: { collectionId: string } & TemplateRenderSourceInput
+    ): Promise<TemplateRenderResult> {
       checkArgs("templates.admin.renderSource({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/template/render/source`
-      return post<TemplateRenderSourceResponse>(path, body)
+      return post<TemplateRenderResult>(path, body)
     }
   }
 

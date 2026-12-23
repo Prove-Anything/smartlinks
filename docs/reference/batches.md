@@ -10,8 +10,8 @@ Batches of a product: one production run, with its own data and serial codes.
 ### batches
 
 - `batches.get`: Get a single batch by ID for a collection and product (public endpoint).
-  `get(batchId: string, params: { collectionId: string; productId: string }): Promise<BatchResponse>`
-  Uses [BatchResponse](shared-types.md#batchresponse).
+  `get(batchId: string, params: { collectionId: string; productId: string }): Promise<Batch>`
+  Uses [Batch](shared-types.md#batch).
 - `batches.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `batches.adminIf(isAdmin).get(…)`. Always admin is `batches.admin.get(…)`; always public is `batches.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof batches`
@@ -22,17 +22,17 @@ Batches of a product: one production run, with its own data and serial codes.
 The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
 
 - `batches.admin.get`: Get a single batch by ID for a collection and product (admin only).
-  `get(batchId: string, params: { collectionId: string; productId: string }): Promise<BatchResponse>`
-  Uses [BatchResponse](shared-types.md#batchresponse).
+  `get(batchId: string, params: { collectionId: string; productId: string }): Promise<AdminBatch>`
+  Uses [Batch](shared-types.md#batch).
 - `batches.admin.list`: List the batches for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
-  `list(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<BatchResponse>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [BatchResponse](shared-types.md#batchresponse).
+  `list(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AdminBatch>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Batch](shared-types.md#batch).
 - `batches.admin.create`: Create a new batch for a collection and product (admin only).
-  `create(params: { collectionId: string; productId: string } & BatchCreateRequest): Promise<BatchResponse>`
-  Uses [BatchResponse](shared-types.md#batchresponse).
+  `create(params: { collectionId: string; productId: string } & BatchInput): Promise<AdminBatch>`
+  Uses [Batch](shared-types.md#batch).
 - `batches.admin.update`: Update a batch for a collection and product (admin only).
-  `update(batchId: string, params: { collectionId: string; productId: string } & BatchUpdateRequest): Promise<BatchResponse>`
-  Uses [BatchResponse](shared-types.md#batchresponse).
+  `update(batchId: string, params: { collectionId: string; productId: string } & BatchInput): Promise<AdminBatch>`
+  Uses [Batch](shared-types.md#batch).
 - `batches.admin.remove`: Delete a batch for a collection and product (admin only).
   `remove(batchId: string, params: { collectionId: string; productId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
@@ -41,22 +41,32 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `batches.admin.getBySerial`: Look up a serial number by code for a batch (admin only).
   `getBySerial(codeId: string, params: { collectionId: string; productId: string; batchId: string }): Promise<number | null>`
 - `batches.admin.searchInCollection`: Search for batches across all products in a collection. Allows searching by batch ID or name (`q`), with optional product filtering. `limit` is how many it returns (100 unless you say). When there are more, pass `nextCursor` back as `cursor` for the next ones; `null` means there are no more.
-  `searchInCollection(named: { collectionId: string } & SearchBatchesRequest): Promise<ListResult<BatchResponse>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [BatchResponse](shared-types.md#batchresponse).
+  `searchInCollection(named: { collectionId: string } & BatchesSearchOptions): Promise<ListResult<AdminBatch>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Batch](shared-types.md#batch).
 - `batches.admin.resolve`: Find a specific batch by ID across all products in a collection. Returns the batch along with the productId it belongs to.
-  `resolve(params: { collectionId: string; batchId: string }): Promise<BatchResponse>`
-  Uses [BatchResponse](shared-types.md#batchresponse).
+  `resolve(params: { collectionId: string; batchId: string }): Promise<AdminBatch>`
+  Uses [Batch](shared-types.md#batch).
 - `batches.admin.listTags`: Get all tags/codes assigned to a specific batch. Shows which claim set codes have been assigned to this batch, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` is how many there are in all.
   `listTags(params: { collectionId: string; batchId: string; claimSetId?: string } & ListOptions): Promise<ListResult<BatchTag>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types
 
-### BatchCreateRequest
+### AdminBatch
+What the business gets: the batch with its admin zone.
+
+```ts
+interface AdminBatch extends Batch {
+    /** Admin-only zone (e.g. `lastSerialId`). */
+    admin?: Record<string, any>;
+}
+```
+
+### BatchInput
 Request payload for creating a new batch.
 
 ```ts
-interface BatchCreateRequest {
+interface BatchInput {
     name?: string;
     /** A `Date` or an ISO 8601 string. */
     expiryDate?: string | Date;
@@ -79,23 +89,11 @@ interface BatchTag {
 }
 ```
 
-### BatchUpdateRequest
-Request payload for updating an existing batch.
-
-```ts
-interface BatchUpdateRequest {
-    name?: string;
-    /** A `Date` or an ISO 8601 string. */
-    expiryDate?: string | Date;
-    [key: string]: any; // Additional batch fields
-}
-```
-
-### SearchBatchesRequest
+### BatchesSearchOptions
 Options for `batches.admin.searchInCollection`.
 
 ```ts
-interface SearchBatchesRequest extends ListOptions {
+interface BatchesSearchOptions extends ListOptions {
     q?: string; // Search term (batch ID or name)
     productId?: string; // Filter by specific product
 }

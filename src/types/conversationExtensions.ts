@@ -40,7 +40,7 @@ export interface ConversationActionDeclaration {
   id: string
   /** The button's words: "Make a case". Up to 40 characters. */
   label: string
-  /** One of the app's `adminViews` ids. It is given the conversation as params (see {@link ConversationActionParams}). */
+  /** One of the app's `adminViews` ids. It is given the conversation as params (see {@link ConversationActionOptions}). */
   view?: string
   /** Or a hash route in the app's admin, used as given. */
   path?: string
@@ -50,7 +50,7 @@ export interface ConversationActionDeclaration {
 }
 
 /** What an action's view is opened with. Declare the ones it uses in the view's `params`. */
-export interface ConversationActionParams {
+export interface ConversationActionOptions {
   conversationId: string
   contactId?: string
   aboutType?: string
@@ -59,7 +59,7 @@ export interface ConversationActionParams {
 
 /** The app suggests replies: staff ask, the app's function answers with a draft. One per app. */
 export interface ConversationReplySuggester {
-  /** The ADMIN http server function, given a {@link ConversationSuggestRequest}, returning a {@link ConversationSuggestion}. */
+  /** The ADMIN http server function, given a {@link ConversationSuggestInput}, returning a {@link ConversationSuggestion}. */
   function: string
   /** The button's words. Default "Suggest a reply". */
   label?: string
@@ -89,7 +89,7 @@ export interface ConversationForApp {
 }
 
 /** The body a panel function is called with (POST). It returns an {@link AdminCardPayload} (a dashboard card's payload; paths are paths in the app's own admin). */
-export interface ConversationPanelRequest {
+export interface ConversationPanelInput {
   panel: string
   conversation: ConversationForApp
 }
@@ -106,7 +106,7 @@ export interface ConversationTurn {
 }
 
 /** The body a reply suggester is called with (POST): the conversation and its last 20 turns. */
-export interface ConversationSuggestRequest {
+export interface ConversationSuggestInput {
   conversation: ConversationForApp
   thread: ConversationTurn[]
 }

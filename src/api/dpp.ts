@@ -36,7 +36,7 @@ import type {
   DppPassportUpsertResult,
   DppPassportBulkResult,
   DppPassportVersion,
-  DppPassportListQuery,
+  DppPassportListOptions,
   DppRegisterResult,
   DppTask,
   DppTaskRefreshResult,
@@ -164,7 +164,7 @@ export namespace dpp {
        * }
        * ```
        */
-      export async function list(params: { collectionId: string } & DppPassportListQuery): Promise<ListResult<DppPassport>> {
+      export async function list(params: { collectionId: string } & DppPassportListOptions): Promise<ListResult<DppPassport>> {
         checkArgs("dpp.passports.admin.list({ collectionId, … })", arguments, false)
         const { collectionId, ...q } = params
         return request<ListResult<DppPassport>>(`${base(collectionId)}/passports${listQuery(q)}`)

@@ -5,20 +5,17 @@ import { request, post, put, del } from "../http"
 import type {
   Tag,
   TagIndexEntry,
-  CreateTagRequest,
-  CreateTagResponse,
-  BatchCreateTagRequest,
+  TagInput,
+  TagCreateResult,
+  BatchCreateTagInput,
   BatchCreateResult,
-  UpdateTagRequest,
-  UpdateTagResponse,
-  GetTagResponse,
-  ListTagsRequest,
-  LookupTagsRequest,
-  TagLookupResponse,
-  PublicGetTagResponse,
-  ByRefRequest,
-  ByRefResponse,
-  ReverseTagLookupParams,
+  TagUpdateInput,
+  TagListOptions,
+  LookupTagsInput,
+  TagLookupResult,
+  PublicGetTagResult,
+  ByRefOptions,
+  ByRefResult
 } from "../types/tags"
 import type { ListResult } from "../types/list"
 import { listQuery } from "../list"
@@ -103,14 +100,14 @@ export namespace tags {
    * ```
    */
   export async function getByCollection(tagId: string, params: { collectionId: string; embed?: string }
-  ): Promise<PublicGetTagResponse> {
+  ): Promise<PublicGetTagResult> {
     checkArgs("tags.getByCollection(tagId, { collectionId, embed })", arguments, true)
     const { collectionId, embed } = params
     const q = new URLSearchParams()
     if (embed) q.append('embed', embed)
     const qs = q.toString()
     const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/${encodeURIComponent(tagId)}${qs ? `?${qs}` : ''}`
-    return request<PublicGetTagResponse>(path)
+    return request<PublicGetTagResult>(path)
   }
 
   /**
@@ -133,12 +130,12 @@ export namespace tags {
    * const { items, embedded } = await tags.resolve({ collectionId: 'coll_123', tagIds, embed: 'product,proof' })
    * ```
    */
-  export async function resolve(params: { collectionId: string } & LookupTagsRequest
-  ): Promise<TagLookupResponse> {
+  export async function resolve(params: { collectionId: string } & LookupTagsInput
+  ): Promise<TagLookupResult> {
     checkArgs("tags.resolve({ collectionId, … })", arguments, false)
     const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/lookup`
-    return post<TagLookupResponse>(path, data)
+    return post<TagLookupResult>(path, data)
   }
 
   /**
@@ -162,13 +159,13 @@ export namespace tags {
    * const container = embedded.containers?.[containerId]
    * ```
    */
-  export async function byRef(named: { collectionId: string } & ReverseTagLookupParams
-  ): Promise<ByRefResponse> {
+  export async function byRef(named: { collectionId: string } & ByRefOptions
+  ): Promise<ByRefResult> {
     checkArgs("tags.byRef({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = listQuery({ refType: params.refType, refId: params.refId, embed: params.embed, limit: params.limit, cursor: params.cursor })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/by-ref${qs}`
-    return request<ByRefResponse>(path)
+    return request<ByRefResult>(path)
   }
 
   /**
@@ -191,12 +188,12 @@ export namespace tags {
    * })
    * ```
    */
-  export async function byRefPost(params: { collectionId: string } & ByRefRequest
-  ): Promise<ByRefResponse> {
+  export async function byRefPost(params: { collectionId: string } & ByRefOptions
+  ): Promise<ByRefResult> {
     checkArgs("tags.byRefPost({ collectionId, … })", arguments, false)
     const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/by-ref`
-    return post<ByRefResponse>(path, data)
+    return post<ByRefResult>(path, data)
   }
 
   /**
@@ -238,12 +235,12 @@ export namespace tags {
      * })
      * ```
      */
-    export async function create(params: { collectionId: string } & CreateTagRequest
-    ): Promise<CreateTagResponse> {
+    export async function create(params: { collectionId: string } & TagInput
+    ): Promise<TagCreateResult> {
       checkArgs("tags.admin.create({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags`
-      return post<CreateTagResponse>(path, data)
+      return post<TagCreateResult>(path, data)
     }
 
     /**
@@ -269,7 +266,7 @@ export namespace tags {
      * console.log(`Created: ${result.summary.created}, Conflicts: ${result.summary.conflicts}`)
      * ```
      */
-    export async function createBatch(params: { collectionId: string } & BatchCreateTagRequest
+    export async function createBatch(params: { collectionId: string } & BatchCreateTagInput
     ): Promise<BatchCreateResult> {
       checkArgs("tags.admin.createBatch({ collectionId, … })", arguments, false)
       const { collectionId, ...data } = params
@@ -285,11 +282,11 @@ export namespace tags {
      * @returns Full `Tag` record
      */
     export async function get(tagId: string, params: { collectionId: string }
-    ): Promise<GetTagResponse> {
+    ): Promise<Tag> {
       checkArgs("tags.admin.get(tagId, { collectionId })", arguments, true)
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/${encodeURIComponent(tagId)}`
-      return request<GetTagResponse>(path)
+      return request<Tag>(path)
     }
 
     /**
@@ -316,12 +313,12 @@ export namespace tags {
      * await tags.admin.update('NFC-001', { collectionId: 'coll_123', refType: null, refId: null })
      * ```
      */
-    export async function update(tagId: string, params: { collectionId: string } & UpdateTagRequest
-    ): Promise<UpdateTagResponse> {
+    export async function update(tagId: string, params: { collectionId: string } & TagUpdateInput
+    ): Promise<Tag> {
       checkArgs("tags.admin.update(tagId, { collectionId, … })", arguments, true)
       const { collectionId, ...data } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/${encodeURIComponent(tagId)}`
-      return put<UpdateTagResponse>(path, data)
+      return put<Tag>(path, data)
     }
 
     /**
@@ -364,7 +361,7 @@ export namespace tags {
      * })
      * ```
      */
-    export async function list(named: { collectionId: string } & ListTagsRequest
+    export async function list(named: { collectionId: string } & TagListOptions
     ): Promise<ListResult<Tag>> {
       checkArgs("tags.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named
@@ -399,7 +396,7 @@ export namespace tags {
      * }
      * ```
      */
-    export async function byRef(named: { collectionId: string } & ReverseTagLookupParams
+    export async function byRef(named: { collectionId: string } & ByRefOptions
     ): Promise<ListResult<Tag>> {
       checkArgs("tags.admin.byRef({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named

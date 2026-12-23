@@ -4,7 +4,7 @@ import type { IdField } from './common'
 import type { ListOptions } from './list'
 
 // Stats
-export interface JourneyStatsRequest {
+export interface JourneyStatsInput {
   idField?: IdField // 'userId' | 'contactId'
   from?: string
   to?: string
@@ -12,7 +12,7 @@ export interface JourneyStatsRequest {
   stepMappings?: Array<{ stepId: string; interactionId?: string; outcome?: string }>
 }
 
-export interface JourneyStatsResponse {
+export interface JourneyStatsResult {
   journeyId: string
   totalEntered: number
   currentlyActive?: number
@@ -24,7 +24,7 @@ export interface JourneyStatsResponse {
 
 // Recipients
 /** `journeysAnalytics.admin.recipients` options: the filters, the time window (`from` / `to`), plus `limit` and `cursor`. */
-export interface JourneyStepRecipientsRequest extends ListOptions {
+export interface JourneyStepRecipientsInput extends ListOptions {
   status?: 'entered' | 'completed' | 'pending'
   idField?: IdField
   interactionId?: string
@@ -34,14 +34,14 @@ export interface JourneyStepRecipientsRequest extends ListOptions {
 }
 
 // Funnel Report
-export interface JourneyFunnelReportRequest {
+export interface JourneyFunnelReportInput {
   idField?: IdField
   periodStart?: string
   periodEnd?: string
   stepMappings: Array<{ stepId: string; interactionId?: string; outcome?: string }>
 }
 
-export interface JourneyFunnelReportResponse {
+export interface JourneyFunnelReportResult {
   journeyId: string
   periodStart: string | null
   periodEnd: string | null

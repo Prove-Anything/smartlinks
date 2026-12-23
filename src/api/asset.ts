@@ -8,17 +8,17 @@ import {
   AdminAsset,
   UploadAssetOptions,
   UploadFromUrlOptions,
-  ListAssetsOptions,
+  AssetListOptions,
   AssetPlace,
   AdminListAssetsOptions,
-  UpdateAssetOptions,
+  AssetUpdateOptions,
   ReplaceAssetFileOptions,
-  DeleteAssetOptions,
+  AssetDeleteOptions,
   BulkDeleteAssetsOptions,
   RequestUploadTokenOptions,
-  UploadTokenResponse,
+  UploadTokenResult,
   PublicTokenUploadOptions,
-  CreateResumableUploadOptions,
+  ResumableUploadCreateOptions,
   ResumableStartOptions,
   ResumableUploadHandle,
   AssetLink,
@@ -392,7 +392,7 @@ export namespace assets {
    * while (page.nextCursor) page = await assets.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor })
    * ```
    */
-  export async function list(options: ListAssetsOptions): Promise<ListResult<Asset>> {
+  export async function list(options: AssetListOptions): Promise<ListResult<Asset>> {
     checkArgs("assets.list({ collectionId, productId?, proofId?, … })", arguments, false)
     const base = buildScopeBase(placeOf("assets.list({ collectionId, productId?, proofId?, … })", options))
     const path = `${base}/asset${listQuery({ appId: options.appId, limit: options.limit, cursor: options.cursor })}`
@@ -434,12 +434,12 @@ export namespace assets {
    * })
    * ```
    */
-  export async function requestUploadToken(options: RequestUploadTokenOptions): Promise<UploadTokenResponse> {
+  export async function requestUploadToken(options: RequestUploadTokenOptions): Promise<UploadTokenResult> {
     const path = `/public/collection/${encodeURIComponent(options.collectionId)}/asset/token`
     const body: Record<string, any> = { appId: options.appId }
     if (options.productId) body.productId = options.productId
     if (options.proofId) body.proofId = options.proofId
-    return post<UploadTokenResponse>(path, body)
+    return post<UploadTokenResult>(path, body)
   }
 
   /**
@@ -617,11 +617,11 @@ export namespace assets {
    * const uploaded = await handle.start({ onProgress: p => setPct(p) })
    * ```
    */
-  export async function createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle> {
+  export async function createResumableUpload(options: ResumableUploadCreateOptions): Promise<ResumableUploadHandle> {
     return createResumableUploadVia(options, false)
   }
 
-  async function createResumableUploadVia(options: CreateResumableUploadOptions, admin: boolean): Promise<ResumableUploadHandle> {
+  async function createResumableUploadVia(options: ResumableUploadCreateOptions, admin: boolean): Promise<ResumableUploadHandle> {
     const { file, name, appId, token } = options
     const scope = placeOf(`assets.${admin ? 'admin.' : ''}createResumableUpload({ collectionId, productId?, proofId?, file, … })`, options)
     const base = resumableBasePath({ admin, token, collectionId: scope.collectionId })
@@ -680,7 +680,7 @@ export namespace assets {
     }
 
     /** Open a resumable upload as the business (the admin route). Takes what {@link createResumableUpload} takes. */
-    export async function createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle> {
+    export async function createResumableUpload(options: ResumableUploadCreateOptions): Promise<ResumableUploadHandle> {
       return createResumableUploadVia(options, true)
     }
 
@@ -732,7 +732,7 @@ export namespace assets {
     /**
      * Update asset metadata (admin). Use `replaceFile` to swap the file.
      */
-    export async function update(assetId: string, params: UpdateAssetOptions): Promise<AdminAsset> {
+    export async function update(assetId: string, params: AssetUpdateOptions): Promise<AdminAsset> {
       checkArgs("assets.admin.update(assetId, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`
@@ -743,7 +743,7 @@ export namespace assets {
      * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
      * Recoverable via `assets.admin.restore` until purge runs.
      */
-    export async function remove(assetId: string, options: DeleteAssetOptions): Promise<Deleted> {
+    export async function remove(assetId: string, options: AssetDeleteOptions): Promise<Deleted> {
       checkArgs("assets.admin.remove(assetId, { collectionId, graceDays? })", arguments, true)
       const params = new URLSearchParams()
       if (typeof options.graceDays === 'number') params.set('graceDays', String(options.graceDays))

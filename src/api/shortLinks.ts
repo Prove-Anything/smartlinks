@@ -1,6 +1,6 @@
 import { request, post, patch, del } from "../http"
 import type {
-  ShortLink, ShortLinkCreateInput, ShortLinkUpdateInput, ShortLinkListOptions, ShortDomain, ShortLinkCodeCheck,
+  ShortLink, ShortLinkInput, ShortLinkUpdateInput, ShortLinkListOptions, ShortDomain, ShortLinkCodeCheck,
   ShortLinkOpens, ShortLinkOpensOptions, ShortLinkOpensDay, ShortLinkOpensRow,
 } from "../types/shortLinks"
 import type { ListResult } from "../types/list"
@@ -52,7 +52,7 @@ export namespace shortLinks {
      * @throws `shortLinks.code_taken` (409), `shortLinks.code_invalid` (400), `shortLinks.unsafe_url` (422),
      *   `shortLinks.daily_cap` (429: 500 new links a business a day), `shortLinks.target_invalid` (400)
      */
-    export async function create(params: { collectionId: string } & ShortLinkCreateInput): Promise<ShortLink> {
+    export async function create(params: { collectionId: string } & ShortLinkInput): Promise<ShortLink> {
       const { collectionId, ...input } = params
       return post<ShortLink>(adm(collectionId), input)
     }

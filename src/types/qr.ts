@@ -4,7 +4,7 @@
  * Response for public short code lookup.
  * Resolves the short code to related resource identifiers.
  */
-export interface QrShortCodeLookupResponse {
+export interface QrShortCodeLookupResult {
   /** The collection ID, if applicable */
   collectionId?: string
   /** The product ID, if applicable */
