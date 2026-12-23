@@ -372,6 +372,8 @@ interface AppConnectorDeclaration {
     directions: Array<'inbound' | 'outbound'>;
     /** SmartLinks entities it maps, e.g. ['product']. */
     entities: string[];
+    /** A lookup service (Icecat): records are about products the collection already has, and `recordId` is the path of their SmartLinks product id. */
+    enriches?: boolean;
     /** The console's "Connect" form, and how the connection signs in (`auth`; keys when absent). */
     connection?: {
         fields: ConnectorConnectionField[];

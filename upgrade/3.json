@@ -24082,13 +24082,13 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "AppConfigurationResponse",
-      "to": "AppConfigurationResult",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.22",
-      "note": ""
+      "since": "3.0.0-alpha.23",
+      "note": "No call returned it. An app's config is whatever the app saved: `appConfiguration.getConfig`."
     },
     {
       "kind": "renamed",
@@ -25792,49 +25792,49 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "VoiceSessionRequest",
-      "to": "VoiceSessionInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.22",
-      "note": ""
+      "since": "3.0.0-alpha.23",
+      "note": "No call took it. A live spoken conversation is `ai.live.start`."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "VoiceSessionResponse",
-      "to": "VoiceSessionResult",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.22",
-      "note": ""
+      "since": "3.0.0-alpha.23",
+      "note": "No call returned it. A live spoken conversation is `ai.live.start`."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "EphemeralTokenRequest",
-      "to": "EphemeralTokenInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.22",
-      "note": ""
+      "since": "3.0.0-alpha.23",
+      "note": "No call took it."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "EphemeralTokenResponse",
-      "to": "EphemeralTokenResult",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.22",
-      "note": ""
+      "since": "3.0.0-alpha.23",
+      "note": "No call returned it."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "TranscriptionResponse",
-      "to": "TranscriptionResult",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.22",
-      "note": ""
+      "since": "3.0.0-alpha.23",
+      "note": "No call returned it."
     },
     {
       "kind": "renamed",
@@ -25864,13 +25864,13 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "AIGenerateContentRequest",
-      "to": "AiGenerateContentInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.22",
-      "note": ""
+      "since": "3.0.0-alpha.23",
+      "note": "Went with `ai.generateContent`: use the chat types (`ChatCompletionRequest`)."
     },
     {
       "kind": "renamed",
@@ -25927,22 +25927,22 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "AIGenerateContentCandidate",
-      "to": "AiGenerateContentCandidate",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.22",
-      "note": ""
+      "since": "3.0.0-alpha.23",
+      "note": "Went with `ai.generateContent`."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "AIGenerateContentResponse",
-      "to": "AiGenerateContentResult",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.22",
-      "note": ""
+      "since": "3.0.0-alpha.23",
+      "note": "Went with `ai.generateContent`: use the chat types (`ChatCompletionResponse`)."
     },
     {
       "kind": "renamed",
@@ -26726,6 +26726,186 @@
       "what": "field",
       "since": "3.0.0-alpha.22",
       "note": "Only `containers.admin` calls answer it."
+    },
+    {
+      "kind": "removed",
+      "name": "AiGenerateContentInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "Went with `ai.generateContent`: use the chat types (`ChatCompletionRequest`)."
+    },
+    {
+      "kind": "removed",
+      "name": "AiGenerateContentCandidate",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "Went with `ai.generateContent`."
+    },
+    {
+      "kind": "removed",
+      "name": "AiGenerateContentResult",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "Went with `ai.generateContent`: use the chat types (`ChatCompletionResponse`)."
+    },
+    {
+      "kind": "removed",
+      "name": "VoiceSessionInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call took it. A live spoken conversation is `ai.live.start`."
+    },
+    {
+      "kind": "removed",
+      "name": "VoiceSessionResult",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call returned it. A live spoken conversation is `ai.live.start`."
+    },
+    {
+      "kind": "removed",
+      "name": "EphemeralTokenInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call took it."
+    },
+    {
+      "kind": "removed",
+      "name": "EphemeralTokenResult",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call returned it."
+    },
+    {
+      "kind": "removed",
+      "name": "TranscriptionResult",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call returned it."
+    },
+    {
+      "kind": "removed",
+      "name": "AppConfigurationResult",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call returned it. An app's config is whatever the app saved: `appConfiguration.getConfig`."
+    },
+    {
+      "kind": "removed",
+      "name": "BlockList",
+      "to": "ListResult<BookingAllocation>",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "Every list answers `ListResult`."
+    },
+    {
+      "kind": "removed",
+      "name": "BookingList",
+      "to": "ListResult<Booking>",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "Every list answers `ListResult`."
+    },
+    {
+      "kind": "removed",
+      "name": "SlotList",
+      "to": "ListResult<BookingSlot>",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "Every list answers `ListResult`."
+    },
+    {
+      "kind": "removed",
+      "name": "AnalyticsDeviceType",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call used it: write `'mobile' | 'tablet' | 'desktop' | 'unknown'`."
+    },
+    {
+      "kind": "removed",
+      "name": "AnalyticsSortOrder",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call used it: write `'asc' | 'desc'`."
+    },
+    {
+      "kind": "removed",
+      "name": "CallerRole",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call used it: write `'admin' | 'owner' | 'public'`."
+    },
+    {
+      "kind": "removed",
+      "name": "NotificationSubjectTarget",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call used it. A notification's subject is typed where it is sent."
+    },
+    {
+      "kind": "removed",
+      "name": "PushSubscriptionJSON",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call used it: `comms.registerPush` takes `RegisterPushMethodInput`."
+    },
+    {
+      "kind": "removed",
+      "name": "ProductClaimLookupInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "No call took it."
+    },
+    {
+      "kind": "removed",
+      "name": "ProductFacetValue",
+      "to": "FacetValue",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "The facets calls answer `FacetValue`."
+    },
+    {
+      "kind": "removed",
+      "name": "RealtimeChannelPattern",
+      "to": "string",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.23",
+      "note": "It was only another name for `string`."
     }
   ]
 }

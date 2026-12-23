@@ -93,7 +93,12 @@ export function buildPages(surface) {
       out += '\n'
     }
     const own = typesFor(ns)
-    if (own.length) out += `## Types\n\n${own.map(typeBlock).join('\n')}`
+    const typesText = own.map(typeBlock).join('\n')
+    // A namespace too big for one page keeps its functions here and its own types on a second page, so each can be read whole.
+    if (own.length && Buffer.byteLength(out + typesText) > LIMITS.page - 512) {
+      out += `## Types\n\nThis namespace's own types are on [${ns}-types.md](${ns}-types.md).\n`
+      pages[`${ns}-types.md`] = header(`${ns}: types`) + `The types only [${ns}](${ns}.md) uses. [All namespaces](index.md) · [Shared types](shared-types.md)\n\n` + typesText
+    } else if (own.length) out += `## Types\n\n${typesText}`
     pages[`${ns}.md`] = out
   }
   {
@@ -126,7 +131,7 @@ export function buildPages(surface) {
 
   let index = header('SmartLinks SDK reference') +
     `The whole SDK, one line per namespace. Open a namespace's page for its functions and the types they use; ` +
-    `types used by several namespaces are on [shared-types.md](shared-types.md), set-up calls and the list helpers \`each\` and \`all\` on [_setup.md](_setup.md), ` +
+    `types used by several namespaces are on [shared-types.md](shared-types.md), a big namespace keeps its own types on a second page its page links to (\`ai-types.md\`), set-up calls and the list helpers \`each\` and \`all\` on [_setup.md](_setup.md), ` +
     `the errors a call throws on [_errors.md](_errors.md). ` +
     `How every call is shaped (names, verbs, arguments, admin and public): [conventions.md](../conventions.md). ` +
     `Guides by task: [guides.md](../guides.md).\n\n` +

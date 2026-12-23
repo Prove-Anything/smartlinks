@@ -6,11 +6,6 @@ import type { ListResult, ListOptions, OrderBy, DateRange } from './list'
  */
 export type Visibility = 'public' | 'owner' | 'admin'
 
-/**
- * Caller role types
- */
-export type CallerRole = 'admin' | 'owner' | 'public'
-
 // --- Shared Types ---
 
 /**

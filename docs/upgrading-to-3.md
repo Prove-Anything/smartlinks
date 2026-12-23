@@ -768,7 +768,6 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `RegisterDomainResponse` | `RegisterDomainResult` |  |
 | `ProofFindQuery` | `ProofFindOptions` |  |
 | `ProofValuesUpdateRequest` | `ProofValuesUpdateInput` |  |
-| `AppConfigurationResponse` | `AppConfigurationResult` |  |
 | `GetWidgetInstanceOptions` | `WidgetInstanceGetOptions` |  |
 | `ListAssetsOptions` | `AssetListOptions` |  |
 | `UpdateAssetOptions` | `AssetUpdateOptions` |  |
@@ -958,23 +957,15 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `AIModel` | `AiModel` |  |
 | `AIModelListParams` | `AiModelListOptions` |  |
 | `AIModelListResponse` | `AiModelListResult` |  |
-| `VoiceSessionRequest` | `VoiceSessionInput` |  |
-| `VoiceSessionResponse` | `VoiceSessionResult` |  |
-| `EphemeralTokenRequest` | `EphemeralTokenInput` |  |
-| `EphemeralTokenResponse` | `EphemeralTokenResult` |  |
-| `TranscriptionResponse` | `TranscriptionResult` |  |
 | `TTSRequest` | `TtsInput` |  |
 | `GeneratePodcastRequest` | `GeneratePodcastInput` |  |
 | `GeneratePodcastResponse` | `GeneratePodcastResult` |  |
-| `AIGenerateContentRequest` | `AiGenerateContentInput` |  |
 | `AIGenerateImageRequest` | `AiGenerateImageInput` |  |
 | `AISearchPhotosRequest` | `AiSearchPhotosInput` |  |
 | `AISearchPhotosPhoto` | `AiSearchPhotosPhoto` |  |
 | `AISearchPhotosResponse` | `AiSearchPhotosResult` |  |
 | `AIGeneratedImage` | `AiGeneratedImage` |  |
 | `AIGenerateImageResponse` | `AiGenerateImageResult` |  |
-| `AIGenerateContentCandidate` | `AiGenerateContentCandidate` |  |
-| `AIGenerateContentResponse` | `AiGenerateContentResult` |  |
 | `AIUploadedFile` | `AiUploadedFile` |  |
 | `AICacheRef` | `AiCacheRef` |  |
 | `AgentRunRequest` | `AgentRunInput` |  |
@@ -1161,6 +1152,15 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `LoyaltyScheme.owner` | Use `AdminLoyaltyScheme.owner`. Only `loyalty.admin` calls answer it. |
 | `LoyaltyScheme.admin` | Use `AdminLoyaltyScheme.admin`. Only `loyalty.admin` calls answer it. |
 | `LoyaltyEarningRule.data` | Use `AdminLoyaltyEarningRule.data`. Only `loyalty.admin` calls answer it. |
+| `AppConfigurationResponse` | No call returned it. An app's config is whatever the app saved: `appConfiguration.getConfig`. |
+| `VoiceSessionRequest` | No call took it. A live spoken conversation is `ai.live.start`. |
+| `VoiceSessionResponse` | No call returned it. A live spoken conversation is `ai.live.start`. |
+| `EphemeralTokenRequest` | No call took it. |
+| `EphemeralTokenResponse` | No call returned it. |
+| `TranscriptionResponse` | No call returned it. |
+| `AIGenerateContentRequest` | Went with `ai.generateContent`: use the chat types (`ChatCompletionRequest`). |
+| `AIGenerateContentCandidate` | Went with `ai.generateContent`. |
+| `AIGenerateContentResponse` | Went with `ai.generateContent`: use the chat types (`ChatCompletionResponse`). |
 | `Lot.selector` | Use `AdminLot.selector`. Only `lots.admin` calls answer it. |
 | `Lot.createdBy` | Use `AdminLot.createdBy`. Only `lots.admin` calls answer it. |
 | `Lot.updatedBy` | Use `AdminLot.updatedBy`. Only `lots.admin` calls answer it. |
@@ -1168,6 +1168,26 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `Container.orgId` | Use `AdminContainer.orgId`. Only `containers.admin` calls answer it. |
 | `Container.deletedAt` | Use `AdminContainer.deletedAt`. Only `containers.admin` calls answer it. |
 | `ContainerItem.orgId` | Use `AdminContainerItem.orgId`. Only `containers.admin` calls answer it. |
+| `AiGenerateContentInput` | Went with `ai.generateContent`: use the chat types (`ChatCompletionRequest`). |
+| `AiGenerateContentCandidate` | Went with `ai.generateContent`. |
+| `AiGenerateContentResult` | Went with `ai.generateContent`: use the chat types (`ChatCompletionResponse`). |
+| `VoiceSessionInput` | No call took it. A live spoken conversation is `ai.live.start`. |
+| `VoiceSessionResult` | No call returned it. A live spoken conversation is `ai.live.start`. |
+| `EphemeralTokenInput` | No call took it. |
+| `EphemeralTokenResult` | No call returned it. |
+| `TranscriptionResult` | No call returned it. |
+| `AppConfigurationResult` | No call returned it. An app's config is whatever the app saved: `appConfiguration.getConfig`. |
+| `BlockList` | Use `ListResult<BookingAllocation>`. Every list answers `ListResult`. |
+| `BookingList` | Use `ListResult<Booking>`. Every list answers `ListResult`. |
+| `SlotList` | Use `ListResult<BookingSlot>`. Every list answers `ListResult`. |
+| `AnalyticsDeviceType` | No call used it: write `'mobile' \| 'tablet' \| 'desktop' \| 'unknown'`. |
+| `AnalyticsSortOrder` | No call used it: write `'asc' \| 'desc'`. |
+| `CallerRole` | No call used it: write `'admin' \| 'owner' \| 'public'`. |
+| `NotificationSubjectTarget` | No call used it. A notification's subject is typed where it is sent. |
+| `PushSubscriptionJSON` | No call used it: `comms.registerPush` takes `RegisterPushMethodInput`. |
+| `ProductClaimLookupInput` | No call took it. |
+| `ProductFacetValue` | Use `FacetValue`. The facets calls answer `FacetValue`. |
+| `RealtimeChannelPattern` | Use `string`. It was only another name for `string`. |
 
 **Changed again during the SDK 3 alphas** (only an app already on an alpha has these names; `smartlinks-upgrade` makes each change once, going by the version it recorded in `.smartlinks-upgrade.json`):
 

@@ -453,81 +453,9 @@
   },
   {
    "rule": "unused",
-   "name": "AgentResponseCompletedEvent",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "AgentStreamEvent",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "AgentToolCallEvent",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "AgentToolResultEvent",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "AiGenerateContentCandidate",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "AiGenerateContentInput",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "AiGenerateContentResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "AiUsageReport",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "AiUsageTotals",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "AnalyticsDeviceType",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "AnalyticsSortOrder",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
    "name": "AppAdminConfig",
    "status": "allowed",
    "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
-  },
-  {
-   "rule": "unused",
-   "name": "AppConfigurationResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
   },
   {
    "rule": "unused",
@@ -556,14 +484,14 @@
   {
    "rule": "unused",
    "name": "AppPaymentRecordData",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "The data of a payment record the platform writes: an app reads it through the records calls, which take any data."
   },
   {
    "rule": "unused",
    "name": "AppPaymentStatus",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "The data of a payment record the platform writes: an app reads it through the records calls, which take any data."
   },
   {
    "rule": "unused",
@@ -580,62 +508,44 @@
   {
    "rule": "unused",
    "name": "AuthKitErrorCode",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "BlockList",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "An error code list: no call returns it, but an app compares the code on a thrown error with it."
   },
   {
    "rule": "unused",
    "name": "BookingErrorCode",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "An error code list: no call returns it, but an app compares the code on a thrown error with it."
   },
   {
    "rule": "unused",
    "name": "BookingInteractionsConfig",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "BookingList",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "BookingPaymentsConfig",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "BookingPrice",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "BookingRemindersConfig",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "CallerContact",
    "status": "allowed",
    "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
-  },
-  {
-   "rule": "unused",
-   "name": "CallerRole",
-   "status": "to-fix",
-   "reason": "Not decided yet."
   },
   {
    "rule": "unused",
@@ -646,8 +556,8 @@
   {
    "rule": "unused",
    "name": "ClientToolCall",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What an agent run answers when it stops for one of the page's own tools. ai.runWithClientTools handles it; an app driving that loop itself needs the type."
   },
   {
    "rule": "unused",
@@ -664,8 +574,8 @@
   {
    "rule": "unused",
    "name": "ConnectorEventsSchema",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a server function or connector is handed or answers (ctx.sl, a connector's own functions): the browser calls do not name it."
   },
   {
    "rule": "unused",
@@ -682,14 +592,14 @@
   {
    "rule": "unused",
    "name": "ConnectorLookupInput",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a server function or connector is handed or answers (ctx.sl, a connector's own functions): the browser calls do not name it."
   },
   {
    "rule": "unused",
    "name": "ConnectorLookupResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a server function or connector is handed or answers (ctx.sl, a connector's own functions): the browser calls do not name it."
   },
   {
    "rule": "unused",
@@ -754,8 +664,8 @@
   {
    "rule": "unused",
    "name": "ContactMergeErrorCode",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "An error code list: no call returns it, but an app compares the code on a thrown error with it."
   },
   {
    "rule": "unused",
@@ -807,15 +717,9 @@
   },
   {
    "rule": "unused",
-   "name": "DataExtractResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
    "name": "DestinationInfo",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "The type of the exported DESTINATIONS list."
   },
   {
    "rule": "unused",
@@ -831,39 +735,21 @@
   },
   {
    "rule": "unused",
-   "name": "DocumentReadResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
    "name": "EmbeddedWidgetComponent",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a widget or container is given by its host: an app declares its component with it."
   },
   {
    "rule": "unused",
    "name": "EmbeddedWidgetProps",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "EphemeralTokenInput",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "EphemeralTokenResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a widget or container is given by its host: an app declares its component with it."
   },
   {
    "rule": "unused",
    "name": "EventEnvelope",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a server function or connector is handed or answers (ctx.sl, a connector's own functions): the browser calls do not name it."
   },
   {
    "rule": "unused",
@@ -903,33 +789,9 @@
   },
   {
    "rule": "unused",
-   "name": "HostedAssetResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "HttpRequestResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "ImageDescribeResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "ImageOcrResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
    "name": "InteractionEventContext",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a server function or connector is handed or answers (ctx.sl, a connector's own functions): the browser calls do not name it."
   },
   {
    "rule": "unused",
@@ -952,32 +814,32 @@
   {
    "rule": "unused",
    "name": "LoginSecurityErrorCode",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "An error code list: no call returns it, but an app compares the code on a thrown error with it."
   },
   {
    "rule": "unused",
    "name": "LotResolutionResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What the link resolver works out for a lot or batch code and hands the page it opens: no SDK call returns it."
   },
   {
    "rule": "unused",
    "name": "MembershipStatus",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a widget or container is given by its host: an app declares its component with it."
   },
   {
    "rule": "unused",
    "name": "MfaErrorCode",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "An error code list: no call returns it, but an app compares the code on a thrown error with it."
   },
   {
    "rule": "unused",
    "name": "MfaRequiredDetails",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "The details on the MFA_REQUIRED error a login throws: an app reads it from the error, not from a call."
   },
   {
    "rule": "unused",
@@ -994,8 +856,8 @@
   {
    "rule": "unused",
    "name": "NavigationRequest",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a widget or container is given by its host: an app declares its component with it."
   },
   {
    "rule": "unused",
@@ -1029,225 +891,87 @@
   },
   {
    "rule": "unused",
-   "name": "NotificationSubjectTarget",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "OcrBox",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "OcrLine",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "OcrWord",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
    "name": "PaginatedResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a server function or connector is handed or answers (ctx.sl, a connector's own functions): the browser calls do not name it."
   },
   {
    "rule": "unused",
    "name": "PasswordPolicyErrorCode",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfBarcode",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfCreateResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfDecodeBarcodesResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfEditItemResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfEditResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfExtractResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfFieldMeta",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfGraphicsPage",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfInspectGraphicsResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfInspectPage",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfInspectResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfPreflightFinding",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfPreflightResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfPrintReadyResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfRenderResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PdfRenderTooLarge",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "ProductClaimLookupInput",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "ProductFacetValue",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "An error code list: no call returns it, but an app compares the code on a thrown error with it."
   },
   {
    "rule": "unused",
    "name": "ProductFieldDef",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "ProductFieldScope",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "ProductFieldsConfig",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "ProofFieldDef",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "ProofFieldScope",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "ProofFieldsConfig",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "ProxyResponse",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A message between an app and its host frame: sent and read as messages, not through a call."
   },
   {
    "rule": "unused",
    "name": "ProxyStreamMessage",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A message between an app and its host frame: sent and read as messages, not through a call."
   },
   {
    "rule": "unused",
    "name": "PublicCreateBranch",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "PublicCreateObjectRule",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "PublicCreatePolicy",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "PublicCreateRateLimit",
    "status": "allowed",
    "reason": "Part of an app config document (publicCreate branch) and the contacts settings group: written as config, no SDK function takes it."
-  },
-  {
-   "rule": "unused",
-   "name": "PushSubscriptionJSON",
-   "status": "to-fix",
-   "reason": "Not decided yet."
   },
   {
    "rule": "unused",
@@ -1275,12 +999,6 @@
   },
   {
    "rule": "unused",
-   "name": "RealtimeChannelPattern",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
    "name": "RecordTransactionOp",
    "status": "allowed",
    "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
@@ -1288,14 +1006,14 @@
   {
    "rule": "unused",
    "name": "RefreshErrorCode",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "An error code list: no call returns it, but an app compares the code on a thrown error with it."
   },
   {
    "rule": "unused",
    "name": "RequiresActionResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What an agent run answers when it stops for one of the page's own tools. ai.runWithClientTools handles it; an app driving that loop itself needs the type."
   },
   {
    "rule": "unused",
@@ -1384,14 +1102,14 @@
   {
    "rule": "unused",
    "name": "ScopedFieldDef",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
    "name": "ScopedFieldType",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",
@@ -1497,15 +1215,9 @@
   },
   {
    "rule": "unused",
-   "name": "SlotList",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
    "name": "SmartLinksWidgetProps",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a widget or container is given by its host: an app declares its component with it."
   },
   {
    "rule": "unused",
@@ -1516,80 +1228,38 @@
   {
    "rule": "unused",
    "name": "SubscriptionListFilters",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a server function or connector is handed or answers (ctx.sl, a connector's own functions): the browser calls do not name it."
   },
   {
    "rule": "unused",
    "name": "SubscriptionPage",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "TranscriptionResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "TranslateResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "What a server function or connector is handed or answers (ctx.sl, a connector's own functions): the browser calls do not name it."
   },
   {
    "rule": "unused",
    "name": "UploadAckMessage",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A message between an app and its host frame: sent and read as messages, not through a call."
   },
   {
    "rule": "unused",
    "name": "UploadDoneMessage",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A message between an app and its host frame: sent and read as messages, not through a call."
   },
   {
    "rule": "unused",
    "name": "UploadMessage",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A message between an app and its host frame: sent and read as messages, not through a call."
   },
   {
    "rule": "unused",
    "name": "UploadPolicyConfig",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "VoiceSessionInput",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "VoiceSessionResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "WebFetchPageResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "WebSearchResult",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "WebSearchResultItem",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",

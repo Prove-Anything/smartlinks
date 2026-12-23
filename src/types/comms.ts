@@ -4,16 +4,6 @@ import type { IdField } from './common'
 import type { BroadcastChannel } from './broadcasts'
 import type { ListResult, ListOptions } from './list'
 
-/**
- * Target subject for notifications (product, collection, etc.)
- */
-export interface NotificationSubjectTarget {
-  /** Type of target entity */
-  type: 'product' | 'collection' | 'user' | 'batch' | 'proof'
-  /** ID of the target entity */
-  id: string
-}
-
 
 // Analytics & logging (communication events)
 
@@ -104,16 +94,6 @@ export interface LogBulkCommunicationEventsInput {
 
 export interface AppendResult { success: true }
 export interface AppendBulkResult { success: true; count: number }
-
-// Web Push (public client registration)
-
-export interface PushSubscriptionJSON {
-  endpoint: string
-  keys?: {
-    p256dh?: string
-    auth?: string
-  }
-}
 
 export interface PushVapidResult { publicKey: string }
 export interface PushSubscribeResult { ok: true; id: string }

@@ -382,13 +382,6 @@ export interface BookingAccessOptions {
   editToken?: string
 }
 
-/** What `bookings.admin.list` / `bookings.mine` return: a page of bookings, `nextCursor`, and `count` (how many in all). */
-export type BookingList = ListResult<Booking>
-/** What `bookings.slots.list` returns. */
-export type SlotList = ListResult<BookingSlot>
-/** What `bookings.blocks.admin.list` returns. */
-export type BlockList = ListResult<BookingAllocation>
-
 /** Error codes a booking call can fail with (HTTP 409 unless noted). */
 export type BookingErrorCode =
   | 'SLOT_FULL' | 'SLOT_CLOSED' | 'RESOURCE_TAKEN' | 'PER_CONTACT_LIMIT' | 'QUANTITY_LIMIT'

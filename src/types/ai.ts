@@ -356,6 +356,16 @@ export interface AiSessionCreate {
 }
 
 /** Per-collection AI usage report (daily totals). Usage only — requests, tokens, images; no cost figures. */
+/** What to total AI usage by, and over which days. */
+export interface AiUsageOptions {
+  /** One or more of model, appId, feature, mode, surface, provider, day. */
+  groupBy?: string | string[]
+  /** First day, YYYY-MM-DD. */
+  from?: string
+  /** Last day, YYYY-MM-DD. */
+  to?: string
+}
+
 export interface AiUsageReport {
   groupBy: string[]
   from?: string | null
@@ -372,51 +382,6 @@ export interface AiUsageTotals {
   totalTokens: number
   requests: number
   images: number
-}
-
-// ============================================================================
-// Voice Types
-// ============================================================================
-
-/** Voice session request */
-export interface VoiceSessionInput {
-  productId: string
-  userId: string
-  collectionId: string
-  settings?: {
-    voice?: string
-    language?: string
-    model?: string
-  }
-}
-
-/** Voice session response */
-export interface VoiceSessionResult {
-  token: string
-  systemInstruction: string
-  expiresAt: string
-  productName: string
-}
-
-/** Ephemeral token request */
-export interface EphemeralTokenInput {
-  settings?: {
-    ttl?: number
-    voice?: string
-    language?: string
-    model?: string
-  }
-}
-
-/** Ephemeral token response */
-export interface EphemeralTokenResult {
-  token: string
-  expiresAt: string
-}
-
-/** Transcription response */
-export interface TranscriptionResult {
-  text: string
 }
 
 /** TTS request */
@@ -483,26 +448,6 @@ export interface PodcastStatus {
   estimatedTimeRemaining?: number
   error?: string
   result?: GeneratePodcastResult
-}
-
-// ============================================================================
-// Legacy Types (kept for backwards compatibility)
-// ============================================================================
-
-/** Request shape for AI generateContent calls */
-export interface AiGenerateContentInput {
-  /** The prompt or message contents sent to the AI */
-  contents: string | any
-  /** Desired MIME type of the response payload (e.g. 'application/json', 'text/plain') */
-  responseMimeType?: string
-  /** Optional system instruction or system prompt to steer the model */
-  systemInstruction?: string
-  /** AI provider identifier (e.g. 'openai', 'google', 'anthropic') */
-  provider?: string
-  /** The model name to use (e.g. 'gpt-4o', 'gemini-1.5-pro') */
-  model?: string
-  /** Allow passing additional provider/model-specific options */
-  [key: string]: any
 }
 
 /** Request shape for AI generateImage calls (admin) */
@@ -594,31 +539,6 @@ export interface AiGenerateImageResult {
   model?: string
   /** The generated image(s). */
   images: AiGeneratedImage[]
-  [key: string]: any
-}
-
-/** One candidate in a `generateContent` response (Gemini-normalised shape). */
-export interface AiGenerateContentCandidate {
-  content?: { parts?: Array<{ text?: string; [k: string]: any }>; role?: string; [k: string]: any }
-  finishReason?: string
-  [key: string]: any
-}
-
-/**
- * Response from `generateContent`. The API returns a **normalised envelope** (both providers
- * are mapped to this shape) — text lives at `candidates[0].content.parts[0].text`.
- */
-export interface AiGenerateContentResult {
-  provider?: string
-  model?: string
-  candidates?: AiGenerateContentCandidate[]
-  usageMetadata?: {
-    promptTokenCount?: number
-    candidatesTokenCount?: number
-    totalTokenCount?: number
-    [k: string]: any
-  }
-  responseTime?: number
   [key: string]: any
 }
 
@@ -1163,6 +1083,50 @@ export interface PdfPrintReadyResult {
     stats: Record<string, any>
     note: string
   }
+}
+
+/**
+ * What a tool answers when it could not do the job: check `'error' in result` before reading anything else.
+ * `isError` on the run is true only when the tool broke outright; a refusal (a missing argument, a page that
+ * would not load) comes back this way with `isError` false.
+ */
+export interface AiToolFailure {
+  error: string
+  code?: string
+}
+
+/**
+ * Map of tool name → what it answers when it worked, as `result` of `ai.tools.admin.run`.
+ * Otherwise `result` is an {@link AiToolFailure}.
+ */
+export interface AiToolResultMap {
+  'web.fetchPage': WebFetchPageResult
+  'web.extractSchema': any
+  'web.screenshot': any
+  'web.search': WebSearchResult
+  'brand.assets': any
+  'document.read': DocumentReadResult
+  'data.extract': DataExtractResult
+  'image.describe': ImageDescribeResult
+  'image.generate': HostedAssetResult & Record<string, any>
+  'image.fromReference': HostedAssetResult & Record<string, any>
+  'image.searchStock': any
+  'image.transform': HostedAssetResult
+  'image.ocr': ImageOcrResult | PdfRenderTooLarge
+  'pdf.create': PdfCreateResult
+  'pdf.fill': HostedAssetResult
+  'pdf.merge': HostedAssetResult
+  'pdf.inspect': PdfInspectResult
+  'pdf.render': PdfRenderResult | PdfRenderTooLarge
+  'pdf.extract': PdfExtractResult
+  'pdf.decodeBarcodes': PdfDecodeBarcodesResult
+  'pdf.inspectGraphics': PdfInspectGraphicsResult
+  'pdf.edit': PdfEditResult
+  'pdf.preflight': PdfPreflightResult
+  'pdf.printReady': PdfPrintReadyResult
+  'http.request': HttpRequestResult
+  'translate': TranslateResult
+  'knowledge.admin.search': any
 }
 
 // ---- Agentic responses trace + stream events -------------------------------

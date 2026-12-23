@@ -445,9 +445,14 @@ const { result } = await SL.ai.tools.admin.run('image.ocr', {
     languages: ['en', 'fr'],
   },
 })
+// A tool that could not do the job answers { error } instead: check before reading the rest.
+if ('error' in result) throw new Error(result.error)
 // result.lines → [{ text: 'INGREDIENTS: Aqua, Glycerin, …', confidence: 0.97, bbox: {…} }]
 const toReview = result.words.filter((w) => w.confidence < 0.9)
 ```
+
+`result` is typed by the tool's name (`ImageOcrResult` here, `PdfExtractResult` for `pdf.extract`, and so on:
+see `AiToolResultMap`), so there is nothing to cast.
 
 Discover tools two ways:
 - **Design time (typed):** import `BUILTIN_AI_TOOLS`, `AI_TOOL_NAMES`, and the per-tool arg types
@@ -1486,7 +1491,14 @@ await ai.chat.completions.admin.create({
 
 ### 8. Monitor Usage and Costs
 
-Track usage for cost management:
+For the whole collection, `ai.admin.usage` totals requests, tokens and images by day (no cost figures):
+
+```typescript
+const report = await ai.admin.usage({ collectionId, groupBy: ['model', 'feature'], from: '2027-01-01', to: '2027-01-31' })
+// report.totals.totalTokens, and report.groups → [{ model, feature, requests, totalTokens, images, … }]
+```
+
+For one call, read the usage on its answer:
 
 ```typescript
 const response = await ai.chat.completions.admin.create({

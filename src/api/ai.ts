@@ -45,22 +45,18 @@ import type {
   AiSession,
   AiSessionCreate,
   AiUsageReport,
+  AiUsageOptions,
+  AgentStreamEvent,
+  AiToolResultMap,
+  AiToolFailure,
   // Voice types
-  VoiceSessionInput,
-  VoiceSessionResult,
-  EphemeralTokenInput,
-  EphemeralTokenResult,
-  TranscriptionResult,
   TtsInput,
   // Podcast types
   GeneratePodcastInput,
   PodcastScript,
   GeneratePodcastResult,
   PodcastStatus,
-  // Legacy types
-  AiGenerateContentInput,
-  AiGenerateContentCandidate,
-  AiGenerateContentResult,
+  // Images
   AiGenerateImageInput,
   AiGenerateImageResult,
   AiGeneratedImage,
@@ -100,19 +96,11 @@ export type {
   AiSession,
   AiSessionCreate,
   AiUsageReport,
-  VoiceSessionInput,
-  VoiceSessionResult,
-  EphemeralTokenInput,
-  EphemeralTokenResult,
-  TranscriptionResult,
   TtsInput,
   GeneratePodcastInput,
   PodcastScript,
   GeneratePodcastResult,
   PodcastStatus,
-  AiGenerateContentInput,
-  AiGenerateContentCandidate,
-  AiGenerateContentResult,
   AiGenerateImageInput,
   AiGenerateImageResult,
   AiGeneratedImage,
@@ -146,11 +134,11 @@ namespace aiInternal {
        * @returns The whole answer (read `output_text`) when `stream` is false or left out; an async
        *   iterable of events when `stream` is true.
        */
-      export async function create(params: { collectionId: string } & ResponsesRequest & { stream: true }): Promise<AsyncIterable<ResponsesStreamEvent>>
+      export async function create(params: { collectionId: string } & ResponsesRequest & { stream: true }): Promise<AsyncIterable<AgentStreamEvent>>
       export async function create(params: { collectionId: string } & ResponsesRequest & { stream?: false }): Promise<ResponsesResult>
-      export async function create(params: { collectionId: string } & ResponsesRequest): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>
+      export async function create(params: { collectionId: string } & ResponsesRequest): Promise<ResponsesResult | AsyncIterable<AgentStreamEvent>>
       export async function create(params: { collectionId: string } & ResponsesRequest
-      ): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>> {
+      ): Promise<ResponsesResult | AsyncIterable<AgentStreamEvent>> {
     checkArgs("ai.chat.responses.admin.create({ collectionId, … })", arguments, false)
     const { collectionId, ...request } = params
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/v1/responses`
@@ -160,7 +148,7 @@ namespace aiInternal {
         }
 
         if (request.stream) {
-          return requestStream<ResponsesStreamEvent>(path, { method: 'POST', body: request })
+          return requestStream<AgentStreamEvent>(path, { method: 'POST', body: request })
         }
 
         return post<ResponsesResult>(path, request)
@@ -246,7 +234,7 @@ namespace aiInternal {
      * caller's grants (same blast-radius rules as the agent loop).
      * POST /admin/collection/:collectionId/ai/tools/:name/run
      */
-    export async function run<K extends AiToolName>(name: K, params: { collectionId: string; args: AiToolArgsMap[K] }): Promise<ToolRunResult>
+    export async function run<K extends AiToolName>(name: K, params: { collectionId: string; args: AiToolArgsMap[K] }): Promise<ToolRunResult<AiToolResultMap[K] | AiToolFailure>>
     export async function run<T = any>(name: string, params: { collectionId: string; args?: Record<string, any> }): Promise<ToolRunResult<T>>
     export async function run(name: string, params: { collectionId: string; args?: Record<string, any> }): Promise<ToolRunResult> {
       checkArgs("ai.tools.admin.run(name, { collectionId, args })", arguments, true)
@@ -390,15 +378,14 @@ namespace aiInternal {
    * AI usage for a collection (daily totals), grouped by any of model/appId/feature/mode/surface/provider/day
    * over an optional date window (YYYY-MM-DD). Usage only — requests, tokens, images; no cost figures.
    */
-  export async function usage(
-    collectionId: string,
-    params?: { groupBy?: string | string[]; from?: string; to?: string }
-  ): Promise<AiUsageReport> {
-    const groupBy = Array.isArray(params?.groupBy) ? params!.groupBy.join(',') : params?.groupBy
+  export async function usage(params: { collectionId: string } & AiUsageOptions): Promise<AiUsageReport> {
+    checkArgs("ai.admin.usage({ collectionId, … })", arguments, false)
+    const { collectionId, from, to } = params
+    const groupBy = Array.isArray(params.groupBy) ? params.groupBy.join(',') : params.groupBy
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/usage${encodeQueryParams({
       groupBy,
-      from: params?.from,
-      to: params?.to,
+      from,
+      to,
     })}`
     return request<AiUsageReport>(path)
   }
@@ -915,6 +902,7 @@ export const ai = {
   /** The calls that need an admin sign-in. */
   admin: {
     catalog: aiInternal.catalog,
+    usage: aiInternal.usage,
     generateImage: aiInternal.generateImage,
     searchPhotos: aiInternal.searchPhotos,
     uploadFile: aiInternal.uploadFile,
