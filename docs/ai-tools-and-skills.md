@@ -184,3 +184,14 @@ _Capabilities: web:read_
 - `query` _(required)_ — string: What to search for.
 - `per_page` — number: How many results (default 10).
 - `orientation` — `landscape` | `portrait` | `squarish`
+
+### `product.facts`
+
+Everything recorded about one product, from every app at once: ingredients, allergens, nutrition, materials, care, size and weight, specifications, origin, certificates, recycling. Only what it returns is known: something that isn't listed isn't recorded.
+
+_Capabilities: products:read_
+
+**Parameters**
+- `productId` — string: The product id.
+- `gtin` — string: The barcode number, when the product id isn't known.
+- `language` — string: Two-letter language to prefer, e.g. "fr". Default: English.

@@ -13,9 +13,7 @@ Your app takes part by saying, in its manifest, how its data reads in the vocabu
 no code for this: each field names its term. An app whose data doesn't line up field by field adds
 two server functions.
 
-> **Status:** the declarations below are checked when an app is published (a wrong term or code
-> stops the release). Building the product document from them, and the readers that serve it, are
-> being built next. Declaring now is safe and is what the platform will read.
+> The declarations below are checked when an app is published: a wrong term or code stops the release.
 
 ## Annotations: name the term on each field
 
@@ -90,6 +88,8 @@ from your `functions.definitions`:
 | `fromVocab` | A product document → the records to write. Called by imports. |
 | `owns` | Terms your app is the source of truth for. The product document takes these only from you, and imports treat them as yours. |
 
+Facts GS1 has no term for (a screen size, a battery life) can go beside them as `schema:additionalProperty`: `{ "@type": "schema:PropertyValue", "schema:name": "Battery life", "schema:value": "25", "schema:unitText": "hours" }`. If their source must be named, add `schema:creditText`.
+
 Both functions are pure and deterministic: no network calls and no AI. An app can mix the two, with
 annotations for most types and a function for one; a function wins where both apply.
 
@@ -143,3 +143,21 @@ its checks of `functions`.
 Browse [ref.gs1.org/voc](https://ref.gs1.org/voc/) for terms and code lists. For food, the subject is
 `gs1:FoodBeverageTobaccoProduct`; for clothing and footwear, `gs1:WearableProduct`; otherwise
 `gs1:Product`. Every term on `gs1:Product` also applies to its more specific classes.
+
+## Reading a product's facts
+
+`GET /public/collection/:collectionId/product/:productId/facts?lang=en` gives the product document ready
+to use, without knowing GS1 or which app holds what:
+
+| Field | What it is |
+|---|---|
+| `name`, `description` | The product's, in the language asked for when it is recorded. |
+| `jsonLd` | One schema.org `Product` for search engines, or `null` for a product with no name. What schema.org has no property for is in `additionalProperty`, with the GS1 term as `propertyID`. |
+| `sections[]` | `{ source, markdown }` per app that recorded something. |
+| `document` | The GS1 Web Vocabulary document itself. |
+
+The Hub puts it on its product pages, so what your app declares reaches search engines and AI crawlers
+even when your app isn't on the page. An app on the page that has its own `getLLMContent` speaks for itself
+there and isn't repeated. The customer guide and the AI tool `product.facts` answer from the same facts.
+
+An answer can be up to a minute old. Something that isn't there is not recorded: never read it as a no.
