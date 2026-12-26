@@ -69,7 +69,7 @@ The whole SDK, one line per namespace. Open a namespace's page for its functions
 - [segments](segments.md): Saved rules that pick out contacts (everyone who bought in the last month, say), and who matches now. (7) admin.create, admin.list, admin.get, admin.update, admin.remove, admin.calculate, admin.recipients
 - [seo](seo.md) (2) head, jsonLd
 - [serviceAccounts](serviceAccounts.md): Accounts for programs, not people: create one, give it a key, and say which collections it may reach. (7) admin.list, admin.create, admin.update, admin.newKey, admin.addTo, admin.removeFrom, admin.remove
-- [shop](shop.md): Selling: the shop's products and prices, the basket and checkout, and orders, discounts and stock for the business. (43) config, products, product, notifyWhenBack, checkout, checkDiscount, orderBySession, resolveOrder, restoreBasket, feedUrl, shippingCharge, getOrder, …
+- [shop](shop.md): Selling: the shop's products and prices, the basket and checkout, and orders, discounts and stock for the business. (44) config, products, product, notifyWhenBack, checkout, checkDiscount, orderBySession, resolveOrder, restoreBasket, feedUrl, shippingCharge, getOrder, …
 - [shortLinks](shortLinks.md): Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, gtin.app or its own domain, to any web address or to anything in SmartLinks (its front page, a product, an item, a page). (9) admin.list, admin.get, admin.create, admin.update, admin.remove, admin.checkCode, admin.opens, admin.opensAll, admin.domains
 - [signInHistory](signInHistory.md): When and how people signed in: a person's own history, and the business's view. (4) mine, admin.listForContact, admin.listStaff, admin.listForUser
 - [site](site.md) (2) fromRequest, current

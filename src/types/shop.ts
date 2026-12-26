@@ -772,6 +772,29 @@ export interface ShopNotifyResult {
   inStock?: boolean
 }
 
+/** What would make the marketplace listings better (`shop.admin.checkFeed`). */
+export interface ShopFeedCheck {
+  /** False until the shop can take money: the feed is empty. */
+  ready: boolean
+  /** Listings (one per product or option) and the products they come from. */
+  count: number
+  products: number
+  /** False when product links are on a SmartLinks address, which the seller can't claim with a marketplace. */
+  ownAddress: boolean
+  problems: Array<{
+    /**
+     * image: no picture · smallImage: under 500 × 500 pixels · wrongBarcode: not a real barcode number · barcode: none ·
+     * optionBarcode: the product has one, its option doesn't · description: none · options: no size, colour or material to tell options
+     * apart · clothing: lacks a colour, size, who it's for or age group · specs: no highlights or specifications.
+     */
+    key: 'image' | 'smallImage' | 'wrongBarcode' | 'barcode' | 'optionBarcode' | 'description' | 'options' | 'clothing' | 'specs' | (string & {})
+    /** Marketplaces refuse a listing without it. */
+    needed: boolean
+    total: number
+    products: Array<{ id: string; name: string }>
+  }>
+}
+
 /** Sales at a glance (`shop.admin.summary`). Money in minor units, in the shop's currency. */
 export interface ShopSummary {
   currency: string

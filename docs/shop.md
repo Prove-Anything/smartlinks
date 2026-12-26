@@ -460,9 +460,11 @@ the sale.
 - **On a product's page.** Hub and Portal ask the Shop's executor (`getSEO`) while they build a product page for
   search engines: it adds the product's schema.org `offers` (price, currency, in stock or sold out, any "was"
   price; a range for a product with options). Hub folds it into its own Product. Nothing to call.
-- **Shopping listings.** `shop.feedUrl({ collectionId })` is the shop's product feed, for Google Merchant Center's
-  free listings and Meta Commerce Manager (Facebook and Instagram). Both fetch it on a schedule: posted goods
-  only, one item per product or option, linking to each product's page.
+- **Shopping listings.** `shop.feedUrl({ collectionId, for })` is the shop's product feed for Google Merchant Center's
+  free listings (`google`, the default), Meta Commerce Manager (`meta`: Facebook and Instagram) and Pinterest
+  (`pinterest`). They fetch it on a schedule: posted goods only, one item per product or option, linking to each
+  product's page. What the collection's apps know goes with it: brand, pictures, colour, size, material, selling points,
+  specifications, price per 100 g. `shop.admin.checkFeed({ collectionId })` says what is missing.
 
 ```ts
 const url = shop.feedUrl({ collectionId })

@@ -28,8 +28,8 @@ Selling: the shop's products and prices, the basket and checkout, and orders, di
   `resolveOrder(params: { collectionId: string; reference: string; email: string }): Promise<{ orderId: string; key: string }>`
 - `shop.restoreBasket`: What an unfinished checkout held, from the "Finish your order" email's link (`restore` = the order id, `rkey` = its key, on your `basketUrl`), to put back in the basket on any device. Good for 14 days.
   `restoreBasket(orderId: string, params: { collectionId: string; key: string }): Promise<ShopRestoredBasket>`
-- `shop.feedUrl`: The shop's product feed: the address Google Merchant Center (free Shopping listings) and Meta Commerce Manager (Facebook and Instagram shops) fetch on a schedule. RSS with Google's product fields: posted goods only, one item per product or option, price and "was" price, in stock or not, GTIN, the main picture, and a link to each product's page (`ShopSettings.feed`). Empty until the shop can take money.
-  `feedUrl(params: { collectionId: string }): string`
+- `shop.feedUrl`: The shop's product feed: the address Google Merchant Center (free Shopping listings), Meta Commerce Manager (Facebook and Instagram shops) and Pinterest fetch on a schedule; `for` picks whose wording it uses. RSS with Google's product fields:
+  `feedUrl(params: { collectionId: string; for?: 'google' | 'meta' | 'pinterest' }): string`
 - `shop.shippingCharge`: What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each posted `ShopProduct.weight` × quantity). → minor units, or null when it's too heavy for the option's bands (don't offer it). Free delivery over a threshold is separate. It makes no request.
   `shippingCharge(rate: ShopShippingRate, parcel: { items: number; weight: number }): number | null`
 - `shop.getOrder`: The order's own page, for its buyer: the order with its downloads, and what they can ask for (`aftercare`). Open it with its `key` (from the email's link or `resolveOrder`), or as its signed-in buyer without one. The seller's view of an order is `shop.admin.getOrder`. @throws `NOT_FOUND`
@@ -86,6 +86,8 @@ The seller's side: settings, Stripe, prices and orders (collection admins).
   Uses [Deleted](shared-types.md#deleted).
 - `shop.admin.exportOrders`: Orders as a spreadsheet: one row per order (reference, date paid, customer, items, totals in pounds and pence, discount, VAT, refunds, delivery address). Save `csv` as `filename`.
   `exportOrders(params: { collectionId: string } & ShopOrderExportOptions): Promise<ShopOrderExport>`
+- `shop.admin.checkFeed`: What would make the shop's marketplace listings better, before a marketplace says so: each problem with how many products have it and up to 50 of them. `needed` ones get a listing refused. May take a minute on a large shop.
+  `checkFeed(params: { collectionId: string }): Promise<ShopFeedCheck>`
 - `shop.admin.summary`: Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers, and how many orders still have something to post. The last 30 days unless `from` / `to` (days, both included; at most 400).
   `summary(params: { collectionId: string; from?: string; to?: string }): Promise<ShopSummary>`
 - `shop.admin.listStockLevels`: How many are left to sell of every product that tracks stock, with its low-stock level and how many buyers are `waiting` for it to come back. A page at a time (`limit`, `cursor`).
@@ -437,6 +439,32 @@ interface ShopDiscountQuote {
         variantId: string | null;
         discount: number;
     }[];
+}
+```
+
+### ShopFeedCheck
+What would make the marketplace listings better (`shop.admin.checkFeed`).
+
+```ts
+interface ShopFeedCheck {
+    /** False until the shop can take money: the feed is empty. */
+    ready: boolean;
+    /** Listings (one per product or option) and the products they come from. */
+    count: number;
+    products: number;
+    /** False when product links are on a SmartLinks address, which the seller can't claim with a marketplace. */
+    ownAddress: boolean;
+    problems: Array<{
+        /** image: no picture · smallImage: under 500 × 500 pixels · wrongBarcode: not a real barcode number · barcode: none · optionBarcode: the product has one, its optio */
+        key: 'image' | 'smallImage' | 'wrongBarcode' | 'barcode' | 'optionBarcode' | 'description' | 'options' | 'clothing' | 'specs' | (string & {});
+        /** Marketplaces refuse a listing without it. */
+        needed: boolean;
+        total: number;
+        products: Array<{
+            id: string;
+            name: string;
+        }>;
+    }>;
 }
 ```
 

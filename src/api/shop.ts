@@ -40,6 +40,7 @@ import type {
   ShopImportSaleInput,
   ShopImportSaleResult,
   ShopNotifyResult,
+  ShopFeedCheck,
   ShopSummary,
 } from '../types/shop'
 import type { ListResult, ListOptions } from '../types/list'
@@ -208,20 +209,22 @@ export namespace shop {
   }
 
   /**
-   * The shop's product feed: the address Google Merchant Center (free Shopping listings) and Meta Commerce
-   * Manager (Facebook and Instagram shops) fetch on a schedule. RSS with Google's product fields: posted goods only,
-   * one item per product or option, price and "was" price, in stock or not, GTIN, the main picture, and a link to
-   * each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front.
+   * The shop's product feed: the address Google Merchant Center (free Shopping listings), Meta Commerce Manager
+   * (Facebook and Instagram shops) and Pinterest fetch on a schedule; `for` picks whose wording it uses. RSS with
+   * Google's product fields: posted goods only, one item per product or option, price and "was" price, in stock or
+   * not, GTIN, pictures, what the collection's apps know (brand, colour, size, material, specifications…), and a link
+   * to each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front.
    * It makes no request.
    *
    * ```ts
    * const url = shop.feedUrl({ collectionId }) // paste into Merchant Center: Products → Add products → File → Scheduled fetch
+   * const meta = shop.feedUrl({ collectionId, for: 'meta' })
    * ```
    */
-  export function feedUrl(params: { collectionId: string }): string {
-    checkArgs("shop.feedUrl({ collectionId })", arguments, false)
+  export function feedUrl(params: { collectionId: string; for?: 'google' | 'meta' | 'pinterest' }): string {
+    checkArgs("shop.feedUrl({ collectionId, for })", arguments, false)
     const base = (getBaseURL() || 'https://smartlinks.app/api/v1').replace(/\/+$/, '')
-    return `${base}${pub(params.collectionId)}/feed.xml`
+    return `${base}${pub(params.collectionId)}/feed.xml${params.for && params.for !== 'google' ? `?for=${params.for}` : ''}`
   }
 
   /**
@@ -443,6 +446,21 @@ export namespace shop {
       const q = new URLSearchParams()
       for (const [k, v] of Object.entries({ ...query, as: 'json' })) if (v !== undefined && v !== null && v !== '') q.set(k, String(v))
       return request<ShopOrderExport>(`${adm(collectionId)}/orders/export?${q.toString()}`)
+    }
+
+    /**
+     * What would make the shop's marketplace listings better, before a marketplace says so: each problem with how
+     * many products have it and up to 50 of them. `needed` ones get a listing refused. May take a minute on a large shop.
+     *
+     * @example
+     * ```typescript
+     * const { problems } = await shop.admin.checkFeed({ collectionId })
+     * problems.filter((p) => p.needed).map((p) => `${p.key}: ${p.total}`) // ['image: 3']
+     * ```
+     */
+    export async function checkFeed(params: { collectionId: string }): Promise<ShopFeedCheck> {
+      checkArgs("shop.admin.checkFeed({ collectionId })", arguments, false)
+      return request<ShopFeedCheck>(`${adm(params.collectionId)}/feed/check`)
     }
 
     /**

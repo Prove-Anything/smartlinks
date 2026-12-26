@@ -71,6 +71,7 @@ describe('shop', () => {
     assert.deepEqual([last().method, path(), last().body], ['POST', '/public/collection/c1/shop/discount', { code: 'SUMMER10', lines }])
 
     assert.equal(shop.feedUrl({ collectionId: 'c 1' }), 'https://api.test/api/v1/public/collection/c%201/shop/feed.xml')
+    assert.equal(shop.feedUrl({ collectionId: 'c1', for: 'meta' }), 'https://api.test/api/v1/public/collection/c1/shop/feed.xml?for=meta')
 
     const rate = { id: 'std', name: 'Standard', amount: 395, perItem: 100 } as any
     assert.equal(shop.shippingCharge(rate, { items: 3, weight: 0 }), 595)
