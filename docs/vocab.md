@@ -153,6 +153,7 @@ to use, without knowing GS1 or which app holds what:
 |---|---|
 | `name`, `description` | The product's, in the language asked for when it is recorded. |
 | `jsonLd` | One schema.org `Product` for search engines, or `null` for a product with no name. What schema.org has no property for is in `additionalProperty`, with the GS1 term as `propertyID`. |
+| `facts[]` | Every line on its own, to lay out or compare products by: `{ source, term, label, text, value?, unit?, per?, id?, group? }`. `text` is ready to show; `per` is what a nutrition value is for ("100 g"); `id` and `group` are a specification's question and heading in Product data. |
 | `sections[]` | `{ source, markdown }` per app that recorded something. |
 | `document` | The GS1 Web Vocabulary document itself. |
 
