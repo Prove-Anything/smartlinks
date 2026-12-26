@@ -160,4 +160,19 @@ The Hub puts it on its product pages, so what your app declares reaches search e
 even when your app isn't on the page. An app on the page that has its own `getLLMContent` speaks for itself
 there and isn't repeated. The customer guide and the AI tool `product.facts` answer from the same facts.
 
+### What it sells for
+
+When the collection's Shop sells the product, the document also carries its offers: a price per option (with
+VAT inside it, any "was" price, and in stock or sold out), then any discount code the seller chose to show
+publicly. GS1 has no property from a product to its offers, so they are written from the product's side:
+
+```json
+"@reverse": { "gs1:itemOffered": [ { "@type": "gs1:Offer", "gs1:priceSpecification": { "gs1:price": 12, "gs1:priceCurrency": "GBP" } } ] }
+```
+
+The facts say the same in words ("Price: £12.00, in stock") in the Shop's section. `jsonLd` leaves prices out:
+search engines want a price marked up only where the page shows it, and the Shop does that on the pages it is
+on. A document for one item (a serial number) has no offers, and neither does what integrations send out.
+Your app doesn't declare offers.
+
 An answer can be up to a minute old. Something that isn't there is not recorded: never read it as a no.

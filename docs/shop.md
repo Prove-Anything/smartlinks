@@ -301,7 +301,7 @@ The seller's side:
 
 ```typescript
 await shop.admin.createDiscount({ collectionId, code: 'SUMMER10', percentOff: 10, endsAt: '2027-09-01T00:00:00Z', usageLimit: 100 })
-await shop.admin.createDiscount({ collectionId, code: 'FREEPOST', freeDelivery: true, minSpend: 2000 })
+await shop.admin.createDiscount({ collectionId, code: 'FREEPOST', freeDelivery: true, minSpend: 2000, showPublicly: true }) // search engines and AI may mention it
 await shop.admin.createDiscount({ collectionId, code: 'BOOKS5', amountOff: 500, productIds: ['ebook'], oncePerCustomer: true })
 
 const { items } = await shop.admin.listDiscounts({ collectionId })// each with uses and paying

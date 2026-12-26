@@ -443,6 +443,8 @@ export interface ShopDiscountCode {
   /** Only these products; empty = every product. */
   productIds: string[]
   active: boolean
+  /** The seller lets anyone see it: it goes in the product's record, for search engines and AI. */
+  showPublicly: boolean
   createdAt: string
   updatedAt: string
   /** Orders that used it (paid, sent, refunded). */
@@ -466,6 +468,8 @@ export interface ShopDiscountCodeInput {
   oncePerCustomer?: boolean
   productIds?: string[]
   active?: boolean
+  /** Let search engines and AI mention it with the products it is for. Off unless set: a code may be meant for one person. */
+  showPublicly?: boolean
 }
 
 export type ShopDiscountCodeUpdate = Partial<ShopDiscountCodeInput>
