@@ -1784,6 +1784,16 @@ export interface ConnectorSerializeInput {
   targetOptions?: Record<string, Record<string, unknown>>
   /** The event that triggered the run, e.g. 'product.updated' (absent for manual / scheduled runs). */
   eventType?: string
+  /**
+   * Flows with `config.fullRecord: true` only: each product's full record (same order as `documents`;
+   * null for a deletion): what every installed app knows about it, as one GS1 Web Vocabulary document.
+   */
+  vocab?: Array<Record<string, unknown> | null>
+  /**
+   * With `vocab`: whether the flow has a mapping. When false, `documents` are the SmartLinks products as
+   * they are, not provider fields. When true, a mapped field should win over the same field from `vocab`.
+   */
+  mapped?: boolean
 }
 
 export interface ConnectorSerializeResult {

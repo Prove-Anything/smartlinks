@@ -143,6 +143,23 @@ products. Set `"enriches": true` and make `recordId` the path of the **SmartLink
 - SmartLinks fills in only what the product doesn't have yet (`data` and `facets` key by key). It never
   creates a product and never overwrites a value. A document's `vocab` goes to the installed apps as usual.
 
+### Sending the full record
+
+A product flow with `"config": { "fullRecord": true }` (set it in a preset's `flow`) sends what **every
+installed app** knows about the product, not only the product's own fields. `serialize` then also gets:
+
+- `vocab`: one GS1 Web Vocabulary document per product, in the order of `documents` (`null` for a deletion).
+  It is the same document the product's page and AI tools use (see `vocab.md`).
+- `mapped`: `false` when the flow has no mapping, so `documents` are the raw SmartLinks products.
+
+The connector turns GS1 terms into the provider's fields, so the customer maps nothing by hand. Where
+the customer did map a field, use their value. This is the outbound side of the `vocab` a `shape` returns.
+
+A product is sent again when any record its document is built from changes, in any app. A change many
+products share (a record for the whole collection or a rule, a company) goes through every product, and
+only those whose record came out different are sent. An app that doesn't answer is asked twice, then the
+product goes without its part and the flow's log says so.
+
 **What happens when a step is left out:**
 - **No `shape`:** core maps the provider records as they come.
 - **No `serialize`:** the mapped documents are sent as they are.
