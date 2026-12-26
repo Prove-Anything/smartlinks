@@ -538,7 +538,7 @@ the platform this collection **uses** — separate from what its plan **allows**
 |---|---|---|
 | Written by | billing (`entitlements-reconcile`) | the collection: sign-up wizards, admins |
 | Means | "you may have this" | "this business uses this" |
-| Missing key | standard: off · enterprise: on | **on** (except `workforce` and `assetManagement`: off) |
+| Missing key | standard: off · enterprise: on | **on** (except `workforce`, `assetManagement` and `gs1`: off) |
 
 ```json
 { "enabled": { "products": false, "crm": false, "hub": false, "portal": false, "printStudio": false } }
@@ -549,7 +549,7 @@ explicit `false` switches something off. A website-only sign-up switches off wha
 (products, CRM, Hub, Portal…), and Studio hides the menus, dashboard cards and setup steps for them;
 an admin can switch them back on.
 
-Known keys: `products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`, `workforce`, `assetManagement`.
+Known keys: `products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`, `workforce`, `assetManagement`, `gs1`.
 The map is open — an app may define its own key.
 
 **Off until switched on: `workforce`** (badges, shared devices, stepping in — [badges.md](badges.md)) **and
@@ -558,6 +558,13 @@ for these keys a missing value is **off**; each needs an explicit `true`, and th
 (`system.features.workforce`, `system.features.assetManagement`). `resolveEnabled` knows this
 (`appConfiguration.OFF_UNTIL_SWITCHED`). An app that needs one declares it in its manifest's `requires`
 (`requires: ["workforce"]`), and installing the app switches it on when the plan has it.
+
+**`gs1`** (GS1 and trade data) is off until switched on too: company and facility identifiers, industry codes
+and link types, for a business whose trading partners ask for them. `resolveEnabled(cfg, 'gs1')` is the whole
+answer, plan included: `system.features.gs1: true` counts until the business switches it off, `false` rules it
+out, and an enterprise account isn't shown it by default. Put GS1 wording and fields behind it. It only shows
+and hides: barcodes, printed codes and what was typed carry on without it. An app that brings GS1 data in or
+sends it out declares `requires: ["gs1"]`; installing it switches GS1 on, unless the business had switched it off.
 
 ```ts
 import { appConfiguration } from '@proveanything/smartlinks'

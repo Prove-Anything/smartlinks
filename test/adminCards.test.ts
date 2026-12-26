@@ -100,6 +100,7 @@ describe('createAdminCardViews', () => {
 })
 
 import { appConfiguration } from '@proveanything/smartlinks'
+import { appConfiguration as fromSource } from '../src/api'
 
 describe('appConfiguration.resolveEnabled (what a collection has switched on)', () => {
   test('a missing map or key is on; only an explicit false is off', () => {
@@ -111,5 +112,14 @@ describe('appConfiguration.resolveEnabled (what a collection has switched on)', 
     assert.equal(appConfiguration.resolveEnabled({}, 'workforce'), false)
     assert.equal(appConfiguration.resolveEnabled({ enabled: { workforce: true } }, 'workforce'), true)
     assert.equal(appConfiguration.resolveEnabled({ enabled: { products: true } }, 'products'), true)
+  })
+  test('GS1: off until asked for, whatever the account; the plan can switch it on or rule it out', () => {
+    const on = (cfg: any) => fromSource.resolveEnabled(cfg, 'gs1')
+    assert.equal(on(undefined), false)
+    assert.equal(on({ system: { accountType: 'enterprise', features: {} } }), false)
+    assert.equal(on({ enabled: { gs1: true } }), true)
+    assert.equal(on({ system: { features: { gs1: true } } }), true)
+    assert.equal(on({ enabled: { gs1: false }, system: { features: { gs1: true } } }), false)
+    assert.equal(on({ enabled: { gs1: true }, system: { features: { gs1: false } } }), false)
   })
 })

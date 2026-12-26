@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.23  |  Generated: 2026-12-23T11:20:47.330Z
+Version: 3.0.0-alpha.23  |  Generated: 2026-12-26T10:09:35.507Z
 
 This is a concise summary of all available API functions and types.
 
@@ -3173,6 +3173,8 @@ interface ConnectorSerializeInput {
   entities?: Array<{ id: string | null; name?: string | null; deleted?: boolean }>
   targetOptions?: Record<string, Record<string, unknown>>
   eventType?: string
+  vocab?: Array<Record<string, unknown> | null>
+  mapped?: boolean
 }
 ```
 
@@ -12548,6 +12550,7 @@ interface ShopDiscountCode {
   oncePerCustomer: boolean
   productIds: string[]
   active: boolean
+  showPublicly: boolean
   createdAt: string
   updatedAt: string
   uses?: number
@@ -12570,6 +12573,7 @@ interface ShopDiscountCodeInput {
   oncePerCustomer?: boolean
   productIds?: string[]
   active?: boolean
+  showPublicly?: boolean
 }
 ```
 
@@ -14483,8 +14487,8 @@ Check whether a feature flag is enabled for a collection, per `appConfig.system.
 **isFeatureEnabledSync**(flag: string, params: { collectionId: string }) → `boolean | undefined`
 Synchronous, cache-only check for a feature flag. Returns `undefined` if `getAppConfig()` / `isFeatureEnabled()` hasn't been called yet for this collection this page load (i.e. nothing to read without an await) — treat `undefined` as "not yet known", not as "disabled". ```typescript // Warm the cache once, e.g. in a top-level effect: useEffect(() => { appConfiguration.isFeatureEnabled('custom_domain', { collectionId }) }, [collectionId]); // Elsewhere, read synchronously without an await: const enabled = appConfiguration.isFeatureEnabledSync('custom_domain', { collectionId }); if (enabled === undefined) { // not warmed yet — fall back to a loading state or the async version } ```
 
-**resolveEnabled**(cfg: { enabled?: Record<string, boolean> } | null | undefined, key: string) → `boolean`
-Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an explicit `true`. This is "does this business use it", not "does the plan allow it": for something a plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
+**resolveEnabled**(cfg: { enabled?: Record<string, boolean>; system?: { features?: Record<string, any> | null } | null } | null | undefined, key: string) → `boolean`
+Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an explicit `true`. This is "does this business use it", not "does the plan allow it": for something a plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a. `gs1` answers for the plan too, given `system`: a plan with it on counts until the business switches it off, and a plan that rules it out always wins. Don't check `resolveFeature()` for it: that is on for every enterprise account, and GS1 is shown only to a business that asked.
 
 **isEnabled**(key: string, params: { collectionId: string } & { force?: boolean }) → `Promise<boolean>`
 Has the collection switched on `key` (`products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`, or an app's own key)? Hide what's off: a website-only business switches off products and the CRM, so menus, cards and setup steps for them shouldn't appear. ```typescript if (await appConfiguration.isEnabled('products', { collectionId })) showProductsMenu(); ```

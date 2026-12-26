@@ -38,7 +38,7 @@ Collection/Product-scoped app configuration.
 - `appConfiguration.isFeatureEnabledSync`: Synchronous, cache-only check for a feature flag. Returns `undefined` if `getAppConfig()` / `isFeatureEnabled()` hasn't been called yet for this collection this page load (i.e. nothing to read without an await) — treat `undefined` as "not yet known", not as "disabled".
   `isFeatureEnabledSync(flag: string, params: { collectionId: string }): boolean | undefined`
 - `appConfiguration.resolveEnabled`: Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an explicit `true`. This is "does this business use it", not "does the plan allow it": for something a plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
-  `resolveEnabled(cfg: { enabled?: Record<string, boolean> } | null | undefined, key: string): boolean`
+  `resolveEnabled(cfg: { enabled?: Record<string, boolean>; system?: { features?: Record<string, any> | null } | null } | null | undefined, key: string): boolean`
 - `appConfiguration.isEnabled`: Has the collection switched on `key` (`products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`, or an app's own key)? Hide what's off: a website-only business switches off products and the CRM, so menus, cards and setup steps for them shouldn't appear.
   `isEnabled(key: string, params: { collectionId: string } & { force?: boolean }): Promise<boolean>`
 - `appConfiguration.isEnabledSync`: Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this page load.

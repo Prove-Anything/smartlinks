@@ -19942,6 +19942,13 @@ components:
             additionalProperties: true
         eventType:
           type: string
+        vocab:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        mapped:
+          type: boolean
       required:
         - installation
         - documents
@@ -37348,6 +37355,8 @@ components:
             type: string
         active:
           type: boolean
+        showPublicly:
+          type: boolean
         createdAt:
           type: string
         updatedAt:
@@ -37371,6 +37380,7 @@ components:
         - oncePerCustomer
         - productIds
         - active
+        - showPublicly
         - createdAt
         - updatedAt
     ShopDiscountCodeInput:
@@ -37401,6 +37411,8 @@ components:
           items:
             type: string
         active:
+          type: boolean
+        showPublicly:
           type: boolean
       required:
         - code

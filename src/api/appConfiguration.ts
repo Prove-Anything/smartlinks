@@ -758,18 +758,28 @@ export namespace appConfiguration {
 
   /**
    * Parts that are OFF until switched on: a missing key is off. Newer capabilities most businesses don't
-   * use (`workforce`: badges, shared devices, stepping in; `assetManagement`: approval, usage rights, fields).
+   * use (`workforce`: badges, shared devices, stepping in; `assetManagement`: approval, usage rights, fields;
+   * `gs1`: identifiers, industry codes and link types for trading partners).
    * docs/appConfig.md §8a.
    */
-  export const OFF_UNTIL_SWITCHED: readonly string[] = ['workforce', 'assetManagement']
+  export const OFF_UNTIL_SWITCHED: readonly string[] = ['workforce', 'assetManagement', 'gs1']
 
   /**
    * Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing
    * key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an
    * explicit `true`. This is "does this business use it", not "does the plan allow it": for something a
    * plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
+   *
+   * `gs1` answers for the plan too, given `system`: a plan with it on counts until the business switches it
+   * off, and a plan that rules it out always wins. Don't check `resolveFeature()` for it: that is on for every
+   * enterprise account, and GS1 is shown only to a business that asked.
    */
-  export function resolveEnabled(cfg: { enabled?: Record<string, boolean> } | null | undefined, key: string): boolean {
+  export function resolveEnabled(cfg: { enabled?: Record<string, boolean>; system?: { features?: Record<string, any> | null } | null } | null | undefined, key: string): boolean {
+    if (key === 'gs1') {
+      const plan = cfg?.system?.features?.gs1
+      const chosen = cfg?.enabled?.gs1
+      return plan !== false && (chosen === true || (plan === true && chosen !== false))
+    }
     return OFF_UNTIL_SWITCHED.includes(key) ? cfg?.enabled?.[key] === true : cfg?.enabled?.[key] !== false
   }
 

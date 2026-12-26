@@ -238,6 +238,31 @@ Also `list`, `get`, `update`, and `contacts.list / update / remove`. A function 
 companies: those stay with a person in an admin screen. In tests, `createFunctionTestContext` enforces
 both gates and calls the stand-ins you give under `sl: { companies: { … } }`.
 
+## The business itself, and a company's plain details
+
+The CRM's Companies screens and Studio's **Settings → Your company** keep a company's everyday details in one
+shape. Use the same one, and what your app writes shows up there:
+
+```typescript
+{
+  name: 'Acme Ltd',
+  externalIds: { vat: 'GB123456789' },                  // their VAT or tax number
+  customFields: {
+    details: {                                          // saved whole: read it, change it, send it back
+      legalName, registrationNumber, email, phone, website,
+      address: { line1, line2, city, region, postcode, country: 'GB' },   // ISO 3166-1 alpha-2
+    },
+  },
+}
+```
+
+The `companies` settings group says which company is the business itself: `ownCompanyId`. An app that prints an
+invoice reads that company for the "from" address. The Shop's blank seller details fall back to it.
+
+`customFields.gs1` and the other official ids (`externalIds.gln`, `lei`, `duns`, `eori`, `eoid`, `ukcrn`) are
+stated publicly with the products a company is named on. They are only shown to a business that uses GS1
+([appConfig.md](appConfig.md) §8a). `customFields.details` is never made public that way.
+
 ## When a call is refused
 
 | `error.code` | Status | Means |
