@@ -465,6 +465,8 @@ the sale.
   (`pinterest`). They fetch it on a schedule: posted goods only, one item per product or option, linking to each
   product's page. What the collection's apps know goes with it: brand, pictures, colour, size, material, selling points,
   specifications, price per 100 g. `shop.admin.checkFeed({ collectionId })` says what is missing.
+  Google is part of the Shop; `meta` and `pinterest` are a paid extra, and empty without it (`shop.admin.settings` →
+  `marketplaces`).
 
 ```ts
 const url = shop.feedUrl({ collectionId })

@@ -1170,6 +1170,12 @@ interface ShopSettingsView extends ShopSettings {
         bps: number;
         percent: number;
     };
+    /** Which marketplaces the plan includes (read-only). */
+    marketplaces: {
+        google: boolean;
+        meta: boolean;
+        pinterest: boolean;
+    };
 }
 ```
 

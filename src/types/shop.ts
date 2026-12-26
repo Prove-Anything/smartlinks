@@ -195,6 +195,11 @@ export interface ShopReadiness {
 export interface ShopSettingsView extends ShopSettings {
   readiness: ShopReadiness
   fee: { appId: string; bps: number; percent: number }
+  /**
+   * Which marketplaces the plan includes (read-only). Google is part of the Shop; Facebook/Instagram (`meta`) and
+   * Pinterest are a paid extra (the `marketplaces` feature), and their feed is empty without it.
+   */
+  marketplaces: { google: boolean; meta: boolean; pinterest: boolean }
 }
 
 /** A settings change: merged into what's stored; shipping rates are replaced as a whole. */
