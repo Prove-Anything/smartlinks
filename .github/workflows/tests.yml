@@ -1,0 +1,36 @@
+# The SDK's checks, on every push and pull request: the build (which type-checks and regenerates the
+# reference and the upgrade guide), then every test. The tests include the rulebook check
+# (scripts/conventions.mjs), the types check (scripts/types.mjs), the SDK 2 comparison and the upgrade tool.
+name: Tests
+'on':
+  push:
+    branches:
+      - v3
+      - main
+  pull_request:
+    branches:
+      - v3
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
