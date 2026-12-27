@@ -11,6 +11,7 @@ npm run upgrade:trial                 # run, and compare with the baseline
 npm run upgrade:trial -- --errors     # also print each error left
 npm run upgrade:trial -- --only smartlinks-app-example
 npm run upgrade:trial -- --update     # agree the numbers as the new baseline
+npm run upgrade:trial -- --beside C:/code/smartlinks   # from a second checkout: the apps are beside that one
 ```
 
 ## What it does

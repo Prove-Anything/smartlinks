@@ -2773,7 +2773,7 @@
       "name": "ai.generateContent",
       "to": "ai.chat.completions.admin.create",
       "mechanical": false,
-      "note": "A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.admin.create(collectionId, { messages: [{ role: \"user\", content }] })`."
+      "note": "A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.admin.create({ collectionId, messages: [{ role: \"user\", content }] })`."
     },
     {
       "kind": "removed",
@@ -5639,7 +5639,7 @@
         "limit",
         "cursor"
       ],
-      "note": "getByProduct(collectionId, productId, options?). Now paged (50 at a time): follow nextCursor.",
+      "note": "Was `proof.getByProduct(collectionId, productId)`. Now paged (50 at a time): pass `limit`, and follow `nextCursor` with `cursor`.",
       "firstPageOnly": true
     },
     {
@@ -17459,7 +17459,7 @@
       "kind": "behaviour",
       "name": "functions.call",
       "since": "3.0.0-alpha.15",
-      "note": "What an app's server function is sent is now `body` inside the one object: `functions.call(name, { collectionId, body, appId?, channel?, stepIn? })`, and the same for `functions.admin.call`. The function's name comes first. The script moves these calls."
+      "note": "What an app's server function is sent is now `body` inside the one object: `functions.call(name, { collectionId, body, appId?, channel?, stepIn? })`, and the same for `functions.admin.call`. The function's name comes first. The script moves these calls where it can see which one is made; one reached through a name that may be either (`const call = admin ? functions.admin.call : functions.call`) is listed under pass 2 for you to move."
     },
     {
       "kind": "behaviour",

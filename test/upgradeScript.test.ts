@@ -323,7 +323,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     ])
     assert.deepEqual(lists.left.map((w: any) => w.line), [2, 4, 5])
     assert.match(report, /3 the type-check can't see/)
-    assert.match(report, /line 2 `batches\.admin\.list`: .*\*\*typed `any`\*\*: the type-check can't see this call/)
+    assert.match(report, /line 2 `batches\.admin\.list`: .*\*\*hidden from the type-check\*\* \(typed `any`\)/)
   })
 
   test('an app with a widget loader of its own is told what that means on SDK 3', async () => {
@@ -1801,5 +1801,167 @@ describe('smartlinks-upgrade: what the first app moved in full turned up', () =>
       for (const c of callsToMove(idx, text)) bad.push(`${f}:${text.slice(0, c.index).split('\n').length} ${c.name}: ${c.note}`)
     }
     assert.deepEqual(bad, [])
+  })
+})
+
+// Two real apps moved by an agent following Forge's step (27 Dec 2026). Every check was green straight after
+// --write while calls were still wrong: the apps hid them from the type-check without ever writing `any` on
+// the SDK. Each test here is one of those places.
+describe('smartlinks-upgrade: calls hidden from the type-check without `any`', () => {
+  before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-upgrade-')) })
+  after(() => { fs.rmSync(dir, { recursive: true, force: true }) })
+  const left = async (result: any, id: string) => { const { passesOf } = await load; return passesOf(result, { write: true }).find((p: any) => p.id === id).left as any[] }
+
+  test('`admin: true` inside an object cast `as never` moves like any other, and the call is listed as hidden', async () => {
+    const { result } = await run({ 'src/a.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      'type Opts = { collectionId: string; appId: string }',
+      'export const read = async (opts: Opts) => (await SL.appConfiguration.getConfig({ ...opts, admin: true } as never)) ?? {}',
+      'export const save = (collectionId: string, appId: string, config: object) => SL.appConfiguration.setConfig({ collectionId, appId, admin: true, config } as never)',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/a.ts'), [
+      "import * as SL from '@proveanything/smartlinks'",
+      'type Opts = { collectionId: string; appId: string }',
+      'export const read = async (opts: Opts) => (await SL.appConfiguration.admin.getConfig({ ...opts } as never)) ?? {}',
+      'export const save = (collectionId: string, appId: string, config: object) => SL.appConfiguration.admin.setConfig({ collectionId, appId, config } as never)',
+      '',
+    ].join('\n'))
+    const hidden = await left(result, 'untyped')
+    assert.deepEqual(hidden.map((w) => [w.line, w.name]), [[3, 'appConfiguration.admin.getConfig'], [4, 'appConfiguration.admin.setConfig']])
+    assert.match(hidden[0].hidden, /as never/)
+  })
+
+  test('options that may carry `admin`, passed through a cast, are a person\'s to look at', async () => {
+    const { result } = await run({ 'src/a.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      'export const read = (opts: { collectionId: string; appId: string; admin?: boolean }) => SL.appConfiguration.getConfig(opts as never)',
+      '',
+    ].join('\n') })
+    assert.deepEqual((await left(result, 'replace')).map((w) => [w.line, w.name, w.kind]), [[2, 'appConfiguration.getConfig', 'by-hand']])
+  })
+
+  test('a list whose options are cast away: the option that went is still seen, and the lists pass is not finished', async () => {
+    const { result } = await run({ 'src/a.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      'export async function types(collectionId: string, offset: number) {',
+      '  const res = (await SL.products.query(collectionId, { page: { limit: 200, offset } } as never, true)) as unknown',
+      '  return res',
+      '}',
+      '',
+    ].join('\n') })
+    const lists = await left(result, 'lists')
+    assert.equal(lists.length, 1)
+    assert.equal(lists[0].name, 'products.admin.search')
+    assert.deepEqual(lists[0].passes, ['page.limit', 'page.offset'])
+    assert.equal(lists[0].untyped, true)
+    assert.match(lists[0].hidden, /as never/)
+  })
+
+  test('a list whose answer is cast through `unknown` is not finished by the type-check', async () => {
+    const { result, report } = await run({ 'src/a.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      'type Asset = { id: string; deleted?: boolean }',
+      'export async function assets(c: string, p: string) {',
+      '  return ((await SL.proof.getByProduct(c, p)) as unknown as Asset[]).filter((a) => !a.deleted)',
+      '}',
+      'export async function typed(c: string, p: string) {',
+      '  return (await SL.proof.getByProduct(c, p, { limit: 50 })).items',
+      '}',
+      '',
+    ].join('\n') })
+    const lists = await left(result, 'lists')
+    assert.deepEqual(lists.map((w) => [w.line, w.untyped]), [[4, true]])
+    assert.match(lists[0].hidden, /answer is cast `as unknown`/)
+    assert.match(report, /hidden from the type-check/)
+  })
+
+  test('a list\'s answer kept in a name and read through a cast is hidden too', async () => {
+    const { result } = await run({ 'src/a.ts': [
+      "import { app } from '@proveanything/smartlinks'",
+      'export async function threads(collectionId: string, appId: string) {',
+      '  const result = await app.threads.list(collectionId, appId, { limit: 20 })',
+      '  return (result as any).items ?? (result as any).data ?? result',
+      '}',
+      'export async function fine(collectionId: string, appId: string) {',
+      '  const result = await app.threads.list(collectionId, appId, { limit: 20 })',
+      '  return result.items',
+      '}',
+      '',
+    ].join('\n') })
+    const lists = await left(result, 'lists')
+    assert.deepEqual(lists.map((w) => w.line), [3])
+    assert.match(lists[0].hidden, /read through `result as any`/)
+  })
+
+  test('a list\'s answer handed to the app\'s own helper that takes anything is hidden too', async () => {
+    const { result } = await run({ 'src/a.ts': [
+      "import { app } from '@proveanything/smartlinks'",
+      'type Page = { data?: any[]; items?: any[] }',
+      'const itemsOf = (page: unknown): any[] => (page as Page)?.data ?? []',
+      'function typed(page: { items: unknown[] }) { return page.items }',
+      'export async function threads(collectionId: string, appId: string) {',
+      '  return itemsOf(await app.threads.list(collectionId, appId, { limit: 20 }))',
+      '}',
+      'export async function cases(collectionId: string, appId: string) {',
+      '  return itemsOf(await app.cases.list(collectionId, appId, { limit: 20 }).catch(() => []))',
+      '}',
+      'export async function fine(collectionId: string, appId: string) {',
+      '  return typed(await app.threads.list(collectionId, appId, { limit: 20 }))',
+      '}',
+      '',
+    ].join('\n') })
+    const lists = await left(result, 'lists')
+    assert.deepEqual(lists.map((w) => w.line), [6, 9])
+    for (const w of lists) assert.match(w.hidden, /handed to `itemsOf`, which takes `unknown`/)
+  })
+
+  test('options built in an object that can hold anything: the options that went are read where it is set', async () => {
+    const { result } = await run({ 'src/a.ts': [
+      "import { app } from '@proveanything/smartlinks'",
+      'export async function threads(collectionId: string, appId: string, sort: string, offset: number) {',
+      '  const params: { [key: string]: any } = { status: "open", sort, limit: 20, offset }',
+      '  return app.threads.list(collectionId, appId, params)',
+      '}',
+      'export async function spread(collectionId: string, appId: string, sort: string) {',
+      '  const params: { [key: string]: any } = { sort }',
+      '  return app.threads.list(collectionId, appId, { ...params, limit: 5 })',
+      '}',
+      'export async function typed(collectionId: string, appId: string) {',
+      '  const params: { status: string; limit: number } = { status: "open", limit: 20 }',
+      '  return app.threads.list(collectionId, appId, params)',
+      '}',
+      '',
+    ].join('\n') })
+    const lists = await left(result, 'lists')
+    assert.deepEqual(lists.map((w) => w.line), [4, 8])
+    assert.ok(lists[0].passes.includes('sort') && lists[0].passes.includes('offset'), `passes ${lists[0].passes}`)
+    assert.match(lists[0].hidden, /hold anything/)
+    assert.ok(lists[1].passes.includes('sort'))
+  })
+
+  test('a build script that names the SDK\'s global as `SL` in a pair is found', async () => {
+    const { result } = await run({
+      'src/a.ts': "import { products } from '@proveanything/smartlinks'\nexport const one = (id: string, c: string) => products.get(id, { collectionId: c })\n",
+      'scripts/shared-deps.mjs': "export const SHARED = [\n  ['react', 'React'],\n  ['@proveanything/smartlinks', 'SL'],\n]\n",
+    })
+    const errors = await left(result, 'errors')
+    assert.deepEqual(errors.map((w) => [w.file, w.line, w.name]), [['scripts/shared-deps.mjs', 3, 'shared dependencies']])
+  })
+
+  test('the report names the type-check a Vite app really has, and only the notes about what the app uses', async () => {
+    const { report, result } = await run({
+      'tsconfig.json': '{ "files": [], "references": [{ "path": "./tsconfig.app.json" }] }',
+      'tsconfig.app.json': '{ "compilerOptions": { "noEmit": true, "strict": true, "skipLibCheck": true }, "include": ["src"] }',
+      'src/a.ts': "import { app, appConfiguration } from '@proveanything/smartlinks'\nexport const list = (c: string, a: string) => app.threads.list(c, a)\nexport const cfg = (c: string, a: string) => appConfiguration.getConfig({ collectionId: c, appId: a, admin: true })\n",
+    })
+    assert.match(report, /npx tsc --noEmit -p tsconfig\.app\.json/)
+    const shown = (name: string) => result.behaviour.find((b: any) => b.name === name)
+    assert.equal(shown('error codes').applies, true)
+    assert.equal(shown('appConfiguration.admin.getConfig').applies, true)
+    assert.deepEqual(shown('appConfiguration.admin.getConfig').at, { file: 'src/a.ts', line: 3 })
+    assert.equal(shown('realtime.onChange').applies, false)
+    assert.doesNotMatch(report, /\*\*realtime\.onChange/)
+    assert.match(report, /more notes? left out/)
   })
 })
