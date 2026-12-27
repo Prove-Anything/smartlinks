@@ -26428,7 +26428,6 @@ components:
         - lang
         - supported
         - shortId
-        - defaultAuthKitId
     AdminCollection:
       type: object
       properties:

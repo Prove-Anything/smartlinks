@@ -884,7 +884,8 @@ interface PhoneVerifyResult {
 ```ts
 interface ProfileUpdateData {
     displayName?: string;
-    photoURL?: string;
+    /** The address of a new photo, or `null` to remove the photo. */
+    photoURL?: string | null;
     accountData?: Record<string, any>;
 }
 ```

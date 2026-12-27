@@ -95,7 +95,8 @@ export interface Collection {
   /** Allow users to claim products without providing a proof ID (auto-generates serial on-demand) */
   allowAutoGenerateClaims?: boolean
 
-  defaultAuthKitId: string // default auth kit for this collection, used for auth
+  /** The sign-in (Auth Kit) this collection uses by default. `null` or missing when none is set; write `null` to clear it. */
+  defaultAuthKitId?: string | null
 
 }
 

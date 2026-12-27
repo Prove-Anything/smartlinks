@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.25  |  Generated: 2026-12-27T14:35:41.995Z
+Version: 3.0.0-alpha.25  |  Generated: 2026-12-27T15:16:14.077Z
 
 This is a concise summary of all available API functions and types.
 
@@ -4484,7 +4484,7 @@ interface AuthKitUser {
 ```typescript
 interface ProfileUpdateData {
   displayName?: string
-  photoURL?: string
+  photoURL?: string | null
   accountData?: Record<string, any>
 }
 ```
@@ -6444,7 +6444,7 @@ interface Collection {
   shortCodeUrl?: string
   versions?: CollectionVersion[]
   allowAutoGenerateClaims?: boolean
-  defaultAuthKitId: string // default auth kit for this collection, used for auth
+  defaultAuthKitId?: string | null
 }
 ```
 
