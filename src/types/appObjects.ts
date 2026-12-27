@@ -357,6 +357,8 @@ export interface ReplyInput {
  * Query parameters for listing threads
  */
 export interface ThreadListOptions extends AppObjectListOptions {
+  /** Only threads of this tier. `'public'` is everyone's public threads (a forum's list): without it a signed-in person gets only their own. It never shows more than the caller may see. */
+  visibility?: Visibility
   slug?: string
   authorId?: string
   /** Disambiguates the parent entity kind (e.g. "memory", "case", "proof"). */

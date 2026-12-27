@@ -141,7 +141,7 @@ export declare namespace interactions {
          * public code can read it: `interactionIds: { vote: type.id }`. Safe to run on every setup.
          *
          * @example
-         * const vote = await SL.interactions.ensureType({ collectionId,
+         * const vote = await SL.interactions.admin.ensureType({ collectionId,
          *   appId: 'my-app', key: 'vote', permissions: { allowPublicSubmit: true, uniquePerUser: true },
          *   display: { title: 'Cast a vote', description: 'Someone voted in the poll' },
          * })

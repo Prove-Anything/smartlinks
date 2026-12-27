@@ -20573,6 +20573,8 @@ components:
     ThreadListOptions:
       type: object
       properties:
+        visibility:
+          $ref: "#/components/schemas/Visibility"
         slug:
           type: string
         authorId:
