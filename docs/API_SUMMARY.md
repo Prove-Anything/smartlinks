@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.24  |  Generated: 2026-12-27T14:34:16.963Z
+Version: 3.0.0-alpha.25  |  Generated: 2026-12-27T14:35:41.995Z
 
 This is a concise summary of all available API functions and types.
 
