@@ -1349,6 +1349,80 @@ interface Contact {
 type ContactCustomFields = Record<string, any>;
 ```
 
+### Container
+A physical or logical container entity.
+
+```ts
+interface Container {
+    /** UUID primary key */
+    id: string;
+    collectionId: string;
+    /** Domain label describing what kind of container this is. */
+    containerType: string;
+    /** Human-readable identifier, e.g. a barcode, reference number, or QR code value */
+    ref?: string;
+    name?: string;
+    description?: string;
+    /** Default `'active'` */
+    status: ContainerStatus;
+    /** Arbitrary key/value store for application-specific data */
+    metadata?: Record<string, any>;
+    /** UUID of the parent container; `undefined` / `null` for top-level containers */
+    parentContainerId?: string;
+    /** A place that doesn't move (a site, a rack, a bin) rather than something carried (a pallet, a drum). */
+    fixed?: boolean;
+    /** Recursively nested children — populated only when `?tree=true` */
+    children?: Container[];
+    /** Current (or historical) items — populated only when `?includeContents=true` */
+    items?: ContainerItem[];
+    /** ISO 8601 */
+    createdAt: string;
+    /** ISO 8601 */
+    updatedAt: string;
+}
+```
+
+### ContainerItem
+A membership record linking a single item to a container.
+
+```ts
+interface ContainerItem {
+    id: string;
+    containerId: string;
+    collectionId?: string;
+    itemType: ContainerItemType;
+    /** UUID or physical identifier of the item (tag ID, proof ID, serial, etc.) */
+    itemId: string;
+    /** Convenience denormalisation — product UUID if applicable */
+    productId?: string;
+    /** Convenience denormalisation — proof / serial UUID if applicable */
+    proofId?: string;
+    /** The item's global id (`itm_…`) for itemType 'proof': how the platform tells same-id items under different products apart */
+    itemUid?: string | null;
+    /** ISO 8601 — when the item was placed into the container */
+    addedAt: string;
+    /** ISO 8601 — when the item was removed; `null` / `undefined` = still inside */
+    removedAt?: string;
+    /** Arbitrary extra metadata */
+    metadata?: Record<string, any>;
+}
+```
+
+### ContainerItemType
+What a container holds: items (proofs) and tags.
+
+```ts
+/** What a container holds: items (proofs) and tags. */
+export type ContainerItemType = 'tag' | 'proof';
+```
+
+### ContainerStatus
+Lifecycle status of a container.
+
+```ts
+type ContainerStatus = 'active' | 'archived' | string;
+```
+
 ### DateRange
 A range on one of a record's date fields: on or after `gte`, on or before `lte`.
 
@@ -1525,6 +1599,8 @@ interface LotData {
     expiresAt?: string | null;
     location?: string | null;
     custom?: Record<string, any>;
+    /** The business's own part (supplier details, costs, internal notes): only `lots.admin` reads get it. */
+    admin?: Record<string, any>;
     [key: string]: any;
 }
 ```

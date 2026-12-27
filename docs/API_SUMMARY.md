@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.23  |  Generated: 2026-12-26T10:09:35.507Z
+Version: 3.0.0-alpha.23  |  Generated: 2026-12-27T09:51:30.640Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2327,9 +2327,9 @@ interface SEOInput {
   productId?: string;
   proofId?: string;
   SL: any;
-  collection?: Record<string, any>;
-  product?: Record<string, any>;
-  proof?: Record<string, any>;
+  collection?: Collection;
+  product?: Product;
+  proof?: Proof;
 }
 ```
 
@@ -2362,9 +2362,9 @@ interface LLMContentInput {
   productId?: string;
   proofId?: string;
   SL: any;
-  collection?: Record<string, any>;
-  product?: Record<string, any>;
-  proof?: Record<string, any>;
+  collection?: Collection;
+  product?: Product;
+  proof?: Proof;
   pageSlug?: string;
 }
 ```
@@ -2777,9 +2777,9 @@ interface AppFunctionInputs {
 ```typescript
 interface ServerFunctionInputs {
   entity?: Record<string, any> | null;
-  collection?: Record<string, any> | null;
+  collection?: Collection | null;
   appConfig?: Record<string, any> | null;
-  product?: Record<string, any> | null;
+  product?: Product | null;
 }
 ```
 
@@ -8705,9 +8705,9 @@ interface AppHeadlessDeclaration {
 **CachedData** (interface)
 ```typescript
 interface CachedData {
-  collection?: Record<string, any>;
-  product?: Record<string, any>;
-  proof?: Record<string, any>;
+  collection?: Collection;
+  product?: Product;
+  proof?: Proof;
   user?: {
   uid: string;
   email?: string;
@@ -10148,6 +10148,7 @@ interface LotData {
   expiresAt?: string | null
   location?: string | null
   custom?: Record<string, any>
+  admin?: Record<string, any>
   [key: string]: any
 }
 ```
@@ -10195,7 +10196,7 @@ interface LotMemberDiff {
 **ResolveLotResult** (interface)
 ```typescript
 interface ResolveLotResult {
-  lot: Lot; diff: LotMemberDiff
+  lot: AdminLot; diff: LotMemberDiff
 }
 ```
 
@@ -10724,12 +10725,12 @@ interface NfcValidateResult {
   isAdmin: boolean
   path?: string
   collectionId?:  string
-  collection?:  Record<string, any>
+  collection?:  Collection
   count: number,
   previousCount: number
   data?: Record<string, any>
   productId?:  string
-  product?:  Record<string, any>
+  product?:  Product
   batchId?:  string
   variantId?:  string
   proofId?:  string
@@ -12816,6 +12817,22 @@ interface ShopNotifyResult {
 }
 ```
 
+**ShopFeedCheck** (interface)
+```typescript
+interface ShopFeedCheck {
+  ready: boolean
+  count: number
+  products: number
+  ownAddress: boolean
+  problems: Array<{
+  key: 'image' | 'smallImage' | 'wrongBarcode' | 'barcode' | 'optionBarcode' | 'description' | 'options' | 'clothing' | 'specs' | (string & {})
+  needed: boolean
+  total: number
+  products: Array<{ id: string; name: string }>
+  }>
+}
+```
+
 **ShopSummary** (interface)
 ```typescript
 interface ShopSummary {
@@ -13079,9 +13096,9 @@ interface TagIndexEntry {
 **TagEmbedded** (interface)
 ```typescript
 interface TagEmbedded {
-  products?:   Record<string, any>
-  proofs?:     Record<string, any>
-  containers?: Record<string, any>
+  products?:   Record<string, Product>
+  proofs?:     Record<string, Proof>
+  containers?: Record<string, Container>
   refs?:       Record<string, any>
 }
 ```
@@ -17045,8 +17062,8 @@ A guest's way back to their order: its number (as in their email) and the email 
 **restoreBasket**(orderId: string, params: { collectionId: string; key: string }) → `Promise<ShopRestoredBasket>`
 What an unfinished checkout held, from the "Finish your order" email's link (`restore` = the order id, `rkey` = its key, on your `basketUrl`), to put back in the basket on any device. Good for 14 days.
 
-**feedUrl**(params: { collectionId: string }) → `string`
-The shop's product feed: the address Google Merchant Center (free Shopping listings) and Meta Commerce Manager (Facebook and Instagram shops) fetch on a schedule. RSS with Google's product fields: posted goods only, one item per product or option, price and "was" price, in stock or not, GTIN, the main picture, and a link to each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front. It makes no request. ```ts const url = shop.feedUrl({ collectionId }) // paste into Merchant Center: Products → Add products → File → Scheduled fetch ```
+**feedUrl**(params: { collectionId: string; for?: 'google' | 'meta' | 'pinterest' }) → `string`
+The shop's product feed: the address Google Merchant Center (free Shopping listings), Meta Commerce Manager (Facebook and Instagram shops) and Pinterest fetch on a schedule; `for` picks whose wording it uses. RSS with Google's product fields: posted goods only, one item per product or option, price and "was" price, in stock or not, GTIN, pictures, what the collection's apps know (brand, colour, size, material, specifications…), and a link to each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front. It makes no request. ```ts const url = shop.feedUrl({ collectionId }) // paste into Merchant Center: Products → Add products → File → Scheduled fetch const meta = shop.feedUrl({ collectionId, for: 'meta' }) ```
 
 **shippingCharge**(rate: ShopShippingRate, parcel: { items: number; weight: number }) → `number | null`
 What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each posted `ShopProduct.weight` × quantity). → minor units, or null when it's too heavy for the option's bands (don't offer it). Free delivery over a threshold is separate. It makes no request.
@@ -17118,6 +17135,9 @@ Delete a code no order has used. @throws `DISCOUNT_IN_USE` (switch it off instea
 
 **exportOrders**(params: { collectionId: string } & ShopOrderExportOptions) → `Promise<ShopOrderExport>`
 Orders as a spreadsheet: one row per order (reference, date paid, customer, items, totals in pounds and pence, discount, VAT, refunds, delivery address). Save `csv` as `filename`. ```typescript const file = await shop.admin.exportOrders({ collectionId, from: '2026-10-01', to: '2026-12-31' }) const url = URL.createObjectURL(new Blob([file.csv], { type: file.contentType })) ```
+
+**checkFeed**(params: { collectionId: string }) → `Promise<ShopFeedCheck>`
+What would make the shop's marketplace listings better, before a marketplace says so: each problem with how many products have it and up to 50 of them. `needed` ones get a listing refused. May take a minute on a large shop. ```typescript const { problems } = await shop.admin.checkFeed({ collectionId }) problems.filter((p) => p.needed).map((p) => `${p.key}: ${p.total}`) // ['image: 3'] ```
 
 **summary**(params: { collectionId: string; from?: string; to?: string }) → `Promise<ShopSummary>`
 Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers, and how many orders still have something to post. The last 30 days unless `from` / `to` (days, both included; at most 400). ```typescript const s = await shop.admin.summary({ collectionId }) `${s.orders} orders, ${shop.formatMoney(s.net, s.currency)} after refunds; ${s.toSend} to send` ```

@@ -1,4 +1,6 @@
 // src/types/nfc.ts
+import type { Collection } from './collection'
+import type { Product } from './product'
 
 
 
@@ -48,7 +50,7 @@ export interface NfcValidateResult {
   path?: string
   collectionId?:  string
   /* a full collection object */
-  collection?:  Record<string, any>
+  collection?:  Collection
   /* the number of times this tag has been scanned */
   count: number,
   /* the previous number of times this tag has been scanned and registered */
@@ -57,7 +59,7 @@ export interface NfcValidateResult {
   data?: Record<string, any>
   productId?:  string
   /* a full product object */
-  product?:  Record<string, any>
+  product?:  Product
   batchId?:  string
   variantId?:  string
   proofId?:  string

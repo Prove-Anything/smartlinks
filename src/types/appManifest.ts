@@ -1,4 +1,7 @@
 import type { AppRole } from './roles'
+import type { Collection } from './collection'
+import type { Product } from './product'
+import type { Proof } from './proof'
 import type { AssetAccess, AdminAssetLink } from './asset'
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless'
 import type { RealtimeChannelDeclaration } from './realtime'
@@ -193,11 +196,11 @@ export interface SEOInput {
   proofId?: string;
   SL: any;
   /** Pre-fetched collection object */
-  collection?: Record<string, any>;
+  collection?: Collection;
   /** Pre-fetched product object */
-  product?: Record<string, any>;
+  product?: Product;
   /** Pre-fetched proof object */
-  proof?: Record<string, any>;
+  proof?: Proof;
 }
 
 /**
@@ -241,9 +244,9 @@ export interface LLMContentInput {
   productId?: string;
   proofId?: string;
   SL: any;
-  collection?: Record<string, any>;
-  product?: Record<string, any>;
-  proof?: Record<string, any>;
+  collection?: Collection;
+  product?: Product;
+  proof?: Proof;
   /** Which page slug is being rendered */
   pageSlug?: string;
 }
@@ -966,10 +969,13 @@ export interface AppFunctionInputs {
 
 /** `ctx.inputs` — what was prefetched for this run (keys you declared; `null` when unavailable). */
 export interface ServerFunctionInputs {
+  /** The thing the event is about. Its shape depends on the event, so it is left open. */
   entity?: Record<string, any> | null;
-  collection?: Record<string, any> | null;
+  /** The collection, as a public read returns it. */
+  collection?: Collection | null;
+  /** This app's own config: the shape is the app's. */
   appConfig?: Record<string, any> | null;
-  product?: Record<string, any> | null;
+  product?: Product | null;
 }
 
 /** The HTTP request handed to an `http`-trigger function as `event`. */

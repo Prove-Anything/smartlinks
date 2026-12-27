@@ -55,7 +55,6 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   Uses [Lot](shared-types.md#lot).
 - `lots.admin.resolve`: Re-resolve members from the current selector; returns the lot + a member diff.
   `resolve(params: { collectionId: string; lotId: string }): Promise<ResolveLotResult>`
-  Uses [Lot](shared-types.md#lot).
 - `lots.admin.listProducts`: A lot's member products (summaries), a page at a time. `count` is how many members there are in all.
   `listProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
@@ -154,7 +153,7 @@ type LotUpdateInput = Partial<LotInput>;
 
 ```ts
 interface ResolveLotResult {
-    lot: Lot;
+    lot: AdminLot;
     diff: LotMemberDiff;
 }
 ```

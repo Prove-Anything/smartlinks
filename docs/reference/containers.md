@@ -11,12 +11,13 @@ Container Tracking API.
 
 - `containers.list`: List containers (public), a page at a time.
   `list(named: { collectionId: string } & PublicListContainersOptions): Promise<ListResult<Container>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types.md#listresult), [Container](shared-types.md#container).
 - `containers.get`: Get a single container (public).
   `get(containerId: string, named: { collectionId: string } & ContainerGetOptions): Promise<Container>`
+  Uses [Container](shared-types.md#container).
 - `containers.listItems`: List current contents of a container (public), a page at a time.
   `listItems(params: { collectionId: string; containerId: string } & ListOptions): Promise<ListResult<ContainerItem>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ContainerItem](shared-types.md#containeritem).
 - `containers.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `containers.adminIf(isAdmin).get(…)`. Always admin is `containers.admin.get(…)`; always public is `containers.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof containers`
@@ -28,24 +29,28 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `containers.admin.create`: Create a new container (admin).
   `create(params: { collectionId: string } & ContainerInput): Promise<AdminContainer>`
+  Uses [ContainerStatus](shared-types.md#containerstatus), [Container](shared-types.md#container).
 - `containers.admin.list`: List containers (admin), a page at a time.
   `list(named: { collectionId: string } & ContainerListOptions): Promise<ListResult<AdminContainer>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types.md#listoptions), [ContainerStatus](shared-types.md#containerstatus), [ListResult](shared-types.md#listresult), [Container](shared-types.md#container).
 - `containers.admin.listForItem`: Reverse lookup — find all containers currently holding a specific item (admin).
   `listForItem(named: { collectionId: string } & FindContainersForItemOptions): Promise<FindContainersForItemResult>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types.md#listoptions), [ContainerItemType](shared-types.md#containeritemtype), [ListResult](shared-types.md#listresult).
 - `containers.admin.get`: Get a single container by ID (admin).
   `get(containerId: string, named: { collectionId: string } & ContainerGetOptions): Promise<AdminContainer>`
+  Uses [Container](shared-types.md#container).
 - `containers.admin.update`: Partially update a container (admin).
   `update(containerId: string, params: { collectionId: string } & ContainerUpdateInput): Promise<AdminContainer>`
+  Uses [ContainerStatus](shared-types.md#containerstatus), [Container](shared-types.md#container).
 - `containers.admin.remove`: Soft-delete a container (admin).
   `remove(containerId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `containers.admin.listItems`: List items currently (or historically) inside a container (admin).
   `listItems(named: { collectionId: string; containerId: string } & ContainerItemListOptions): Promise<ListResult<AdminContainerItem>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ContainerItem](shared-types.md#containeritem).
 - `containers.admin.addItems`: Add one or more items to a container (admin).
   `addItems(containerId: string, params: { collectionId: string } & AddContainerItemsInput): Promise<AddContainerItemsResult>`
+  Uses [ContainerItemType](shared-types.md#containeritemtype).
 - `containers.admin.removeItems`: Soft-remove items from a container (admin).
   `removeItems(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput): Promise<RemoveContainerItemsResult>`
 
@@ -97,39 +102,6 @@ interface AdminContainerItem extends ContainerItem {
 }
 ```
 
-### Container
-A physical or logical container entity.
-
-```ts
-interface Container {
-    /** UUID primary key */
-    id: string;
-    collectionId: string;
-    /** Domain label describing what kind of container this is. */
-    containerType: string;
-    /** Human-readable identifier, e.g. a barcode, reference number, or QR code value */
-    ref?: string;
-    name?: string;
-    description?: string;
-    /** Default `'active'` */
-    status: ContainerStatus;
-    /** Arbitrary key/value store for application-specific data */
-    metadata?: Record<string, any>;
-    /** UUID of the parent container; `undefined` / `null` for top-level containers */
-    parentContainerId?: string;
-    /** A place that doesn't move (a site, a rack, a bin) rather than something carried (a pallet, a drum). */
-    fixed?: boolean;
-    /** Recursively nested children — populated only when `?tree=true` */
-    children?: Container[];
-    /** Current (or historical) items — populated only when `?includeContents=true` */
-    items?: ContainerItem[];
-    /** ISO 8601 */
-    createdAt: string;
-    /** ISO 8601 */
-    updatedAt: string;
-}
-```
-
 ### ContainerGetOptions
 
 ```ts
@@ -164,32 +136,6 @@ interface ContainerInput {
 }
 ```
 
-### ContainerItem
-A membership record linking a single item to a container.
-
-```ts
-interface ContainerItem {
-    id: string;
-    containerId: string;
-    collectionId?: string;
-    itemType: ContainerItemType;
-    /** UUID or physical identifier of the item (tag ID, proof ID, serial, etc.) */
-    itemId: string;
-    /** Convenience denormalisation — product UUID if applicable */
-    productId?: string;
-    /** Convenience denormalisation — proof / serial UUID if applicable */
-    proofId?: string;
-    /** The item's global id (`itm_…`) for itemType 'proof': how the platform tells same-id items under different products apart */
-    itemUid?: string | null;
-    /** ISO 8601 — when the item was placed into the container */
-    addedAt: string;
-    /** ISO 8601 — when the item was removed; `null` / `undefined` = still inside */
-    removedAt?: string;
-    /** Arbitrary extra metadata */
-    metadata?: Record<string, any>;
-}
-```
-
 ### ContainerItemListOptions
 `containers.admin.listItems` options.
 
@@ -198,14 +144,6 @@ interface ContainerItemListOptions extends ListOptions {
     /** When `true`, include removed items (full membership log); default `false` */
     history?: boolean;
 }
-```
-
-### ContainerItemType
-What a container holds: items (proofs) and tags.
-
-```ts
-/** What a container holds: items (proofs) and tags. */
-export type ContainerItemType = 'tag' | 'proof';
 ```
 
 ### ContainerListOptions
@@ -224,13 +162,6 @@ interface ContainerListOptions extends ListOptions {
     /** When `true`, return only top-level containers (no `parentContainerId`) */
     topLevel?: boolean;
 }
-```
-
-### ContainerStatus
-Lifecycle status of a container.
-
-```ts
-type ContainerStatus = 'active' | 'archived' | string;
 ```
 
 ### ContainerUpdateInput

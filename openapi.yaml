@@ -10228,6 +10228,26 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /feed/check:
+    get:
+      tags:
+        - admin
+      summary: "What would make the shop's marketplace listings better, before a marketplace says so: each problem with how many products have it and up to 50 of them."
+      operationId: admin_checkFeed
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopFeedCheck"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /fields:
     put:
       tags:
@@ -18517,14 +18537,11 @@ components:
           type: string
         SL: {}
         collection:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Collection"
         product:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Product"
         proof:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Proof"
       required:
         - collectionId
         - appId
@@ -18576,14 +18593,11 @@ components:
           type: string
         SL: {}
         collection:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Collection"
         product:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Product"
         proof:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Proof"
         pageSlug:
           type: string
       required:
@@ -19215,14 +19229,12 @@ components:
           type: object
           additionalProperties: true
         collection:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Collection"
         appConfig:
           type: object
           additionalProperties: true
         product:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Product"
     ServerFunctionHttpEvent:
       type: object
       properties:
@@ -29782,14 +29794,11 @@ components:
       type: object
       properties:
         collection:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Collection"
         product:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Product"
         proof:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Proof"
         user:
           type: object
           additionalProperties: true
@@ -32628,6 +32637,9 @@ components:
         custom:
           type: object
           additionalProperties: true
+        admin:
+          type: object
+          additionalProperties: true
     Lot:
       type: object
       properties:
@@ -33695,8 +33707,7 @@ components:
         collectionId:
           type: string
         collection:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Collection"
         count:
           type: number
         previousCount:
@@ -33707,8 +33718,7 @@ components:
         productId:
           type: string
         product:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Product"
         batchId:
           type: string
         variantId:
@@ -36982,9 +36992,13 @@ components:
         fee:
           type: object
           additionalProperties: true
+        marketplaces:
+          type: object
+          additionalProperties: true
       required:
         - readiness
         - fee
+        - marketplaces
     ShopConnectStatus:
       type: object
       properties:
@@ -37959,6 +37973,40 @@ components:
           type: boolean
         inStock:
           type: boolean
+    ShopFeedCheck:
+      type: object
+      properties:
+        ready:
+          type: boolean
+        count:
+          type: number
+        products:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        ownAddress:
+          type: boolean
+        problems:
+          type: object
+          additionalProperties: true
+        key:
+          type: object
+          additionalProperties: true
+        needed:
+          type: boolean
+        total:
+          type: number
+      required:
+        - ready
+        - count
+        - products
+        - ownAddress
+        - problems
+        - key
+        - needed
+        - total
+        - products
     ShopSummary:
       type: object
       properties:
@@ -38474,13 +38522,16 @@ components:
       properties:
         products:
           type: object
-          additionalProperties: true
+          additionalProperties:
+            $ref: "#/components/schemas/Product"
         proofs:
           type: object
-          additionalProperties: true
+          additionalProperties:
+            $ref: "#/components/schemas/Proof"
         containers:
           type: object
-          additionalProperties: true
+          additionalProperties:
+            $ref: "#/components/schemas/Container"
         refs:
           type: object
           additionalProperties: true

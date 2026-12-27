@@ -98,6 +98,7 @@ interface AgentToolDefinition {
 ```ts
 interface AgentToolResult {
     name: string;
+    /** True when the call failed: the tool broke, or it answered `{ error }` (see {@link AiToolFailure}). */
     isError: boolean;
     result: any;
 }
@@ -389,7 +390,7 @@ interface AiToolArgsMap {
 ```
 
 ### AiToolFailure
-What a tool answers when it could not do the job: check `'error' in result` before reading anything else.
+What a tool answers when it could not do the job: a refusal (a missing argument, a page that would not load) or a tool that broke.
 
 ```ts
 interface AiToolFailure {

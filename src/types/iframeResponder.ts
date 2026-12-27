@@ -6,16 +6,18 @@
 export type { AuthKitUser } from './authKit';
 
 // Import for internal use
-import type { AppConfig } from './collection';
+import type { AppConfig, Collection } from './collection';
+import type { Product } from './product';
+import type { Proof } from './proof';
 
 // =============================================================================
 // Cached Data Types
 // =============================================================================
 
 export interface CachedData {
-  collection?: Record<string, any>;
-  product?: Record<string, any>;
-  proof?: Record<string, any>;
+  collection?: Collection;
+  product?: Product;
+  proof?: Proof;
   user?: {
     uid: string;
     email?: string;
