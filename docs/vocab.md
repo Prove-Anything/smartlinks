@@ -156,8 +156,13 @@ to use, without knowing GS1 or which app holds what:
 | `facts[]` | Every line on its own, to lay out or compare products by: `{ source, term, label, text, value?, unit?, per?, id?, group? }`. `text` is ready to show; `per` is what a nutrition value is for ("100 g"); `id` and `group` are a specification's question and heading in Product data. |
 | `sections[]` | `{ source, markdown }` per app that recorded something. |
 | `document` | The GS1 Web Vocabulary document itself. |
+| `documentUrl` | Where that document is published: `GET /public/collection/:collectionId/product/:productId/gs1.jsonld`. |
 
-The Hub puts it on its product pages, so what your app declares reaches search engines and AI crawlers
+A page passes `shown=appA,appB`, the apps it has on it. `jsonLd` then leaves out what other apps say, because
+search engines want nothing marked up that a visitor can't see. What names the product is always in, and
+`facts`, `sections` and `document` don't change.
+
+The Hub and Portal put it on their product pages, so what your app declares reaches search engines and AI crawlers
 even when your app isn't on the page. An app on the page that has its own `getLLMContent` speaks for itself
 there and isn't repeated. The customer guide and the AI tool `product.facts` answer from the same facts.
 
