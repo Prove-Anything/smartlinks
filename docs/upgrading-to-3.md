@@ -492,8 +492,10 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `collection.setUserAccess` | `collections.admin.setUserAccess` |  |
 | `collection.update` | `collections.admin.update` |  |
 | `collection.updateSettings` | `collections.admin.updateSettings` |  |
+| `contact.bulk` | `contacts.admin.bulk` |  |
 | `contact.create` | `contacts.admin.create` | The `contact` namespace is `contacts` in SDK 3: stored things are plural (docs/conventions.md). |
 | `contact.erase` | `contacts.admin.erase` |  |
+| `contact.exportCsv` | `contacts.admin.exportCsv` |  |
 | `contact.findDuplicates` | `contacts.admin.listDuplicates` | Reads many: `list…`. |
 | `contact.get` | `contacts.admin.get` |  |
 | `contact.getUser` | `contacts.admin.getUser` |  |
@@ -702,6 +704,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `CancelTransferOptions` | `TransferOptions` |  |
 | `AcceptTransferOptions` | `TransferOptions` |  |
 | `ContactUpdateRequest` | `ContactInput` | What you write is `ContactInput`, for a create and for an update. |
+| `ContactBulkRequest` | `ContactBulkInput` |  |
+| `ContactBulkResponse` | `ContactBulkResult` |  |
 | `ContactCreateRequest` | `ContactInput` | What you write is `ContactInput`, for a create and for an update. |
 | `BroadcastRecipientsResponse` | `RecipientsResult` |  |
 | `SegmentRecipientsResponse` | `RecipientsResult` |  |
@@ -854,6 +858,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ContactDuplicatesResponse` | `ContactDuplicatesResult` |  |
 | `ContactMergeResponse` | `ContactMergeResult` |  |
 | `ContactLinkLoginResponse` | `ContactLinkLoginResult` |  |
+| `ContactExportRequest` | `ContactExportOptions` |  |
+| `ContactExportResponse` | `ContactExportResult` |  |
 | `ContactSearchParams` | `ContactSearchOptions` |  |
 | `PublicContactUpsertRequest` | `PublicContactUpsertInput` |  |
 | `PublicContactUpsertResponse` | `PublicContactUpsertResult` |  |
@@ -1974,7 +1980,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-816 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+818 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2275,6 +2281,8 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `claimSets.admin.getReport(collectionId, claimSetId)` | `claimSets.admin.getReport(claimSetId, { collectionId })` |
 | `contacts.admin.query(collectionId, body)` | `contacts.admin.query({ collectionId, … })` |
 | `contacts.admin.queryFields(collectionId)` | `contacts.admin.queryFields({ collectionId })` |
+| `contacts.admin.exportCsv(collectionId, body)` | `contacts.admin.exportCsv({ collectionId, … })` |
+| `contacts.admin.bulk(collectionId, body)` | `contacts.admin.bulk({ collectionId, … })` |
 | `contacts.admin.create(collectionId, data)` | `contacts.admin.create({ collectionId, … })` |
 | `contacts.admin.list(collectionId, params)` | `contacts.admin.list({ collectionId, … })` |
 | `contacts.admin.get(collectionId, contactId, params)` | `contacts.admin.get(contactId, { collectionId, … })` |

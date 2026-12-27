@@ -109,6 +109,15 @@ describe('the standard query', () => {
     assert.equal(calls.length, 1)
   })
 
+  test('contacts: an export and one action on many post the set of contacts, without the collection id', async () => {
+    await contacts.admin.exportCsv({ collectionId: 'c 1', where: { company: 'Acme' }, q: 'ann', columns: ['email', { field: 'customFields.level', header: 'Level' }] })
+    await contacts.admin.bulk({ collectionId: 'c 1', action: 'delete', segmentId: 's1', expected: 12 })
+    assert.deepEqual(calls, [
+      { method: 'POST', url: 'https://api.test/api/v1/admin/collection/c%201/contacts/export', body: { where: { company: 'Acme' }, q: 'ann', columns: ['email', { field: 'customFields.level', header: 'Level' }] } },
+      { method: 'POST', url: 'https://api.test/api/v1/admin/collection/c%201/contacts/bulk', body: { action: 'delete', segmentId: 's1', expected: 12 } },
+    ])
+  })
+
   test('what a query can use is a GET on the same address', async () => {
     await proofs.admin.queryFields({ collectionId: 'c1' })
     await contacts.admin.queryFields({ collectionId: 'c1' })
