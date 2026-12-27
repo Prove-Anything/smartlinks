@@ -1,4 +1,4 @@
-import { Proof, AdminProof, ProofInput, ProofUpdateInput, ProofValuesUpdateInput, ProofClaimInput, ProofGrant, GrantCreateOptions, RedeemGrantOptions, RedeemGrantResult, ProofTransfer, TransferProofOptions, TransferProofResult, TransferOptions, ProofFindOptions } from "../types/proof.js";
+import { Proof, AdminProof, ProofInput, ProofUpdateInput, ProofValuesUpdateInput, ProofClaimInput, ProofGrant, GrantCreateOptions, RedeemGrantOptions, RedeemGrantResult, ProofTransfer, TransferProofOptions, TransferProofResult, TransferOptions, WaitingTransfer, ProofFindOptions } from "../types/proof.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { Deleted } from "../types/common.js";
@@ -211,6 +211,20 @@ export declare namespace proofs {
     }): Promise<{
         transfer: ProofTransfer | null;
     }>;
+    /**
+     * The transfers waiting for the signed-in person in this collection: ones that name them, and ones
+     * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}.
+     * GET /public/collection/:collectionId/proof/transfers/waiting
+     *
+     * @example
+     * ```typescript
+     * const { items } = await proofs.listWaiting({ collectionId })
+     * for (const t of items) await proofs.acceptTransfer(t.proofId, { collectionId, productId: t.productId! })
+     * ```
+     */
+    function listWaiting(params: {
+        collectionId: string;
+    } & ListOptions): Promise<ListResult<WaitingTransfer>>;
     /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.

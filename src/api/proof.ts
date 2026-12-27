@@ -16,6 +16,7 @@ import {
   TransferProofOptions,
   TransferProofResult,
   TransferOptions,
+  WaitingTransfer,
   ProofFindOptions
 } from "../types/proof"
 import type { ListResult, ListOptions } from "../types/list"
@@ -309,6 +310,25 @@ export namespace proofs {
     checkArgs("proofs.getTransfer(proofId, { collectionId, productId })", arguments, true)
     const { collectionId, productId } = params
     return request<{ transfer: ProofTransfer | null }>(transferBase(collectionId, productId, proofId))
+  }
+
+  /**
+   * The transfers waiting for the signed-in person in this collection: ones that name them, and ones
+   * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}.
+   * GET /public/collection/:collectionId/proof/transfers/waiting
+   *
+   * @example
+   * ```typescript
+   * const { items } = await proofs.listWaiting({ collectionId })
+   * for (const t of items) await proofs.acceptTransfer(t.proofId, { collectionId, productId: t.productId! })
+   * ```
+   */
+  export async function listWaiting(params: { collectionId: string } & ListOptions
+  ): Promise<ListResult<WaitingTransfer>> {
+    checkArgs("proofs.listWaiting({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
+    const qp = listQuery({ limit: options.limit, cursor: options.cursor })
+    return request<ListResult<WaitingTransfer>>(`/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/waiting${qp}`)
   }
 
   /**

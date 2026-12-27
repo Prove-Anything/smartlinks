@@ -110,6 +110,12 @@ export interface ProofInput {
     values?: ProofValues;
     /** Canonical root `claimable` flag (also accepted as `proof.claimable`). */
     claimable?: boolean;
+    /** Issue the proof to an email or phone: see {@link ProofAssign}. */
+    assign?: ProofAssign;
+    /** With `assign`: the message to the person, role `recipient`. */
+    comms?: CommsTriggerMap;
+    /** With `assign`: `false` sends nothing. */
+    notify?: boolean;
     /** @deprecated Legacy alias for `proof`. Use `proof`. */
     core?: ProofWrite;
     /**
@@ -294,6 +300,18 @@ export interface ProofTransfer {
     /** Intended recipient (directed) / claimant (contested). */
     toUserId?: string | null;
     toEmail?: string | null;
+    /**
+     * `true` when the transfer waits for an email or phone rather than a named user: nothing was made
+     * for that person, and whoever signs in with that address verified may accept. `toUserId` is then
+     * empty until it is accepted.
+     */
+    waitingForAddress?: boolean;
+    /** The kind of address it waits for. */
+    toAddressType?: 'email' | 'phone' | null;
+    /** The business's contact for that address, unless the transfer was made with `keepAddress: false`. */
+    toContactId?: string | null;
+    /** When a waiting transfer lapses (90 days). The proof then stays where it was. */
+    expiresAt?: string | null;
     initiatedByUserId?: string | null;
     initiatedByRole?: 'owner' | 'claimant' | 'admin' | null;
     disputeReason?: string | null;
@@ -341,14 +359,23 @@ export interface TransferProofOptions {
      * SMS recipient, set `comms.recipient.channel = 'sms'`.
      */
     comms?: CommsTriggerMap;
-    /** Directed: recipient email (created/looked up if needed). */
+    /**
+     * Directed: the recipient's email. No login is made for it: the transfer waits for the address, and
+     * whoever signs in to this collection with that email verified may accept ({@link ProofTransfer.waitingForAddress}).
+     */
     toEmail?: string;
     /**
-     * Directed: recipient phone in E.164 (e.g. `+14155551234`). Resolves to the same
-     * user they log in as via SMS OTP (created if needed). Pair with an SMS comms
+     * Directed: recipient phone in E.164 (e.g. `+14155551234`). No login is made for it: the transfer
+     * waits for the number, and whoever signs in with it (SMS code) may accept. Pair with an SMS comms
      * trigger to notify them: `comms.recipient.channel = 'sms'`.
      */
     toPhone?: string;
+    /**
+     * With `toEmail` / `toPhone`: `false` keeps only a hash of the address. No contact is made for it, so
+     * no `recipient` message is sent: tell the person yourself. Default `true` (the business gets a
+     * contact for the address, marked as coming from a hand-over).
+     */
+    keepAddress?: boolean;
     /** Directed: recipient user id, if already known. */
     toUserId?: string;
     /** Directed: display name for a newly-created recipient. */
@@ -364,6 +391,29 @@ export interface TransferProofOptions {
     notify?: boolean;
 }
 /** Result of initiating a push transfer. */
+/** A transfer waiting for the signed-in person: accept it with `acceptTransfer`. */
+export interface WaitingTransfer {
+    /** The transfer's id. */
+    id: string;
+    productId: string | null;
+    proofId: string;
+    createdAt: string;
+    /** When it lapses, for one that waits for an address. */
+    expiresAt: string | null;
+}
+/**
+ * `assign` on an admin create: issue the proof to an email or phone. No login is made for that person.
+ * The proof is made in the name of whoever issues it and a transfer waits for the address; the person
+ * signs in and accepts. The answer then carries `transfer`.
+ */
+export interface ProofAssign {
+    email?: string;
+    /** E.164, e.g. `+14155551234`. */
+    phone?: string;
+    name?: string;
+    /** `false` keeps only a hash of the address: no contact, and no `recipient` message. */
+    keepAddress?: boolean;
+}
 export interface TransferProofResult {
     ok: boolean;
     mode: 'directed' | 'open_release';

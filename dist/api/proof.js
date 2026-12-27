@@ -288,6 +288,24 @@ export var proofs;
     }
     proofs.getTransfer = getTransfer;
     /**
+     * The transfers waiting for the signed-in person in this collection: ones that name them, and ones
+     * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}.
+     * GET /public/collection/:collectionId/proof/transfers/waiting
+     *
+     * @example
+     * ```typescript
+     * const { items } = await proofs.listWaiting({ collectionId })
+     * for (const t of items) await proofs.acceptTransfer(t.proofId, { collectionId, productId: t.productId! })
+     * ```
+     */
+    async function listWaiting(params) {
+        checkArgs("proofs.listWaiting({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
+        const qp = listQuery({ limit: options.limit, cursor: options.cursor });
+        return request(`/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/waiting${qp}`);
+    }
+    proofs.listWaiting = listWaiting;
+    /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
      */

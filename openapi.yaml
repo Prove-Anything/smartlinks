@@ -35932,6 +35932,12 @@ components:
           $ref: "#/components/schemas/ProofValues"
         claimable:
           type: boolean
+        assign:
+          $ref: "#/components/schemas/ProofAssign"
+        comms:
+          $ref: "#/components/schemas/CommsTriggerMap"
+        notify:
+          type: boolean
         core:
           $ref: "#/components/schemas/ProofWrite"
         data:
@@ -36081,6 +36087,17 @@ components:
           type: string
         toEmail:
           type: string
+        waitingForAddress:
+          type: boolean
+        toAddressType:
+          type: string
+          enum:
+            - email
+            - phone
+        toContactId:
+          type: string
+        expiresAt:
+          type: string
         initiatedByUserId:
           type: string
         initiatedByRole:
@@ -36138,6 +36155,8 @@ components:
           type: string
         toPhone:
           type: string
+        keepAddress:
+          type: boolean
         toUserId:
           type: string
         toName:
@@ -36147,6 +36166,36 @@ components:
         message:
           type: string
         notify:
+          type: boolean
+    WaitingTransfer:
+      type: object
+      properties:
+        id:
+          type: string
+        productId:
+          type: string
+        proofId:
+          type: string
+        createdAt:
+          type: string
+        expiresAt:
+          type: string
+      required:
+        - id
+        - productId
+        - proofId
+        - createdAt
+        - expiresAt
+    ProofAssign:
+      type: object
+      properties:
+        email:
+          type: string
+        phone:
+          type: string
+        name:
+          type: string
+        keepAddress:
           type: boolean
     TransferProofResult:
       type: object

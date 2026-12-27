@@ -42,6 +42,9 @@ A proof is one owned item of a product: a single bottle, ticket or bike.
   `cancelTransfer(proofId: string, params: { collectionId: string; productId: string } & TransferOptions): Promise<{ ok: boolean }>`
 - `proofs.getTransfer`: Get the active transfer/status for a proof (owner, collection admin, or the named recipient). Returns `{ transfer: null }` when nothing is in flight.
   `getTransfer(proofId: string, params: { collectionId: string; productId: string }): Promise<{ transfer: ProofTransfer | null }>`
+- `proofs.listWaiting`: The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}. GET /public/collection/:collectionId/proof/transfers/waiting
+  `listWaiting(params: { collectionId: string } & ListOptions): Promise<ListResult<WaitingTransfer>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `proofs.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `proofs.adminIf(isAdmin).get(…)`. Always admin is `proofs.admin.get(…)`; always public is `proofs.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof proofs`
@@ -155,6 +158,20 @@ What a grant authorises the bearer to do on the proof.
 type GrantScope = 'read' | 'comment' | 'contribute' | 'admin' | 'verify_owner';
 ```
 
+### ProofAssign
+`assign` on an admin create: issue the proof to an email or phone.
+
+```ts
+interface ProofAssign {
+    email?: string;
+    /** E.164, e.g. `+14155551234`. */
+    phone?: string;
+    name?: string;
+    /** `false` keeps only a hash of the address: no contact, and no `recipient` message. */
+    keepAddress?: boolean;
+}
+```
+
 ### ProofClaimInput
 Claim payload.
 
@@ -221,6 +238,12 @@ interface ProofInput {
     values?: ProofValues;
     /** Canonical root `claimable` flag (also accepted as `proof.claimable`). */
     claimable?: boolean;
+    /** Issue the proof to an email or phone: see {@link ProofAssign}. */
+    assign?: ProofAssign;
+    /** With `assign`: the message to the person, role `recipient`. */
+    comms?: CommsTriggerMap;
+    /** With `assign`: `false` sends nothing. */
+    notify?: boolean;
     /** @deprecated Legacy alias for `proof`. */
     core?: ProofWrite;
     /** @deprecated On the request body this is folded into the **values bag** (public + owner-writable) — NOT `proof.data`. */
@@ -245,6 +268,14 @@ interface ProofTransfer {
     /** Intended recipient (directed) / claimant (contested). */
     toUserId?: string | null;
     toEmail?: string | null;
+    /** `true` when the transfer waits for an email or phone rather than a named user: nothing was made for that person, and whoever signs in with that address verified */
+    waitingForAddress?: boolean;
+    /** The kind of address it waits for. */
+    toAddressType?: 'email' | 'phone' | null;
+    /** The business's contact for that address, unless the transfer was made with `keepAddress: false`. */
+    toContactId?: string | null;
+    /** When a waiting transfer lapses (90 days). */
+    expiresAt?: string | null;
     initiatedByUserId?: string | null;
     initiatedByRole?: 'owner' | 'claimant' | 'admin' | null;
     disputeReason?: string | null;
@@ -356,10 +387,12 @@ Start a push transfer.
 interface TransferProofOptions {
     /** Comms to send. */
     comms?: CommsTriggerMap;
-    /** Directed: recipient email (created/looked up if needed). */
+    /** Directed: the recipient's email. */
     toEmail?: string;
     /** Directed: recipient phone in E.164 (e.g. `+14155551234`). */
     toPhone?: string;
+    /** With `toEmail` / `toPhone`: `false` keeps only a hash of the address. */
+    keepAddress?: boolean;
     /** Directed: recipient user id, if already known. */
     toUserId?: string;
     /** Directed: display name for a newly-created recipient. */
@@ -374,12 +407,27 @@ interface TransferProofOptions {
 ```
 
 ### TransferProofResult
-Result of initiating a push transfer.
 
 ```ts
 interface TransferProofResult {
     ok: boolean;
     mode: 'directed' | 'open_release';
     transfer: ProofTransfer;
+}
+```
+
+### WaitingTransfer
+A transfer waiting for the signed-in person: accept it with `acceptTransfer`.
+
+```ts
+/** A transfer waiting for the signed-in person: accept it with `acceptTransfer`. */
+export interface WaitingTransfer {
+    /** The transfer's id. */
+    id: string;
+    productId: string | null;
+    proofId: string;
+    createdAt: string;
+    /** When it lapses, for one that waits for an address. */
+    expiresAt: string | null;
 }
 ```
