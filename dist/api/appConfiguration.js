@@ -702,19 +702,29 @@ export var appConfiguration;
     appConfiguration.isFeatureEnabledSync = isFeatureEnabledSync;
     /**
      * Parts that are OFF until switched on: a missing key is off. Newer capabilities most businesses don't
-     * use (`workforce`: badges, shared devices, stepping in; `assetManagement`: approval, usage rights, fields).
+     * use (`workforce`: badges, shared devices, stepping in; `assetManagement`: approval, usage rights, fields;
+     * `gs1`: identifiers, industry codes and link types for trading partners).
      * docs/appConfig.md §8a.
      */
-    appConfiguration.OFF_UNTIL_SWITCHED = ['workforce', 'assetManagement'];
+    appConfiguration.OFF_UNTIL_SWITCHED = ['workforce', 'assetManagement', 'gs1'];
     /**
      * Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing
      * key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an
      * explicit `true`. This is "does this business use it", not "does the plan allow it": for something a
      * plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
+     *
+     * `gs1` answers for the plan too, given `system`: a plan with it on counts until the business switches it
+     * off, and a plan that rules it out always wins. Don't check `resolveFeature()` for it: that is on for every
+     * enterprise account, and GS1 is shown only to a business that asked.
      */
     function resolveEnabled(cfg, key) {
-        var _a, _b;
-        return appConfiguration.OFF_UNTIL_SWITCHED.includes(key) ? ((_a = cfg === null || cfg === void 0 ? void 0 : cfg.enabled) === null || _a === void 0 ? void 0 : _a[key]) === true : ((_b = cfg === null || cfg === void 0 ? void 0 : cfg.enabled) === null || _b === void 0 ? void 0 : _b[key]) !== false;
+        var _a, _b, _c, _d, _e;
+        if (key === 'gs1') {
+            const plan = (_b = (_a = cfg === null || cfg === void 0 ? void 0 : cfg.system) === null || _a === void 0 ? void 0 : _a.features) === null || _b === void 0 ? void 0 : _b.gs1;
+            const chosen = (_c = cfg === null || cfg === void 0 ? void 0 : cfg.enabled) === null || _c === void 0 ? void 0 : _c.gs1;
+            return plan !== false && (chosen === true || (plan === true && chosen !== false));
+        }
+        return appConfiguration.OFF_UNTIL_SWITCHED.includes(key) ? ((_d = cfg === null || cfg === void 0 ? void 0 : cfg.enabled) === null || _d === void 0 ? void 0 : _d[key]) === true : ((_e = cfg === null || cfg === void 0 ? void 0 : cfg.enabled) === null || _e === void 0 ? void 0 : _e[key]) !== false;
     }
     appConfiguration.resolveEnabled = resolveEnabled;
     /**

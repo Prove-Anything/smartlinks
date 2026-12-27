@@ -11,12 +11,17 @@ export type LotSelector = {
     mode: 'products';
     productIds: string[];
 };
-/** Shared lot data (single source of truth — not copied to batches). */
+/**
+ * Shared lot data (single source of truth — not copied to batches). Anyone can read it through
+ * `lots.get` / `lots.getByNumber`, except `admin`.
+ */
 export interface LotData {
     manufacturedAt?: string | null;
     expiresAt?: string | null;
     location?: string | null;
     custom?: Record<string, any>;
+    /** The business's own part (supplier details, costs, internal notes): only `lots.admin` reads get it. */
+    admin?: Record<string, any>;
     [key: string]: any;
 }
 export interface Lot {
@@ -74,7 +79,7 @@ export interface LotMemberDiff {
     removed: string[];
 }
 export interface ResolveLotResult {
-    lot: Lot;
+    lot: AdminLot;
     diff: LotMemberDiff;
 }
 export interface LotProductSummary {

@@ -537,7 +537,8 @@ export declare namespace appConfiguration {
     }): boolean | undefined;
     /**
      * Parts that are OFF until switched on: a missing key is off. Newer capabilities most businesses don't
-     * use (`workforce`: badges, shared devices, stepping in; `assetManagement`: approval, usage rights, fields).
+     * use (`workforce`: badges, shared devices, stepping in; `assetManagement`: approval, usage rights, fields;
+     * `gs1`: identifiers, industry codes and link types for trading partners).
      * docs/appConfig.md §8a.
      */
     const OFF_UNTIL_SWITCHED: readonly string[];
@@ -546,9 +547,16 @@ export declare namespace appConfiguration {
      * key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an
      * explicit `true`. This is "does this business use it", not "does the plan allow it": for something a
      * plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
+     *
+     * `gs1` answers for the plan too, given `system`: a plan with it on counts until the business switches it
+     * off, and a plan that rules it out always wins. Don't check `resolveFeature()` for it: that is on for every
+     * enterprise account, and GS1 is shown only to a business that asked.
      */
     function resolveEnabled(cfg: {
         enabled?: Record<string, boolean>;
+        system?: {
+            features?: Record<string, any> | null;
+        } | null;
     } | null | undefined, key: string): boolean;
     /**
      * Has the collection switched on `key` (`products`, `crm`, `analytics`, `hub`, `portal`,

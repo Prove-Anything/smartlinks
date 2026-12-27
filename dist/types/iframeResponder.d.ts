@@ -1,9 +1,11 @@
 export type { AuthKitUser } from './authKit.js';
-import type { AppConfig } from './collection.js';
+import type { AppConfig, Collection } from './collection.js';
+import type { Product } from './product.js';
+import type { Proof } from './proof.js';
 export interface CachedData {
-    collection?: Record<string, any>;
-    product?: Record<string, any>;
-    proof?: Record<string, any>;
+    collection?: Collection;
+    product?: Product;
+    proof?: Proof;
     user?: {
         uid: string;
         email?: string;

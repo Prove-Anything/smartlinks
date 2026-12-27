@@ -6,6 +6,9 @@
  *  - Shared shard (`tag_index` table) — tagId → collectionId routing only
  */
 import type { ListResult, ListOptions } from './list.js';
+import type { Product } from './product.js';
+import type { Proof } from './proof.js';
+import type { Container } from './containers.js';
 /**
  * Full tag record, stored on the per-org shard.
  * Returned by all collection-scoped endpoints.
@@ -54,18 +57,18 @@ export interface TagIndexEntry {
  * (`embed=collection` is not supported on collection-scoped endpoints).
  */
 export interface TagEmbedded {
-    /** `productId → Firestore product record` (when `embed` includes `'product'`) */
-    products?: Record<string, any>;
+    /** `productId → the product` (when `embed` includes `'product'`) */
+    products?: Record<string, Product>;
     /**
      * `proofId → proof record or virtual serial-number proof`
      * (when `embed` includes `'proof'`)
      */
-    proofs?: Record<string, any>;
+    proofs?: Record<string, Proof>;
     /**
      * `containerId → Container row`
      * (for tags where `refType === 'container'`, when `embed` includes `'container'`)
      */
-    containers?: Record<string, any>;
+    containers?: Record<string, Container>;
     /**
      * `refId → app_record | app_case | app_thread | container`
      * (when `embed` includes `'ref'`)

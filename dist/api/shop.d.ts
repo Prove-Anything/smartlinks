@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProductsOptions, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopRestoredBasket, ShopShippingRate, ShopBuyerOrder, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListOptions, ShopAdminOrder, ShopOrderListOptions, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListOptions, ShopOrderExportOptions, ShopOrderExport, ShopStockLevel, ShopImportSaleInput, ShopImportSaleResult, ShopNotifyResult, ShopSummary } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProductsOptions, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopRestoredBasket, ShopShippingRate, ShopBuyerOrder, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListOptions, ShopAdminOrder, ShopOrderListOptions, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListOptions, ShopOrderExportOptions, ShopOrderExport, ShopStockLevel, ShopImportSaleInput, ShopImportSaleResult, ShopNotifyResult, ShopFeedCheck, ShopSummary } from '../types/shop.js';
 import type { ListResult, ListOptions } from '../types/list.js';
 import type { Deleted } from "../types/common.js";
 /**
@@ -145,18 +145,21 @@ export declare namespace shop {
         key: string;
     }): Promise<ShopRestoredBasket>;
     /**
-     * The shop's product feed: the address Google Merchant Center (free Shopping listings) and Meta Commerce
-     * Manager (Facebook and Instagram shops) fetch on a schedule. RSS with Google's product fields: posted goods only,
-     * one item per product or option, price and "was" price, in stock or not, GTIN, the main picture, and a link to
-     * each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front.
+     * The shop's product feed: the address Google Merchant Center (free Shopping listings), Meta Commerce Manager
+     * (Facebook and Instagram shops) and Pinterest fetch on a schedule; `for` picks whose wording it uses. RSS with
+     * Google's product fields: posted goods only, one item per product or option, price and "was" price, in stock or
+     * not, GTIN, pictures, what the collection's apps know (brand, colour, size, material, specifications…), and a link
+     * to each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front.
      * It makes no request.
      *
      * ```ts
      * const url = shop.feedUrl({ collectionId }) // paste into Merchant Center: Products → Add products → File → Scheduled fetch
+     * const meta = shop.feedUrl({ collectionId, for: 'meta' })
      * ```
      */
     function feedUrl(params: {
         collectionId: string;
+        for?: 'google' | 'meta' | 'pinterest';
     }): string;
     /**
      * What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each
@@ -325,6 +328,19 @@ export declare namespace shop {
         function exportOrders(params: {
             collectionId: string;
         } & ShopOrderExportOptions): Promise<ShopOrderExport>;
+        /**
+         * What would make the shop's marketplace listings better, before a marketplace says so: each problem with how
+         * many products have it and up to 50 of them. `needed` ones get a listing refused. May take a minute on a large shop.
+         *
+         * @example
+         * ```typescript
+         * const { problems } = await shop.admin.checkFeed({ collectionId })
+         * problems.filter((p) => p.needed).map((p) => `${p.key}: ${p.total}`) // ['image: 3']
+         * ```
+         */
+        function checkFeed(params: {
+            collectionId: string;
+        }): Promise<ShopFeedCheck>;
         /**
          * Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers,
          * and how many orders still have something to post. The last 30 days unless `from` / `to` (days, both

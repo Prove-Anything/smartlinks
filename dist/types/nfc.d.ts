@@ -1,3 +1,5 @@
+import type { Collection } from './collection.js';
+import type { Product } from './product.js';
 export interface NfcTagInfo {
     id: string;
     tagId: string;
@@ -28,12 +30,12 @@ export interface NfcValidateResult {
     isAdmin: boolean;
     path?: string;
     collectionId?: string;
-    collection?: Record<string, any>;
+    collection?: Collection;
     count: number;
     previousCount: number;
     data?: Record<string, any>;
     productId?: string;
-    product?: Record<string, any>;
+    product?: Product;
     batchId?: string;
     variantId?: string;
     proofId?: string;

@@ -182,20 +182,22 @@ export var shop;
     }
     shop.restoreBasket = restoreBasket;
     /**
-     * The shop's product feed: the address Google Merchant Center (free Shopping listings) and Meta Commerce
-     * Manager (Facebook and Instagram shops) fetch on a schedule. RSS with Google's product fields: posted goods only,
-     * one item per product or option, price and "was" price, in stock or not, GTIN, the main picture, and a link to
-     * each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front.
+     * The shop's product feed: the address Google Merchant Center (free Shopping listings), Meta Commerce Manager
+     * (Facebook and Instagram shops) and Pinterest fetch on a schedule; `for` picks whose wording it uses. RSS with
+     * Google's product fields: posted goods only, one item per product or option, price and "was" price, in stock or
+     * not, GTIN, pictures, what the collection's apps know (brand, colour, size, material, specifications…), and a link
+     * to each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front.
      * It makes no request.
      *
      * ```ts
      * const url = shop.feedUrl({ collectionId }) // paste into Merchant Center: Products → Add products → File → Scheduled fetch
+     * const meta = shop.feedUrl({ collectionId, for: 'meta' })
      * ```
      */
     function feedUrl(params) {
-        checkArgs("shop.feedUrl({ collectionId })", arguments, false);
+        checkArgs("shop.feedUrl({ collectionId, for })", arguments, false);
         const base = (getBaseURL() || 'https://smartlinks.app/api/v1').replace(/\/+$/, '');
-        return `${base}${pub(params.collectionId)}/feed.xml`;
+        return `${base}${pub(params.collectionId)}/feed.xml${params.for && params.for !== 'google' ? `?for=${params.for}` : ''}`;
     }
     shop.feedUrl = feedUrl;
     /**
@@ -422,6 +424,21 @@ export var shop;
             return request(`${adm(collectionId)}/orders/export?${q.toString()}`);
         }
         admin.exportOrders = exportOrders;
+        /**
+         * What would make the shop's marketplace listings better, before a marketplace says so: each problem with how
+         * many products have it and up to 50 of them. `needed` ones get a listing refused. May take a minute on a large shop.
+         *
+         * @example
+         * ```typescript
+         * const { problems } = await shop.admin.checkFeed({ collectionId })
+         * problems.filter((p) => p.needed).map((p) => `${p.key}: ${p.total}`) // ['image: 3']
+         * ```
+         */
+        async function checkFeed(params) {
+            checkArgs("shop.admin.checkFeed({ collectionId })", arguments, false);
+            return request(`${adm(params.collectionId)}/feed/check`);
+        }
+        admin.checkFeed = checkFeed;
         /**
          * Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers,
          * and how many orders still have something to post. The last 30 days unless `from` / `to` (days, both

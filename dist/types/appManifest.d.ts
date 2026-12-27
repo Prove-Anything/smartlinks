@@ -1,6 +1,9 @@
 /// <reference types="node" />
 /// <reference types="node" />
 import type { AppRole } from './roles.js';
+import type { Collection } from './collection.js';
+import type { Product } from './product.js';
+import type { Proof } from './proof.js';
 import type { AssetAccess, AdminAssetLink } from './asset.js';
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless.js';
 import type { RealtimeChannelDeclaration } from './realtime.js';
@@ -181,11 +184,11 @@ export interface SEOInput {
     proofId?: string;
     SL: any;
     /** Pre-fetched collection object */
-    collection?: Record<string, any>;
+    collection?: Collection;
     /** Pre-fetched product object */
-    product?: Record<string, any>;
+    product?: Product;
     /** Pre-fetched proof object */
-    proof?: Record<string, any>;
+    proof?: Proof;
 }
 /**
  * Return value from an executor's `getSEO()` function.
@@ -226,9 +229,9 @@ export interface LLMContentInput {
     productId?: string;
     proofId?: string;
     SL: any;
-    collection?: Record<string, any>;
-    product?: Record<string, any>;
-    proof?: Record<string, any>;
+    collection?: Collection;
+    product?: Product;
+    proof?: Proof;
     /** Which page slug is being rendered */
     pageSlug?: string;
 }
@@ -1125,10 +1128,13 @@ export interface AppFunctionInputs {
 }
 /** `ctx.inputs` — what was prefetched for this run (keys you declared; `null` when unavailable). */
 export interface ServerFunctionInputs {
+    /** The thing the event is about. Its shape depends on the event, so it is left open. */
     entity?: Record<string, any> | null;
-    collection?: Record<string, any> | null;
+    /** The collection, as a public read returns it. */
+    collection?: Collection | null;
+    /** This app's own config: the shape is the app's. */
     appConfig?: Record<string, any> | null;
-    product?: Record<string, any> | null;
+    product?: Product | null;
 }
 /** The HTTP request handed to an `http`-trigger function as `event`. */
 export interface ServerFunctionHttpEvent<TBody = any> {
@@ -1904,6 +1910,16 @@ export interface ConnectorSerializeInput {
     targetOptions?: Record<string, Record<string, unknown>>;
     /** The event that triggered the run, e.g. 'product.updated' (absent for manual / scheduled runs). */
     eventType?: string;
+    /**
+     * Flows with `config.fullRecord: true` only: each product's full record (same order as `documents`;
+     * null for a deletion): what every installed app knows about it, as one GS1 Web Vocabulary document.
+     */
+    vocab?: Array<Record<string, unknown> | null>;
+    /**
+     * With `vocab`: whether the flow has a mapping. When false, `documents` are the SmartLinks products as
+     * they are, not provider fields. When true, a mapped field should win over the same field from `vocab`.
+     */
+    mapped?: boolean;
 }
 export interface ConnectorSerializeResult {
     /** One provider payload per document, in the same order (null = skip it, with a reason). */

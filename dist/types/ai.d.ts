@@ -639,13 +639,14 @@ export interface PublicAgentRunInput {
 }
 export interface AgentToolResult {
     name: string;
+    /** True when the call failed: the tool broke, or it answered `{ error }` (see {@link AiToolFailure}). */
     isError: boolean;
     result: any;
 }
 /**
  * Result of a DIRECT single-tool invocation (`ai.tools.admin.run`) — no model in the loop.
  * Mirrors one AgentToolResult but typed to the tool's own result. `result` is the tool's
- * raw output; deterministic tools may still put a tool-level `{ error }` inside it.
+ * raw output. When the call failed, `isError` is true and `result` is an {@link AiToolFailure}.
  */
 export interface ToolRunResult<T = any> {
     name: string;
@@ -1281,9 +1282,9 @@ export interface PdfPrintReadyResult {
     };
 }
 /**
- * What a tool answers when it could not do the job: check `'error' in result` before reading anything else.
- * `isError` on the run is true only when the tool broke outright; a refusal (a missing argument, a page that
- * would not load) comes back this way with `isError` false.
+ * What a tool answers when it could not do the job: a refusal (a missing argument, a page that would not
+ * load) or a tool that broke. Either way `isError` on the run is true, so check that before reading the
+ * result; `error` says why, in words a model can act on.
  */
 export interface AiToolFailure {
     error: string;
