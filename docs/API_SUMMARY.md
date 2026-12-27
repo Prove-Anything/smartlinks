@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.24  |  Generated: 2026-12-27T11:03:28.019Z
+Version: 3.0.0-alpha.24  |  Generated: 2026-12-27T12:04:23.379Z
 
 This is a concise summary of all available API functions and types.
 
@@ -3739,6 +3739,8 @@ interface PublicCreateBranch {
 **BulkDeleteInput** = ``
 
 **MatchedAt** = ``
+
+**PublicRecordListOptions** = `Omit<`
 
 ### appOptions
 
@@ -14349,8 +14351,8 @@ General-purpose structured app objects. Use these when a simple scoped data item
 **create**(params: { collectionId: string; appId: string } & RecordInput & BotCheckOptions) → `Promise<RecordCreateResult>`
 Create a new record POST /records When called on the public endpoint (not `app.records.admin.create`) with an anonymous caller, and the app's `publicCreate.records.anonymous.edit.editToken` policy is enabled, the response includes a one-time `editToken` string. Store it immediately — it is never returned again.
 
-**list**(named: { collectionId: string; appId: string } & RecordListOptions) → `Promise<ListResult<AppRecord>>`
-List records with optional query parameters GET /records Returns `{ items, nextCursor, count }`: the records are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Search with `q`, sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `startsAt`, `expiresAt`) takes a range: `{ gte, lte }`. Public/owner callers only receive records with `status: "active"`. Admin callers can query all statuses (for example `draft`/`archived`). `qFields`, `dataFilter`, `contactId`, `companyId` and `includeDeleted` are for admin calls (`app.records.admin.list`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100, cursor: page.nextCursor }) } // Tips about watering, changed this month, newest change first await app.records.list({ collectionId, appId, recordType: 'tip', q: 'watering', updatedAt: { gte: '2026-11-01T00:00:00Z' }, orderBy: [{ updatedAt: 'desc' }], }) ```
+**list**(named: { collectionId: string; appId: string } & PublicRecordListOptions) → `Promise<ListResult<AppRecord>>`
+List records with optional query parameters GET /records Returns `{ items, nextCursor, count }`: the records are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Search with `q`, sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `startsAt`, `expiresAt`) takes a range: `{ gte, lte }`. Only active records that are live now are returned. To list by `status` (`draft`, `archived`), as the business, use `app.records.admin.list`. `status`, `includeScheduled`, `includeExpired`, `includeDeleted`, `qFields`, `dataFilter`, `contactId` and `companyId` are for that call only: the public list refuses an option it does not read (400 UNKNOWN_PARAMETER). ```typescript let page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100, cursor: page.nextCursor }) } // Tips about watering, changed this month, newest change first await app.records.list({ collectionId, appId, recordType: 'tip', q: 'watering', updatedAt: { gte: '2026-11-01T00:00:00Z' }, orderBy: [{ updatedAt: 'desc' }], }) ```
 
 **get**(recordId: string, params: { collectionId: string; appId: string }) → `Promise<AppRecord>`
 Get a single record by ID GET /records/:recordId
@@ -16004,7 +16006,7 @@ The API path a function call goes to (exported for hosts/tests that need the exa
 The PUBLIC address of an app function on the collection's own site — what you give a third party as a webhook URL, or call from the collection's public pages: `https://<siteHost>/_fn/<appId>[/<channel>]/<name>[/<path>]`. Every HTTP method the function declares works there, with the raw body for signature checks. Pass the collection's `siteHost` (or a custom domain of its site). This address is for public/integration calls; signed-in calls from your app keep using {@link call} / {@link admin.call}, so the user's SmartLinks session never goes to a tenant hostname. const col = await SL.collections.get(collectionId) const hookUrl = SL.functions.siteUrl('stripeWebhook', { siteHost: col.siteHost, appId: 'my-shop' }) // → https://acme.smartlinks.host/_fn/my-shop/stripeWebhook
 
 **call**(name: string, params: { collectionId: string; body?: Record<string, any> } & FunctionCallOptions) → `Promise<T>`
-Call a PUBLIC app server function inline (surface `'public'`). App-scoped: `POST /fn/public/collection/:c/app/:appId/functions/:name`. // App calling its own function (appId from initializeApi({ appId })): const { value } = await SL.functions.call<{ value: number }>(collectionId, 'pressCounter') // Or address another app explicitly: await SL.functions.call('pressCounter', { collectionId, appId: 'my-counter-app' })
+Call a PUBLIC app server function inline (surface `'public'`). App-scoped: `POST /fn/public/collection/:c/app/:appId/functions/:name`. // App calling its own function (appId from initializeApi({ appId })): const { value } = await SL.functions.call<{ value: number }>('pressCounter', { collectionId }) // Or address another app explicitly: await SL.functions.call('pressCounter', { collectionId, appId: 'my-counter-app' })
 
 **list**(params: { collectionId: string } & FunctionCallOptions) → `Promise<FunctionListResult>`
 List the public functions available for a collection (discovery). Scoped to one app when an appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`. Always whole: it takes no `limit` or `cursor`.
@@ -16219,7 +16221,7 @@ Create an interaction type (admin only).
 List the collection's interaction types (admin), optionally only one app's. GET /admin/collection/:collectionId/interactions ```typescript let page = await interactions.admin.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100 }) while (page.nextCursor) page = await interactions.admin.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100, cursor: page.nextCursor }) ```
 
 **ensureType**(params: { collectionId: string } & EnsureInteractionTypeInput) → `Promise<AdminInteractionType>`
-Find this app's interaction type by its readable `key` (data.interactionType), or create it. Returns the type record — its `id` is the server-minted UUID every event must use. ADMIN only (run it in your admin/setup screen), then store the id in your app config so public code can read it: `interactionIds: { vote: type.id }`. Safe to run on every setup. const vote = await SL.interactions.ensureType({ collectionId, appId: 'my-app', key: 'vote', permissions: { allowPublicSubmit: true, uniquePerUser: true }, display: { title: 'Cast a vote', description: 'Someone voted in the poll' }, }) // vote.id → '52bab6fa-…' — store it in config; never hardcode 'vote' as an interactionId // Always give display.title: it's the name staff see in the CRM, on activity and when choosing // "everyone who voted" for a segment. (Without one the platform names it from the key.)
+Find this app's interaction type by its readable `key` (data.interactionType), or create it. Returns the type record — its `id` is the server-minted UUID every event must use. ADMIN only (run it in your admin/setup screen), then store the id in your app config so public code can read it: `interactionIds: { vote: type.id }`. Safe to run on every setup. const vote = await SL.interactions.admin.ensureType({ collectionId, appId: 'my-app', key: 'vote', permissions: { allowPublicSubmit: true, uniquePerUser: true }, display: { title: 'Cast a vote', description: 'Someone voted in the poll' }, }) // vote.id → '52bab6fa-…' — store it in config; never hardcode 'vote' as an interactionId // Always give display.title: it's the name staff see in the CRM, on activity and when choosing // "everyone who voted" for a segment. (Without one the platform names it from the key.)
 
 **get**(id: string, params: { collectionId: string }) → `Promise<AdminInteractionType>`
 One interaction type by id, as the business sees it (admin only). A visitor's view is `interactions.get`.

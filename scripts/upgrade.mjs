@@ -16,7 +16,8 @@
 //   pages       a list that used to return everything: one page, or all of them?
 //   errors      error codes compared as text, the SDK read from window
 //   deletes     a delete whose answer is read: it is { id, deleted: true } now
-//   untyped     SDK calls reached through `any`, which the type-check can't see
+//   untyped     calls the type-check can't see: reached through `any`, or written as text in the
+//               manifest, app.admin.json or the AI guide
 //
 // Usage (in the app, with this SDK major installed):
 //   npx smartlinks-upgrade                 # the passes, and every place left in each

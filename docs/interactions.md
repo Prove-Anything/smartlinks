@@ -252,9 +252,9 @@ const { items: events } = await SL.interactions.admin.listEvents({
   from: '2026-06-01T00:00Z',
   to: '2026-06-30T23:59Z',
   limit: 100,
-  order: 'DESC',
+  orderBy: [{ timestamp: 'desc' }],
   latestPerEventId: true,     // Deduplicate: one row per interactionId per user
-  include: ['interaction'],   // Embed the interaction type definition in each row
+  expand: ['interaction'],    // Embed the interaction type definition in each row
 });
 ```
 

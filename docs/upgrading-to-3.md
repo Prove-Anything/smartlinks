@@ -27,7 +27,18 @@ that file; this page explains it.
 
 Set the dependency to `^3` and install. Update `@proveanything/smartlinks-utils-ui` and
 `@proveanything/smartlinks-auth-ui` to their SDK 3 versions if the app uses them. Then run
-`npx smartlinks-upgrade`: it shows the move as five passes, with every place left in each.
+`npx smartlinks-upgrade`: it shows the move as seven passes, with every place left in each.
+
+**Trying SDK 3 before it is released.** The alphas are published under the `next` tag, and `^3` never
+matches a pre-release. Set the exact version `next` points at, for this package and for each of the two
+above the app uses (their `latest` is still the SDK 2 version):
+
+```
+npm view @proveanything/smartlinks dist-tags.next
+npm install --save-exact @proveanything/smartlinks@next @proveanything/smartlinks-auth-ui@next
+```
+
+Keep such a move on a branch of its own, and never release from it.
 
 **Do the passes in order, one at a time. A pass is finished when its check passes, not when it looks
 finished.** Different kinds of change fail in different ways, and the ones nothing complains about are
@@ -40,6 +51,8 @@ the ones that get missed when everything is done in one go.
 | 3 | `lists` | Every list returns `{ items, nextCursor, count? }` and takes the standard words | the app type-checks, and `--check lists` finds nothing |
 | 4 | `pages` | A list that used to return everything now returns one page: all of them, or a page? | `--check pages` finds nothing |
 | 5 | `errors` | Error codes compared as text, the SDK read from `window` | `--check errors` finds nothing |
+| 6 | `deletes` | A delete whose answer is read: it is `{ id, deleted: true }` now | `--check deletes` finds nothing |
+| 7 | `untyped` | Calls the type-check can't see: reached through `any`, or written as text | `--check untyped` finds nothing |
 
 Then build, run `npx smartlinks-doctor`, run the app's own tests, and try each screen that lists
 something.
@@ -63,8 +76,12 @@ call as decided when it says how many it wants (`limit`), follows the pages (`cu
 const { items } = await lots.list(collectionId)
 ```
 
-The same note settles a place in pass 5 that is right as it is. It never excuses a call that no longer
-exists.
+The same note settles a place in passes 5, 6 and 7 that is right as it is. It never excuses a call that no
+longer exists.
+
+**Pass 7 also reads calls written as text**: a data type's `read` recipe in `app.manifest.json`, a note in
+`app.admin.json`, an example in the app's AI guide. Each is listed until it is written the SDK 3 way, and
+not after: JSON can't hold a note, and needs none.
 
 Apps built in Forge move with the **Move to SDK 3** upgrade step, which goes through these passes.
 
@@ -95,9 +112,10 @@ name taken from one of those). A variable of your own called `product` is never 
 | `sharedDependencies` in the manifest, to `v8` | Error codes compared with a dotted or camel-case string |
 | A list answer read the old way: `page.data` → `page.items`, and `rows.map(…)` → the list's `.items` (type-led, below) | Old `attestation` writes, to leave alone |
 | A field that only changed name: `contact.contactId` → `contact.id` (type-led) | Every delete whose answer is read where it is made |
-| An option the API never read, taken out: `userId`, `source` and the like on `contacts.upsert` | Paging by `offset` or `pagination.hasMore`, and sorting: the type-check names each |
-| A removed type that was only a list of something: `ContactListResponse` → `ListResult<Contact>`, with its imports | |
-| The import of a removed name the file never uses | |
+| An option the API never read, taken out: `userId`, `source` and the like on `contacts.upsert`, `status` on the public `app.records.list` | Paging by `offset` or `pagination.hasMore`, and sorting: the type-check names each |
+| A removed type that was only a list of something: `ContactListResponse` → `ListResult<Contact>`, with its imports | A call through a variable that holds one of two functions: `const call = isAdmin ? functions.admin.call : functions.call` |
+| The import of a removed name the file never uses | An SDK function handed on without being called, when its arguments changed: `{ load: products.get }` |
+| `saveWith.method` in `app.admin.json`: `SL.appConfiguration.setConfig` → `SL.appConfiguration.admin.setConfig` | A call written as text in the manifest or the AI guide |
 
 Where the new name is already a variable in a file (`const products = await product.list(…)` is
 common), it imports the SDK's under another name: `products as productsApi`. Running it twice changes
@@ -2853,6 +2871,9 @@ longer have them.
 | `assets.requestUploadToken` | `contactId` | The server no longer takes a contact named in the request: for an app that needs a contact, the token goes to the signed-in person's own contact. Remove the option, and make sure the person is signed in before asking for a token. |
 | `memberships.admin.cancel` | `atPeriodEnd` | `cancel` always ends at the end of the paid period. `atPeriodEnd: true` was the default: drop it. For `atPeriodEnd: false` call `memberships.admin.end(subscriptionId, { collectionId })`, which ends it now. A call that still passes `atPeriodEnd` is refused. |
 | `shop.products` | `sort` | Sort with the standard `orderBy`: `'price-low'` is `[{ amount: 'asc' }]`, `'price-high'` `[{ amount: 'desc' }]`, `'newest'` `[{ createdAt: 'desc' }]`, `'name'` `[{ name: 'asc' }]`; `'featured'` (the seller's order) is leaving `orderBy` out. |
+| `app.records.list` | `status` | The public list always returns active records, and refuses `status` (400 UNKNOWN_PARAMETER). SDK 2 sent it and the API never read it, so the answer is the same without it. To list records by status, as the business, use `app.records.admin.list`. |
+| `app.records.list` | `includeScheduled` | Admin only: the public list never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `app.records.admin.list`. |
+| `app.records.list` | `includeExpired` | Admin only: the public list never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `app.records.admin.list`. |
 | `contacts.upsert` | `userId` | A user id comes only from a sign-in, never from what a page sends (public identity). The API never read it here. |
 | `contacts.upsert` | `tags` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
 | `contacts.upsert` | `source` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
@@ -2929,7 +2950,8 @@ In SDK 2 a mistyped or unsupported query option was silently ignored. Now a list
 `400 UNKNOWN_PARAMETER`, naming the options it does read. Two things this catches in existing apps:
 
 - one options object shared between an admin call and a public call, carrying an admin-only option
-  (`includeDeleted`, `status` on public app records, `contactId`, `assignedTo`);
+  (`includeDeleted`, `contactId`, `assignedTo`; `status`, `includeScheduled` and `includeExpired` on
+  public app records, which always answer the active ones);
 - an option that never existed on that list.
 
 Pass each list only the options its type has. The types now say which are admin-only.

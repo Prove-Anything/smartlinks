@@ -1595,3 +1595,211 @@ describe('smartlinks-upgrade: what an app\'s own habits need', () => {
     ].join('\n'))
   })
 })
+
+describe('smartlinks-upgrade: what the first app moved in full turned up', () => {
+  before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-upgrade-')) })
+  after(() => { fs.rmSync(dir, { recursive: true, force: true }) })
+  const again = async () => { const { upgradeApp, leftToDo } = await load; const result = upgradeApp({ dir, major: '3', types: false }); return { result, left: leftToDo(result), work: result.work as any[] } }
+  const places = (work: any[], kind: string) => work.filter((w) => w.kind === kind).map((w) => [w.file, w.line, w.name])
+  const manifest = (reads: string[]) => JSON.stringify({ meta: { sharedDependencies: 'v8' }, data: reads.map((list) => ({ list })) }, null, 1)
+
+  test('calls written as text in the manifest are listed while they are in the SDK 2 form, and not after', async () => {
+    const old = [
+      "SL.app.records.list(collectionId, 'community', { recordType: 'thread', sort: 'startsAt:desc', limit: 20 })",
+      "SL.functions.call(collectionId, 'pressCounter')",
+      'SL.product.get(collectionId, productId)',
+      'SL.products.get(collectionId, productId)',
+    ]
+    const { work, report } = await run({ 'public/app.manifest.json': manifest(old) }, { write: false })
+    assert.deepEqual(places(work, 'untyped').map((p) => p[2]), ['app.records.list', 'functions.call', 'product.get', 'products.get'])
+    assert.match(report, /`functions\.call` Written as text, so no type-check sees it\. Write it as `SL\.functions\.call\(name, \{ collectionId, body, … \}\)`/)
+
+    const moved = [
+      "SL.app.records.list({ collectionId, appId: 'community', recordType: 'thread', orderBy: [{ startsAt: 'desc' }], limit: 20 })",
+      "SL.app.records.list({ collectionId, appId: 'community', parentId: <thread record id>, limit: 50 }) then page.items",
+      "SL.functions.call('pressCounter', { collectionId })",
+      'SL.products.get(productId, { "collectionId": collectionId })',
+      'SL.products.get(…)',
+      "SL.appConfiguration.getConfig({ collectionId, appId: 'community' }) then config.categories",
+    ]
+    await run({ 'public/app.manifest.json': manifest(moved) })
+    const { left, work: none } = await again()
+    assert.deepEqual(none, [])
+    assert.equal(left, 0) // `--check` exits 0
+  })
+
+  test('a call in the manifest that was half moved is still listed: a word that went, a bracket that never closes', async () => {
+    const { work } = await run({ 'public/app.manifest.json': manifest([
+      "SL.app.records.list({ collectionId, appId: 'community', sort: 'startsAt:desc' })",
+      "SL.app.records.list({ collectionId, appId: 'community', status: 'active' })",
+      'SL.products.get(productId, { collectionId',
+    ]) }, { write: false })
+    const notes = work.filter((w) => w.kind === 'untyped').map((w) => w.note)
+    assert.equal(notes.length, 3)
+    assert.match(notes[0], /passes `sort`, which is gone/)
+    assert.match(notes[1], /passes `status`/)
+    assert.match(notes[2], /never closes/)
+  })
+
+  test('the AI guide is read for calls too, and there a note settles one', async () => {
+    const { work } = await run({ 'public/ai-guide.md': [
+      "Don't guess: `SL.products.get(collectionId, productId)` answers one.",
+      '`SL.products.get(productId, { collectionId })` is the new form.',
+      '<!-- sl-upgrade: ok shows the old form on purpose -->',
+      '`SL.products.get(collectionId, productId)`',
+      '',
+    ].join('\n') }, { write: false })
+    assert.deepEqual(places(work, 'untyped'), [['public/ai-guide.md', 1, 'products.get']])
+  })
+
+  test('saveWith.method in app.admin.json is moved, by its new name or to its twin in `.admin`', async () => {
+    const admin = (setup: string, rows: string) => `{
+  "setup": { "saveWith": { "method": "${setup}", "scope": "collection", "admin": true, "note": "Keep \\"method\\" as it is" } },
+  "import": {
+    "saveWith": {
+      "method": "${rows}",
+      "admin": true
+    }
+  }
+}
+`
+    const { result } = await run({ 'public/app.admin.json': admin('SL.appConfiguration.setConfig', 'app.records.create') })
+    assert.equal(read('public/app.admin.json'), admin('SL.appConfiguration.admin.setConfig', 'app.records.admin.create'))
+    assert.deepEqual(result.changed, ['public/app.admin.json'])
+    const second = await again()
+    assert.deepEqual(second.result.files, [])
+    assert.equal(second.left, 0)
+
+    // Two named at once; and an app whose code was moved by an earlier version of this script.
+    write('public/app.admin.json', admin('SL.authKit.create / SL.authKit.update', 'SL.appConfiguration.setConfig'))
+    const { upgradeApp } = await load
+    upgradeApp({ dir, major: '3', write: true, types: false, from: '3.0.0-alpha.24' })
+    assert.equal(read('public/app.admin.json'), admin('SL.authKit.admin.create / SL.authKit.admin.update', 'SL.appConfiguration.admin.setConfig'))
+  })
+
+  test('saveWith.method: a public save stays public, and a call that is gone is listed', async () => {
+    const text = (method: string, admin: boolean) => JSON.stringify({ setup: { saveWith: { method, scope: 'collection', admin } } }, null, 2)
+    await run({ 'public/app.admin.json': text('SL.app.records.create', false) })
+    assert.equal(read('public/app.admin.json'), text('SL.app.records.create', false))
+    const { work } = await run({ 'public/app.admin.json': text('SL.site.ready', true) }, { write: false })
+    assert.deepEqual(places(work, 'removed'), [['public/app.admin.json', 4, 'site.ready']])
+  })
+
+  const HELD = [
+    "import * as SL from '@proveanything/smartlinks'",
+    'export async function ask(admin: boolean, c: string, fn: string) {',
+    '  const call = admin ? SL.functions.callAdmin : SL.functions.call',
+    '  const out = await call<any>(c, fn, { do: 1 }, { appId: "a" })',
+    '  return out',
+    '}',
+    '',
+  ]
+  test('a call through a variable that holds one of two functions is listed where it is made, until its arguments are moved', async () => {
+    const { work, report } = await run({ 'src/ask.ts': HELD.join('\n') })
+    assert.match(read('src/ask.ts'), /admin \? SL\.functions\.admin\.call : SL\.functions\.call\n/)
+    assert.deepEqual(places(work, 'by-hand').map((p) => p.slice(0, 2)), [['src/ask.ts', 4]])
+    assert.match(report, /held in a variable, so the script can't move its arguments\. Write it as `functions\./)
+    // The report is not only the first run's.
+    assert.equal((await again()).left, 1)
+    write('src/ask.ts', read('src/ask.ts').replace('(c, fn, { do: 1 }, { appId: "a" })', '(fn, { collectionId: c, appId: "a", body: { do: 1 } })'))
+    assert.equal((await again()).left, 0)
+  })
+
+  test('held calls: called on the spot, in a `let`, behind `||`; one function under another name is moved as before', async () => {
+    const { work } = await run({ 'src/h.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      'export const a = (admin: boolean, c: string) => (admin ? SL.functions.callAdmin : SL.functions.call)(c, "f")',
+      'export function b(c: string) { let get = SL.products.get; return get(c, "p") }',
+      'export function d(c: string, mine?: any) { const get = mine || SL.products.get; return get(c, "p") }',
+      'export function e(c: string) { const get = SL.products.get; return get(c, "p") }',
+      '',
+    ].join('\n') })
+    assert.deepEqual(places(work, 'by-hand').map((p) => p[1]), [2, 3, 4])
+    assert.match(read('src/h.ts'), /const get = SL\.products\.get; return get\("p", \{ collectionId: c \}\)/)
+  })
+
+  test('a function handed on without being called is listed where it is handed on; one only asked about is not', async () => {
+    const { work } = await run({ 'src/v.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      'export const api = { load: SL.products.get }',
+      '// sl-upgrade: ok its caller passes the new shape',
+      'export const api2 = { load: SL.products.get }',
+      "export const has = typeof SL.products.get === 'function'",
+      'export const also = SL.products.get ? 1 : 2',
+      'export const maybe = SL.products.get && true',
+      'const { get } = SL.products',
+      'export const one = (c: string) => get("p", { collectionId: c })',
+      'declare const expect: any, vi: any',
+      'expect(SL.products.get).toHaveBeenCalled()',
+      'vi.mocked(SL.products.get).mockResolvedValue(null);',
+      '(SL.products.get as any).mockResolvedValue(null)',
+      '',
+    ].join('\n') })
+    assert.deepEqual(places(work, 'by-hand'), [['src/v.ts', 2, 'products.get']])
+  })
+
+  test('`status` goes from a public list of records, which never read it, and stays on the business\'s', async () => {
+    const { work, report } = await run({ 'src/r.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      "export const a = (c: string) => SL.app.records.list(c, 'faq', { recordType: 'q', status: 'active', limit: 5 })",
+      "export const b = (c: string) => SL.app.records.list(c, 'faq', { status: 'draft', limit: 5 }, true)",
+      "export const d = (c: string) => SL.app.cases.list(c, 'faq', { status: 'open', limit: 5 })",
+      '',
+    ].join('\n') })
+    const now = read('src/r.ts').split('\n')
+    assert.match(now[1], /records\.list\(\{ collectionId: c, appId: 'faq', recordType: 'q', limit: 5 \}\)/)
+    assert.match(now[2], /records\.admin\.list\(\{ collectionId: c, appId: 'faq', status: 'draft', limit: 5 \}\)/)
+    assert.match(now[3], /status: 'open'/)
+    assert.deepEqual(work.filter((w) => w.kind === 'dropped').map((w) => [w.line, w.option]), [[2, 'status']])
+    assert.match(report, /public list always returns active records, and refuses `status`/)
+  })
+
+  test('`status` on a list that is the business\'s at times is never taken out: a person looks, now and on the next run', async () => {
+    await run({ 'src/s.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      "export const a = (c: string, isAdmin: boolean) => SL.app.records.list(c, 'faq', { status: 'draft', limit: 5 }, isAdmin)",
+      '',
+    ].join('\n') })
+    assert.match(read('src/s.ts'), /adminIf\(isAdmin\)\.list\(\{ collectionId: c, appId: 'faq', status: 'draft', limit: 5 \}\)/)
+    const { work, left } = await again()
+    assert.deepEqual(work.filter((w) => w.kind === 'option').map((w) => [w.line, w.option]), [[2, 'status']])
+    assert.equal(left, 1)
+    write('src/s.ts', read('src/s.ts').replace("status: 'draft'", "...(isAdmin ? { status: 'draft' } : {})"))
+    assert.equal((await again()).left, 0)
+  })
+
+  test('options built elsewhere that may carry `status` are listed until a person notes them', async () => {
+    const lines = [
+      "import * as SL from '@proveanything/smartlinks'",
+      'interface F { status?: string; recordType?: string; limit: number }',
+      "export const a = (c: string, f: F) => SL.app.records.list(c, 'faq', f)",
+      '',
+    ]
+    await run({ 'src/f.ts': lines.join('\n') })
+    const first = await again()
+    assert.deepEqual(first.work.filter((w) => w.kind === 'option-check').map((w) => [w.line, w.option]), [[3, 'status']])
+    write('src/f.ts', read('src/f.ts').replace('export const a', '// sl-upgrade: ok status is never set here\nexport const a'))
+    assert.deepEqual((await again()).work.filter((w) => w.kind === 'option-check'), [])
+  })
+
+  test('no example in the type docs or the guides is written the SDK 2 way', async () => {
+    const root = path.resolve(__dirname, '..')
+    const { indexTable, loadTable } = await load
+    const { callsToMove } = await importESM(pathToFileURL(path.join(root, 'scripts/lib/upgrade-text.mjs')).href)
+    // As for an app already moved: a name that changed hands during the alphas is its new owner's.
+    const idx = indexTable(loadTable('3'), '999.0.0')
+    // Say in words that a call is gone, or show both forms.
+    const SHOWS_OLD = new Set(['docs/upgrading-to-3.md', 'docs/site-seo.md'])
+    // Written from the comments in src by the build.
+    const GENERATED = /^docs\/(API_SUMMARY\.md|reference\/)/
+    const walk = (d: string): string[] => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]))
+    const bad: string[] = []
+    for (const f of [...walk('src'), ...walk('docs')]) {
+      if (!/\.(ts|md)$/.test(f) || SHOWS_OLD.has(f) || GENERATED.test(f)) continue
+      // A comment's own stars, so an example over several lines reads as code.
+      const text = fs.readFileSync(path.join(root, f), 'utf8').replace(/^[ \t]*\*(?!\/)/gm, (m) => ' '.repeat(m.length))
+      for (const c of callsToMove(idx, text)) bad.push(`${f}:${text.slice(0, c.index).split('\n').length} ${c.name}: ${c.note}`)
+    }
+    assert.deepEqual(bad, [])
+  })
+})

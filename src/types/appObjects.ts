@@ -700,12 +700,13 @@ export interface RecordUpdateInput {
 }
 
 /**
- * Query parameters for listing records
+ * What the business can list records by (`app.records.admin.list`). The public list takes fewer:
+ * {@link PublicRecordListOptions}.
  */
 export interface RecordListOptions extends AppObjectListOptions {
   /**
-   * Admin: any status or `in:a,b,c` filter is allowed.
-   * Public/owner: results are restricted to active records.
+   * Any status, or `in:a,b,c`. Admin only: the public list always returns active records and refuses
+   * `status` (400 UNKNOWN_PARAMETER).
    */
   status?: string
   recordType?: string
@@ -744,9 +745,9 @@ export interface RecordListOptions extends AppObjectListOptions {
     | 'createdAt' | 'updatedAt' | 'startsAt' | 'expiresAt' | 'status' | 'recordType' | 'ref' | 'customId'
     | 'sourceSystem' | 'scopeType' | 'scopeId' | 'specificity' | 'label'
   >
-  /** Include records where startsAt is in the future. Default false. */
+  /** Include records where startsAt is in the future. Admin only. Default false. */
   includeScheduled?: boolean
-  /** Include records where expiresAt is in the past. Default false. */
+  /** Include records where expiresAt is in the past. Admin only. Default false. */
   includeExpired?: boolean
   /**
    * Evaluate scheduling relative to this ISO 8601 timestamp.
@@ -759,6 +760,16 @@ export interface RecordListOptions extends AppObjectListOptions {
   /** Include soft-deleted records (non-null deletedAt). Admin only. Default false. */
   includeDeleted?: boolean
 }
+
+/**
+ * What the public list of records takes (`app.records.list`). It always returns active records that are
+ * live now, and refuses an option it does not read (400 UNKNOWN_PARAMETER): the ones left out here are
+ * for `app.records.admin.list`.
+ */
+export type PublicRecordListOptions = Omit<
+  RecordListOptions,
+  'status' | 'includeScheduled' | 'includeExpired' | 'includeDeleted' | 'qFields' | 'dataFilter' | 'contactId' | 'companyId'
+>
 
 /**
  * Request body for the resolve-all endpoint.

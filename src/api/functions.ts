@@ -150,7 +150,7 @@ export namespace functions {
    *
    * @example
    * // App calling its own function (appId from initializeApi({ appId })):
-   * const { value } = await SL.functions.call<{ value: number }>(collectionId, 'pressCounter')
+   * const { value } = await SL.functions.call<{ value: number }>('pressCounter', { collectionId })
    * // Or address another app explicitly:
    * await SL.functions.call('pressCounter', { collectionId, appId: 'my-counter-app' })
    */

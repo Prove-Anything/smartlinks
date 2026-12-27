@@ -189,7 +189,7 @@ describe('SDK 3 types agree with what the API answers and reads', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-agree-'))
     const file = path.join(dir, 'use.ts')
     fs.writeFileSync(file, [
-      `import { products, collections } from '${index}'`,
+      `import { app, products, collections } from '${index}'`,
       `import type { Proof, MatchedAt, ResolveAllOptions, RecordUpsertInput, UploadPolicyConfig, UploadTokenPolicy, ProofClaimInput, ProofInput } from '${index}'`,
       'export async function use(c: string) {',
       // 1. a settings group may not exist
@@ -232,6 +232,13 @@ describe('SDK 3 types agree with what the API answers and reads', () => {
       // 8. the upload policy can be private
       '  const policy: UploadPolicyConfig = { enabled: true, private: true }',
       "  const granted: UploadTokenPolicy = { requireLevel: 'anonymous', allowedMimeTypes: ['image/*'], maxFileSizeBytes: 1, reviewRequired: true, productId: null, proofId: null, private: true }",
+      // 9. the public list of records takes no status; the business's does (lists.json in the API)
+      "  await app.records.list({ collectionId: c, appId: 'faq', recordType: 'q', at: '2026-12-27T00:00:00Z' })",
+      "  await app.records.admin.list({ collectionId: c, appId: 'faq', status: 'draft', includeScheduled: true })",
+      '  // @ts-expect-error refused with 400 UNKNOWN_PARAMETER',
+      "  await app.records.list({ collectionId: c, appId: 'faq', status: 'active' })",
+      '  // @ts-expect-error and so is this',
+      "  await app.records.list({ collectionId: c, appId: 'faq', includeExpired: true })",
       '}',
       '',
     ].join('\n'))

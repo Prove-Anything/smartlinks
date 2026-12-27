@@ -35,6 +35,7 @@ import type {
   BulkDeleteResult,
   BulkDeleteInput,
   RecordListOptions,
+  PublicRecordListOptions,
   ResolveAllOptions,
   ResolveAllResult,
   PreviewRuleOptions,
@@ -665,10 +666,10 @@ export namespace records {
    * Search with `q`, sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `startsAt`,
    * `expiresAt`) takes a range: `{ gte, lte }`.
    *
-   * Public/owner callers only receive records with `status: "active"`.
-   * Admin callers can query all statuses (for example `draft`/`archived`).
-   * `qFields`, `dataFilter`, `contactId`, `companyId` and `includeDeleted` are for admin calls
-   * (`app.records.admin.list`) only: the public list refuses a parameter it does not read.
+   * Only active records that are live now are returned. To list by `status` (`draft`, `archived`), as the
+   * business, use `app.records.admin.list`. `status`, `includeScheduled`, `includeExpired`,
+   * `includeDeleted`, `qFields`, `dataFilter`, `contactId` and `companyId` are for that call only: the
+   * public list refuses an option it does not read (400 UNKNOWN_PARAMETER).
    *
    * @example
    * ```typescript
@@ -689,7 +690,7 @@ export namespace records {
    * })
    * ```
    */
-  export async function list(named: { collectionId: string; appId: string } & RecordListOptions): Promise<ListResult<AppRecord>> {
+  export async function list(named: { collectionId: string; appId: string } & PublicRecordListOptions): Promise<ListResult<AppRecord>> {
     checkArgs("app.records.list({ collectionId, appId, … })", arguments, false)
     const { collectionId, appId, ...params } = named
     return _list(false, collectionId, appId, params)

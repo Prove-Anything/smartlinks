@@ -24,6 +24,7 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { typedFixes } from './upgrade-types.mjs'
+import { callsToMove, callsToMoveInJson, moveSaveMethods } from './upgrade-text.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const SDK = /^@proveanything\/smartlinks(\/.*)?$/
@@ -100,7 +101,7 @@ function sourceFiles(appDir) {
 
 // ── the table, indexed ───────────────────────────────────────────────────────────────────────────
 
-function indexTable(table, applied = null) {
+export function indexTable(table, applied = null) {
   const renames = new Map() // old full name → new full name, mechanical only
   // A name renamed twice: it went to one call (`products.query` → `products.search`) and the call that then
   // took the name moved later (`products.query` → `products.admin.query`). The first is in `renames`; this
@@ -394,7 +395,9 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
    * Named values come after a spread object, so an id given here wins over one the object happens to hold.
    */
   const reshapes = [] // done after the whole file is read: see finishReshapes
-  const reshape = (call, node, name, shape, dropped, adm) => {
+  // `held` says why the call can't be moved here whatever its arguments are (see heldCalls): one already in
+  // the new shape is still left alone.
+  const reshape = (call, node, name, shape, dropped, adm, held = null) => {
     const args = [...call.arguments]
     const line = lineOf(node)
     const hand = (why) => { if (!markedAt(line)) push('by-hand', node, name, { to: shape.usage, note: `${why} Write it as \`${shape.usage}\`.` }) }
@@ -411,6 +414,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     // A listener keeps the function it calls as its last argument (`tail` in the table).
     const tailCount = shape.tail ? shape.tail.length : 0
     if (!shape.own && args.length === 1 + tailCount && objectArg(args[0]) === true) return
+    if (held) return hand(held)
     // A change the script can't make safely (a field inside an object changes meaning): a person writes it.
     if (shape.mechanical === false) return hand(shape.note || 'The script can\'t move its arguments safely.')
     // SDK 2 began some calls with an object (a scope, an event): `objectFirst` in the table says so.
@@ -603,6 +607,70 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     }
   }
 
+  /**
+   * An SDK function that is named without being called, and whose arguments changed: a variable that holds one
+   * of two (`const call = admin ? SL.functions.callAdmin : SL.functions.call`), a function handed to something
+   * else (`{ load: SL.products.get }`). Its name is changed where it stands, so the call has to be looked at
+   * where it is made. Where this file shows the calls, each one still in the SDK 2 shape is listed; where it
+   * doesn't, the place the function is handed on is. (`const get = SL.products.get` needs none of this: calls
+   * through a name for one function are followed and moved like any other.)
+   */
+  const heldListed = new Set()
+  const heldCalls = (node, name, shape) => {
+    const isName = (p, n) => (ts.isVariableDeclaration(p) || ts.isBindingElement(p) || ts.isParameter(p) || ts.isPropertyAssignment(p) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p)) && (p.name === n || p.propertyName === n)
+    if (!node.parent || isName(node.parent, node)) return
+    const HELD = 'Its function is held in a variable, so the script can\'t move its arguments.'
+    const listed = (at) => { if (heldListed.has(at)) return true; heldListed.add(at); return false }
+    const callAt = (call) => {
+      if (heldListed.has(call.pos)) return
+      const before = work.length
+      reshape(call, call.expression, name, shape, -1, null, HELD)
+      if (work.length > before) heldListed.add(call.pos)
+    }
+    // Up through brackets, casts and choices, to the whole value.
+    let v = node, chosen = false
+    for (;;) {
+      const p = v.parent
+      if (ts.isParenthesizedExpression(p) || ts.isAsExpression(p) || ts.isNonNullExpression(p) || (ts.isSatisfiesExpression && ts.isSatisfiesExpression(p))) { v = p; continue }
+      if (ts.isConditionalExpression(p) && p.condition !== v) { v = p; chosen = true; continue }
+      if (ts.isBinaryExpression(p) && [ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.AmpersandAmpersandToken].includes(p.operatorToken.kind)) {
+        if (p.left === v && p.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) return // only asked whether it is there
+        v = p; chosen = true; continue
+      }
+      break
+    }
+    const p = v.parent
+    if (ts.isCallExpression(p) && p.expression === v) return callAt(p) // (admin ? a : b)(…)
+    // Asked about, not handed on: `typeof x`, `if (x)`, `x === y`, `x.mock…`.
+    if (ts.isTypeOfExpression(p) || ts.isPrefixUnaryExpression(p) || ts.isIfStatement(p) || ts.isConditionalExpression(p) || ts.isBinaryExpression(p) && p.operatorToken.kind !== ts.SyntaxKind.EqualsToken || ts.isExpressionStatement(p) || ts.isPropertyAccessExpression(p)) return
+    // A test's stand-in or a check on one: the test says so itself when it runs.
+    if (ts.isCallExpression(p) && /^(?:(?:vi|jest)\.mocked|mocked|expect)$/.test(p.expression.getText(sf))) return
+    const elsewhere = () => {
+      if (!listed(v.pos) && !markedAt(lineOf(node))) push('by-hand', node, name, { to: shape.usage, note: `Handed on here, not called, and its arguments changed. Find where it is called and write that as \`${shape.usage}\`; then note it here (\`// sl-upgrade: ok <why>\`).` })
+    }
+    if (ts.isVariableDeclaration(p) && ts.isIdentifier(p.name)) {
+      const constant = ts.isVariableDeclarationList(p.parent) && (p.parent.flags & ts.NodeFlags.Const)
+      if (constant && !chosen) return // one function under another name: followed (sdkPath)
+      const st = p.parent.parent
+      const exported = ts.isVariableStatement(st) && st.modifiers && st.modifiers.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+      const sym = checker.getSymbolAtLocation(p.name)
+      let away = !!exported
+      const look = (n) => {
+        if (ts.isIdentifier(n) && n !== p.name && n.text === p.name.text && symbolOf(n) === sym) {
+          let u = n
+          while (ts.isParenthesizedExpression(u.parent) || ts.isAsExpression(u.parent) || ts.isNonNullExpression(u.parent)) u = u.parent
+          if (ts.isCallExpression(u.parent) && u.parent.expression === u) callAt(u.parent)
+          else if (!ts.isTypeQueryNode(u.parent) && !ts.isTypeOfExpression(u.parent) && !ts.isPrefixUnaryExpression(u.parent) && !ts.isIfStatement(u.parent)) away = true
+        }
+        ts.forEachChild(n, look)
+      }
+      look(sf)
+      if (away) elsewhere()
+      return
+    }
+    elsewhere()
+  }
+
   /** A flag simple enough to move into `adminIf(…)`: a name, a property of one, or either negated. */
   const simpleFlag = (a) => {
     let n = a
@@ -618,7 +686,22 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     const ns = adm.to.split('.').slice(0, -2).join('.')
     if (adm.adminOnly || !flag || !idx.adminIf.has(ns) || !ts.isPropertyAccessExpression(node)) return false
     edits.push({ start: node.name.getStart(sf), end: node.name.getStart(sf), text: `adminIf(${flag}).` })
+    switched.add(node)
     return true
+  }
+  const switched = new Set() // calls that go through the switch: the business's at times, the public one at others
+  /**
+   * An option the public function's API never read, on a call that is the business's at times: it can't just
+   * be taken out, since the business's own function may read it.
+   */
+  const sharedOption = (call, node, name) => {
+    if (markedAt(lineOf(node))) return
+    const twin = name.split('.'); twin.splice(-1, 0, 'admin')
+    const inAdmin = new Set((idx.options.get(twin.join('.')) || []).map((o) => o.option))
+    const keys = objectKeys(call)
+    for (const opt of idx.options.get(name) || []) {
+      if (opt.ignored && !inAdmin.has(opt.option) && keys.has(opt.option)) push('option', node, name, { option: opt.option, note: `${opt.note} This call goes both ways: pass it only as the business (\`...(isAdmin ? { ${opt.option} } : {})\`).` })
+    }
   }
 
   /**
@@ -765,6 +848,8 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
       const fn = node.parent.name
       const to = idx.renames.get(`${ns}.${fn.text}`)
       if (to && to.startsWith(ns + '.') && !to.slice(ns.length + 1).includes('.')) edits.push({ start: fn.getStart(sf), end: fn.getEnd(), text: to.slice(ns.length + 1) })
+      const made = node.parent.parent
+      if (v.kind !== ts.SyntaxKind.TrueKeyword && v.kind !== ts.SyntaxKind.FalseKeyword && ts.isCallExpression(made) && made.expression === node.parent) sharedOption(made, node.parent, `${ns}.${fn.text}`)
     }
 
     const isChainTop = (ts.isPropertyAccessExpression(node) || ts.isIdentifier(node))
@@ -907,6 +992,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
         const adminLeft = work.slice(workBefore).filter((w) => w.kind === 'by-hand').pop()
         if (shape && adminLeft) adminLeft.note += ` Its arguments move too: write it as \`${shape.usage}\`.`
         else if (shape) reshape(call, node, name, shape, dropped, adm)
+        else if (!call && idx.args.has(name)) heldCalls(node, name, idx.args.get(name))
         // The call's one object changed: a key renamed, an id that now comes first, a nested scope laid flat.
         const objectShape = call && idx.objects.get(name)
         if (objectShape && adminLeft) adminLeft.note += ` Its object changes too: write it as \`${objectShape.usage}\`.`
@@ -950,7 +1036,10 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
           }
           // An option the API never read (`ignored` in the table): taken out where it is written, and said in the report.
           const ignored = new Set((idx.options.get(name) || []).filter((o) => o.ignored).map((o) => o.option))
-          if (call && ignored.size) {
+          // Which of the two functions this is isn't settled: nothing is taken out.
+          const eitherWay = call && ignored.size && (switched.has(node) || !!adminLeft)
+          if (eitherWay) sharedOption(call, node, name)
+          else if (call && ignored.size) {
             for (const arg of call.arguments) {
               const obj = bare(arg)
               if (!ts.isObjectLiteralExpression(obj)) continue
@@ -969,8 +1058,9 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
           }
           for (const opt of idx.options.get(name) || []) {
             if (opt.ignored) {
-              // Written out, it is taken out above. In options built somewhere else, a person looks.
-              if (call && call.arguments.some((a) => { const o = bare(a); return !ts.isObjectLiteralExpression(o) && objectArg(o) !== false && carriesAdmin(o, opt.option) && !(checker.getTypeAtLocation(o).flags & ts.TypeFlags.Any) })) push('option-check', node, name, { option: opt.option, note: opt.note })
+              // Written out, it is taken out above. In options built somewhere else (or spread in), a person looks.
+              const mayHold = (o) => carriesAdmin(o, opt.option) && !(checker.getTypeAtLocation(o).flags & ts.TypeFlags.Any)
+              if (call && !markedAt(lineOf(node)) && call.arguments.some((a) => { const o = bare(a); return ts.isObjectLiteralExpression(o) ? o.properties.some((pr) => ts.isSpreadAssignment(pr) && mayHold(pr.expression)) : objectArg(o) !== false && mayHold(o) })) push('option-check', node, name, { option: opt.option, note: opt.note })
               continue
             }
             if (typeof opt.argument === 'number') {
@@ -1292,20 +1382,43 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null, from = 
     break
   }
 
-  // SDK calls written as text in the manifest (a data type's `read` recipe, for site builders): no type-check
-  // sees them, so each one whose name or arguments changed is listed.
-  for (const rel of ['public/app.manifest.json', 'app.manifest.json']) {
+  // `saveWith.method` in app.admin.json: the call that saves an app's answers, by name.
+  for (const rel of ['public/app.admin.json', 'app.admin.json']) {
     const p = path.join(appDir, rel)
     if (!fs.existsSync(p)) continue
     const raw = fs.readFileSync(p, 'utf8')
-    for (const m of raw.matchAll(/\bSL\.([A-Za-z][\w.]*)\(/g)) {
-      const name = m[1]
-      const to = idx.renames.get(name) || name
-      const shape = idx.args.get(to)
-      if (to === name && !shape) continue
-      const line = raw.slice(0, m.index).split('\n').length
-      result.work.push({ kind: 'untyped', file: rel, line, name, note: `Written as text in the manifest, so no type-check sees it.${shape ? ` Write it as \`SL.${shape.usage}\`.` : ` It is \`${to}\` now.`}` })
+    const { text, moved, gone } = moveSaveMethods(idx, raw, applied ? indexTable(table) : idx)
+    const lineAt = (index) => raw.slice(0, index).split('\n').length
+    for (const g of gone) result.work.push({ kind: 'removed', file: rel, line: lineAt(g.index), name: g.name, to: g.entry.to || null, note: `Named in \`saveWith.method\`. ${g.entry.note || ''}`.trim() })
+    if (!moved.length) continue
+    result.files.push({ file: rel, edits: moved.length })
+    if (write) { fs.writeFileSync(p, text); result.changed.push(rel) }
+  }
+
+  // SDK calls written as text (a data type's `read` recipe in the manifest, for site builders; the app's AI
+  // guide): no type-check sees them, so each one still written the SDK 2 way is listed (upgrade-text.mjs).
+  const listText = (rel, raw, calls, marked = () => false) => {
+    for (const c of calls) {
+      const line = raw.slice(0, c.index).split('\n').length
+      if (!marked(line)) result.work.push({ kind: 'untyped', file: rel, line, name: c.name, text: true, note: `Written as text, so no type-check sees it. ${c.note}` })
     }
+  }
+  const guides = new Set(['public/ai-guide.md'])
+  for (const rel of ['public/app.manifest.json', 'app.manifest.json', 'public/app.admin.json', 'app.admin.json']) {
+    const p = path.join(appDir, rel)
+    if (!fs.existsSync(p)) continue
+    const raw = fs.readFileSync(p, 'utf8')
+    listText(rel, raw, callsToMoveInJson(idx, raw))
+    const guide = /"aiGuide"\s*:\s*"([^"]+\.md)"/.exec(raw)
+    if (guide && !/^[a-z]+:|\.\./i.test(guide[1])) guides.add(path.posix.join(path.posix.dirname(rel), guide[1].replace(/^\//, '')))
+  }
+  for (const rel of guides) {
+    const p = path.join(appDir, rel)
+    if (!fs.existsSync(p)) continue
+    const raw = fs.readFileSync(p, 'utf8')
+    const lines = raw.split('\n')
+    const ok = (line) => /sl-upgrade:\s*ok\b/i.test((lines[line - 1] || '') + (lines[line - 2] || ''))
+    listText(rel, raw, callsToMove(idx, raw), ok)
   }
 
   // Other SmartLinks packages that use the SDK must be versions built for this major.
@@ -1362,6 +1475,8 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
  *              type-check finds what is left (the script lists the calls, and judges the options)
  *   pages      a list that used to return everything now returns one page: all of them, or a page?
  *   errors     error codes compared as text, and the SDK read from window: found by search
+ *   deletes    a delete whose answer is read: it is { id, deleted: true } now
+ *   untyped    calls the type-check can't see: reached through `any`, or written as text in the manifest
  */
 export function passesOf(result, { write = false } = {}) {
   const of = (kind) => result.work.filter((w) => w.kind === kind)
@@ -1412,7 +1527,7 @@ export function passesOf(result, { write = false } = {}) {
     {
       id: 'untyped', title: 'Calls the type-check can\'t see', judge: 'script',
       left: of('untyped'),
-      how: 'The type-check is what finds a call still written the SDK 2 way. These calls reach the SDK through `any`, so it can\'t: take the `any` away, or check each by hand and mark it `// sl-upgrade: ok <why>`. (SDK 3 also refuses an SDK 2-shaped call at run time with `SdkArgumentsError`.)',
+      how: 'The type-check is what finds a call still written the SDK 2 way. These calls reach the SDK through `any`, so it can\'t: take the `any` away, or check each by hand and mark it `// sl-upgrade: ok <why>`. One written as text (in the manifest, app.admin.json or the AI guide) is listed until it is written the SDK 3 way. (SDK 3 also refuses an SDK 2-shaped call at run time with `SdkArgumentsError`.)',
     },
   ]
 }
@@ -1584,7 +1699,7 @@ export function formatReport(result, { write = false, only = null } = {}) {
     const p = pass('untyped')
     out.push(`## 7. ${p.title} (${p.left.length} left)`, '')
     if (!p.left.length) out.push('Every SDK call here is typed: the type-check sees them all.', '')
-    else { out.push(p.how, ''); for (const w of p.left) out.push(`- ${where(w)} \`${w.name}\`${w.file.endsWith('.json') ? ' ' + w.note : ''}`); out.push('') }
+    else { out.push(p.how, ''); for (const w of p.left) out.push(`- ${where(w)} \`${w.name}\`${w.text ? ' ' + w.note : ''}`); out.push('') }
   }
 
   if (!only) {

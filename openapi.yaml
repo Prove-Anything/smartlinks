@@ -21251,6 +21251,8 @@ components:
         - variant
         - product
         - collection
+    PublicRecordListOptions:
+      $ref: "#/components/schemas/RecordListOptions"
     AppOption:
       type: object
       properties:

@@ -413,7 +413,7 @@ await comms.signup({
 
 - **The confirmation email is the app's own** (emails belong to the app that runs the flow — there is
   no platform default): a template in the collection, created and edited in the app's admin, e.g.
-  `SL.template.create(collectionId, { name: 'Confirm your subscription', type: 'email', engine: 'liquid',
+  `SL.templates.admin.create({ collectionId, name: 'Confirm your subscription', type: 'email', engine: 'liquid',
   subject: 'Please confirm your subscription', body: '…<a href="{{ action_url }}">Yes, subscribe me</a>…' })`.
   It gets `{{ action_url }}` (the confirm link), `{{ topics }}` (labels) and `{{ contact.firstName }}`.
 - **Form answers** (`fields`) are applied only once the address is confirmed, and only to the

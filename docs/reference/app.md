@@ -138,8 +138,8 @@ An app's records: its own data, one document each, optionally tied to a product,
   `create(params: { collectionId: string; appId: string } & RecordInput & BotCheckOptions): Promise<RecordCreateResult>`
   Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.records.list`: List records with optional query parameters GET /records
-  `list(named: { collectionId: string; appId: string } & RecordListOptions): Promise<ListResult<AppRecord>>`
-  Uses [DateRange](shared-types.md#daterange), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  `list(named: { collectionId: string; appId: string } & PublicRecordListOptions): Promise<ListResult<AppRecord>>`
+  Uses [ListResult](shared-types.md#listresult).
 - `app.records.get`: Get a single record by ID GET /records/:recordId
   `get(recordId: string, params: { collectionId: string; appId: string }): Promise<AppRecord>`
 - `app.records.update`: Change a record: only the top-level fields given. `data` is one field, so giving `data` REPLACES the whole document: to change one key, read the record and send all of `data` back. This is the route a record's owner uses, and they may change only `data` and `owner`; `app.records.admin.update` may change any field. PATCH /records/:recordId
@@ -803,6 +803,13 @@ interface PreviewRuleResult {
 }
 ```
 
+### PublicRecordListOptions
+What the public list of records takes (`app.records.list`).
+
+```ts
+type PublicRecordListOptions = Omit<RecordListOptions, 'status' | 'includeScheduled' | 'includeExpired' | 'includeDeleted' | 'qFields' | 'dataFilter' | 'contactId' | 'companyId'>;
+```
+
 ### RecordCreateResult
 Response from `app.records.create()` when the caller is anonymous and the app's `publicCreate.records.anonymous.edit.editToken` policy is `true`.
 
@@ -851,11 +858,11 @@ interface RecordInput {
 ```
 
 ### RecordListOptions
-Query parameters for listing records
+What the business can list records by (`app.records.admin.list`).
 
 ```ts
 interface RecordListOptions extends AppObjectListOptions {
-    /** Admin: any status or `in:a,b,c` filter is allowed. */
+    /** Any status, or `in:a,b,c`. */
     status?: string;
     recordType?: string;
     ref?: string;

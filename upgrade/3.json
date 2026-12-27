@@ -15350,6 +15350,27 @@
     },
     {
       "kind": "option",
+      "name": "app.records.list",
+      "option": "status",
+      "ignored": true,
+      "note": "The public list always returns active records, and refuses `status` (400 UNKNOWN_PARAMETER). SDK 2 sent it and the API never read it, so the answer is the same without it. To list records by status, as the business, use `app.records.admin.list`."
+    },
+    {
+      "kind": "option",
+      "name": "app.records.list",
+      "option": "includeScheduled",
+      "ignored": true,
+      "note": "Admin only: the public list never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `app.records.admin.list`."
+    },
+    {
+      "kind": "option",
+      "name": "app.records.list",
+      "option": "includeExpired",
+      "ignored": true,
+      "note": "Admin only: the public list never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `app.records.admin.list`."
+    },
+    {
+      "kind": "option",
       "name": "contacts.upsert",
       "option": "userId",
       "ignored": true,
