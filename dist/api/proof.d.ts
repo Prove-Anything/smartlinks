@@ -1,4 +1,4 @@
-import { ProofResponse, ProofCreateRequest, ProofUpdateRequest, ProofValuesUpdateRequest, ProofClaimRequest, ProofGrant, CreateGrantOptions, RedeemGrantOptions, RedeemGrantResult, ProofTransfer, TransferProofOptions, TransferProofResult, AcceptTransferOptions, CancelTransferOptions } from "../types/proof.js";
+import { ProofResponse, ProofCreateRequest, ProofUpdateRequest, ProofValuesUpdateRequest, ProofClaimRequest, ProofGrant, CreateGrantOptions, RedeemGrantOptions, RedeemGrantResult, ProofTransfer, TransferProofOptions, TransferProofResult, AcceptTransferOptions, CancelTransferOptions, WaitingTransfer } from "../types/proof.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 export declare namespace proof {
     /**
@@ -245,5 +245,23 @@ export declare namespace proof {
      */
     function getTransfer(collectionId: string, productId: string, proofId: string): Promise<{
         transfer: ProofTransfer | null;
+    }>;
+    /**
+     * The transfers waiting for the signed-in person in this collection: ones that name them, and ones
+     * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}.
+     * GET /public/collection/:collectionId/proof/transfers/waiting
+     *
+     * @example
+     * ```typescript
+     * const { items } = await proof.listWaiting('coll_123')
+     * for (const t of items) await proof.acceptTransfer('coll_123', t.productId!, t.proofId)
+     * ```
+     */
+    function listWaiting(collectionId: string, options?: {
+        limit?: number;
+        cursor?: string;
+    }): Promise<{
+        items: WaitingTransfer[];
+        nextCursor: string | null;
     }>;
 }

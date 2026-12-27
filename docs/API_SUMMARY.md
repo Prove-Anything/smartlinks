@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.50  |  Generated: 2026-12-27T09:52:17.903Z
+Version: 2.2.50  |  Generated: 2026-12-27T12:58:53.181Z
 
 This is a concise summary of all available API functions and types.
 
@@ -12768,6 +12768,9 @@ interface ProofCreateRequest {
   values?: ProofValues
   claimable?: boolean
   virtual?: boolean
+  assign?: ProofAssign
+  comms?: CommsTriggerMap
+  notify?: boolean
   core?: ProofWrite
   data?: Record<string, JsonValue>
   admin?: Record<string, JsonValue>
@@ -12856,6 +12859,10 @@ interface ProofTransfer {
   fromUserId?: string | null
   toUserId?: string | null
   toEmail?: string | null
+  waitingForAddress?: boolean
+  toAddressType?: 'email' | 'phone' | null
+  toContactId?: string | null
+  expiresAt?: string | null
   initiatedByUserId?: string | null
   initiatedByRole?: 'owner' | 'claimant' | 'admin' | null
   disputeReason?: string | null
@@ -12883,11 +12890,33 @@ interface TransferProofOptions {
   comms?: CommsTriggerMap
   toEmail?: string
   toPhone?: string
+  keepAddress?: boolean
   toUserId?: string
   toName?: string
   release?: boolean
   message?: string
   notify?: boolean
+}
+```
+
+**WaitingTransfer** (interface)
+```typescript
+interface WaitingTransfer {
+  id: string
+  productId: string | null
+  proofId: string
+  createdAt: string
+  expiresAt: string | null
+}
+```
+
+**ProofAssign** (interface)
+```typescript
+interface ProofAssign {
+  email?: string
+  phone?: string
+  name?: string
+  keepAddress?: boolean
 }
 ```
 
@@ -18075,6 +18104,10 @@ Cancel a pending push transfer (current owner / collection admin only).
     productId: string,
     proofId: string) → `Promise<`
 Get the active transfer/status for a proof (owner, collection admin, or the named recipient). Returns `{ transfer: null }` when nothing is in flight.
+
+**listWaiting**(collectionId: string,
+    options: { limit?: number; cursor?: string } = {}) → `Promise<`
+The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}. GET /public/collection/:collectionId/proof/transfers/waiting ```typescript const { items } = await proof.listWaiting('coll_123') for (const t of items) await proof.acceptTransfer('coll_123', t.productId!, t.proofId) ```
 
 ### publicClient
 

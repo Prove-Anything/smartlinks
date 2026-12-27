@@ -15,12 +15,25 @@ reserves states for them.
 
 | Mode | How | Who completes it |
 |------|-----|------------------|
-| **Directed** | Owner names a recipient (`toEmail` / `toPhone` / `toUserId`). The proof is earmarked for them (`claimUserId`); you notify them with a comms trigger. | The named recipient calls `acceptTransfer`. |
+| **Directed** | Owner names a recipient (`toEmail` / `toPhone` / `toUserId`). The transfer waits for them; you notify them with a comms trigger. | The recipient signs in and calls `acceptTransfer`. |
 | **Open release** | Owner marks the proof `claimable`. | Anyone claims it via the normal claim flow. |
 
-A `toPhone` recipient (E.164) resolves to the **same user they log in as via SMS
-OTP** — Firebase keys the uid by phone number, so the earmark matches when they
-sign in. Pair it with an SMS comms trigger to notify them by text:
+### An email or phone: the transfer waits for the address
+
+Naming an email or phone makes **nothing** for that person: no login and no account. The transfer
+waits for the address (`transfer.waitingForAddress`), and whoever signs in to this collection with
+that address **verified** may accept: a confirmed email, or a phone number they signed in with by
+SMS code. The link in your message is just the proof's page; signing in is the proof.
+
+- The address is tidied first, so `Jo@Example.com` and `jo@example.com` are the same person.
+- The business gets a contact for the address, marked as coming from a hand-over. Pass
+  `keepAddress: false` to keep only a hash: then there is no contact and **no `recipient` message is
+  sent**, so tell the person yourself.
+- A waiting transfer lapses after 90 days (`transfer.expiresAt`). The proof stays where it was.
+- Hand-overs to one address are limited (a `429` when there are too many).
+- `toUserId` still names an existing user directly.
+
+A `toPhone` recipient is in E.164. Pair it with an SMS comms trigger to notify them by text:
 
 ```ts
 await proof.transfer(collectionId, productId, proofId, {
@@ -85,8 +98,30 @@ const { proof: mine } = await proof.acceptTransfer(collectionId, productId, proo
 })
 ```
 
-The recipient sees the pending transfer on their account (a pending claim) and via
-the notification you sent. Until they accept, the proof still belongs to the seller.
+After sign-in, ask what is waiting for this person in the collection and offer to accept it:
+
+```ts
+const { items } = await proof.listWaiting(collectionId)
+for (const t of items) {
+  await proof.acceptTransfer(collectionId, t.productId, t.proofId)
+}
+```
+
+`listWaiting` returns the transfers that name the signed-in user and the ones waiting for an email or
+phone their login has proven. Until they accept, the proof still belongs to the seller.
+
+### Issuing a proof to an address (admin)
+
+An admin create can issue the proof straight to an email or phone. No login is made: the proof is
+made in the name of whoever issues it and a transfer waits for the address, exactly as above. The
+answer carries `transfer`.
+
+```ts
+await proof.create(collectionId, productId, {
+  assign: { email: 'buyer@example.com', name: 'Sam' },
+  comms: { recipient: { templateId: 'item-issued' } },
+})
+```
 
 ---
 
@@ -113,10 +148,10 @@ the notification you sent. Until they accept, the proof still belongs to the sel
 
 ## Security notes
 
-- **Directed accept is access-controlled.** Only the earmarked recipient
-  (`transfer.toUserId`) can accept; the claim endpoint also rejects anyone whose
-  id ≠ `claimUserId` while a directed transfer is pending. A directed transfer
-  can't be grabbed by a bystander.
+- **Directed accept is access-controlled.** Only the named user (`transfer.toUserId`), or a login
+  that has proven the address the transfer waits for, can accept. The check reads the login's own
+  record: an unconfirmed email does not count, and nothing sent in the request does. A directed
+  transfer can't be grabbed by a bystander.
 - **Ownership only moves one way** — through completion. There is no path that
   silently strips an active owner without their consent (contested claims, when
   added, are dispute-protected and never auto-transfer by default).
@@ -147,6 +182,7 @@ You author each template; the server owns who each role resolves to and hydrates
 | `proof.acceptTransfer(c, p, id, opts?)` | `POST …/proof/:id/transfer/accept` |
 | `proof.cancelTransfer(c, p, id, opts?)` | `POST …/proof/:id/transfer/cancel` |
 | `proof.getTransfer(c, p, id)` | `GET …/proof/:id/transfer` |
+| `proof.listWaiting(c)` | `GET …/collection/:id/proof/transfers/waiting` |
 
 `opts` on transfer/accept/cancel carries the `comms` map (and `notify`).
 

@@ -4,7 +4,7 @@ import {
   ProofResponse, ProofCreateRequest, ProofUpdateRequest, ProofValuesUpdateRequest, ProofClaimRequest,
   ProofGrant, CreateGrantOptions, RedeemGrantOptions, RedeemGrantResult,
   ProofTransfer, TransferProofOptions, TransferProofResult,
-  AcceptTransferOptions, CancelTransferOptions,
+  AcceptTransferOptions, CancelTransferOptions, WaitingTransfer,
 } from "../types/proof"
 
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
@@ -457,5 +457,28 @@ export namespace proof {
     proofId: string
   ): Promise<{ transfer: ProofTransfer | null }> {
     return request<{ transfer: ProofTransfer | null }>(transferBase(collectionId, productId, proofId))
+  }
+
+  /**
+   * The transfers waiting for the signed-in person in this collection: ones that name them, and ones
+   * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}.
+   * GET /public/collection/:collectionId/proof/transfers/waiting
+   *
+   * @example
+   * ```typescript
+   * const { items } = await proof.listWaiting('coll_123')
+   * for (const t of items) await proof.acceptTransfer('coll_123', t.productId!, t.proofId)
+   * ```
+   */
+  export async function listWaiting(
+    collectionId: string,
+    options: { limit?: number; cursor?: string } = {}
+  ): Promise<{ items: WaitingTransfer[]; nextCursor: string | null }> {
+    const qp = new URLSearchParams()
+    if (options.limit) qp.set('limit', String(options.limit))
+    if (options.cursor) qp.set('cursor', options.cursor)
+    const qs = qp.toString()
+    return request<{ items: WaitingTransfer[]; nextCursor: string | null }>(
+      `/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/waiting${qs ? `?${qs}` : ''}`)
   }
 }
