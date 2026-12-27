@@ -1,5 +1,5 @@
 {
- "sdk2": "2.2.49",
+ "sdk2": "2.2.50",
  "values": [
   "ADMIN_CARD_CSS",
   "ADMIN_CARD_MAX_BYTES",
@@ -2062,12 +2062,14 @@
   "QrScanRequestOptions",
   "QrShortCodeLookupResponse",
   "QueryAggregate",
+  "QueryAggregateKind",
   "QueryDescription",
   "QueryFieldTest",
   "QueryGroups",
   "QueryKeyedTest",
   "QueryOrdersRequest",
   "QueryOrdersResponse",
+  "QueryPeriodGroup",
   "QueryResult",
   "QueryRows",
   "QueryValue",

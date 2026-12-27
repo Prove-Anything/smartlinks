@@ -1791,7 +1791,16 @@ interface ProofValues {
 One total.
 
 ```ts
-type QueryAggregate = {
+type QueryAggregate = QueryAggregateKind & {
+    where?: QueryWhere;
+};
+```
+
+### QueryAggregateKind
+What a total works out.
+
+```ts
+type QueryAggregateKind = {
     count: true;
 } | {
     countDistinct: string;
@@ -1819,6 +1828,8 @@ interface QueryDescription {
     }>;
     count: boolean;
     aggregates: boolean;
+    /** Present when the resource takes free text (`q`): what it looks in, in plain words. */
+    search?: string;
     links: Record<string, {
         to: string;
         by: string;
@@ -1882,6 +1893,16 @@ type QueryKeyedTest = Record<string, QueryValue | {
     eq?: QueryValue;
     in?: QueryValue[];
 }>;
+```
+
+### QueryPeriodGroup
+A date grouped by a period.
+
+```ts
+interface QueryPeriodGroup {
+    field: string;
+    by: 'day' | 'week' | 'month' | 'year';
+}
 ```
 
 ### QueryResult
@@ -1955,11 +1976,15 @@ interface StandardQuery {
     /** Also return how many rows match `where` in all (not just this page). */
     count?: boolean;
     /** Group rows by up to 3 fields (or document paths). */
-    groupBy?: string[];
+    groupBy?: Array<string | QueryPeriodGroup>;
     /** Named totals, e.g. `{ owners: { countDistinct: "userId" } }`. */
     aggregates?: Record<string, QueryAggregate>;
     /** Follow a link and return the linked thing inside each row: `["product", "owner"]`, or with the fields wanted `{ owner: ["firstName", "email"] }`. */
     expand?: string[] | Record<string, string[] | true>;
+    /** Free text, on the resources whose description has `search` (contacts, companies). */
+    q?: string;
+    /** The zone dates are grouped in, e.g. `"Europe/London"`. */
+    timeZone?: string;
 }
 ```
 
