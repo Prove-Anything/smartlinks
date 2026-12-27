@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.49  |  Generated: 2026-12-20T11:19:58.092Z
+Version: 2.2.50  |  Generated: 2026-12-27T09:52:17.903Z
 
 This is a concise summary of all available API functions and types.
 
@@ -12978,6 +12978,14 @@ interface QueryWhere {
 }
 ```
 
+**QueryPeriodGroup** (interface)
+```typescript
+interface QueryPeriodGroup {
+  field: string
+  by: 'day' | 'week' | 'month' | 'year'
+}
+```
+
 **StandardQuery** (interface)
 ```typescript
 interface StandardQuery {
@@ -12987,9 +12995,11 @@ interface StandardQuery {
   cursor?: string | null
   select?: string[]
   count?: boolean
-  groupBy?: string[]
+  groupBy?: Array<string | QueryPeriodGroup>
   aggregates?: Record<string, QueryAggregate>
   expand?: string[] | Record<string, string[] | true>
+  q?: string
+  timeZone?: string
 }
 ```
 
@@ -13000,6 +13010,7 @@ interface QueryDescription {
   fields: Record<string, { type: 'string' | 'number' | 'boolean' | 'date' | 'list' | 'keyed' | 'json'; about?: string; can: string[] }>
   count: boolean
   aggregates: boolean
+  search?: string
   links: Record<string, { to: string; by: string; about?: string }>
   limits: { limit: number; groups: number }
   shape: string
@@ -13010,7 +13021,9 @@ interface QueryDescription {
 
 **QueryKeyedTest** = `Record<string, QueryValue | { eq?: QueryValue`
 
-**QueryAggregate** = ``
+**QueryAggregateKind** = ``
+
+**QueryAggregate** = `QueryAggregateKind & { where?: QueryWhere }`
 
 ### realtime
 

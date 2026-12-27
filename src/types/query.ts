@@ -3,7 +3,11 @@
 // The STANDARD QUERY: one request body for filtering, sorting, paging, counting and totalling, the same
 // on every resource that takes it (proofs, contacts, products, app records). See docs/standard-query.md.
 
-/** A value a field can be compared with. Dates are ISO 8601 strings. */
+/**
+ * A value a field can be compared with. Dates are ISO 8601 strings, or a time from now that the server
+ * works out when the query runs: `"now"`, `"-12 months"`, `"-30 days"`, `"+7 days"` (minute, hour, day,
+ * week, month, year).
+ */
 export type QueryValue = string | number | boolean
 
 /** How one field is tested. Several tests on one field must all hold. */
@@ -51,14 +55,31 @@ export interface QueryWhere {
   [field: string]: QueryValue | QueryFieldTest | QueryKeyedTest | QueryWhere | QueryWhere[] | undefined
 }
 
-/** One total. `count` counts rows; the others take a field (or a path into a document). */
-export type QueryAggregate =
+/** What a total works out. `count` counts rows; the others take a field (or a path into a document). */
+export type QueryAggregateKind =
   | { count: true }
   | { countDistinct: string }
   | { sum: string }
   | { avg: string }
   | { min: string }
   | { max: string }
+
+/**
+ * One total. It may carry its own `where`, which narrows that total only, so several differently
+ * filtered numbers come from one call:
+ * `{ all: { count: true }, new: { count: true, where: { createdAt: { gte: "-30 days" } } } }`.
+ */
+export type QueryAggregate = QueryAggregateKind & { where?: QueryWhere }
+
+/**
+ * A date grouped by a period. The group comes back as text: `"2026-12-27"` (day), `"2026-12-21"` (week,
+ * by its Monday), `"2026-12"` (month), `"2026"` (year), in the query's `timeZone`. Any date field that
+ * can be filtered can be grouped this way.
+ */
+export interface QueryPeriodGroup {
+  field: string
+  by: 'day' | 'week' | 'month' | 'year'
+}
 
 /** The standard query body. Everything is optional: an empty query returns the first page. */
 export interface StandardQuery {
@@ -73,8 +94,12 @@ export interface StandardQuery {
   select?: string[]
   /** Also return how many rows match `where` in all (not just this page). */
   count?: boolean
-  /** Group rows by up to 3 fields (or document paths). Returns groups, not rows. */
-  groupBy?: string[]
+  /**
+   * Group rows by up to 3 fields (or document paths). A date is grouped by a period:
+   * `{ field: "createdAt", by: "month" }`. A list field whose `can` includes `group` (a contact's
+   * `tags`) counts a row under each value it holds. Returns groups, not rows.
+   */
+  groupBy?: Array<string | QueryPeriodGroup>
   /** Named totals, e.g. `{ owners: { countDistinct: "userId" } }`. Returns groups, not rows. */
   aggregates?: Record<string, QueryAggregate>
   /**
@@ -82,6 +107,14 @@ export interface StandardQuery {
    * fields wanted `{ owner: ["firstName", "email"] }`. Rows only. Null where there is nothing linked.
    */
   expand?: string[] | Record<string, string[] | true>
+  /**
+   * Free text, on the resources whose description has `search` (contacts, companies). Every word must
+   * be found. It narrows the rows, the count and the totals, and combines with `where`. An empty string
+   * is no search.
+   */
+  q?: string
+  /** The zone dates are grouped in, e.g. `"Europe/London"`. UTC when left out. */
+  timeZone?: string
 }
 
 /** A page of rows. */
@@ -108,6 +141,8 @@ export interface QueryDescription {
   fields: Record<string, { type: 'string' | 'number' | 'boolean' | 'date' | 'list' | 'keyed' | 'json'; about?: string; can: string[] }>
   count: boolean
   aggregates: boolean
+  /** Present when the resource takes free text (`q`): what it looks in, in plain words. */
+  search?: string
   links: Record<string, { to: string; by: string; about?: string }>
   limits: { limit: number; groups: number }
   /** The query shape in a few lines of plain words. */

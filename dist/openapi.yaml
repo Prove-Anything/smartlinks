@@ -39415,6 +39415,21 @@ components:
             $ref: "#/components/schemas/QueryWhere"
         not:
           $ref: "#/components/schemas/QueryWhere"
+    QueryPeriodGroup:
+      type: object
+      properties:
+        field:
+          type: string
+        by:
+          type: string
+          enum:
+            - day
+            - week
+            - month
+            - year
+      required:
+        - field
+        - by
     StandardQuery:
       type: object
       properties:
@@ -39442,7 +39457,8 @@ components:
         groupBy:
           type: array
           items:
-            type: string
+            type: object
+            additionalProperties: true
         aggregates:
           type: object
           additionalProperties:
@@ -39450,6 +39466,10 @@ components:
         expand:
           type: object
           additionalProperties: true
+        q:
+          type: string
+        timeZone:
+          type: string
     QueryDescription:
       type: object
       properties:
@@ -39464,6 +39484,8 @@ components:
           type: boolean
         aggregates:
           type: boolean
+        search:
+          type: string
         links:
           type: object
           additionalProperties:
@@ -39490,9 +39512,11 @@ components:
       additionalProperties:
         type: object
         additionalProperties: true
-    QueryAggregate:
+    QueryAggregateKind:
       type: object
       additionalProperties: true
+    QueryAggregate:
+      $ref: "#/components/schemas/QueryAggregateKind"
     RealtimeTokenRequest:
       type: object
       properties:

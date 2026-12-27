@@ -29,9 +29,11 @@ interface StandardQuery {
   cursor?: string | null  // nextCursor from the previous page
   select?: string[]
   count?: boolean
-  groupBy?: string[]
-  aggregates?: Record<string, QueryAggregate>
+  groupBy?: Array<string | { field: string; by: 'day' | 'week' | 'month' | 'year' }>
+  aggregates?: Record<string, QueryAggregate>   // each may carry its own where
   expand?: string[] | Record<string, string[] | true>
+  q?: string              // free text, where the resource has a search
+  timeZone?: string       // for dates grouped by a period; UTC when left out
 }
 ```
 
@@ -98,6 +100,34 @@ await app.records.query(collectionId, appId, {
 - A path follows named fields, up to 4 deep. It does not reach into lists.
 - The documents themselves (`data`, `owner`, `admin`) are returned only when selected.
 
+### A time from now
+
+A date can be compared with a time worked out when the query runs: `"now"`, `"-12 months"`,
+`"-30 days"`, `"+7 days"` (minute, hour, day, week, month or year, after a `+` or `-`).
+
+```typescript
+// Contacts who did something in the last 12 months
+await contact.query(collectionId, { where: { lastActivityAt: { gte: '-12 months' } }, count: true })
+```
+
+A saved filter written this way means "the last 12 months" next month too. It is exact to the moment:
+`"-30 days"` is thirty times 24 hours before the query runs.
+
+## Free text: `q`
+
+```typescript
+// Search, a filter and the total in one call
+await contact.query(collectionId, { q: 'ana smith', where: { tags: { has: 'member' } }, count: true })
+```
+
+- Only on a resource that has a search: its `queryFields` answer has `search`, saying what is looked
+  in. Contacts: first name, last name, display name, the company they typed, and every email address and
+  phone number they have. Companies: the name and the email domains. Elsewhere `q` is refused.
+- Every word must be found somewhere, in any order and any case: "ana smith" finds Ana Smith.
+- A phone number can be typed as people write it: "07700 900 123" finds +447700900123.
+- It narrows the rows, the count and the totals, and sorts and pages like any other query. An empty
+  string is no search.
+
 ## Sorting and paging
 
 `orderBy` takes up to 3 `{ field: 'asc' | 'desc' }`, on the fields that can sort (ask `queryFields`: their
@@ -138,10 +168,59 @@ await proof.query(collectionId, {
 ```
 
 - A total is one of `{ count: true }`, `{ countDistinct: field }`, `{ sum | avg | min | max: field }`.
+- A total may carry its own `where`. It narrows that total only (see below).
 - `aggregates` without `groupBy` gives one group: the totals over everything matched.
 - Groups come ordered by the first total, largest first, unless `orderBy` names a group field or a
   total. `more: true` means there were more groups than `limit`.
 - A grouped query has no pages, no `select` and no `expand`.
+
+### Several numbers in one call
+
+Give each total its own `where` and one call answers a whole row of numbers, from one pass over the
+rows:
+
+```typescript
+await contact.query(collectionId, {
+  aggregates: {
+    all: { count: true },
+    new: { count: true, where: { createdAt: { gte: '-30 days' } } },
+    active: { count: true, where: { lastActivityAt: { gte: '-12 months' } } },
+    unreachable: { count: true, where: { email: { isNull: true }, phone: { isNull: true } } },
+  },
+})
+// → { groups: [{ all: 2431, new: 37, active: 902, unreachable: 114 }], more: false }
+```
+
+The query's own `where` and `q` still apply to all of them. Up to 8 totals a query.
+
+### A date by day, week, month or year
+
+```typescript
+// Contacts added per month, in the business's own time
+await contact.query(collectionId, {
+  groupBy: [{ field: 'createdAt', by: 'month' }],
+  aggregates: { n: { count: true } },
+  orderBy: [{ createdAt: 'asc' }],
+  timeZone: 'Europe/London',
+})
+// → { groups: [{ createdAt: '2026-11', n: 41 }, { createdAt: '2026-12', n: 37 }], more: false }
+```
+
+The group is text: `"2026-12-27"` for a day, the Monday's date for a week, `"2026-12"` for a month,
+`"2026"` for a year. Any date that can be filtered can be grouped this way; a date named plainly in
+`groupBy` is refused. Without `timeZone` the periods are cut in UTC.
+
+### A list field: one count per value
+
+```typescript
+// How many contacts carry each tag
+await contact.query(collectionId, { groupBy: ['tags'], aggregates: { n: { count: true } } })
+// → { groups: [{ tags: 'member', n: 310 }, { tags: 'vip', n: 42 }], more: false }
+```
+
+A row counts under each value it holds, so the counts can add up to more than the rows; a row with an
+empty list is not counted. For the list fields whose `can` includes `group` (tags on contacts and
+companies), one list in a query.
 
 ## Following a link: `expand`
 
