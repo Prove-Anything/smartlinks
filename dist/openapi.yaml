@@ -3241,6 +3241,39 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ContactCreateRequest"
+  /admin/collection/{collectionId}/contacts/bulk:
+    post:
+      tags:
+        - contact
+      summary: "One action on many contacts (admin only): today, `delete` (a soft delete)."
+      operationId: contact_bulk
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactBulkResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactBulkRequest"
   /admin/collection/{collectionId}/contacts/duplicates:
     get:
       tags:
@@ -3278,6 +3311,39 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /admin/collection/{collectionId}/contacts/export:
+    post:
+      tags:
+        - contact
+      summary: Contacts as a spreadsheet (admin only).
+      operationId: contact_exportCsv
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactExportResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactExportRequest"
   /admin/collection/{collectionId}/contacts/link-login:
     post:
       tags:
@@ -30490,6 +30556,78 @@ components:
         - contactId
         - linked
         - contact
+    ContactSet:
+      type: object
+      properties:
+        where:
+          type: object
+          additionalProperties: true
+        q:
+          type: string
+        ids:
+          type: array
+          items:
+            type: string
+        segmentId:
+          type: string
+    ContactExportRequest:
+      type: object
+      properties:
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContactExportColumn"
+        orderBy:
+          type: object
+          additionalProperties: true
+    ContactExportResponse:
+      type: object
+      properties:
+        filename:
+          type: string
+        contentType:
+          type: string
+        csv:
+          type: string
+        count:
+          type: number
+        truncated:
+          type: boolean
+      required:
+        - filename
+        - contentType
+        - csv
+        - count
+        - truncated
+    ContactBulkRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - delete
+        expected:
+          type: number
+      required:
+        - action
+    ContactBulkResponse:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - delete
+        matched:
+          type: number
+        done:
+          type: number
+        failed:
+          type: number
+      required:
+        - action
+        - matched
+        - done
+        - failed
     ContactSearchParams:
       type: object
       properties:
@@ -30855,6 +30993,9 @@ components:
       $ref: "#/components/schemas/Contact"
     ContactUpdateRequest:
       $ref: "#/components/schemas/ContactCreateRequest"
+    ContactExportColumn:
+      type: object
+      additionalProperties: true
     ContactMergeErrorCode:
       type: object
       additionalProperties: true

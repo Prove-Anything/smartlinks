@@ -90,6 +90,60 @@ export interface ContactLinkLoginResponse {
     linked: boolean;
     contact: Contact;
 }
+/**
+ * Which contacts a call on many of them means. One of three, never two:
+ * a view (`where` and `q`, as `contact.query` takes them; neither means everyone), the ones ticked
+ * (`ids`), or a saved segment (`segmentId`).
+ */
+export interface ContactSet {
+    where?: import('./query.js').QueryWhere;
+    /** Free text, as in `contact.query`. */
+    q?: string;
+    /** Contact ids, 1 to 5,000. */
+    ids?: string[];
+    segmentId?: string;
+}
+/** A column of an export: a field, or a field under the header your screen calls it. */
+export type ContactExportColumn = string | {
+    field: string;
+    header?: string;
+};
+export interface ContactExportRequest extends ContactSet {
+    /**
+     * firstName, lastName, displayName, email, phone, company, source, tags, notes, locale, timezone,
+     * createdAt, updatedAt, lastActivityAt, or `customFields.<id>`. Left out: first name, last name,
+     * email, phone, company and the date added.
+     */
+    columns?: ContactExportColumn[];
+    /** The order of the rows, for a view: as `contact.query` takes it. */
+    orderBy?: import('./query.js').StandardQuery['orderBy'];
+}
+/** What `contact.exportCsv` answers: the file as text, ready to save. */
+export interface ContactExportResponse {
+    filename: string;
+    contentType: string;
+    /** UTF-8, starting with a byte order mark so a spreadsheet reads accents. */
+    csv: string;
+    /** How many contacts are in the file. */
+    count: number;
+    /** True when there were more than one export holds (50,000): narrow the view and export in parts. */
+    truncated: boolean;
+}
+export interface ContactBulkRequest extends ContactSet {
+    action: 'delete';
+    /**
+     * How many contacts the person was told this would change. Needed for a view or a segment: if it
+     * holds a different number now, nothing is changed and the call fails with `CHANGED` (409).
+     */
+    expected?: number;
+}
+export interface ContactBulkResponse {
+    action: 'delete';
+    /** How many contacts the set held. */
+    matched: number;
+    done: number;
+    failed: number;
+}
 /** `error` codes `contact.merge` can refuse with. */
 export type ContactMergeErrorCode = "INVALID_CONTACT" | "SAME_CONTACT" | "NOT_FOUND" | "KEEP_DELETED" | "LOGIN_CONFLICT" | "LOYALTY_CONFLICT";
 export interface ContactSearchParams {

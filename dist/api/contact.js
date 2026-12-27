@@ -31,6 +31,39 @@ export var contact;
         return request(path);
     }
     contact.queryFields = queryFields;
+    /**
+     * Contacts as a spreadsheet (admin only). Say which contacts as a view (`where`, `q`), the ticked
+     * ones (`ids`) or a segment (`segmentId`); nothing means everyone. The answer holds the file as text.
+     * POST /admin/collection/:collectionId/contacts/export
+     *
+     * ```typescript
+     * const file = await contact.exportCsv(collectionId, {
+     *   where: { lastActivityAt: { gte: '-12 months' } },
+     *   columns: ['firstName', 'lastName', 'email', { field: 'customFields.level', header: 'Level' }],
+     * })
+     * saveAs(new Blob([file.csv], { type: 'text/csv;charset=utf-8' }), file.filename)
+     * ```
+     */
+    async function exportCsv(collectionId, body = {}) {
+        const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/export`;
+        return post(path, body);
+    }
+    contact.exportCsv = exportCsv;
+    /**
+     * One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment
+     * send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED).
+     * POST /admin/collection/:collectionId/contacts/bulk
+     *
+     * ```typescript
+     * await contact.bulk(collectionId, { action: 'delete', ids: ticked })
+     * await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 })
+     * ```
+     */
+    async function bulk(collectionId, body) {
+        const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/bulk`;
+        return post(path, body);
+    }
+    contact.bulk = bulk;
     async function create(collectionId, data) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts`;
         return post(path, data);
