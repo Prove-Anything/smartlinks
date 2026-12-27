@@ -93,12 +93,39 @@ name taken from one of those). A variable of your own called `product` is never 
 | The admin flag: `products.get(id, pid, true)` → `products.admin.get(id, pid)`, and a `false` dropped | Every call to a list that used to return everything, until it is decided |
 | The argument that went from `collection.list`, `authKit.list` and the one-route calls | An admin flag passed as a variable, to choose by hand |
 | `sharedDependencies` in the manifest, to `v8` | Error codes compared with a dotted or camel-case string |
-| | Old `attestation` writes, to leave alone |
-| | Every delete whose answer is read where it is made |
+| A list answer read the old way: `page.data` → `page.items`, and `rows.map(…)` → the list's `.items` (type-led, below) | Old `attestation` writes, to leave alone |
+| A field that only changed name: `contact.contactId` → `contact.id` (type-led) | Every delete whose answer is read where it is made |
+| An option the API never read, taken out: `userId`, `source` and the like on `contacts.upsert` | Paging by `offset` or `pagination.hasMore`, and sorting: the type-check names each |
+| A removed type that was only a list of something: `ContactListResponse` → `ListResult<Contact>`, with its imports | |
+| The import of a removed name the file never uses | |
 
 Where the new name is already a variable in a file (`const products = await product.list(…)` is
 common), it imports the SDK's under another name: `products as productsApi`. Running it twice changes
 nothing the second time. It never installs, builds, commits or releases.
+
+**The automatic changes come in two steps.** The first reads your code on its own: it knows which calls
+are the SDK's, not what they answer. The second type-checks the app against SDK 3 with the first step's
+changes in place (using `tsconfig.app.json`, else `tsconfig.json`; `--project` names another) and mends
+what the compiler reports as old-shaped code reading a new-shaped answer, on a type the SDK declares:
+
+```typescript
+const page = await app.records.admin.list({ collectionId, appId })
+page.data.map(show)                          // → page.items.map(show)
+
+const all = await templates.admin.list({ collectionId })   // → (await templates.admin.list({ collectionId })).items
+return all.filter((t) => !t.deleted)                       //   `all` is the array it was, everywhere it is used
+
+if (existing?.contactId) save(existing.contactId)          // → existing?.id, existing.id
+```
+
+It acts only on an error the type-check reports, so code that is already right is never touched. It needs
+the app's packages installed with SDK 3 among them, which is why the dependency is set first; where it
+can't run, the report says so and why. `--no-types` leaves it out. The report lists each place it mended
+and how many type errors are left.
+
+It shortens pass 3; it doesn't replace it. A call reached through `any` is still invisible to it, and
+paging and sorting are still yours to rewrite. Pass 4 matters more for it, not less: a list the script now
+reads from `.items` compiles, and is still one page.
 
 `--write` records the SDK version it brought the code to in `.smartlinks-upgrade.json`, at the top of
 the app. **Commit that file with the app.** A later SDK 3 release can change a name again, and each
@@ -1079,7 +1106,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `GetOrderIdsParams` | Went with `orders.getOrderIdsByAttribute`: see `orders.admin.search`. |
 | `GetOrderIdsResponse` | Went with `orders.getOrderIdsByAttribute`: see `orders.admin.search`. |
 | `GetOrderItemsResponse` | Use `ListResult<OrderItem>`. What `orders.admin.listItems` returns: the list is `items`. |
-| `InteractionTypeList` | Use `ListResult<InteractionTypeRecord>`. What `interactions.admin.list` and `interactions.list` return: the list is `items`. |
+| `InteractionTypeList` | Use `ListResult<AdminInteractionType>`. What `interactions.admin.list` and `interactions.list` return: the list is `items`. |
 | `JobsPage` | Use `ListResult<Job>`. What `jobs.admin.list` returns: the list is `items`. |
 | `JourneyList` | Use `ListResult<JourneyRecord>`. What `journeys.admin.list` returns: the list is `items`. |
 | `JourneyStepRecipientsResponse` | Use `ListResult<string>`. What `journeysAnalytics.admin.recipients` returns: the list is `items`. |
@@ -2826,6 +2853,12 @@ longer have them.
 | `assets.requestUploadToken` | `contactId` | The server no longer takes a contact named in the request: for an app that needs a contact, the token goes to the signed-in person's own contact. Remove the option, and make sure the person is signed in before asking for a token. |
 | `memberships.admin.cancel` | `atPeriodEnd` | `cancel` always ends at the end of the paid period. `atPeriodEnd: true` was the default: drop it. For `atPeriodEnd: false` call `memberships.admin.end(subscriptionId, { collectionId })`, which ends it now. A call that still passes `atPeriodEnd` is refused. |
 | `shop.products` | `sort` | Sort with the standard `orderBy`: `'price-low'` is `[{ amount: 'asc' }]`, `'price-high'` `[{ amount: 'desc' }]`, `'newest'` `[{ createdAt: 'desc' }]`, `'name'` `[{ name: 'asc' }]`; `'featured'` (the seller's order) is leaving `orderBy` out. |
+| `contacts.upsert` | `userId` | A user id comes only from a sign-in, never from what a page sends (public identity). The API never read it here. |
+| `contacts.upsert` | `tags` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
+| `contacts.upsert` | `source` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
+| `contacts.upsert` | `notes` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
+| `contacts.upsert` | `avatarUrl` | The contact step takes only what a visitor typed. The API never read it here: a signed-in member can set it with `contacts.updateMine` where the contacts settings allow. |
+| `contacts.upsert` | `externalIds` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
 <!-- upgrade-table:options:end -->
 
 ## Deletes

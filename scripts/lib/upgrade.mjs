@@ -8,6 +8,10 @@
 //   2. lists every other place the table says needs a person or an agent: each call to a list whose
 //      shape changed, each removed call, each option that went, each thing to check at run time.
 //
+// That much is done from the code alone, with no types. A second step (upgrade-types.mjs) then type-checks
+// the app against the new SDK and mends what the compiler says is old-shaped code reading a new-shaped
+// answer: a list read from `.data` or used as an array, a field that only changed name.
+//
 // It finds SDK calls by what a name is BOUND to, not by its spelling: `product.get(…)` is only an SDK
 // call where `product` is the SDK's export (an import, `SL.product`, or taken from one of those). A
 // local variable that happens to be called `product` is never touched.
@@ -19,6 +23,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import { typedFixes } from './upgrade-types.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const SDK = /^@proveanything\/smartlinks(\/.*)?$/
@@ -375,6 +380,13 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     return a.properties.some((pr) => !ts.isSpreadAssignment(pr) && pr.name && !ts.isComputedPropertyName(pr.name) && parents.has(pr.name.getText(sf).replace(/^['"]|['"]$/g, '')))
   }
   const colOf = (n) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).character
+  /** `x as never` or `x as any` (through brackets and inner casts): the value inside, and the cast as written. */
+  const wholeCast = (a) => {
+    let n = a
+    while (ts.isParenthesizedExpression(n)) n = n.expression
+    if (!ts.isAsExpression(n) || (n.type.kind !== ts.SyntaxKind.NeverKeyword && n.type.kind !== ts.SyntaxKind.AnyKeyword)) return null
+    return { inner: bare(n), text: ' as ' + n.type.getText(sf) }
+  }
   const isUndefinedArg = (a) => (ts.isIdentifier(a) && a.text === 'undefined') || ts.isVoidExpression(a)
   /**
    * Rewrite an SDK 2-shaped call (ids in a row) as (ownId?, { named… }). A call already in the new shape is
@@ -415,7 +427,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     let missingOwn = !!shape.own
     let mergeWhy = null
     shape.from.forEach((p, i) => {
-      const a = used[i]
+      let a = used[i]
       if (!a || isUndefinedArg(a)) return
       if (p === shape.own) { plan.own = a; missingOwn = false; return }
       if (shape.tail && shape.tail.includes(p)) { plan.tail.push(a); return }
@@ -430,6 +442,10 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
       // A filter that was passed empty says nothing: it is left out (`dropEmpty` in the table).
       if (shape.dropEmpty && shape.dropEmpty.includes(p) && ts.isObjectLiteralExpression(a) && !a.properties.length) return
       if (p === shape.spread) {
+        // `{ … } as never` is the app's own way round the types, and it was on the whole argument: it goes on
+        // the whole new object. Left on the part that is spread it no longer compiles (`never` can't be spread).
+        const cast = wholeCast(a)
+        if (cast) { plan.cast = cast.text; a = cast.inner }
         if (ts.isObjectLiteralExpression(a)) {
           plan.literal = a // kept as written, comments and all: the named keys go in at its start
           // An `admin` the admin step took out of these options doesn't come along.
@@ -442,9 +458,16 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     })
     if (missingOwn) return hand(`It doesn't pass ${shape.own}.`)
     if (mergeWhy) return hand(mergeWhy)
-    const keys = new Set(plan.named.map((x) => x.key))
-    const clash = plan.inline.find((pr) => pr.name && keys.has(pr.name.getText(sf)))
-    if (clash) return hand(`Its object already has \`${clash.name.getText(sf)}\`.`)
+    // The object may already hold a key that is now named (SDK 2's `submitPublicEvent(collectionId, { collectionId, … })`).
+    // The same value written twice is said once, where the author wrote it; two different values are a person's.
+    for (const pr of plan.inline) {
+      const k = pr.name ? pr.name.getText(sf) : null
+      const twin = k && plan.named.find((x) => x.key === k)
+      if (!twin) continue
+      const val = ts.isShorthandPropertyAssignment(pr) ? k : ts.isPropertyAssignment(pr) ? bare(pr.initializer).getText(sf) : null
+      if (val === null || bare(twin.node).getText(sf) !== val) return hand(`Its object already has \`${k}\`, with another value.`)
+      plan.named = plan.named.filter((x) => x !== twin)
+    }
     reshapes.push(plan)
   }
 
@@ -512,6 +535,8 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
       // An `admin` the admin step took out of these options doesn't come along.
       if (adm && adm.property && keyOf(pr) === adm.property && ts.isPropertyAssignment(pr)
         && (pr.initializer.kind === ts.SyntaxKind.TrueKeyword || pr.initializer.kind === ts.SyntaxKind.FalseKeyword || isUndefinedArg(pr.initializer))) continue
+      // Nor does an option the API never read.
+      if ((idx.options.get(name) || []).some((o) => o.ignored && o.option === keyOf(pr))) continue
       plan.inline.push(pr)
     }
     // A note at the end of a key's line (`file, // from the input`) goes with the key, as a block comment so it
@@ -549,7 +574,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
         ...r.named.map((x) => { const v = textOf(x.node); return { text: x.raw || v.text === x.key ? v.text : `${x.key}: ${v.text}`, col: v.col } }),
       ]
       // The own id, the object, then a listener's function.
-      const written = (obj) => [r.own ? textOf(r.own).text : null, obj, ...r.tail.map((x) => textOf(x).text)].filter((x) => x != null).join(', ')
+      const written = (obj) => [r.own ? textOf(r.own).text : null, obj + (r.cast || ''), ...r.tail.map((x) => textOf(x).text)].filter((x) => x != null).join(', ')
       if (r.literal) {
         // Keep the caller's object as it is written (its comments, its layout) and put the named keys first.
         const lt = textOf(r.literal).text
@@ -684,6 +709,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   // 2. Every use of an SDK name.
   const refs = new Map() // import symbol → [identifier]
   const renameRefs = new Map() // import symbol → [{ id, to }]: uses a script may rename
+  const listTypeRefs = new Map() // import symbol → [{ id, of, entry }]: a removed type that was only ever "a list of X"
   const seen = new Set() // "name@pos": one entry per place
 
   const objectKeys = (call) => {
@@ -830,6 +856,11 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
                   edits.push({ start: node.name.getStart(sf), end: node.name.getStart(sf), text: 'admin.' })
                   name = adm.to
                 }
+              } else if (adm.adminOnly && (ts.isShorthandPropertyAssignment(pr) || (v && simpleFlag(v)))) {
+                // One route, the business's: the flag chose nothing that still exists, so it goes whatever it says.
+                if (k < props.length - 1) edits.push({ start: pr.getStart(sf), end: props[k + 1].getStart(sf), text: '' })
+                else if (k > 0) edits.push({ start: props[k - 1].getEnd(), end: pr.getEnd(), text: '' })
+                else edits.push({ start: pr.getStart(sf), end: pr.getEnd(), text: '' })
               } else if (switchTo(node, adm, ts.isShorthandPropertyAssignment(pr) ? pr.name.getText(sf) : v && simpleFlag(v))) {
                 // A flag from somewhere else (isAdmin): the namespace's switch picks the function at run time.
                 if (k < props.length - 1) edits.push({ start: pr.getStart(sf), end: props[k + 1].getStart(sf), text: '' })
@@ -888,7 +919,13 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
           if (call && p.length > 1 && hiddenFromTypes(node) && !markedAt(lineOf(node))) push('untyped', node, name, { note: 'Reached through `any`, so the type-check can\'t check this call. Take the `any` away (import the SDK, or type the name), or check the call against docs/upgrading-to-3.md by hand and mark it `// sl-upgrade: ok`.' })
           if (idx.hold.has(name)) push('hold', node, name, { note: idx.hold.get(name).why })
           const gone = idx.removed.get(name)
-          if (gone) push('removed', node, name, { to: gone.to || null, note: gone.note || '' })
+          // A removed type that was "a list of X" is written out as `ListResult<X>` once the file is read (step 3).
+          const listOf = gone && gone.what === 'type' ? /^ListResult<([A-Za-z0-9_]+)>$/.exec(gone.to || '') : null
+          const goneSym = listOf && ts.isIdentifier(node) ? symbolOf(node) : null
+          const asType = goneSym && imports.has(goneSym) && node.parent && ts.isTypeReferenceNode(node.parent) && node.parent.typeName === node
+          if (asType && (listOf[1] === 'T') === !!(node.parent.typeArguments && node.parent.typeArguments.length === 1)) {
+            listTypeRefs.set(goneSym, [...(listTypeRefs.get(goneSym) || []), { id: node, of: listOf[1], entry: gone }])
+          } else if (gone) push('removed', node, name, { to: gone.to || null, note: gone.note || '' })
           const list = idx.lists.get(name)
           if (list) {
             const keys = call ? objectKeys(call) : new Set()
@@ -911,7 +948,31 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
           if (del && call) {
             push('delete', node, name, { before: del.before, after: del.after, read: answerRead(call), marked: markedAt(lineOf(node)), note: del.note || '' })
           }
+          // An option the API never read (`ignored` in the table): taken out where it is written, and said in the report.
+          const ignored = new Set((idx.options.get(name) || []).filter((o) => o.ignored).map((o) => o.option))
+          if (call && ignored.size) {
+            for (const arg of call.arguments) {
+              const obj = bare(arg)
+              if (!ts.isObjectLiteralExpression(obj)) continue
+              const props = [...obj.properties]
+              const goes = (pr) => !!pr && (ts.isPropertyAssignment(pr) || ts.isShorthandPropertyAssignment(pr)) && ignored.has(keyOf(pr))
+              props.forEach((pr, k) => {
+                if (!goes(pr)) return
+                // With its own comma; the last one takes the comma before it, unless that key goes too.
+                const comma = /^\s*,/.exec(text.slice(pr.getEnd(), pr.getEnd() + 200))
+                const start = !comma && k > 0 && !goes(props[k - 1]) ? props[k - 1].getEnd() : pr.getFullStart()
+                edits.push({ start, end: pr.getEnd() + (comma ? comma[0].length : 0), text: '' })
+                const opt = idx.options.get(name).find((o) => o.option === keyOf(pr))
+                push('dropped', pr, name, { option: opt.option, note: opt.note || '' })
+              })
+            }
+          }
           for (const opt of idx.options.get(name) || []) {
+            if (opt.ignored) {
+              // Written out, it is taken out above. In options built somewhere else, a person looks.
+              if (call && call.arguments.some((a) => { const o = bare(a); return !ts.isObjectLiteralExpression(o) && objectArg(o) !== false && carriesAdmin(o, opt.option) && !(checker.getTypeAtLocation(o).flags & ts.TypeFlags.Any) })) push('option-check', node, name, { option: opt.option, note: opt.note })
+              continue
+            }
             if (typeof opt.argument === 'number') {
               // An argument that went (an admin flag): drop it when it is the last one passed. Only a flag is
               // dropped: in SDK 3 another argument may stand in that place (`collection.list(options)`), and a
@@ -1016,6 +1077,58 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     else plan.add.add(local === to ? to : `${to} as ${local}`)
   }
 
+  // A removed type that was only ever "a list of X" (`ContactListResponse`): each use is written out as
+  // `ListResult<Contact>`, and the import brings in what that needs. Where the file uses the name some other
+  // way too (hands it on, say), or one of the new names already means something else here, a person does it.
+  // What this file calls an SDK name: one it imports already, or will once the edits planned so far are made.
+  const willImport = (n) => {
+    for (const i of imports.values()) if (i.imported === n) return i.local
+    for (const plan of specEdits.values()) {
+      for (const t of [...plan.rename.values(), ...plan.add]) { const [a, b] = t.replace(/^type /, '').split(' as '); if (a === n) return b || a }
+    }
+    return null
+  }
+  /** Is this import handed on from the file (`export { X }`)? */
+  const handedOn = (sym) => sf.statements.some((st) => ts.isExportDeclaration(st) && !st.moduleSpecifier && st.exportClause && ts.isNamedExports(st.exportClause)
+    && st.exportClause.elements.some((sp) => checker.getExportSpecifierLocalTargetSymbol(sp) === sym))
+  for (const [sym, uses] of listTypeRefs) {
+    const imp = imports.get(sym)
+    const of = uses[0].of
+    const byHand = () => { for (const u of uses) push('removed', u.id, imp.imported, { to: u.entry.to, note: u.entry.note || '' }) }
+    if (handedOn(sym) || (refs.get(sym) || []).length !== uses.length) { byHand(); continue }
+    const builtIn = /^(string|number|boolean|any|unknown|T)$/.test(of)
+    const have = {}, toAdd = []
+    let clash = false
+    for (const n of builtIn ? ['ListResult'] : ['ListResult', of]) {
+      const already = willImport(n)
+      if (already) have[n] = already
+      else if (declared(n)) clash = true
+      else { have[n] = n; toAdd.push(n) }
+    }
+    if (clash) { byHand(); continue }
+    // `Old<Row>` keeps its own type argument; `Old` gets the one the table names.
+    for (const u of uses) edits.push({ start: u.id.getStart(sf), end: u.id.getEnd(), text: of === 'T' ? have.ListResult : `${have.ListResult}<${have[of] || of}>` })
+    const plan = planFor(imp.decl)
+    if (!toAdd.length) plan.remove.add(imp.spec)
+    else { plan.rename.set(imp.spec, toAdd[0]); for (const n of toAdd.slice(1)) plan.add.add((imp.spec.isTypeOnly ? 'type ' : '') + n) }
+  }
+
+  // A removed name that is imported here and never used: the import goes, since there is nothing left to import.
+  for (const [sym, imp] of imports) {
+    if (!idx.removed.has(imp.imported) || (refs.get(sym) || []).length || handedOn(sym)) continue
+    planFor(imp.decl).remove.add(imp.spec)
+  }
+
+  // A name that only changed name, imported here and only handed on (`export type { Old }`) or not used at all:
+  // the import points at the new name under the old one, so nothing else in the file changes.
+  for (const [sym, imp] of imports) {
+    if (renameRefs.has(sym)) continue
+    const to = idx.renames.get(imp.imported)
+    if (!to || !/^[A-Za-z0-9_$]+$/.test(to)) continue
+    if ([...imports.values()].some((i) => i !== imp && i.imported === to && i.local === imp.local)) continue
+    planFor(imp.decl).rename.set(imp.spec, to === imp.local ? to : `${to} as ${imp.local}`)
+  }
+
   // An import of a namespace that changed name but is never used here (the file reaches it through `SL.` or not at
   // all) would no longer type-check: point it at the new name, or drop it when the new name is imported already.
   for (const [sym, imp] of imports) {
@@ -1093,7 +1206,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   return { edits, work }
 }
 
-function applyEdits(text, edits) {
+export function applyEdits(text, edits) {
   const sorted = [...edits].sort((a, b) => b.start - a.start || b.end - a.end)
   // New lines follow the file's own line ending, so a Windows file stays all CRLF.
   const crlf = text.includes('\r\n')
@@ -1114,7 +1227,7 @@ function applyEdits(text, edits) {
  * Plan (and with `write: true`, make) the move.
  * Returns { table, files: [{ file, edits }], work: [...], manifest, packages, changed: [...paths] }.
  */
-export function upgradeApp({ dir, major = '3', write = false, ts = null, from = null } = {}) {
+export function upgradeApp({ dir, major = '3', write = false, ts = null, from = null, types = true, project = null, sdkTypes = null } = {}) {
   const appDir = path.resolve(dir || process.cwd())
   const table = loadTable(major)
   // What an earlier run already made: the app's own record, or `from` when the caller knows better.
@@ -1134,6 +1247,7 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null, from = 
   const mentionsAppSdk = (text) => appSdkFiles.some((b) => text.includes('/' + b + "'") || text.includes('/' + b + '"'))
 
   const result = { table, dir: appDir, files: [], work: [], changed: [], manifest: null, packages: [], applied, skipped: table.changes.filter((c) => c.since && applied && compareVersions(applied, c.since) >= 0).length }
+  const texts = new Map() // absolute file → its text after this step's edits
   for (const file of files) {
     const sf = program.getSourceFile(file)
     if (!sf || !(/smartlinks|\bSL3?\b|errorCode/.test(sf.text) || mentionsAppSdk(sf.text))) continue
@@ -1142,7 +1256,26 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null, from = 
     result.work.push(...work)
     if (edits.length) {
       result.files.push({ file: rel, edits: edits.length })
-      if (write) { fs.writeFileSync(file, applyEdits(sf.text, edits)); result.changed.push(rel) }
+      texts.set(path.resolve(file), applyEdits(sf.text, edits))
+      if (write) { fs.writeFileSync(file, texts.get(path.resolve(file))); result.changed.push(rel) }
+    }
+  }
+
+  // The type-led step: with the changes above in place, type-check the app against the new SDK and mend what
+  // the compiler says is old-shaped code reading a new-shaped answer (see upgrade-types.mjs).
+  result.typed = { ran: false, why: 'not asked for', fixes: [], errorsLeft: null, left: [], project: null }
+  if (types) {
+    let typed
+    try { typed = typedFixes({ ts, appDir, table, texts, project, applyEdits, sdkTypes }) }
+    catch (e) { typed = { ran: false, why: `it stopped with "${e && e.message ? e.message : e}"`, fixes: [], changed: new Map(), errorsLeft: null, left: [], project: null } }
+    result.typed = { ran: typed.ran, why: typed.why || null, fixes: typed.fixes, errorsLeft: typed.errorsLeft, left: typed.left, project: typed.project }
+    for (const [file, text] of typed.changed) {
+      const rel = path.relative(appDir, file).replace(/\\/g, '/')
+      const n = typed.fixes.filter((x) => x.file === rel).length
+      const had = result.files.find((x) => x.file === rel)
+      if (had) had.edits += n
+      else result.files.push({ file: rel, edits: n })
+      if (write) { fs.writeFileSync(file, text); if (!result.changed.includes(rel)) result.changed.push(rel) }
     }
   }
 
@@ -1344,9 +1477,27 @@ export function formatReport(result, { write = false, only = null } = {}) {
     const manifestChange = result.manifest && result.manifest.from !== result.manifest.to
     out.push(`## 1. ${p.title}`, '', write ? 'Made by the script:' : p.how, '')
     if (!p.total) out.push('Nothing mechanical to change.', '')
-    for (const f of result.files) out.push(`- \`${f.file}\`: ${plural(f.edits, 'edit')} (renamed calls, dropped arguments, imports)`)
+    for (const f of result.files) out.push(`- \`${f.file}\`: ${plural(f.edits, 'edit')} (renamed calls, moved arguments, imports, answers read the new way)`)
     if (manifestChange) out.push(`- \`${result.manifest.file}\`: \`sharedDependencies\` ${result.manifest.from} → ${result.manifest.to}`)
     if (p.total) out.push('')
+    const dropped = of('dropped')
+    if (dropped.length) {
+      out.push('Options the API never read, taken out (the call does what it did before):', '')
+      for (const w of dropped) out.push(`- ${where(w)} \`${w.name}\` \`${w.option}\`. ${w.note}`)
+      out.push('')
+    }
+    // The type-led step: what it mended, or why it could not run.
+    const typed = result.typed
+    if (typed && typed.ran) {
+      if (typed.fixes.length) {
+        out.push(`Of these, ${plural(typed.fixes.length, 'place')} ${typed.fixes.length === 1 ? 'was' : 'were'} found by type-checking the app against SDK ${major} (\`${typed.project}\`): old-shaped code reading a new-shaped answer.`, '')
+        for (const x of typed.fixes) out.push(`- \`${x.file}:${x.line}\` ${x.what}`)
+        out.push('')
+      }
+      if (typed.errorsLeft != null) out.push(typed.errorsLeft ? `With these changes the type-check (\`${typed.project}\`) has ${plural(typed.errorsLeft, 'error')} left: each is a place for the passes below.` : `With these changes the app type-checks (\`${typed.project}\`).`, '')
+    } else if (typed && typed.why && typed.why !== 'not asked for') {
+      out.push(`The type-led fixes (a list read from \`.items\`, a field that changed name) did not run: ${typed.why}. Install SDK ${major} and the app's packages, then run this again.`, '')
+    }
   }
 
   if (show('replace')) {

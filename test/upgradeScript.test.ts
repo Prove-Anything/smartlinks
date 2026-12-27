@@ -1206,3 +1206,392 @@ describe('smartlinks-upgrade: a call whose one object changed', () => {
     assert.deepEqual(mine.map((w) => [w.name, w.line]), [['assets.upload', 4], ['assets.admin.update', 5]])
   })
 })
+
+// The type-led step (scripts/lib/upgrade-types.mjs): with the first step's changes in place, the app is
+// type-checked against this SDK, and old-shaped code reading a new-shaped answer is mended. The rule under
+// test: it acts only where the compiler reports the old shape on one of the SDK's own types, so right code
+// is never touched and a second run changes nothing.
+describe('smartlinks-upgrade: the type-led step', () => {
+  before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-upgrade-typed-')) })
+  after(() => { fs.rmSync(dir, { recursive: true, force: true }) })
+
+  // The app sees this SDK's own source as `@proveanything/smartlinks`, as an app with SDK 3 installed would.
+  const sdk = path.resolve(__dirname, '../src/index.ts').replace(/\\/g, '/')
+  const tsconfig = (paths: Record<string, string[]> = { '@proveanything/smartlinks': [sdk] }) => JSON.stringify({
+    compilerOptions: { target: 'ES2020', module: 'ESNext', moduleResolution: 'node', strict: true, noEmit: true, skipLibCheck: true, lib: ['ES2020', 'DOM'], baseUrl: '.', paths },
+    include: ['src'],
+  })
+
+  test('a list read the old way is read from `.items`', async () => {
+    const { result } = await run({ 'tsconfig.json': tsconfig(), 'src/lists.ts': [
+      "import { app, template, proof } from '@proveanything/smartlinks'",
+      'type Row = { id: string }',
+      'export async function pages(c: string, appId: string) {',
+      "  const page = await app.records.list(c, appId, { recordType: 'pledge', limit: 100 }, true)",
+      '  const rows: Row[] = (page?.data ?? []).map((r) => ({ id: r.id }))',
+      '  const { data } = await app.records.list(c, appId, { limit: 5 }, true)',
+      '  const [a, b] = await Promise.all([app.records.list(c, appId, { limit: 5 }, true), app.records.list(c, appId, { limit: 6 }, true)])',
+      '  return [...rows, ...data.map((r) => ({ id: r.id })), ...(a?.data ?? []), ...b.data]',
+      '}',
+      'export async function wanted(c: string) {',
+      '  const all = await template.getAll(c)',
+      '  return (all || []).filter((t) => !!t.id)',
+      '}',
+      'export async function counted(c: string, p: string) {',
+      '  const proofs = await proof.getByProduct(c, p)',
+      '  const byId = new Map(proofs.map((x) => [x.id, x]))',
+      '  return { n: proofs.length, first: proofs[0], byId }',
+      '}',
+      'export async function typed(c: string): Promise<{ id: string }[]> {',
+      '  return await template.getAll(c)',
+      '}',
+      'export function handedOn(c: string): Promise<{ id: string }[]> {',
+      '  return template.getAll(c)',
+      '}',
+      'export async function looped(c: string) {',
+      '  const out: string[] = []',
+      '  for (const t of await template.getAll(c)) out.push(t.id)',
+      '  return out',
+      '}',
+      '',
+    ].join('\n') })
+    const want = [
+      "import { app, templates, proofs as proofsApi } from '@proveanything/smartlinks'",
+      'type Row = { id: string }',
+      'export async function pages(c: string, appId: string) {',
+      "  const page = await app.records.admin.list({ collectionId: c, appId, recordType: 'pledge', limit: 100 })",
+      '  const rows: Row[] = (page?.items ?? []).map((r) => ({ id: r.id }))',
+      '  const { items: data } = await app.records.admin.list({ collectionId: c, appId, limit: 5 })',
+      '  const [a, b] = await Promise.all([app.records.admin.list({ collectionId: c, appId, limit: 5 }), app.records.admin.list({ collectionId: c, appId, limit: 6 })])',
+      '  return [...rows, ...data.map((r) => ({ id: r.id })), ...(a?.items ?? []), ...b.items]',
+      '}',
+      'export async function wanted(c: string) {',
+      // A name only ever used as the array it was reads `.items` once, where it is set: `proofs[0]`, which the
+      // type-check would let through, is right as well.
+      '  const all = (await templates.admin.list({ collectionId: c })).items',
+      '  return (all || []).filter((t) => !!t.id)',
+      '}',
+      'export async function counted(c: string, p: string) {',
+      '  const proofs = (await proofsApi.admin.listByProduct({ collectionId: c, productId: p })).items',
+      '  const byId = new Map(proofs.map((x) => [x.id, x]))',
+      '  return { n: proofs.length, first: proofs[0], byId }',
+      '}',
+      'export async function typed(c: string): Promise<{ id: string }[]> {',
+      '  return (await templates.admin.list({ collectionId: c })).items',
+      '}',
+      'export function handedOn(c: string): Promise<{ id: string }[]> {',
+      '  return templates.admin.list({ collectionId: c }).then((r) => r.items)',
+      '}',
+      'export async function looped(c: string) {',
+      '  const out: string[] = []',
+      '  for (const t of (await templates.admin.list({ collectionId: c })).items) out.push(t.id)',
+      '  return out',
+      '}',
+      '',
+    ].join('\n')
+    assert.equal(read('src/lists.ts'), want)
+    assert.equal(result.typed.ran, true)
+    assert.equal(result.typed.errorsLeft, 0)
+
+    // Run again: nothing to do, and nothing changes.
+    const { upgradeApp } = await load
+    const again = upgradeApp({ dir, major: '3', write: true })
+    assert.equal(again.files.length, 0)
+    assert.equal(again.typed.fixes.length, 0)
+    assert.equal(read('src/lists.ts'), want)
+  })
+
+  test('a name read both ways is mended where it is used as an array', async () => {
+    await run({ 'tsconfig.json': tsconfig(), 'src/both.ts': [
+      "import { template } from '@proveanything/smartlinks'",
+      'export async function page(c: string) {',
+      '  const res = await template.getAll(c)',
+      '  return { ids: res.map((t) => t.id), more: res.nextCursor !== null }',
+      '}',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/both.ts'), [
+      "import { templates } from '@proveanything/smartlinks'",
+      'export async function page(c: string) {',
+      '  const res = await templates.admin.list({ collectionId: c })',
+      '  return { ids: res.items.map((t) => t.id), more: res.nextCursor !== null }',
+      '}',
+      '',
+    ].join('\n'))
+  })
+
+  test('a field that only changed name is read by its new one; one that still exists is left', async () => {
+    const { result } = await run({ 'tsconfig.json': tsconfig(), 'src/contact.ts': [
+      "import { contact } from '@proveanything/smartlinks'",
+      "import type { ContactResponse } from '@proveanything/smartlinks'",
+      'export async function mine(collectionId: string): Promise<string | null> {',
+      '  const res = await contact.publicGetMine(collectionId)',
+      '  const existing = res?.contact',
+      '  if (existing?.contactId) return existing.contactId',
+      '  return null',
+      '}',
+      'export const idOf = (c: ContactResponse) => c.contactId',
+      'export async function make(collectionId: string, email: string) {',
+      '  const { contactId } = await contact.publicUpsert(collectionId, { email })',
+      '  return contactId',
+      '}',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/contact.ts'), [
+      "import { contacts } from '@proveanything/smartlinks'",
+      "import type { Contact } from '@proveanything/smartlinks'",
+      'export async function mine(collectionId: string): Promise<string | null> {',
+      '  const res = await contacts.getMine({ collectionId })',
+      '  const existing = res?.contact',
+      '  if (existing?.id) return existing.id',
+      '  return null',
+      '}',
+      'export const idOf = (c: Contact) => c.id',
+      'export async function make(collectionId: string, email: string) {',
+      // The contact step still answers `contactId`: no error, so no change.
+      '  const { contactId } = await contacts.upsert({ collectionId, email })',
+      '  return contactId',
+      '}',
+      '',
+    ].join('\n'))
+    assert.deepEqual(result.typed.fixes.map((f: any) => [f.line, f.what]), [[6, '`.contactId` is `.id`'], [6, '`.contactId` is `.id`'], [9, '`.contactId` is `.id`']])
+  })
+
+  test('code already written for SDK 3 is left alone', async () => {
+    const src = [
+      "import { templates, contacts } from '@proveanything/smartlinks'",
+      'export async function page(collectionId: string) {',
+      '  const res = await templates.admin.list({ collectionId })',
+      '  const mine = await contacts.getMine({ collectionId })',
+      '  return { ids: res.items.map((t) => t.id), more: res.nextCursor, me: mine.contact?.id, res }',
+      '}',
+      '',
+    ].join('\n')
+    const { result } = await run({ 'tsconfig.json': tsconfig(), 'src/new.ts': src })
+    assert.equal(read('src/new.ts'), src)
+    assert.equal(result.files.length, 0)
+    assert.deepEqual(result.typed.fixes, [])
+    assert.equal(result.typed.errorsLeft, 0)
+  })
+
+  test('an error that is not about the SDK is nobody\'s to mend here', async () => {
+    const src = [
+      'type Page = { data: string[] }',
+      'export const first = (p: Page, q: { items: number[]; nextCursor: null }) => [p.rows, q.data, q.map(String)]',
+      '',
+    ].join('\n')
+    const { result } = await run({ 'tsconfig.json': tsconfig(), 'src/own.ts': src, 'src/sdk.ts': "export { templates } from '@proveanything/smartlinks'\n" })
+    assert.equal(read('src/own.ts'), src)
+    assert.deepEqual(result.typed.fixes, [])
+    assert.equal(result.typed.errorsLeft, 3)
+  })
+
+  test('without this SDK among the app\'s packages the step does not run, and the report says so', async () => {
+    const { result, report } = await run({ 'tsconfig.json': tsconfig({}), 'src/a.ts': [
+      "import { template } from '@proveanything/smartlinks'",
+      'export const all = async (c: string) => (await template.getAll(c)).length',
+      '',
+    ].join('\n') })
+    assert.equal(result.typed.ran, false)
+    assert.match(result.typed.why, /SDK 3 is not installed/)
+    assert.match(report, /The type-led fixes .* did not run: SDK 3 is not installed in the app/)
+    // The first step's work stands on its own.
+    assert.match(read('src/a.ts'), /templates\.admin\.list\(\{ collectionId: c \}\)\)\.length/)
+  })
+
+  test('a host with SDK 3 under a second name, its own code on SDK 2: the step does not run', async () => {
+    // Portal and Hub carry both. Their code is checked against the SDK it imports, which is SDK 2 until that moves.
+    const { result } = await run({
+      'tsconfig.json': tsconfig({ '@proveanything/smartlinks': ['./sdk2/index.d.ts'], '@proveanything/smartlinks-v3': [sdk] }),
+      'sdk2/package.json': JSON.stringify({ name: '@proveanything/smartlinks', version: '2.2.49' }),
+      'sdk2/index.d.ts': 'export declare const template: { getAll(c: string): Promise<{ id: string }[]> }\n',
+      'src/a.ts': [
+        "import { template } from '@proveanything/smartlinks'",
+        'export const all = async (c: string) => (await template.getAll(c)).length',
+        '',
+      ].join('\n'),
+    })
+    assert.equal(result.typed.ran, false)
+    assert.match(result.typed.why, /the app has SDK 2\.2\.49 installed, not SDK 3/)
+  })
+
+  test('types: false leaves the step out', async () => {
+    fs.rmSync(dir, { recursive: true, force: true })
+    write('tsconfig.json', tsconfig())
+    write('src/a.ts', "import { template } from '@proveanything/smartlinks'\nexport const all = async (c: string) => (await template.getAll(c)).length\n")
+    const { upgradeApp } = await load
+    const result = upgradeApp({ dir, major: '3', write: true, types: false })
+    assert.equal(result.typed.ran, false)
+    assert.match(read('src/a.ts'), /\)\)\.length/)
+  })
+})
+
+// What the first step learned from moving real apps in one go (the trial in upgrade-trial/).
+describe('smartlinks-upgrade: what an app\'s own habits need', () => {
+  before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-upgrade-habits-')) })
+  after(() => { fs.rmSync(dir, { recursive: true, force: true }) })
+
+  test('a cast on the whole argument stays on the whole argument', async () => {
+    await run({ 'src/a.ts': [
+      "import { app } from '@proveanything/smartlinks'",
+      'export async function save(c: string, appId: string, id: string, cfg: Record<string, unknown>, built: object) {',
+      '  await app.records.update(c, appId, id, { data: cfg } as never, true)',
+      '  await app.records.update(c, appId, id, built as any, true)',
+      '}',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/a.ts'), [
+      "import { app } from '@proveanything/smartlinks'",
+      'export async function save(c: string, appId: string, id: string, cfg: Record<string, unknown>, built: object) {',
+      '  await app.records.admin.update(id, { collectionId: c, appId, data: cfg } as never)',
+      '  await app.records.admin.update(id, { ...built, collectionId: c, appId } as any)',
+      '}',
+      '',
+    ].join('\n'))
+  })
+
+  test('a key the object already holds with the same value is said once; with another value a person looks', async () => {
+    const { work } = await run({ 'src/b.ts': [
+      "import { interactions } from '@proveanything/smartlinks'",
+      'export async function send(collectionId: string, other: string) {',
+      "  await interactions.submitPublicEvent(collectionId, { collectionId, interactionId: 'x' })",
+      "  await interactions.submitPublicEvent(collectionId, { collectionId: other, interactionId: 'x' })",
+      '}',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/b.ts'), [
+      "import { interactions } from '@proveanything/smartlinks'",
+      'export async function send(collectionId: string, other: string) {',
+      "  await interactions.submitPublicEvent({ collectionId, interactionId: 'x' })",
+      "  await interactions.submitPublicEvent(collectionId, { collectionId: other, interactionId: 'x' })",
+      '}',
+      '',
+    ].join('\n'))
+    assert.deepEqual(work.filter((w) => w.kind === 'by-hand').map((w) => [w.name, w.line]), [['interactions.submitPublicEvent', 4]])
+  })
+
+  test('an option the API never read is taken out, and the report says which', async () => {
+    const { report, work } = await run({ 'src/c.ts': [
+      "import { contact } from '@proveanything/smartlinks'",
+      'export async function make(collectionId: string, appId: string, email: string, uid: string, more: { source: string }) {',
+      '  await contact.publicUpsert(collectionId, {',
+      '    email,',
+      '    userId: uid,',
+      '    source: appId,',
+      '  })',
+      '  await contact.publicUpsert(collectionId, { userId: uid, email })',
+      '  await contact.publicUpsert(collectionId, { email, source: appId })',
+      '  await contact.publicUpsert(collectionId, more)',
+      '}',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/c.ts'), [
+      "import { contacts } from '@proveanything/smartlinks'",
+      'export async function make(collectionId: string, appId: string, email: string, uid: string, more: { source: string }) {',
+      '  await contacts.upsert({',
+      '    collectionId,',
+      '    email,',
+      '  })',
+      '  await contacts.upsert({ collectionId, email })',
+      '  await contacts.upsert({ collectionId, email })',
+      '  await contacts.upsert({ ...more, collectionId })',
+      '}',
+      '',
+    ].join('\n'))
+    assert.match(report, /Options the API never read, taken out/)
+    assert.equal(work.filter((w) => w.kind === 'dropped').length, 4)
+    // Options built somewhere else that hold one: a person looks.
+    assert.deepEqual(work.filter((w) => w.kind === 'option-check').map((w) => [w.line, w.option]), [[10, 'source']])
+  })
+
+  test('an admin option on a call that has one route goes, whatever the flag says', async () => {
+    await run({ 'src/d.ts': [
+      "import { appConfiguration } from '@proveanything/smartlinks'",
+      'export const save = (collectionId: string, appId: string, config: object, isAdmin: boolean) =>',
+      '  appConfiguration.setConfig({ collectionId, appId, config, admin: isAdmin })',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/d.ts'), [
+      "import { appConfiguration } from '@proveanything/smartlinks'",
+      'export const save = (collectionId: string, appId: string, config: object, isAdmin: boolean) =>',
+      '  appConfiguration.admin.setConfig({ collectionId, appId, config })',
+      '',
+    ].join('\n'))
+  })
+
+  test('a removed type that was a list of something is written out as ListResult<…>, with its imports', async () => {
+    const { work } = await run({
+      'src/f.ts': [
+        "import type { ContactListResponse, InteractionTypeList, ContactResponse } from '@proveanything/smartlinks'",
+        'export type Found = { contacts: ContactListResponse; kinds: InteractionTypeList; one: ContactResponse }',
+        'export const empty = (): ContactListResponse => ({ items: [], nextCursor: null })',
+        '',
+      ].join('\n'),
+      // Handed on under its own name, or `Contact` already something else here: a person does these.
+      'src/g.ts': [
+        "import type { ContactListResponse } from '@proveanything/smartlinks'",
+        'export type { ContactListResponse }',
+        'export type Page = ContactListResponse',
+        '',
+      ].join('\n'),
+      'src/h.ts': [
+        "import type { ContactListResponse } from '@proveanything/smartlinks'",
+        'type Contact = { name: string }',
+        'export type Page = { mine: Contact; all: ContactListResponse }',
+        '',
+      ].join('\n'),
+    })
+    assert.equal(read('src/f.ts'), [
+      "import type { ListResult, AdminInteractionType, Contact } from '@proveanything/smartlinks'",
+      'export type Found = { contacts: ListResult<Contact>; kinds: ListResult<AdminInteractionType>; one: Contact }',
+      'export const empty = (): ListResult<Contact> => ({ items: [], nextCursor: null })',
+      '',
+    ].join('\n'))
+    assert.deepEqual(work.filter((w) => w.kind === 'removed').map((w) => [w.file, w.line, w.name]), [['src/g.ts', 3, 'ContactListResponse'], ['src/h.ts', 3, 'ContactListResponse']])
+    assert.match(read('src/g.ts'), /export type Page = ContactListResponse/)
+    assert.match(read('src/h.ts'), /all: ContactListResponse/)
+  })
+
+  test('the row type the table names for each removed list type is one the SDK exports', async () => {
+    // A stale name here would be written into an app's code by the test above's step.
+    const { loadTable } = await load
+    const typesDir = path.resolve(__dirname, '../src/types')
+    const source = fs.readdirSync(typesDir).filter((f) => f.endsWith('.ts')).map((f) => fs.readFileSync(path.join(typesDir, f), 'utf8')).join('\n')
+    const missing: string[] = []
+    for (const c of loadTable('3').changes) {
+      const m = c.what === 'type' && c.kind === 'removed' ? /^ListResult<([A-Za-z0-9_]+)>$/.exec(c.to || '') : null
+      if (!m || /^(string|number|boolean|any|unknown|T)$/.test(m[1])) continue
+      if (!new RegExp(`export (?:interface|type|class|enum) ${m[1]}\\b`).test(source)) missing.push(`${c.name} → ${c.to}`)
+    }
+    assert.deepEqual(missing, [])
+  })
+
+  test('a removed name that is imported and never used loses its import', async () => {
+    await run({ 'src/i.ts': [
+      "import type { ContactResponse, ContactListResponse } from '@proveanything/smartlinks'",
+      "import { evaluateCondition } from '@proveanything/smartlinks'",
+      'export type One = ContactResponse',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/i.ts'), [
+      "import type { Contact } from '@proveanything/smartlinks'",
+      'export type One = Contact',
+      '',
+    ].join('\n'))
+  })
+
+  test('a renamed type that is imported only to be handed on keeps its old name here', async () => {
+    await run({ 'src/e.ts': [
+      "import type { PublicContactUpsertResponse, ContactResponse as C } from '@proveanything/smartlinks'",
+      'export type { PublicContactUpsertResponse }',
+      'export type Mine = C',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/e.ts'), [
+      "import type { PublicContactUpsertResult as PublicContactUpsertResponse, Contact as C } from '@proveanything/smartlinks'",
+      'export type { PublicContactUpsertResponse }',
+      'export type Mine = C',
+      '',
+    ].join('\n'))
+  })
+})

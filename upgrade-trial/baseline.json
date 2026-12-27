@@ -1,0 +1,48 @@
+{
+  "about": "Written by scripts/upgrade-trial.mjs --update: type errors per app with this SDK, untouched and after smartlinks-upgrade. `after` may only go down.",
+  "sdk": "3.0.0-alpha.23",
+  "apps": {
+    "smartlinks-utils-ui": {
+      "commit": "055c9b75",
+      "before": 10,
+      "after": 2,
+      "typedFixes": 0
+    },
+    "smartlinks-auth-ui": {
+      "commit": "2923a88",
+      "before": 51,
+      "after": 0,
+      "typedFixes": 6
+    },
+    "smartlinks-app-asset-view": {
+      "commit": "e569146",
+      "before": 9,
+      "after": 0,
+      "typedFixes": 0
+    },
+    "smartlinks-app-basic-claim": {
+      "commit": "68b30bd",
+      "before": 74,
+      "after": 6,
+      "typedFixes": 9
+    },
+    "smartlinks-app-exhibit-view": {
+      "commit": "ec8d36b",
+      "before": 13,
+      "after": 0,
+      "typedFixes": 0
+    },
+    "smartlinks-app-tap-to-donate": {
+      "commit": "d2bf698",
+      "before": 99,
+      "after": 7,
+      "typedFixes": 17
+    },
+    "smartlinks-app-example": {
+      "commit": "d849e91",
+      "before": 7,
+      "after": 0,
+      "typedFixes": 3
+    }
+  }
+}

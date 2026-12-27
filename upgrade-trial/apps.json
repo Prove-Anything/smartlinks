@@ -1,0 +1,12 @@
+{
+  "about": "The apps scripts/upgrade-trial.mjs moves in memory: real code written for SDK 2, checked out beside this repository with its packages installed. `dir` is relative to this repository. One that isn't there is left out.",
+  "apps": [
+    { "name": "smartlinks-utils-ui", "dir": "../smartlinks-ui-utils/packages/smartlinks-ui" },
+    { "name": "smartlinks-auth-ui", "dir": "../smartlinks-auth-kit/auth-module" },
+    { "name": "smartlinks-app-asset-view", "dir": "../smartlinks-app-asset-view" },
+    { "name": "smartlinks-app-basic-claim", "dir": "../smartlinks-app-basic-claim" },
+    { "name": "smartlinks-app-exhibit-view", "dir": "../smartlinks-app-exhibit-view" },
+    { "name": "smartlinks-app-tap-to-donate", "dir": "../smartlinks-app-tap-to-donate" },
+    { "name": "smartlinks-app-example", "dir": "../smartlinks-app-example" }
+  ]
+}

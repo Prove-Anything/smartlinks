@@ -68,6 +68,7 @@
     "types": "node scripts/types.mjs",
     "docs:reference": "node scripts/sdk-index.mjs",
     "sdk2:check": "node scripts/sdk2-parity.mjs",
+    "upgrade:trial": "node scripts/upgrade-trial.mjs",
     "sdk2:refresh": "node scripts/sdk2-parity.mjs --refresh",
     "prepublishOnly": "node scripts/sdk2-parity.mjs --latest && npm run build",
     "prepack": "node scripts/bin-line-endings.mjs",
