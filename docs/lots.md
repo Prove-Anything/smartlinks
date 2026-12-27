@@ -19,7 +19,7 @@ truth for its shared data.
   - `{ mode: 'facets', rules: [{ key, values }] }` — AND across rules, OR within a rule's values (resolved against the facet index, so it scales to thousands of SKUs).
   - `{ mode: 'products', productIds: [...] }` — an explicit list.
 - **`productIds` / `productCount`** — the materialised snapshot of resolved members (re-resolved on create, on selector change, and on demand via `resolve`).
-- **`payload`** — shared lot data (dates, supplier ref, custom fields). Lives only on the lot.
+- **`payload`** — shared lot data (dates, custom fields). Lives only on the lot. It is public: any page or app can read it. Put what only the business should see (supplier references, costs, notes) under `payload.admin`, which only `lots.admin` reads return.
 - **`status`** — `open` → `closed` → `recalled` → `archived`. A live lifecycle state, distinct from deletion.
 - **`destination`** — optional lot-level redirect; wins over the product's on a lot-scoped scan.
 
@@ -56,7 +56,7 @@ const lot = await lots.admin.create({
     { key: 'supplier', values: ['Acme Timber'] },
     { key: 'range',    values: ['Oslo', 'Bergen'] },
   ]},
-  payload: { manufacturedAt: '2026-09-01', custom: { supplierBatchRef: 'ACM-7741' } },
+  payload: { manufacturedAt: '2026-09-01', admin: { supplierBatchRef: 'ACM-7741' } },  // admin: business only
 })
 
 const { items: list } = await lots.admin.list({ collectionId, status: 'open' })
@@ -73,7 +73,7 @@ await lots.admin.remove(lot.id, { collectionId })                        // soft
 const { items: withDeleted } = await lots.admin.list({ collectionId, includeDeleted: true })
 const restored    = await lots.admin.restore(lot.id, { collectionId })   // undo a soft-delete
 
-// Cross-app reads
+// Cross-app reads: no selector, no staff ids, no payload.admin, and never an archived lot
 const { items: publicLots } = await lots.list({ collectionId })
 ```
 

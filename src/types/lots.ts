@@ -13,12 +13,17 @@ export type LotSelector =
   | { mode: 'facets'; rules: Array<{ key: string; values: string[] }> }  // AND across rules, OR within a rule
   | { mode: 'products'; productIds: string[] }                            // explicit list
 
-/** Shared lot data (single source of truth — not copied to batches). */
+/**
+ * Shared lot data (single source of truth — not copied to batches). Anyone can read it through
+ * `lots.get` / `lots.getByNumber`, except `admin`.
+ */
 export interface LotData {
   manufacturedAt?: string | null
   expiresAt?: string | null
   location?: string | null
   custom?: Record<string, any>
+  /** The business's own part (supplier details, costs, internal notes): only `lots.admin` reads get it. */
+  admin?: Record<string, any>
   [key: string]: any
 }
 
@@ -78,7 +83,7 @@ export interface LotListOptions extends ListOptions {
 
 /** Member changes returned by resolve/update-with-selector-change. */
 export interface LotMemberDiff { added: string[]; removed: string[] }
-export interface ResolveLotResult { lot: Lot; diff: LotMemberDiff }
+export interface ResolveLotResult { lot: AdminLot; diff: LotMemberDiff }
 
 export interface LotProductSummary { id: string; name?: string; gtin?: string | null }
 
