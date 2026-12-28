@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.50  |  Generated: 2026-12-27T12:58:53.181Z
+Version: 2.2.52  |  Generated: 2026-12-28T09:17:48.136Z
 
 This is a concise summary of all available API functions and types.
 
@@ -7968,6 +7968,37 @@ interface ContactLinkLoginResponse {
 }
 ```
 
+**ContactSet** (interface)
+```typescript
+interface ContactSet {
+  where?: import('./query').QueryWhere
+  q?: string
+  ids?: string[]
+  segmentId?: string
+}
+```
+
+**ContactExportResponse** (interface)
+```typescript
+interface ContactExportResponse {
+  filename: string
+  contentType: string
+  csv: string
+  count: number
+  truncated: boolean
+}
+```
+
+**ContactBulkResponse** (interface)
+```typescript
+interface ContactBulkResponse {
+  action: 'delete'
+  matched: number
+  done: number
+  failed: number
+}
+```
+
 **ContactSearchParams** (interface)
 ```typescript
 interface ContactSearchParams {
@@ -8186,6 +8217,8 @@ interface ContactSchemaResponse {
 **ContactCreateRequest** = `Omit<`
 
 **ContactUpdateRequest** = `Partial<ContactCreateRequest>`
+
+**ContactExportColumn** = `string | { field: string`
 
 **ContactMergeErrorCode** = ``
 
@@ -16669,12 +16702,20 @@ The standard query on contacts (admin only): filter, sort, page, count and total
 **queryFields**(collectionId: string) → `Promise<QueryDescription>`
 What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
 
+**exportCsv**(collectionId: string,
+    body: ContactExportRequest = {}) → `Promise<ContactExportResponse>`
+Contacts as a spreadsheet (admin only). Say which contacts as a view (`where`, `q`), the ticked ones (`ids`) or a segment (`segmentId`); nothing means everyone. The answer holds the file as text. POST /admin/collection/:collectionId/contacts/export ```typescript const file = await contact.exportCsv(collectionId, { where: { lastActivityAt: { gte: '-12 months' } }, columns: ['firstName', 'lastName', 'email', { field: 'customFields.level', header: 'Level' }], }) saveAs(new Blob([file.csv], { type: 'text/csv;charset=utf-8' }), file.filename) ```
+
+**bulk**(collectionId: string,
+    body: ContactBulkRequest) → `Promise<ContactBulkResponse>`
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
+
 **create**(collectionId: string, data: ContactCreateRequest) → `Promise<ContactResponse>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **list**(collectionId: string,
     params?: { limit?: number; offset?: number; includeDeleted?: boolean }) → `Promise<ContactListResponse>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **search**({
     collectionId,
@@ -16697,39 +16738,39 @@ What a contacts query can use: its fields and what each can filter, sort, group 
     limit,
     offset,
   }: ContactSearchParams) → `Promise<ContactSearchResponse>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **get**(collectionId: string,
     contactId: string,
     params?: { includeDeleted?: boolean }) → `Promise<ContactResponse>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **update**(collectionId: string,
     contactId: string,
     data: ContactUpdateRequest) → `Promise<ContactResponse>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **remove**(collectionId: string, contactId: string) → `Promise<void>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **lookup**(collectionId: string,
     params: { email?: string; phone?: string }) → `Promise<ContactResponse>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **upsert**(collectionId: string,
     data: ContactCreateRequest) → `Promise<ContactResponse>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **publicUpsert**(collectionId: string,
     data: PublicContactUpsertRequest) → `Promise<PublicContactUpsertResponse>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **publicGetMine**(collectionId: string) → `Promise<PublicGetMyContactResponse>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **publicUpdateMine**(collectionId: string,
     data: ContactPatch) → `Promise<PublicUpdateMyContactResponse>`
-What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contact.bulk(collectionId, { action: 'delete', ids: ticked }) await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 }) ```
 
 **publicGetSchema**(collectionId: string) → `Promise<ContactSchemaResponse>`
 Public: Get the contact schema for a collection. GET /public/collection/:collectionId/contact/schema Returns a ContactSchemaResponse describing all publicly visible contact fields. Core fields and collection-defined custom fields are merged into a single flat schema. Fields not in `publicVisibleFields` are stripped entirely from the response. Fields visible but not in `publicEditableFields` have `ui:disabled: true` in `uiSchema`. Use `fieldOrder` to render fields in the correct sequence, and `evaluateConditions` from the types package to handle conditional field visibility. ```typescript import { contact, evaluateConditions } from '@proveanything/smartlinks' const schema = await contact.publicGetSchema(collectionId) for (const fieldId of schema.fieldOrder) { const property = schema.schema.properties[fieldId] const ui       = schema.uiSchema[fieldId] || {} const visible  = evaluateConditions(property.conditions, property.showWhen, formValues) const disabled = ui['ui:disabled'] === true if (visible) renderField({ fieldId, property, ui, disabled }) } ```

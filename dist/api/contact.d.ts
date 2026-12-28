@@ -1,4 +1,4 @@
-import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactListResponse, ContactSearchParams, ContactSearchResponse, PublicContactUpsertRequest, PublicContactUpsertResponse, UserSearchResponse, ContactPatch, PublicGetMyContactResponse, PublicUpdateMyContactResponse, ContactSchemaResponse, ContactDuplicatesResponse, ContactMergeResponse, ContactLinkLoginResponse } from "../types/index.js";
+import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactListResponse, ContactSearchParams, ContactSearchResponse, PublicContactUpsertRequest, PublicContactUpsertResponse, UserSearchResponse, ContactPatch, PublicGetMyContactResponse, PublicUpdateMyContactResponse, ContactSchemaResponse, ContactDuplicatesResponse, ContactMergeResponse, ContactLinkLoginResponse, ContactExportRequest, ContactExportResponse, ContactBulkRequest, ContactBulkResponse } from "../types/index.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ContactCompany } from "../types/companies.js";
 export declare namespace contact {
@@ -24,6 +24,31 @@ export declare namespace contact {
      * GET /admin/collection/:collectionId/contacts/query
      */
     function queryFields(collectionId: string): Promise<QueryDescription>;
+    /**
+     * Contacts as a spreadsheet (admin only). Say which contacts as a view (`where`, `q`), the ticked
+     * ones (`ids`) or a segment (`segmentId`); nothing means everyone. The answer holds the file as text.
+     * POST /admin/collection/:collectionId/contacts/export
+     *
+     * ```typescript
+     * const file = await contact.exportCsv(collectionId, {
+     *   where: { lastActivityAt: { gte: '-12 months' } },
+     *   columns: ['firstName', 'lastName', 'email', { field: 'customFields.level', header: 'Level' }],
+     * })
+     * saveAs(new Blob([file.csv], { type: 'text/csv;charset=utf-8' }), file.filename)
+     * ```
+     */
+    function exportCsv(collectionId: string, body?: ContactExportRequest): Promise<ContactExportResponse>;
+    /**
+     * One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment
+     * send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED).
+     * POST /admin/collection/:collectionId/contacts/bulk
+     *
+     * ```typescript
+     * await contact.bulk(collectionId, { action: 'delete', ids: ticked })
+     * await contact.bulk(collectionId, { action: 'delete', where: view, expected: 2431 })
+     * ```
+     */
+    function bulk(collectionId: string, body: ContactBulkRequest): Promise<ContactBulkResponse>;
     function create(collectionId: string, data: ContactCreateRequest): Promise<ContactResponse>;
     function list(collectionId: string, params?: {
         limit?: number;
