@@ -40,7 +40,24 @@ out. A product id that is a name, or an item id that is a serial number in seque
 | `files` | Assets, and uploads |
 | `commerce` | Shop, memberships, payments |
 
-A container's facts need both `places` and `facts`.
+Some calls belong to more than one kind, and the strictest applies: a container's facts need `places` and
+`facts`; an item needs `products` and `items`, its facts `facts` too and its files `files` too; a
+product's files need `files`, and an app's data about a product `appData`.
+
+### What a closed kind still answers
+
+Closing a kind of data does not take away what is a person's own, or break a link they were given.
+
+| What | At `link`, `signedIn` and `team` | At `none` |
+|---|---|---|
+| A signed-in person's own things: their profile, items, orders, bookings, memberships, points, interaction history, and their own records, cases and threads | Answers them | Closed |
+| A private link or key: a guest's order, a bought file, a booking's edit token, a record's edit token, an item's share link | Answers | Closed |
+| Unsubscribing, and confirming an email address | Answers | Answers |
+| An app's functions, webhooks included | Answers | Answers |
+
+A list of records, cases or threads then holds only the caller's own, with none of the public ones beside
+them. A share link opens its own item and what hangs off it. Making something new (a record, a booking, an
+order) is not "their own": it follows the level.
 
 Always open, whatever the business chose: sign-in, the business's name and logo, its settings a page
 needs to draw itself, a person's own wallet, share links, published product passports, and
@@ -112,26 +129,31 @@ else:
 | Listing lots | `GET /lots` |
 | Listing claim sets | `GET /claimSet` |
 | Listing containers, and one container with its whole tree | `GET /containers`, `GET /containers/:id?tree=true`, the tree roll-ups of its facts |
-| Listing or matching an app's records, cases and threads | `GET /app/:appId/records`, `POST …/records/match`, `POST …/records/resolve-all`, `GET …/cases`, `GET …/threads` |
+| Listing or matching an app's records, cases and threads, unless held to one thing (below) | `GET /app/:appId/records`, `POST …/records/match`, `POST …/records/resolve-all`, `GET …/cases`, `GET …/threads`, `GET /app/:appId/data`, `GET /app/:appId/options/type:…` |
 | Searching knowledge | `POST /knowledge/search` |
-| Listing interactions | `GET /interactions`, `POST /interactions/by-user`, `POST /interactions/counts-by-outcome` |
+| Listing what another person owns | `GET /product/:id/proof/lookup/:userId` |
 | Listing the business's files | `GET /asset` |
-| The shop's products and the membership plans | `GET /shop/products`, `GET /memberships/plans` |
+| The shop's products and feed, and the membership plans | `GET /shop/products`, `GET /shop/feed.xml`, `GET /memberships/plans` |
 | The realtime public feed | It tells of every product change |
 
 Not browsing, so open at `link`: a person's own things, what a page needs to draw itself (settings,
 definitions, functions, forms, facets), and a list under one thing you hold the id of (a product's
 files, a container's contents, the facts about one item).
 
+A list of an app's records or threads for one `productId`, `proofId` or `parentId` (cases: `productId`), and
+a `match` or `resolve-all` whose `target` names a product or an item, is not browsing either, so a product
+page keeps its app content. The filter must be one plain id: a list, an operator or a wildcard is browsing.
+
 ## A business that is fully closed
 
 A business may set every kind to `team` or `none`. That is a supported way to run: an internal warehouse
 system, an asset register. For such a business:
 
-- Every public read needs a signed-in member of the team. Build the sign-in step in from the start.
+- Every public read of the business's data needs a signed-in member of the team. Build the sign-in step in
+  from the start. The exceptions are in "What a closed kind still answers".
 - A site page rendered on the server reads as its visitor. It gets nothing closed unless it passes the
   visitor's own sign-in.
-- An app's own server functions still run as the business. A function that returns closed data to the
+- An app's own server functions still answer, at every level, and run as the business. A function that returns closed data to the
   public has opened it again, so check who is calling before it answers.
 - Admin calls (`<namespace>.admin`) are unaffected.
 
