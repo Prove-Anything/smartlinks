@@ -394,6 +394,7 @@ List filters that pair with this (see `ThreadListOptions`):
 | `parentType` / `parentId` | one app entity's threads |
 | `parentIds` | **batch** — every thread for many entities in one call (e.g. a feed) |
 | `proofId` / `productId` | threads anchored to a proof / product |
+| `visibility` | one tier only: `'public'` is everyone's public threads (a forum's list). Without it a signed-in person gets only their own |
 
 ```typescript
 // One request for the 30 memories currently on screen:

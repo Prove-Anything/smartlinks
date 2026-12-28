@@ -221,6 +221,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   const text = sf.text
   const edits = [] // { start, end, text }
   const work = [] // { kind, name, line, note, ... }
+  const used = new Map() // every SDK name this file reaches (as written, and as renamed) → the first line
   const lineOf = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
   const push = (kind, node, name, extra = {}) => work.push({ kind, file: rel, line: lineOf(node), name, ...extra })
   // `// sl-upgrade: ok <why>` on the line, or the line above, says a person has looked at this place and it
@@ -345,6 +346,90 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     if (up && ts.isAsExpression(up) && isAny(up.type)) return true
     if (up && ts.isVariableDeclaration(up) && isAny(up.type)) return true
     return false
+  }
+  /**
+   * The other ways a call is hidden from the type-check, none of which says `any` on the SDK itself:
+   *  - an argument cast `as never`, `as any` or `as unknown as X`: whatever it holds is accepted;
+   *  - (lists) options that can hold anything: a `Record<string, any>`, written or spread in;
+   *  - (lists) the answer cast `as unknown` / `as never`, or kept in a name that is then read through one.
+   * Each returns why, in words for the report, or null.
+   */
+  const blindCast = (typeNode) => !!typeNode && (typeNode.kind === ts.SyntaxKind.AnyKeyword || typeNode.kind === ts.SyntaxKind.NeverKeyword || typeNode.kind === ts.SyntaxKind.UnknownKeyword)
+  const castBlind = (a) => {
+    for (let n = a; n; n = n.expression) {
+      if (ts.isAsExpression(n)) { if (blindCast(n.type)) return n.type.getText(sf) }
+      else if (!ts.isParenthesizedExpression(n) && !ts.isNonNullExpression(n) && !(ts.isSatisfiesExpression && ts.isSatisfiesExpression(n))) break
+    }
+    return null
+  }
+  const blindArgs = (call) => {
+    for (const a of (call && call.arguments) || []) {
+      const as = castBlind(a)
+      if (as) return `its arguments are cast \`as ${as}\``
+    }
+    return null
+  }
+  // Read from how the name is declared, never from the checker: this script reads the app without its
+  // packages' types, so anything typed by an import looks like `any` to the checker and would be a false alarm.
+  const anythingType = (tn) => !!tn && (isAny(tn)
+    || (ts.isTypeReferenceNode(tn) && tn.typeName.getText(sf) === 'Record' && !!tn.typeArguments && tn.typeArguments.length === 2 && isAny(tn.typeArguments[1]))
+    || (ts.isTypeLiteralNode(tn) && tn.members.some((m) => ts.isIndexSignatureDeclaration(m) && isAny(m.type))))
+  const holdsAnything = (expr) => {
+    const e = bare(expr)
+    if (!ts.isIdentifier(e)) return false
+    const sym = symbolOf(e)
+    const decl = sym && sym.valueDeclaration
+    return !!decl && (ts.isVariableDeclaration(decl) || ts.isParameter(decl)) && anythingType(decl.type)
+  }
+  const looseOptions = (call) => {
+    for (const a of (call && call.arguments) || []) {
+      const o = bare(a)
+      if (ts.isObjectLiteralExpression(o)) {
+        if (o.properties.some((pr) => ts.isSpreadAssignment(pr) && holdsAnything(pr.expression))) return 'its options are spread from an object typed to hold anything'
+      } else if (holdsAnything(o)) return 'its options are typed to hold anything'
+    }
+    return null
+  }
+  const blindAnswer = (call) => {
+    if (!call) return null
+    let v = call
+    // `await`, brackets, and a `.catch(…)` or `.finally(…)` on the promise leave it the same answer.
+    for (;;) {
+      const p = v.parent
+      if (p && (ts.isAwaitExpression(p) || ts.isParenthesizedExpression(p))) v = p
+      else if (p && ts.isPropertyAccessExpression(p) && p.expression === v && /^(catch|finally)$/.test(p.name.text) && p.parent && ts.isCallExpression(p.parent) && p.parent.expression === p) v = p.parent
+      else break
+    }
+    const up = v.parent
+    if (up && ts.isAsExpression(up) && blindCast(up.type)) return `its answer is cast \`as ${up.type.getText(sf)}\``
+    // `itemsOf(await x.list(…))` where the app's own `itemsOf(page: unknown)` reads it: nothing checks what it reads.
+    if (up && ts.isCallExpression(up) && ts.isIdentifier(up.expression)) {
+      const at = up.arguments.indexOf(v)
+      const sym = at >= 0 ? symbolOf(up.expression) : null
+      let decl = sym && sym.valueDeclaration
+      if (decl && ts.isVariableDeclaration(decl) && decl.initializer && (ts.isArrowFunction(decl.initializer) || ts.isFunctionExpression(decl.initializer))) decl = decl.initializer
+      const param = decl && ts.isFunctionLike(decl) && !decl.getSourceFile().isDeclarationFile ? decl.parameters[at] : null
+      if (param && !param.dotDotDotToken && (!param.type || blindCast(param.type))) return `its answer is handed to \`${up.expression.text}\`, which takes ${param.type ? `\`${param.type.getText(decl.getSourceFile())}\`` : 'anything'}`
+    }
+    // `const res = await x.list(…)` and then `(res as any).data`: the reading is what is hidden.
+    if (up && ts.isVariableDeclaration(up) && up.initializer === v && ts.isIdentifier(up.name) && !up.type) {
+      const sym = checker.getSymbolAtLocation(up.name)
+      let found = null
+      const look = (n) => {
+        if (found) return
+        if (ts.isIdentifier(n) && n !== up.name && n.text === up.name.text && symbolOf(n) === sym) {
+          let u = n
+          while (u.parent && (ts.isParenthesizedExpression(u.parent) || ts.isNonNullExpression(u.parent))) u = u.parent
+          if (u.parent && ts.isAsExpression(u.parent) && u.parent.expression === u && blindCast(u.parent.type)) found = `its answer is read through \`${up.name.text} as ${u.parent.type.getText(sf)}\``
+        }
+        ts.forEachChild(n, look)
+      }
+      let scope = up
+      while (scope.parent && !ts.isFunctionLike(scope) && !ts.isSourceFile(scope)) scope = scope.parent
+      look(scope)
+      return found
+    }
+    return null
   }
 
   /** Is this argument an object (true), an id or other value (false), or can't the script tell (null)? */
@@ -798,8 +883,26 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   const objectKeys = (call) => {
     const keys = new Set()
     const named = (p) => p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))
-    for (const a of call.arguments || []) {
-      if (!ts.isObjectLiteralExpression(a)) continue
+    // The object as written: through a cast (`{ … } as never`), and one step back to where a name was set
+    // (`const params = { sort, offset }` passed or spread in here), so an option that went is seen there too.
+    const written = (e) => {
+      const o = bare(e)
+      if (ts.isObjectLiteralExpression(o)) return o
+      if (!ts.isIdentifier(o)) return null
+      const sym = symbolOf(o)
+      const decl = sym && sym.valueDeclaration
+      const init = decl && ts.isVariableDeclaration(decl) && decl.initializer ? bare(decl.initializer) : null
+      return init && ts.isObjectLiteralExpression(init) ? init : null
+    }
+    const objects = []
+    for (const arg of call.arguments || []) {
+      const o = written(arg)
+      if (!o) continue
+      objects.push(o)
+      // Spread in from a name set in this file: its keys are this call's too.
+      if (o === bare(arg)) for (const pr of o.properties) { if (ts.isSpreadAssignment(pr)) { const s = written(pr.expression); if (s) objects.push(s) } }
+    }
+    for (const a of objects) {
       for (const p of a.properties) {
         if (!named(p)) continue
         keys.add(p.name.text)
@@ -859,6 +962,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
       const p = sdkPath(node)
       if (p && p.length) {
         let name = p.join('.')
+        if (!used.has(name)) used.set(name, lineOf(node))
         const call = node.parent && ts.isCallExpression(node.parent) && node.parent.expression === node ? node.parent : null
 
         // A name that was handed to another call (`products.query`): arguments that only the new owner
@@ -921,7 +1025,8 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
           // The flag was `admin: true` in an options object. `true` is the twin in `.admin` (or, for a call
           // only the business can make, the same call); `false` goes. Options built elsewhere: a person looks,
           // unless their type shows they carry no `admin`.
-          const a = call.arguments[adm.argument]
+          // Through a cast: `{ …, admin: true } as never` is the same object, and the cast hid it from the type-check.
+          const a = bare(call.arguments[adm.argument])
           const how = adm.adminOnly
             ? `The \`admin\` option went: \`${name}\` always goes as the business now.`
             : `The \`admin\` option went. Where these options set \`admin: true\`, call \`${adm.to}(…)\` without it; the plain \`${name}(…)\` is the public one.`
@@ -998,11 +1103,14 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
         if (objectShape && adminLeft) adminLeft.note += ` Its object changes too: write it as \`${objectShape.usage}\`.`
         else if (objectShape) reobject(call, node, name, objectShape, adm)
 
+        if (!used.has(name)) used.set(name, lineOf(node))
         const key = name + '@' + node.getStart(sf)
         if (!seen.has(key)) {
           seen.add(key)
           // A call the type-check can't see: the SDK was cast to `any` on the way, or reached through a name declared `any`.
           if (call && p.length > 1 && hiddenFromTypes(node) && !markedAt(lineOf(node))) push('untyped', node, name, { note: 'Reached through `any`, so the type-check can\'t check this call. Take the `any` away (import the SDK, or type the name), or check the call against docs/upgrading-to-3.md by hand and mark it `// sl-upgrade: ok`.' })
+          // Or its arguments are cast away: the call is typed, and the cast tells the type-check not to look.
+          else if (call && p.length > 1 && blindArgs(call) && !markedAt(lineOf(node))) push('untyped', node, name, { hidden: blindArgs(call), note: `The type-check can't check this call: ${blindArgs(call)}. Take the cast away and pass what the call takes, or check the call against docs/upgrading-to-3.md by hand and mark it \`// sl-upgrade: ok\`.` })
           if (idx.hold.has(name)) push('hold', node, name, { note: idx.hold.get(name).why })
           const gone = idx.removed.get(name)
           // A removed type that was "a list of X" is written out as `ListResult<X>` once the file is read (step 3).
@@ -1026,8 +1134,10 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
               : markedAt(line) ? 'marked ok'
               : false
             // `any` hides the call from the type-check: it has to be gone through by hand, or the `any` removed.
-            const untyped = hiddenFromTypes(node) && !markedAt(line)
-            push('list', node, name, { before: list.before, after: list.after, paged: !!list.paged, firstPageOnly: !!list.firstPageOnly, decided, untyped, passes, called: !!call, note: list.note || '' })
+            // So does a cast on what goes in or comes out, and options that can hold anything.
+            const hidden = markedAt(line) ? null : hiddenFromTypes(node) ? 'typed `any`' : blindArgs(call) || looseOptions(call) || blindAnswer(call)
+            const untyped = !!hidden
+            push('list', node, name, { before: list.before, after: list.after, paged: !!list.paged, firstPageOnly: !!list.firstPageOnly, decided, untyped, hidden, passes, called: !!call, note: list.note || '' })
           }
           // A delete: its answer is { id, deleted: true } now. Only a place that reads the answer matters.
           const del = idx.deletes.get(name)
@@ -1285,7 +1395,8 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   // The SDK named as the global `SL`: in a build config that is this app's own build; in the app's source
   // it is a loader handing the SDK to OTHER apps' bundles, which is a different and bigger thing.
   const inSource = /^src\//.test(rel)
-  hint(/['"]@proveanything\/smartlinks['"]\s*:\s*['"]SL['"]/, 'shared dependencies', inSource
+  // Written as a key and its value, or as a pair in a list (`['@proveanything/smartlinks', 'SL']`).
+  hint(/['"]@proveanything\/smartlinks['"]\s*[:,]\s*['"]SL['"]/, 'shared dependencies', inSource
     ? 'This file gives the SDK to other apps\' bundles (a loader of its own). Once this app is on SDK 3, each app it embeds must still get the SDK IT was built for: SDK 2 (the host\'s `window.SL`) for a v7 manifest, SDK 3 for v8. Use the host\'s `EmbeddedWidget` prop instead of a loader of your own (the doctor says the same); the host chooses per app. Until then this app should stay on SDK 2.'
     : 'The SDK\'s window global is written out here as `SL`. In a build for SDK 3 it is `SL3`: take the globals from `SHARED_DEPENDENCIES` so this can\'t drift.')
   hint(/Object\.assign\(\s*window\b[^)]*\)|\bwindow\.SL\s*=(?!=)|\(window as any\)\.SL\s*=(?!=)/, 'shared dependencies',
@@ -1293,7 +1404,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   hint(/\bwindow\.SL\b(?!3)/, 'shared dependencies', 'Reads `window.SL`, which stays SDK 2. A component built on SDK 3 gets the SDK from its import (or `window.SL3`).')
 
   finishReshapes()
-  return { edits, work }
+  return { edits, work, used }
 }
 
 export function applyEdits(text, edits) {
@@ -1338,12 +1449,14 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null, from = 
 
   const result = { table, dir: appDir, files: [], work: [], changed: [], manifest: null, packages: [], applied, skipped: table.changes.filter((c) => c.since && applied && compareVersions(applied, c.since) >= 0).length }
   const texts = new Map() // absolute file → its text after this step's edits
+  const usedAt = new Map() // SDK name → the first place the app reaches it
   for (const file of files) {
     const sf = program.getSourceFile(file)
     if (!sf || !(/smartlinks|\bSL3?\b|errorCode/.test(sf.text) || mentionsAppSdk(sf.text))) continue
     const rel = path.relative(appDir, file).replace(/\\/g, '/')
-    const { edits, work } = analyseFile(ts, checker, sf, idx, rel, local)
+    const { edits, work, used } = analyseFile(ts, checker, sf, idx, rel, local)
     result.work.push(...work)
+    for (const [name, line] of used) if (!usedAt.has(name)) usedAt.set(name, { file: rel, line })
     if (edits.length) {
       result.files.push({ file: rel, edits: edits.length })
       texts.set(path.resolve(file), applyEdits(sf.text, edits))
@@ -1447,8 +1560,29 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null, from = 
     result.marker = sdk
   }
 
-  result.fields = idx.fields
-  result.behaviour = idx.behaviour
+  // The notes no script can act on: each is marked with whether it is about something this app uses, so the
+  // report can leave out the ones about loyalty schemes in an app that has none. A note about a named call
+  // applies when the app reaches that call (as the public function or the business's); a general one always does.
+  const plain = (n) => n.replace(/\.admin(?=\.|$)/g, '')
+  const reached = new Map([...usedAt].map(([n, at]) => [plain(n), at]))
+  const isCall = (n) => /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9]+)+$/.test(n)
+  const namespaces = new Set([...usedAt.keys()].map((n) => n.split('.')[0].toLowerCase()))
+  const known = new Set(table.changes.flatMap((c) => [c.name, c.to]).filter((n) => typeof n === 'string' && isCall(n)).map((n) => n.split('.')[0].toLowerCase()))
+  const allText = files.map((file) => { const sf = program.getSourceFile(file); return sf ? sf.text : '' }).join('\n')
+  result.behaviour = idx.behaviour.map((b) => {
+    if (!isCall(b.name)) return { ...b, applies: true }
+    const at = reached.get(plain(b.name)) || null
+    return { ...b, applies: !!at, at }
+  })
+  result.fields = idx.fields.map((f) => {
+    // `Lot.selector`: about lots. Shown when the app reaches that part of the SDK and names the field somewhere.
+    const [type, prop] = String(f.name).split('.')
+    // The type's words that name a part of the SDK (`PublicContactUpsertRequest` → contact).
+    const stems = (type.match(/[A-Z][a-z]+/g) || []).map((w) => w.toLowerCase()).filter((w) => [...known].some((ns) => ns.startsWith(w)))
+    const part = stems.length ? stems.some((w) => [...namespaces].some((ns) => ns.startsWith(w))) : true
+    const word = prop && /^[A-Za-z_$][\w$]*$/.test(prop) ? new RegExp('\\b' + prop + '\\b').test(allText) : true
+    return { ...f, applies: part && word }
+  })
   return result
 }
 
@@ -1527,7 +1661,7 @@ export function passesOf(result, { write = false } = {}) {
     {
       id: 'untyped', title: 'Calls the type-check can\'t see', judge: 'script',
       left: of('untyped'),
-      how: 'The type-check is what finds a call still written the SDK 2 way. These calls reach the SDK through `any`, so it can\'t: take the `any` away, or check each by hand and mark it `// sl-upgrade: ok <why>`. One written as text (in the manifest, app.admin.json or the AI guide) is listed until it is written the SDK 3 way. (SDK 3 also refuses an SDK 2-shaped call at run time with `SdkArgumentsError`.)',
+      how: 'The type-check is what finds a call still written the SDK 2 way. These calls reach the SDK through `any`, or cast their arguments away (`{ … } as never`), so it can\'t: take the `any` or the cast away, or check each by hand and mark it `// sl-upgrade: ok <why>`. One written as text (in the manifest, app.admin.json or the AI guide) is listed until it is written the SDK 3 way. (SDK 3 also refuses an SDK 2-shaped call at run time with `SdkArgumentsError`.)',
     },
   ]
 }
@@ -1561,7 +1695,7 @@ export function formatReport(result, { write = false, only = null } = {}) {
     passes.forEach((p, i) => {
       const gone = p.id === 'lists' ? p.left.filter((w) => w.passes.length).length : 0
       const hidden = p.id === 'lists' ? p.left.filter((w) => w.untyped).length : 0
-      const left = p.id === 'lists' ? `${plural(p.all.length, 'call')} to go through${gone ? `, ${gone} passing an option that is gone` : ''}${hidden ? `, ${hidden} the type-check can't see` : ''}`
+      const left = p.id === 'lists' ? (p.left.length ? `${p.left.length} left of ${plural(p.all.length, 'list call')}${gone ? `: ${gone} passing an option that is gone` : ''}${hidden ? `${gone ? ',' : ':'} ${hidden} the type-check can't see` : ''}` : `0 left of ${plural(p.all.length, 'list call')} (the type-check sees each)`)
         : p.id === 'pages' ? `${p.left.length} to decide${p.decided.length ? `, ${p.decided.length} decided` : ''}`
         : p.id === 'deletes' ? `${p.left.length} to change, of ${plural(p.all.length, 'delete')}`
         : p.id === 'automatic' ? (write ? 'done' : plural(p.total, 'edit')) : String(p.left.length)
@@ -1635,10 +1769,13 @@ export function formatReport(result, { write = false, only = null } = {}) {
       out.push('Each of these now returns `{ items, nextCursor, count? }`. At each place: read the list from `.items`,',
         'a total from `.count`, "is there more" from `.nextCursor !== null`, and page with `cursor`, not `offset` or `page`.',
         'Search is `q`, sorting is `orderBy: [{ field: \'asc\' | \'desc\' }]`, a date field takes `{ gte, lte }`, related things are `expand`.', '',
-        '**Finished when the app type-checks** (`npx tsc --noEmit`), no call below still passes an option that is gone,',
-        'and none is marked **typed `any`**. A call reached through `any` (`(SL as any).batch.list(…)`, `const res: any = await …`)',
-        'compiles whatever it does with the answer, so the type-check passes without having looked at it. Take the `any` away',
-        '(best: the type-check then does the work), or go through the call and put `// sl-upgrade: ok <why>` on the line above.',
+        `**Finished when the app type-checks** (\`${tscCommand(result)}\`), no call below still passes an option that is gone,`,
+        'and none is marked **hidden from the type-check**. A call is hidden when it is reached through `any`',
+        '(`(SL as any).batch.list(…)`, `const res: any = await …`), when what goes in or comes out is cast away',
+        '(`{ … } as never`, `(await x.list(…)) as unknown as Row[]`, `(res as any).data`), or when its options can hold anything',
+        '(a `Record<string, any>`). Such a call compiles whatever it passes and whatever it does with the answer, so the type-check',
+        'passes without having looked at it. Take the cast or the `any` away (best: the type-check then does the work), or go',
+        'through the call and put `// sl-upgrade: ok <why>` on the line above.',
         'In a JavaScript app there is no type-check to lean on: go through every call below.', '')
       const byFile = new Map()
       for (const w of p.all) byFile.set(w.file, [...(byFile.get(w.file) || []), w])
@@ -1647,7 +1784,7 @@ export function formatReport(result, { write = false, only = null } = {}) {
         for (const w of items) {
           const bits = [`was \`${w.before}\``]
           if (w.passes.length) bits.push(`**passes ${w.passes.map((o) => '`' + o + '`').join(', ')}**, which is gone`)
-          if (w.untyped) bits.push('**typed `any`**: the type-check can\'t see this call')
+          if (w.untyped) bits.push(`**hidden from the type-check** (${w.hidden || 'typed `any`'})`)
           if (w.firstPageOnly) bits.push('**used to return everything**, now one page (pass 4)')
           if (!w.paged) bits.push('always returned whole (no `limit` or `cursor`)')
           if (!w.called) bits.push('passed as a value, not called here: follow it to where the result is read')
@@ -1698,17 +1835,28 @@ export function formatReport(result, { write = false, only = null } = {}) {
   if (show('untyped')) {
     const p = pass('untyped')
     out.push(`## 7. ${p.title} (${p.left.length} left)`, '')
-    if (!p.left.length) out.push('Every SDK call here is typed: the type-check sees them all.', '')
-    else { out.push(p.how, ''); for (const w of p.left) out.push(`- ${where(w)} \`${w.name}\`${w.text ? ' ' + w.note : ''}`); out.push('') }
+    if (!p.left.length) out.push('No SDK call here is reached through `any` or has its arguments cast away. (A list whose answer or options are hidden is in pass 3.)', '')
+    else { out.push(p.how, ''); for (const w of p.left) out.push(`- ${where(w)} \`${w.name}\`${w.text ? ' ' + w.note : w.hidden ? `: ${w.hidden}` : ''}`); out.push('') }
   }
 
   if (!only) {
     out.push('## What no script can see', '')
-    for (const b of result.behaviour) out.push(`- **${b.name}.** ${b.note}`)
-    for (const f of result.fields) out.push(`- **\`${f.name}\`** (a field).${f.to ? ` Use \`${f.to}\`.` : ''} ${f.note}`)
+    const notes = result.behaviour.filter((b) => b.applies !== false)
+    const fields = result.fields.filter((f) => f.applies !== false)
+    const leftOut = result.behaviour.length + result.fields.length - notes.length - fields.length
+    out.push('Read each of these: nothing above checks them.', '')
+    for (const b of notes) out.push(`- **${b.name}${b.at ? ` (${b.at.file}:${b.at.line})` : ''}.** ${b.note}`)
+    for (const f of fields) out.push(`- **\`${f.name}\`** (a field).${f.to ? ` Use \`${f.to}\`.` : ''} ${f.note}`)
+    if (leftOut) out.push('', `${plural(leftOut, 'more note')} left out: ${leftOut === 1 ? 'it is' : 'they are'} about calls and fields this app does not use.`)
     out.push('', `Everything above is explained in \`docs/${path.basename(table.guide)}\` in this package.`, '')
   }
   return out.join('\n')
+}
+
+/** The type-check to run in this app: the tsconfig the script itself used, else the one a Vite app keeps its code under. */
+export function tscCommand(result) {
+  const project = (result.typed && result.typed.project) || (result.dir && fs.existsSync(path.join(result.dir, 'tsconfig.app.json')) ? 'tsconfig.app.json' : null)
+  return project && project !== 'tsconfig.json' ? `npx tsc --noEmit -p ${path.basename(project)}` : 'npx tsc --noEmit'
 }
 
 /** One line for a log. */
@@ -1717,7 +1865,7 @@ export function summary(result, { write = false } = {}) {
   const passes = passesOf(result, { write })
   const left = (id) => passes.find((p) => p.id === id).left.length
   return `${plural(result.files.reduce((a, f) => a + f.edits, 0), 'mechanical edit')} in ${plural(result.files.length, 'file')}; `
-    + `left to do: ${plural(left('replace'), 'call or option', 'calls or options')} to replace, ${plural(n('list'), 'list call')} to go through, `
+    + `left to do: ${plural(left('replace'), 'call or option', 'calls or options')} to replace, ${plural(left('lists'), 'list call')} of ${n('list')} to go through, `
     + `${plural(left('pages'), 'list')} to decide (one page or all), ${plural(left('errors'), 'check')}, ${plural(left('deletes'), 'delete answer')} to change, ${plural(left('untyped'), 'untyped call')} to check`
     + (n('hold') ? `; ${plural(n('hold'), 'call')} to leave alone` : '')
 }

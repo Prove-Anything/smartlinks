@@ -1056,7 +1056,8 @@ interface Collection {
     versions?: CollectionVersion[];
     /** Allow users to claim products without providing a proof ID (auto-generates serial on-demand) */
     allowAutoGenerateClaims?: boolean;
-    defaultAuthKitId: string; // default auth kit for this collection, used for auth
+    /** The sign-in (Auth Kit) this collection uses by default. */
+    defaultAuthKitId?: string | null;
 }
 ```
 

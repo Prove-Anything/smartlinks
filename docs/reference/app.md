@@ -1109,6 +1109,8 @@ Query parameters for listing threads
 
 ```ts
 interface ThreadListOptions extends AppObjectListOptions {
+    /** Only threads of this tier. */
+    visibility?: Visibility;
     slug?: string;
     authorId?: string;
     /** Disambiguates the parent entity kind (e.g. "memory", "case", "proof"). */

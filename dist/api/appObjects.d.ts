@@ -1,6 +1,6 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
-import type { AppCase, AdminAppCase, AdminAppThread, AdminAppRecord, AdminMatchResult, AdminResolveAllResult, CaseInput, CaseUpdateInput, AppendHistoryInput, CaseSummaryInput, CaseSummaryResult, CaseListOptions, AppThread, ThreadInput, ThreadUpdateInput, ReplyInput, ThreadListOptions, AppRecord, RecordInput, RecordCreateResult, RecordUpdateInput, RecordUpsertInput, RecordUpsertResult, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListOptions, ResolveAllOptions, ResolveAllResult, PreviewRuleOptions, PreviewRuleResult, AggregateInput, AggregateResult, RelatedResult, BotCheckOptions } from '../types/appObjects.js';
+import type { AppCase, AdminAppCase, AdminAppThread, AdminAppRecord, AdminMatchResult, AdminResolveAllResult, CaseInput, CaseUpdateInput, AppendHistoryInput, CaseSummaryInput, CaseSummaryResult, CaseListOptions, AppThread, ThreadInput, ThreadUpdateInput, ReplyInput, ThreadListOptions, AppRecord, RecordInput, RecordCreateResult, RecordUpdateInput, RecordUpsertInput, RecordUpsertResult, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListOptions, PublicRecordListOptions, ResolveAllOptions, ResolveAllResult, PreviewRuleOptions, PreviewRuleResult, AggregateInput, AggregateResult, RelatedResult, BotCheckOptions } from '../types/appObjects.js';
 import type { Deleted } from "../types/common.js";
 /** An app's own data in a collection: records, cases, threads and option lists. */
 export declare namespace app {
@@ -434,10 +434,10 @@ export declare namespace app {
          * Search with `q`, sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `startsAt`,
          * `expiresAt`) takes a range: `{ gte, lte }`.
          *
-         * Public/owner callers only receive records with `status: "active"`.
-         * Admin callers can query all statuses (for example `draft`/`archived`).
-         * `qFields`, `dataFilter`, `contactId`, `companyId` and `includeDeleted` are for admin calls
-         * (`app.records.admin.list`) only: the public list refuses a parameter it does not read.
+         * Only active records that are live now are returned. To list by `status` (`draft`, `archived`), as the
+         * business, use `app.records.admin.list`. `status`, `includeScheduled`, `includeExpired`,
+         * `includeDeleted`, `qFields`, `dataFilter`, `contactId` and `companyId` are for that call only: the
+         * public list refuses an option it does not read (400 UNKNOWN_PARAMETER).
          *
          * @example
          * ```typescript
@@ -461,7 +461,7 @@ export declare namespace app {
         function list(named: {
             collectionId: string;
             appId: string;
-        } & RecordListOptions): Promise<ListResult<AppRecord>>;
+        } & PublicRecordListOptions): Promise<ListResult<AppRecord>>;
         /**
          * Get a single record by ID
          * GET /records/:recordId

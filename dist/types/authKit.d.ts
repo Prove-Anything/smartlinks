@@ -9,7 +9,8 @@ export interface AuthKitUser {
 }
 export interface ProfileUpdateData {
     displayName?: string;
-    photoURL?: string;
+    /** The address of a new photo, or `null` to remove the photo. */
+    photoURL?: string | null;
     accountData?: Record<string, any>;
 }
 export interface ProfileUpdateResult extends AuthKitUser {

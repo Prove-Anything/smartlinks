@@ -52,7 +52,7 @@ the ones that get missed when everything is done in one go.
 | 4 | `pages` | A list that used to return everything now returns one page: all of them, or a page? | `--check pages` finds nothing |
 | 5 | `errors` | Error codes compared as text, the SDK read from `window` | `--check errors` finds nothing |
 | 6 | `deletes` | A delete whose answer is read: it is `{ id, deleted: true }` now | `--check deletes` finds nothing |
-| 7 | `untyped` | Calls the type-check can't see: reached through `any`, or written as text | `--check untyped` finds nothing |
+| 7 | `untyped` | Calls the type-check can't see: reached through `any`, their arguments cast away (`{ … } as never`), or written as text | `--check untyped` finds nothing |
 
 Then build, run `npx smartlinks-doctor`, run the app's own tests, and try each screen that lists
 something.
@@ -492,8 +492,10 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `collection.setUserAccess` | `collections.admin.setUserAccess` |  |
 | `collection.update` | `collections.admin.update` |  |
 | `collection.updateSettings` | `collections.admin.updateSettings` |  |
+| `contact.bulk` | `contacts.admin.bulk` |  |
 | `contact.create` | `contacts.admin.create` | The `contact` namespace is `contacts` in SDK 3: stored things are plural (docs/conventions.md). |
 | `contact.erase` | `contacts.admin.erase` |  |
+| `contact.exportCsv` | `contacts.admin.exportCsv` |  |
 | `contact.findDuplicates` | `contacts.admin.listDuplicates` | Reads many: `list…`. |
 | `contact.get` | `contacts.admin.get` |  |
 | `contact.getUser` | `contacts.admin.getUser` |  |
@@ -702,6 +704,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `CancelTransferOptions` | `TransferOptions` |  |
 | `AcceptTransferOptions` | `TransferOptions` |  |
 | `ContactUpdateRequest` | `ContactInput` | What you write is `ContactInput`, for a create and for an update. |
+| `ContactBulkRequest` | `ContactBulkInput` |  |
+| `ContactBulkResponse` | `ContactBulkResult` |  |
 | `ContactCreateRequest` | `ContactInput` | What you write is `ContactInput`, for a create and for an update. |
 | `BroadcastRecipientsResponse` | `RecipientsResult` |  |
 | `SegmentRecipientsResponse` | `RecipientsResult` |  |
@@ -854,6 +858,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ContactDuplicatesResponse` | `ContactDuplicatesResult` |  |
 | `ContactMergeResponse` | `ContactMergeResult` |  |
 | `ContactLinkLoginResponse` | `ContactLinkLoginResult` |  |
+| `ContactExportRequest` | `ContactExportOptions` |  |
+| `ContactExportResponse` | `ContactExportResult` |  |
 | `ContactSearchParams` | `ContactSearchOptions` |  |
 | `PublicContactUpsertRequest` | `PublicContactUpsertInput` |  |
 | `PublicContactUpsertResponse` | `PublicContactUpsertResult` |  |
@@ -1100,7 +1106,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `AblyTokenRequest` | Went with `realtime.getPublicToken` and `realtime.getAdminToken`: see `realtime.onMine`. |
 | `AdminListAssetsResponse` | Use `ListResult<Asset>`. What `assets.admin.list` returns: the list is `items`. |
 | `AgentToolsResponse` | Use `ListResult<AgentToolDefinition>`. What `ai.agent.admin.listTools` returns: the list is `items`. |
-| `ai.generateContent` | Use `ai.chat.completions.admin.create`. A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.admin.create(collectionId, { messages: [{ role: "user", content }] })`. |
+| `ai.generateContent` | Use `ai.chat.completions.admin.create`. A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.admin.create({ collectionId, messages: [{ role: "user", content }] })`. |
 | `Asset.thumbnails` | Use `Asset.thumbnail`. One thumbnail address (`string \| null`), not a map of sizes. |
 | `asset.uploadAsset` | Use `assets.upload`. Takes one options object: `assets.upload({ file, scope, … })` (type UploadAssetOptions). |
 | `BatchCreateRequest.id` | The server generates the batch id. Don't send one. |
@@ -1974,7 +1980,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-816 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+818 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2275,6 +2281,8 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `claimSets.admin.getReport(collectionId, claimSetId)` | `claimSets.admin.getReport(claimSetId, { collectionId })` |
 | `contacts.admin.query(collectionId, body)` | `contacts.admin.query({ collectionId, … })` |
 | `contacts.admin.queryFields(collectionId)` | `contacts.admin.queryFields({ collectionId })` |
+| `contacts.admin.exportCsv(collectionId, body)` | `contacts.admin.exportCsv({ collectionId, … })` |
+| `contacts.admin.bulk(collectionId, body)` | `contacts.admin.bulk({ collectionId, … })` |
 | `contacts.admin.create(collectionId, data)` | `contacts.admin.create({ collectionId, … })` |
 | `contacts.admin.list(collectionId, params)` | `contacts.admin.list({ collectionId, … })` |
 | `contacts.admin.get(collectionId, contactId, params)` | `contacts.admin.get(contactId, { collectionId, … })` |
@@ -2985,6 +2993,13 @@ Search for these by hand (or let the Forge step do it):
 - `errorCode` compared with a dotted or camel-case string, and any test on error message text.
 - A list result typed `any` (JavaScript files, `as any`, untyped hooks): `.length`, `.map`, `.filter`
   on the result itself instead of on `.items`.
+- A call hidden from the type-check without the word `any` on the SDK: arguments cast away
+  (`getConfig({ …, admin: true } as never)`), an answer cast through `unknown`
+  (`(await x.list(…)) as unknown as Row[]`) or read through a cast (`(res as any).data`), and options
+  built in a `Record<string, any>`. The report lists these (pass 3 for a list, pass 7 for any other call)
+  and neither pass is finished while one is left: take the cast away and the type-check does the work.
+- The app's own stand-ins: a mock API, fixtures or a test double that answers with SDK 2 shapes or on
+  SDK 2 routes. The app's code is moved; what it is tried against is not.
 - React Query (or other) caches keyed on `offset` or `page`: key on the cursor.
 - A list that used to return everything, read as if it still does (`const { items } = await x.list(…)`
   with no `limit`, `cursor` or `all`). It compiles. The upgrade report marks each one.
@@ -3007,8 +3022,9 @@ Search for these by hand (or let the Forge step do it):
   release, once the data has moved.
 - **Server functions.** `ctx.sl.*` inside an app's server function runs on the server, not through the
   SDK, and keeps the shapes it has.
-- **The standard query** (`proof.query`, `contact.query`, `products.standardQuery`, `app.records.query`)
-  already returned `{ items, nextCursor, count? }`.
+- **The standard query** (`proofs.admin.query`, `contacts.admin.query`, `products.admin.query`,
+  `app.records.query`; in SDK 2 `proof.query`, `contact.query` and `products.standardQuery`) already
+  returned `{ items, nextCursor, count? }`. Its names moved; its answer did not.
 - **Everything that isn't a list or a delete**: get, create, update, actions.
 
 ## Every list that changed

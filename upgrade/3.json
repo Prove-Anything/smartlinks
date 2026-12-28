@@ -1333,6 +1333,14 @@
     },
     {
       "kind": "renamed",
+      "name": "contact.bulk",
+      "to": "contacts.admin.bulk",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.25"
+    },
+    {
+      "kind": "renamed",
       "name": "contact.create",
       "to": "contacts.admin.create",
       "mechanical": true,
@@ -1344,6 +1352,14 @@
       "to": "contacts.admin.erase",
       "mechanical": true,
       "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.exportCsv",
+      "to": "contacts.admin.exportCsv",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.25"
     },
     {
       "kind": "renamed",
@@ -2773,7 +2789,7 @@
       "name": "ai.generateContent",
       "to": "ai.chat.completions.admin.create",
       "mechanical": false,
-      "note": "A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.admin.create(collectionId, { messages: [{ role: \"user\", content }] })`."
+      "note": "A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.admin.create({ collectionId, messages: [{ role: \"user\", content }] })`."
     },
     {
       "kind": "removed",
@@ -5639,7 +5655,7 @@
         "limit",
         "cursor"
       ],
-      "note": "getByProduct(collectionId, productId, options?). Now paged (50 at a time): follow nextCursor.",
+      "note": "Was `proof.getByProduct(collectionId, productId)`. Now paged (50 at a time): pass `limit`, and follow `nextCursor` with `cursor`.",
       "firstPageOnly": true
     },
     {
@@ -10478,6 +10494,32 @@
       "spread": null,
       "usage": "contacts.admin.queryFields({ collectionId })",
       "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "contacts.admin.exportCsv",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "contacts.admin.exportCsv({ collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.25"
+    },
+    {
+      "kind": "arguments",
+      "name": "contacts.admin.bulk",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "contacts.admin.bulk({ collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.25"
     },
     {
       "kind": "arguments",
@@ -17459,7 +17501,7 @@
       "kind": "behaviour",
       "name": "functions.call",
       "since": "3.0.0-alpha.15",
-      "note": "What an app's server function is sent is now `body` inside the one object: `functions.call(name, { collectionId, body, appId?, channel?, stepIn? })`, and the same for `functions.admin.call`. The function's name comes first. The script moves these calls."
+      "note": "What an app's server function is sent is now `body` inside the one object: `functions.call(name, { collectionId, body, appId?, channel?, stepIn? })`, and the same for `functions.admin.call`. The function's name comes first. The script moves these calls where it can see which one is made; one reached through a name that may be either (`const call = admin ? functions.admin.call : functions.call`) is listed under pass 2 for you to move."
     },
     {
       "kind": "behaviour",
@@ -23284,6 +23326,24 @@
     },
     {
       "kind": "renamed",
+      "name": "ContactBulkRequest",
+      "to": "ContactBulkInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.25",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactBulkResponse",
+      "to": "ContactBulkResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.25",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
       "name": "ContactCreateRequest",
       "to": "ContactInput",
       "mechanical": true,
@@ -24693,6 +24753,24 @@
       "mechanical": true,
       "what": "type",
       "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactExportRequest",
+      "to": "ContactExportOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.25",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "ContactExportResponse",
+      "to": "ContactExportResult",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.25",
       "note": ""
     },
     {

@@ -47,7 +47,8 @@ const results = {}
 let worse = 0
 for (const app of apps) {
   if (value('--only') && value('--only') !== app.name) continue
-  const dir = path.resolve(root, app.dir)
+  // --beside <folder>: the apps are beside that folder, not this one (a second checkout of this repository).
+  const dir = path.resolve(value('--beside') || root, app.dir)
   if (!fs.existsSync(path.join(dir, 'node_modules'))) { console.log(`${app.name}: not here (${app.dir}, with its packages installed): left out`); continue }
   const ts = loadTypeScript(dir)
   const t0 = Date.now()

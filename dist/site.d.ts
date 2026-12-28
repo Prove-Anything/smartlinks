@@ -29,7 +29,7 @@ export type HeaderSource = {
  * @example
  *   // TanStack Start server function / loader
  *   const site = SL.site.fromRequest(getRequest())
- *   const { items: products } = await SL.products.list(site!.collectionId)
+ *   const { items: products } = await SL.products.list({ collectionId: site!.collectionId })
  */
 export declare function fromRequest(request: HeaderSource): SiteContext | null;
 /** In the browser: the site the page is served as (the router puts it in the page). Null elsewhere. */

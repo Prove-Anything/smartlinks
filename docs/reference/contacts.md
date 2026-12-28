@@ -34,6 +34,11 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `contacts.admin.queryFields`: What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
   Uses [QueryDescription](shared-types.md#querydescription).
+- `contacts.admin.exportCsv`: Contacts as a spreadsheet (admin only). Say which contacts as a view (`where`, `q`), the ticked ones (`ids`) or a segment (`segmentId`); nothing means everyone. The answer holds the file as text. POST /admin/collection/:collectionId/contacts/export
+  `exportCsv(params: { collectionId: string } & ContactExportOptions): Promise<ContactExportResult>`
+  Uses [StandardQuery](shared-types.md#standardquery).
+- `contacts.admin.bulk`: One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk
+  `bulk(params: { collectionId: string } & ContactBulkInput): Promise<ContactBulkResult>`
 - `contacts.admin.create`: Create a contact (admin only). Every field is optional; a contact normally has an email or a phone. To avoid a duplicate when the person may already be there, use `contacts.admin.upsert`.
   `create(params: { collectionId: string } & ContactInput): Promise<Contact>`
   Uses [Contact](shared-types.md#contact).
@@ -79,6 +84,28 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 ## Types
 
+### ContactBulkInput
+
+```ts
+interface ContactBulkInput extends ContactSet {
+    action: 'delete';
+    /** How many contacts the person was told this would change. */
+    expected?: number;
+}
+```
+
+### ContactBulkResult
+
+```ts
+interface ContactBulkResult {
+    action: 'delete';
+    /** How many contacts the set held. */
+    matched: number;
+    done: number;
+    failed: number;
+}
+```
+
 ### ContactCompany
 One of a person's companies, with the company's name (`contacts.admin.listCompanies`).
 
@@ -109,6 +136,43 @@ What `contacts.admin.listDuplicates` returns: the pairs found in this call (`ite
 interface ContactDuplicatesResult extends ListResult<ContactDuplicatePair> {
     /** How many contacts with a sign-in were checked in this call. */
     scanned: number;
+}
+```
+
+### ContactExportColumn
+A column of an export: a field, or a field under the header your screen calls it.
+
+```ts
+type ContactExportColumn = string | {
+    field: string;
+    header?: string;
+};
+```
+
+### ContactExportOptions
+
+```ts
+interface ContactExportOptions extends ContactSet {
+    /** firstName, lastName, displayName, email, phone, company, source, tags, notes, locale, timezone, createdAt, updatedAt, lastActivityAt, or `customFields.<id>`. */
+    columns?: ContactExportColumn[];
+    /** The order of the rows, for a view: as `contacts.admin.query` takes it. */
+    orderBy?: import('./query').StandardQuery['orderBy'];
+}
+```
+
+### ContactExportResult
+What `contacts.admin.exportCsv` answers: the file as text, ready to save.
+
+```ts
+interface ContactExportResult {
+    filename: string;
+    contentType: string;
+    /** UTF-8, starting with a byte order mark so a spreadsheet reads accents. */
+    csv: string;
+    /** How many contacts are in the file. */
+    count: number;
+    /** True when there were more than one export holds (50,000): narrow the view and export in parts. */
+    truncated: boolean;
 }
 ```
 
@@ -266,6 +330,21 @@ interface ContactSearchOptions extends ListOptions {
 }
 ```
 
+### ContactSet
+Which contacts a call on many of them means.
+
+```ts
+/** Which contacts a call on many of them means. */
+export interface ContactSet {
+    where?: import('./query').QueryWhere;
+    /** Free text, as in `contacts.admin.query`. */
+    q?: string;
+    /** Contact ids, 1 to 5,000. */
+    ids?: string[];
+    segmentId?: string;
+}
+```
+
 ### ContactUiSchemaEntry
 UI rendering hints for a single field, keyed by field ID in `uiSchema`.
 
@@ -291,7 +370,6 @@ interface ContactUiSchemaEntry {
 ```
 
 ### PublicContactUpsertInput
-The contact step (public): what a visitor typed.
 
 ```ts
 type PublicContactUpsertInput = Partial<Pick<Contact, "email" | "phone" | "firstName" | "lastName" | "displayName" | "company" | "locale" | "timezone">> & {

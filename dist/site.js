@@ -37,7 +37,7 @@ function parse(raw) {
  * @example
  *   // TanStack Start server function / loader
  *   const site = SL.site.fromRequest(getRequest())
- *   const { items: products } = await SL.products.list(site!.collectionId)
+ *   const { items: products } = await SL.products.list({ collectionId: site!.collectionId })
  */
 export function fromRequest(request) {
     return parse(headerOf(request, 'x-sl-site'));

@@ -2,7 +2,7 @@ import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, del, patch } from "../http"
 import type { ContactCompany } from "../types/companies"
-import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPublic, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult } from "../types"
+import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPublic, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult, ContactExportOptions, ContactExportResult, ContactBulkInput, ContactBulkResult } from "../types"
 
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
 import type { ListResult, ListOptions } from "../types/list"
@@ -123,6 +123,47 @@ export namespace contacts {
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/query`
       return request<QueryDescription>(path)
     }
+
+    /**
+     * Contacts as a spreadsheet (admin only). Say which contacts as a view (`where`, `q`), the ticked
+     * ones (`ids`) or a segment (`segmentId`); nothing means everyone. The answer holds the file as text.
+     * POST /admin/collection/:collectionId/contacts/export
+     *
+     * ```typescript
+     * const file = await contacts.admin.exportCsv({
+     *   collectionId,
+     *   where: { lastActivityAt: { gte: '-12 months' } },
+     *   columns: ['firstName', 'lastName', 'email', { field: 'customFields.level', header: 'Level' }],
+     * })
+     * saveAs(new Blob([file.csv], { type: 'text/csv;charset=utf-8' }), file.filename)
+     * ```
+     */
+    export async function exportCsv(params: { collectionId: string } & ContactExportOptions
+    ): Promise<ContactExportResult> {
+      checkArgs("contacts.admin.exportCsv({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/export`
+      return post<ContactExportResult>(path, body)
+    }
+
+    /**
+     * One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment
+     * send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED).
+     * POST /admin/collection/:collectionId/contacts/bulk
+     *
+     * ```typescript
+     * await contacts.admin.bulk({ collectionId, action: 'delete', ids: ticked })
+     * await contacts.admin.bulk({ collectionId, action: 'delete', where: view, expected: 2431 })
+     * ```
+     */
+    export async function bulk(params: { collectionId: string } & ContactBulkInput
+    ): Promise<ContactBulkResult> {
+      checkArgs("contacts.admin.bulk({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/bulk`
+      return post<ContactBulkResult>(path, body)
+    }
+
     /**
      * Create a contact (admin only). Every field is optional; a contact normally has an email or a phone. To
      * avoid a duplicate when the person may already be there, use `contacts.admin.upsert`.

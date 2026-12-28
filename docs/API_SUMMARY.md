@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.24  |  Generated: 2026-12-27T13:26:19.397Z
+Version: 3.0.0-alpha.26  |  Generated: 2026-12-28T09:17:56.375Z
 
 This is a concise summary of all available API functions and types.
 
@@ -4484,7 +4484,7 @@ interface AuthKitUser {
 ```typescript
 interface ProfileUpdateData {
   displayName?: string
-  photoURL?: string
+  photoURL?: string | null
   accountData?: Record<string, any>
 }
 ```
@@ -6444,7 +6444,7 @@ interface Collection {
   shortCodeUrl?: string
   versions?: CollectionVersion[]
   allowAutoGenerateClaims?: boolean
-  defaultAuthKitId: string // default auth kit for this collection, used for auth
+  defaultAuthKitId?: string | null
 }
 ```
 
@@ -7647,6 +7647,37 @@ interface ContactsSettings {
 }
 ```
 
+**ContactSet** (interface)
+```typescript
+interface ContactSet {
+  where?: import('./query').QueryWhere
+  q?: string
+  ids?: string[]
+  segmentId?: string
+}
+```
+
+**ContactExportResult** (interface)
+```typescript
+interface ContactExportResult {
+  filename: string
+  contentType: string
+  csv: string
+  count: number
+  truncated: boolean
+}
+```
+
+**ContactBulkResult** (interface)
+```typescript
+interface ContactBulkResult {
+  action: 'delete'
+  matched: number
+  done: number
+  failed: number
+}
+```
+
 **PublicContactUpsertResult** (interface)
 ```typescript
 interface PublicContactUpsertResult {
@@ -7829,6 +7860,8 @@ interface ContactSchemaResult {
 **ContactInput** = `Partial<Omit<`
 
 **ContactMergeErrorCode** = ``
+
+**ContactExportColumn** = `string | { field: string`
 
 **PublicContactUpsertInput** = `Partial<`
 
@@ -15674,6 +15707,12 @@ The standard query on contacts (admin only): filter, sort, page, count and total
 
 **queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
+
+**exportCsv**(params: { collectionId: string } & ContactExportOptions) → `Promise<ContactExportResult>`
+Contacts as a spreadsheet (admin only). Say which contacts as a view (`where`, `q`), the ticked ones (`ids`) or a segment (`segmentId`); nothing means everyone. The answer holds the file as text. POST /admin/collection/:collectionId/contacts/export ```typescript const file = await contacts.admin.exportCsv({ collectionId, where: { lastActivityAt: { gte: '-12 months' } }, columns: ['firstName', 'lastName', 'email', { field: 'customFields.level', header: 'Level' }], }) saveAs(new Blob([file.csv], { type: 'text/csv;charset=utf-8' }), file.filename) ```
+
+**bulk**(params: { collectionId: string } & ContactBulkInput) → `Promise<ContactBulkResult>`
+One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk ```typescript await contacts.admin.bulk({ collectionId, action: 'delete', ids: ticked }) await contacts.admin.bulk({ collectionId, action: 'delete', where: view, expected: 2431 }) ```
 
 **create**(params: { collectionId: string } & ContactInput) → `Promise<Contact>`
 Create a contact (admin only). Every field is optional; a contact normally has an email or a phone. To avoid a duplicate when the person may already be there, use `contacts.admin.upsert`.

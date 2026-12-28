@@ -90,7 +90,8 @@ export interface Collection {
     versions?: CollectionVersion[];
     /** Allow users to claim products without providing a proof ID (auto-generates serial on-demand) */
     allowAutoGenerateClaims?: boolean;
-    defaultAuthKitId: string;
+    /** The sign-in (Auth Kit) this collection uses by default. `null` or missing when none is set; write `null` to clear it. */
+    defaultAuthKitId?: string | null;
 }
 /** A collection as the business sees it (`collections.admin.*`): the public collection, plus its roles and business-only settings. */
 export interface AdminCollection extends Collection {

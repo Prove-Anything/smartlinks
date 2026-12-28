@@ -3259,6 +3259,39 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ContactInput"
+  /admin/collection/{collectionId}/contacts/bulk:
+    post:
+      tags:
+        - admin
+      summary: "One action on many contacts (admin only): today, `delete` (a soft delete)."
+      operationId: admin_bulk
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactBulkResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactBulkInput"
   /admin/collection/{collectionId}/contacts/duplicates:
     get:
       tags:
@@ -3286,6 +3319,39 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /admin/collection/{collectionId}/contacts/export:
+    post:
+      tags:
+        - admin
+      summary: Contacts as a spreadsheet (admin only).
+      operationId: admin_exportCsv
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactExportResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactExportOptions"
   /admin/collection/{collectionId}/contacts/link-login:
     post:
       tags:
@@ -20573,6 +20639,8 @@ components:
     ThreadListOptions:
       type: object
       properties:
+        visibility:
+          $ref: "#/components/schemas/Visibility"
         slug:
           type: string
         authorId:
@@ -26360,7 +26428,6 @@ components:
         - lang
         - supported
         - shortId
-        - defaultAuthKitId
     AdminCollection:
       type: object
       properties:
@@ -27846,6 +27913,78 @@ components:
         publicCreate:
           type: object
           additionalProperties: true
+    ContactSet:
+      type: object
+      properties:
+        where:
+          type: object
+          additionalProperties: true
+        q:
+          type: string
+        ids:
+          type: array
+          items:
+            type: string
+        segmentId:
+          type: string
+    ContactExportOptions:
+      type: object
+      properties:
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContactExportColumn"
+        orderBy:
+          type: object
+          additionalProperties: true
+    ContactExportResult:
+      type: object
+      properties:
+        filename:
+          type: string
+        contentType:
+          type: string
+        csv:
+          type: string
+        count:
+          type: number
+        truncated:
+          type: boolean
+      required:
+        - filename
+        - contentType
+        - csv
+        - count
+        - truncated
+    ContactBulkInput:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - delete
+        expected:
+          type: number
+      required:
+        - action
+    ContactBulkResult:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - delete
+        matched:
+          type: number
+        done:
+          type: number
+        failed:
+          type: number
+      required:
+        - action
+        - matched
+        - done
+        - failed
     PublicContactUpsertResult:
       type: object
       properties:
@@ -28144,6 +28283,9 @@ components:
     ContactInput:
       $ref: "#/components/schemas/Contact"
     ContactMergeErrorCode:
+      type: object
+      additionalProperties: true
+    ContactExportColumn:
       type: object
       additionalProperties: true
     PublicContactUpsertInput:
