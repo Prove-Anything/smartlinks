@@ -19023,6 +19023,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/EmailAttachmentSpec"
+        replies:
+          type: string
+          enum:
+            - app
     ServerFunctionSl:
       type: object
       properties:
@@ -19301,6 +19305,86 @@ components:
           additionalProperties: true
         product:
           $ref: "#/components/schemas/Product"
+    ServerFunctionReplyEvent:
+      type: object
+      properties:
+        type:
+          type: string
+        entityType:
+          type: string
+          enum:
+            - message
+        entityId:
+          type: string
+        context:
+          type: object
+          additionalProperties: true
+        appId:
+          type: string
+        messageId:
+          type: string
+        conversationId:
+          type: string
+        contactId:
+          type: string
+        channel:
+          type: string
+          enum:
+            - email
+        inReplyTo:
+          type: string
+        about:
+          type: object
+          additionalProperties: true
+      required:
+        - type
+        - entityType
+        - entityId
+        - context
+        - appId
+        - messageId
+        - conversationId
+        - contactId
+        - channel
+        - inReplyTo
+        - about
+    ServerFunctionReply:
+      type: object
+      properties:
+        id:
+          type: string
+        conversationId:
+          type: string
+        contactId:
+          type: string
+        channel:
+          type: string
+          enum:
+            - email
+        inReplyTo:
+          type: string
+        subject:
+          type: string
+        text:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        createdAt:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - conversationId
+        - contactId
+        - channel
+        - inReplyTo
+        - subject
+        - text
+        - attachments
+        - createdAt
     ServerFunctionHttpEvent:
       type: object
       properties:

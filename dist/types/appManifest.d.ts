@@ -262,7 +262,11 @@ export interface AppManifestExecutor {
 export type AppFunctionTriggerType = 'http' | 'event' | 'cron';
 export interface AppFunctionTrigger {
     type: AppFunctionTriggerType;
-    /** `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`. */
+    /**
+     * `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`, or
+     * `['message.replied:thread']` for replies to this app's emails about a `thread` (needs `sl:replies:read`;
+     * the event is a `ServerFunctionReplyEvent`).
+     */
     eventTypes?: string[];
     /**
      * `cron`: standard 5-field crontab expression (`"0,30 * * * *"`, `"0 9 * * MON-FRI"`, or `@hourly` /
@@ -322,6 +326,7 @@ export interface AppFunctionDef {
      * consent and capped at runtime — even for `collection`-authority functions.
      * e.g. `['sl:records:write', 'network:api.example.com', 'secrets:syndigo-key']`.
      * Grammar: `sl:<resource>:<read|write>`, `network` (or `network:<host>`), `secrets:<ref>`.
+     * `sl:replies:read` lets the app ask for and hear replies to its emails; `sl:messages:write` does not include it.
      */
     capabilities?: string[];
     /**
@@ -640,12 +645,19 @@ export interface ServerFunctionMessage {
     /** A label for the log (`'booking-cancelled'`). */
     ref?: string;
     attach?: EmailAttachmentSpec[];
+    /**
+     * `'app'`: an email's replies come to Messages and to this app (the `message.replied` event), not to the
+     * business's own mailbox. Needs `about`, naming this app's own record, and `sl:replies:read`.
+     */
+    replies?: 'app';
 }
 export type ServerFunctionMessageResult = {
     ok: true;
     channel: 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet';
     messageId?: string;
     attachmentsLeftOut?: string[];
+    /** Only when you asked with `replies: 'app'`: `null` = sent, but replies can't come back to the app (another channel, or replies are off). */
+    repliesTo?: 'app' | null;
 } | {
     ok: false;
     reason: 'opted_out' | 'no_channel' | 'no_contact' | 'template_not_found';
@@ -812,7 +824,8 @@ export interface ServerFunctionSl {
      * message, on their preferred channel (or one you name), logged with this app and what it's `about`, so
      * it shows in Messages and on the contact's Activity and a reply finds its way back. Service messages
      * only (confirmations, reminders, cancellations, updates); the person's opt-outs are respected. Someone
-     * who can't be reached is an answer — `{ ok: false, reason }` — not an error. docs/comms.md.
+     * who can't be reached is an answer — `{ ok: false, reason }` — not an error. `replies: 'app'` brings an
+     * email's replies back to this app. docs/comms.md.
      */
     messages: {
         send(input: ServerFunctionMessage): Promise<ServerFunctionMessageResult>;
@@ -1115,7 +1128,8 @@ export interface ServerFunctionContext {
 /** What a function asks to have prefetched (`AppFunctionDef.inputs`). */
 export interface AppFunctionInputs {
     /** Event triggers: the record the event is about — product (needs `sl:products:read`), app record of
-     *  this app (`sl:records:read`), or the interaction event itself. On by default; `false` opts out. */
+     *  this app (`sl:records:read`), the interaction event itself, or a reply to this app's email
+     *  (`sl:replies:read`). On by default; `false` opts out. */
     entity?: boolean;
     /** The collection's public record. */
     collection?: boolean;
@@ -1135,6 +1149,58 @@ export interface ServerFunctionInputs {
     /** This app's own config: the shape is the app's. */
     appConfig?: Record<string, any> | null;
     product?: Product | null;
+}
+/**
+ * What a function listening for `message.replied` (or `message.replied:<about.type>`) is handed as `event`:
+ * somebody replied to an email this app sent. Ids only; the words are in `ctx.inputs.entity`
+ * (`ServerFunctionReply`). A run that throws is tried again (up to 10 tries over about three and a half
+ * hours), so act once per `messageId`. Return `{ handled: true }` to close the conversation.
+ * See server-functions.md → "Hearing replies to your emails".
+ */
+export interface ServerFunctionReplyEvent {
+    /** `message.replied` or `message.replied:<about.type>`, whichever the function listens for. */
+    type: string;
+    entityType: 'message';
+    /** The reply's id, the same as `context.messageId`. */
+    entityId: string;
+    context: {
+        /** This app. */
+        appId: string;
+        /** The reply. */
+        messageId: string;
+        /** Its conversation in Messages. */
+        conversationId: string;
+        /** Who replied: the person the email was sent to. */
+        contactId: string;
+        channel: 'email';
+        /** The message of this app's that it answers. */
+        inReplyTo: string;
+        /** What that message was about: this app's own record. */
+        about: {
+            type: string;
+            id: string;
+        };
+    };
+}
+/** The reply itself: `ctx.inputs.entity` in a function listening for `message.replied`. Needs `sl:replies:read`. */
+export interface ServerFunctionReply {
+    /** The `messageId` in the event. */
+    id: string;
+    conversationId: string;
+    contactId: string;
+    channel: 'email';
+    inReplyTo: string;
+    subject: string | null;
+    /** What they wrote, without the quoted email and signature. `null` when it can't be read; can be empty. */
+    text: string | null;
+    /** What was attached. A function can't open the files. */
+    attachments: Array<{
+        filename: string;
+        contentType: string;
+        size: number;
+    }>;
+    /** When it was sent. Read it with `new Date(createdAt)`: text or a date, depending on where the function runs. */
+    createdAt: string | Date;
 }
 /** The HTTP request handed to an `http`-trigger function as `event`. */
 export interface ServerFunctionHttpEvent<TBody = any> {

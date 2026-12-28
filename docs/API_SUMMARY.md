@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.26  |  Generated: 2026-12-28T09:17:56.375Z
+Version: 3.0.0-alpha.26  |  Generated: 2026-12-28T10:20:18.481Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2598,6 +2598,7 @@ interface ServerFunctionMessage {
   about?: AboutTarget;
   ref?: string;
   attach?: EmailAttachmentSpec[];
+  replies?: 'app';
 }
 ```
 
@@ -2780,6 +2781,39 @@ interface ServerFunctionInputs {
   collection?: Collection | null;
   appConfig?: Record<string, any> | null;
   product?: Product | null;
+}
+```
+
+**ServerFunctionReplyEvent** (interface)
+```typescript
+interface ServerFunctionReplyEvent {
+  type: string;
+  entityType: 'message';
+  entityId: string;
+  context: {
+  appId: string;
+  messageId: string;
+  conversationId: string;
+  contactId: string;
+  channel: 'email';
+  inReplyTo: string;
+  about: { type: string; id: string };
+  };
+}
+```
+
+**ServerFunctionReply** (interface)
+```typescript
+interface ServerFunctionReply {
+  id: string;
+  conversationId: string;
+  contactId: string;
+  channel: 'email';
+  inReplyTo: string;
+  subject: string | null;
+  text: string | null;
+  attachments: Array<{ filename: string; contentType: string; size: number }>;
+  createdAt: string | Date;
 }
 ```
 

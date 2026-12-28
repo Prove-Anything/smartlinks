@@ -261,7 +261,7 @@ What a function asks to have prefetched (`AppFunctionDef.inputs`).
 
 ```ts
 interface AppFunctionInputs {
-    /** Event triggers: the record the event is about — product (needs `sl:products:read`), app record of this app (`sl:records:read`), or the interaction event itself. */
+    /** Event triggers: the record the event is about — product (needs `sl:products:read`), app record of this app (`sl:records:read`), the interaction event itself, or */
     entity?: boolean;
     /** The collection's public record. */
     collection?: boolean;
@@ -279,7 +279,7 @@ interface AppFunctionInputs {
 ```ts
 interface AppFunctionTrigger {
     type: AppFunctionTriggerType;
-    /** `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`. */
+    /** `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`, or `['message.replied:thread']` for replies to this app's emails  */
     eventTypes?: string[];
     /** `cron`: standard 5-field crontab expression (`"0,30 * * * *"`, `"0 9 * * MON-FRI"`, or `@hourly` / `@daily` / `@weekly` / `@monthly`), evaluated in UTC unless ` */
     schedule?: string;
