@@ -14,13 +14,13 @@
 //  - `ctx.secrets` are FIXTURES you provide; real sealed secrets are server-only and
 //    never resolvable locally.
 //  - `ctx.fetch` is gated by the `network` capability just like production.
-//  - Without an injected impl, appRecords / counters / contacts / interactions / bookings run against
+//  - Without an injected impl, appRecords / counters / contacts / interactions / messages / bookings run against
 //    an in-memory store with the platform's rules (claim: singletonPer + customId; contacts by
 //    email/phone, fill-empty only; bookings: capacity, per-person limits, no overlapping time,
 //    idempotent creates), so idempotency, "never two of the same number" and "never oversold" are
 //    testable. Inspect it via `ctx.memory`.
 
-import type { AppFunctionDef, ServerFunctionContext, ServerFunctionInputs } from '../types/appManifest'
+import type { AppFunctionDef, ServerFunctionContext, ServerFunctionInputs, ServerFunctionMessage, ServerFunctionMessageResult } from '../types/appManifest'
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from '../types/operations'
 import { bookingsMemoryImpl, createBookingsMemory, type BookingsMemory } from './bookingsMemory'
 
@@ -77,6 +77,11 @@ export interface TestSlImpl {
   tags?: { resolve?(id: string): any }
   contacts?: { upsert?(details: any): any; forCaller?(): any }
   interactions?: { record?(event: any): any }
+  /**
+   * ctx.sl.messages.send(input), called once the platform's own checks have passed. Default: every message
+   * is "sent" and kept in `ctx.memory.messages`. Give one to test a refusal: `() => ({ ok: false, reason: 'opted_out' })`.
+   */
+  messages?: { send?(input: ServerFunctionMessage): any }
   products?: {
     get?(id: string, opts?: any): any; query?(body?: any, opts?: any): any
     create?(data: any, opts?: any): any; update?(id: string, data: any, opts?: any): any
@@ -153,6 +158,8 @@ export interface FunctionTestMemory {
   counters: Record<string, number>
   contacts: Array<{ contactId: string; email?: string; phone?: string; [k: string]: any }>
   interactions: any[]
+  /** What ctx.sl.messages.send sent, oldest first: the input, who it went to, and how. */
+  messages: Array<ServerFunctionMessage & { messageId: string; contactId: string; channel: string }>
   /** Slots, bookings and allocations of the in-memory bookings engine. */
   bookings: BookingsMemory
   /** ctx.sl.transaction results by idempotency key (a repeat replays them). */
@@ -163,7 +170,7 @@ export interface FunctionTestMemory {
 
 /** A fresh in-memory store — pass the same one to several test contexts to simulate concurrent callers. */
 export function createFunctionTestMemory(): FunctionTestMemory {
-  return { records: [], counters: {}, contacts: [], interactions: [], bookings: createBookingsMemory(), transactions: {}, history: [] }
+  return { records: [], counters: {}, contacts: [], interactions: [], messages: [], bookings: createBookingsMemory(), transactions: {}, history: [] }
 }
 
 export interface FunctionTestContext extends ServerFunctionContext {
@@ -197,7 +204,8 @@ export function createFunctionTestContext(opts: CreateFunctionTestContextOptions
     }
 
   const mem: FunctionTestMemory = opts.memory || createFunctionTestMemory()
-  // A memory built before history / transactions existed still works.
+  // A memory built before history / transactions / messages existed still works.
+  mem.messages = mem.messages || []
   mem.history = mem.history || []
   mem.transactions = mem.transactions || {}
   const ar = impl.appRecords || {}
@@ -484,6 +492,34 @@ export function createFunctionTestContext(opts: CreateFunctionTestContextOptions
   // Bookings — an injected impl, else the in-memory engine (same rules as the platform).
   if (!mem.bookings) mem.bookings = createBookingsMemory() // a memory made before bookings existed
   const callerContactId = opts.caller?.contactId ?? (opts.caller?.userId ? `contact-of-${opts.caller.userId}` : null)
+  // Messages: the server's checks and answers (prove server/services/functions/messages.js), nothing sent.
+  sl.messages = {
+    send: gated('messages', 'write', async (input: ServerFunctionMessage): Promise<ServerFunctionMessageResult> => {
+      const i: any = input && typeof input === 'object' ? input : {}
+      const bad = (message: string) => Object.assign(new Error(message), { code: 'BAD_REQUEST', status: 400 })
+      const text = (v: any) => typeof v === 'string' && !!v.trim()
+      if (text(i.templateId) === (i.message != null)) throw bad('Give either templateId or message: { subject, body }')
+      if (i.message != null && !text(i.message.body)) throw bad('message.body is required')
+      const channel = i.channel ?? 'preferred'
+      if (!['preferred', 'email', 'sms', 'whatsapp', 'push', 'wallet'].includes(channel)) throw bad('channel must be one of preferred, email, sms, whatsapp, push, wallet')
+      if (i.about != null && !(text(i.about.type) && text(i.about.id))) throw bad('about needs a type and an id')
+      if (i.replies != null) {
+        if (i.replies !== 'app') throw bad("replies takes 'app': what they write back comes to this app")
+        if (!allowsSl(parsed, 'replies', 'read')) throw new CapabilityError('sl:replies:read')
+        if (!i.about) throw bad("replies: 'app' needs about: { type, id }, so a reply says what it answers")
+        if (i.about.appId != null && i.about.appId !== (opts.appId || 'test-app')) throw bad("replies: 'app' needs about to be one of this app's own records")
+      }
+      if (i.to !== 'caller' && !text(i.contactId)) throw bad("Say who to message: contactId, or to: 'caller'")
+      const contactId = i.to === 'caller' ? callerContactId : i.contactId.trim()
+      if (!contactId) return { ok: false, reason: 'no_contact' }
+      if (impl.messages && impl.messages.send) return impl.messages.send(i)
+      const sent = channel === 'preferred' ? 'email' : channel
+      const messageId = `message-${mem.messages.length + 1}`
+      mem.messages.push({ ...i, messageId, contactId, channel: sent })
+      return { ok: true, channel: sent, messageId, ...(i.replies ? { repliesTo: sent === 'email' ? 'app' as const : null } : {}) }
+    }, 'messages.send'),
+  }
+
   const bk: any = impl.bookings || bookingsMemoryImpl(mem.bookings, { contactId: callerContactId })
   const bkFn = (obj: any, name: string) => (obj && typeof obj[name] === 'function' ? obj[name].bind(obj) : undefined)
   const BOOKING_READS = new Set(['get', 'query', 'mine', 'freebusy'])

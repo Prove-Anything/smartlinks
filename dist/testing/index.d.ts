@@ -1,4 +1,4 @@
-import type { AppFunctionDef, ServerFunctionContext, ServerFunctionInputs } from '../types/appManifest.js';
+import type { AppFunctionDef, ServerFunctionContext, ServerFunctionInputs, ServerFunctionMessage } from '../types/appManifest.js';
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from '../types/operations.js';
 import { type BookingsMemory } from './bookingsMemory.js';
 export declare class CapabilityError extends Error {
@@ -45,6 +45,13 @@ export interface TestSlImpl {
     };
     interactions?: {
         record?(event: any): any;
+    };
+    /**
+     * ctx.sl.messages.send(input), called once the platform's own checks have passed. Default: every message
+     * is "sent" and kept in `ctx.memory.messages`. Give one to test a refusal: `() => ({ ok: false, reason: 'opted_out' })`.
+     */
+    messages?: {
+        send?(input: ServerFunctionMessage): any;
     };
     products?: {
         get?(id: string, opts?: any): any;
@@ -145,6 +152,12 @@ export interface FunctionTestMemory {
         [k: string]: any;
     }>;
     interactions: any[];
+    /** What ctx.sl.messages.send sent, oldest first: the input, who it went to, and how. */
+    messages: Array<ServerFunctionMessage & {
+        messageId: string;
+        contactId: string;
+        channel: string;
+    }>;
     /** Slots, bookings and allocations of the in-memory bookings engine. */
     bookings: BookingsMemory;
     /** ctx.sl.transaction results by idempotency key (a repeat replays them). */

@@ -1278,10 +1278,14 @@ const ctx = createFunctionTestContext({
 
 const res = await submitCompetitionEntry(ctx, { method: 'POST', body: { email: 'a@b.com', answer: '42' } })
 // ctx.sl.appRecords.create(...) throws CapabilityError unless `def` declares sl:records:write
-// With no `sl` impl, records / counters / contacts / interactions run in memory with the platform's
+// With no `sl` impl, records / counters / contacts / interactions / messages run in memory with the platform's
 // uniqueness rules — assert on ctx.memory. Share createFunctionTestMemory() between contexts to
 // simulate concurrent callers; restrict ids with knownTags / knownInteractionTypes.
 ```
+
+Nothing is really sent: `ctx.sl.messages.send` makes the platform's main checks and keeps each message in
+`ctx.memory.messages`. To test somebody who can't be reached, pass
+`sl: { messages: { send: () => ({ ok: false, reason: 'opted_out' }) } }`.
 
 Pass the **`def`** (not a hand-typed capability list) so "tested" can't drift from
 "declared". By default `ctx.sl` methods return a stub result (pure unit test — no network);
