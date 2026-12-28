@@ -107,7 +107,7 @@ function postOf(type, p) {
     return clean({
         '@type': type,
         text: p.text,
-        author: author && author.name ? clean({ '@type': 'Person', name: author.name, url: author.url }) : undefined,
+        author: author && author.name ? clean({ '@type': typeof p.author === 'object' && p.author.organization ? 'Organization' : 'Person', name: author.name, url: author.url }) : undefined,
         datePublished: isoDate(p.datePublished),
         dateModified: isoDate(p.dateModified),
         url: p.url,
@@ -115,6 +115,7 @@ function postOf(type, p) {
     });
 }
 const interactions = (action, count) => count === undefined ? undefined : { '@type': 'InteractionCounter', interactionType: `${CTX}/${action}`, userInteractionCount: count };
+const commentOf = (r) => clean(Object.assign(Object.assign({}, postOf('Comment', r)), { interactionStatistic: interactions('LikeAction', r.likes) }));
 export const schema = {
     /** schema.org Product from a SmartLinks product. */
     product(product, opts = {}) {
@@ -199,7 +200,7 @@ export const schema = {
         var _a;
         const replies = (thread.replies || []).filter((r) => r && r.text);
         const count = (_a = thread.replyCount) !== null && _a !== void 0 ? _a : (thread.replies ? replies.length : undefined);
-        return Object.assign({ '@context': CTX }, clean(Object.assign(Object.assign({}, postOf('DiscussionForumPosting', thread)), { headline: thread.headline, mainEntityOfPage: thread.url, isPartOf: thread.partOf ? clean({ '@type': 'CollectionPage', name: thread.partOf.name, url: thread.partOf.url }) : undefined, commentCount: count, interactionStatistic: [interactions('LikeAction', thread.likes), interactions('CommentAction', count)].filter(Boolean), comment: replies.map((r) => clean(Object.assign(Object.assign({}, postOf('Comment', r)), { interactionStatistic: interactions('LikeAction', r.likes) }))) })));
+        return Object.assign({ '@context': CTX }, clean(Object.assign(Object.assign({}, postOf('DiscussionForumPosting', thread)), { headline: thread.headline, mainEntityOfPage: thread.url, isPartOf: thread.partOf ? clean({ '@type': 'CollectionPage', name: thread.partOf.name, url: thread.partOf.url }) : undefined, commentCount: count, interactionStatistic: [interactions('LikeAction', thread.likes), interactions('CommentAction', count)].filter(Boolean), comment: replies.map(commentOf) })));
     },
     /**
      * schema.org QAPage: a page about ONE question people answer, such as a forum question with an accepted
@@ -207,14 +208,15 @@ export const schema = {
      * use `faqPage`.
      */
     qaPage(question) {
-        var _a;
+        var _a, _b;
         const answer = (a) => clean(Object.assign(Object.assign({}, postOf('Answer', a)), { upvoteCount: a.likes }));
         const accepted = question.acceptedAnswer && question.acceptedAnswer.text ? question.acceptedAnswer : undefined;
         const others = (question.answers || []).filter((a) => a && a.text);
+        const comments = (question.comments || []).filter((c) => c && c.text);
         return {
             '@context': CTX,
             '@type': 'QAPage',
-            mainEntity: clean(Object.assign(Object.assign({}, postOf('Question', question)), { name: question.name, upvoteCount: question.likes, answerCount: (_a = question.answerCount) !== null && _a !== void 0 ? _a : others.length + (accepted ? 1 : 0), acceptedAnswer: accepted ? answer(accepted) : undefined, suggestedAnswer: others.map(answer) })),
+            mainEntity: clean(Object.assign(Object.assign({}, postOf('Question', question)), { name: question.name, upvoteCount: question.likes, answerCount: (_a = question.answerCount) !== null && _a !== void 0 ? _a : others.length + (accepted ? 1 : 0), acceptedAnswer: accepted ? answer(accepted) : undefined, suggestedAnswer: others.map(answer), commentCount: (_b = question.commentCount) !== null && _b !== void 0 ? _b : (question.comments ? comments.length : undefined), comment: comments.map(commentOf) })),
         };
     },
 };

@@ -169,3 +169,21 @@ test('schema.qaPage: the question, its accepted answer and the others', () => {
   assert.equal(seo.schema.qaPage({ name: 'Q?', answerCount: 9, acceptedAnswer: { text: 'A' } }).mainEntity.answerCount, 9)
   assert.deepEqual(seo.schema.qaPage({ name: 'Q?' }).mainEntity, { '@type': 'Question', name: 'Q?', answerCount: 0 })
 })
+
+test('schema.qaPage in a forum: only the accepted reply is an answer, the others are comments', () => {
+  const q = seo.schema.qaPage({
+    name: 'Which soil for ferns?',
+    author: { name: 'Garden Club', organization: true },
+    acceptedAnswer: { text: 'Leaf mould.', author: 'Ben' },
+    comments: [{ text: 'Thanks!', author: 'Anna', likes: 1 }, { author: 'Nobody' }],
+    commentCount: 7,
+  }).mainEntity
+  assert.deepEqual(q.author, { '@type': 'Organization', name: 'Garden Club' })
+  assert.equal(q.answerCount, 1)
+  assert.equal(q.commentCount, 7)
+  assert.deepEqual(q.comment, [{
+    '@type': 'Comment', text: 'Thanks!', author: { '@type': 'Person', name: 'Anna' },
+    interactionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/LikeAction', userInteractionCount: 1 },
+  }])
+  assert.equal(q.suggestedAnswer, undefined)
+})
