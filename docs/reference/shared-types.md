@@ -298,6 +298,13 @@ interface AnalyticsStandardEventFields {
 }
 ```
 
+### AppActionSignIn
+Whether the visitor must be signed in for an action: `required`, `optional` (it does more when they are) or `none`.
+
+```ts
+type AppActionSignIn = 'required' | 'optional' | 'none';
+```
+
 ### AppConfig
 Configuration for an app module within a collection.
 
@@ -420,13 +427,39 @@ interface AppConnectorDeclaration {
 }
 ```
 
+### AppDataAction
+Something a site may ask the app to do: make a claim, post a reply.
+
+```ts
+interface AppDataAction {
+    /** What it does for the visitor, in a sentence. */
+    description: string;
+    /** The server function that does it: in the manifest's `functions`, `http`, visibility `public`. */
+    function: string;
+    /** The fixed part of the body, e.g. `{ action: 'make' }`. */
+    body?: Record<string, any>;
+    /** JSON Schema (`type: 'object'`) for the rest of the body: what the site fills in. */
+    input?: Record<string, any>;
+    /** JSON Schema (`type: 'object'`) for what comes back when `ok` is true. */
+    output?: Record<string, any>;
+    signIn: AppActionSignIn;
+    /** Every `code` a page must handle when `ok` is false, with what to do about it. */
+    refusals?: Record<string, string>;
+    /** The data block's `schemaVersion` that added it. */
+    since?: string;
+}
+```
+
 ### AppDataDeclaration
 
 ```ts
 interface AppDataDeclaration {
     /** Semver of the data contract itself (not the app's version). */
     schemaVersion: string;
+    /** The data types. */
     types: Record<string, AppDataType>;
+    /** What a site may ask the app to do, by id (`<app>.<verb>`, e.g. `warranty.makeClaim`). */
+    actions?: Record<string, AppDataAction>;
     /** Value lists the admin edits, by id (lowercase, dashes): picked by `enum` fields with `list`. */
     lists?: Record<string, AppValueList>;
 }
@@ -1506,14 +1539,16 @@ type HeadlessCategory = 'faq' | 'media' // images, video, galleries
  | 'events' | 'locations' | 'people' // team, staff, authors
  | 'reviews' // testimonials, ratings
  | 'documents' // manuals, downloads
- | 'forms' | 'other';
+ | 'forms' | 'community' // forums, discussions
+ | 'support' // questions with answers, help
+ | 'other';
 ```
 
 ### HeadlessSeoHelper
 SEO structured-data helpers a site should use with this content (`SL.seo.schema.*`).
 
 ```ts
-type HeadlessSeoHelper = 'faqPage' | 'product' | 'article' | 'breadcrumbs' | 'organization' | 'localBusiness';
+type HeadlessSeoHelper = 'faqPage' | 'product' | 'article' | 'breadcrumbs' | 'organization' | 'localBusiness' | 'discussionForumPosting' | 'qaPage';
 ```
 
 ### ISODateString

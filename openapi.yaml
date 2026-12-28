@@ -29848,6 +29848,34 @@ components:
         - description
         - storage
         - fields
+    AppDataAction:
+      type: object
+      properties:
+        description:
+          type: string
+        function:
+          type: string
+        body:
+          type: object
+          additionalProperties: true
+        input:
+          type: object
+          additionalProperties: true
+        output:
+          type: object
+          additionalProperties: true
+        signIn:
+          $ref: "#/components/schemas/AppActionSignIn"
+        refusals:
+          type: object
+          additionalProperties:
+            type: string
+        since:
+          type: string
+      required:
+        - description
+        - function
+        - signIn
     AppDataDeclaration:
       type: object
       properties:
@@ -29857,6 +29885,10 @@ components:
           type: object
           additionalProperties:
             $ref: "#/components/schemas/AppDataType"
+        actions:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/AppDataAction"
         lists:
           type: object
           additionalProperties:
@@ -29910,6 +29942,12 @@ components:
     AppDataStorage:
       type: object
       additionalProperties: true
+    AppActionSignIn:
+      type: string
+      enum:
+        - required
+        - optional
+        - none
     HeadlessCategory:
       type: string
       enum:
@@ -29924,6 +29962,8 @@ components:
         - reviews
         - documents
         - forms
+        - community
+        - support
         - other
     HeadlessSeoHelper:
       type: string
@@ -29934,6 +29974,8 @@ components:
         - breadcrumbs
         - organization
         - localBusiness
+        - discussionForumPosting
+        - qaPage
     CachedData:
       type: object
       properties:

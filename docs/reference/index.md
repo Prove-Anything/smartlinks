@@ -39,7 +39,7 @@ The whole SDK, one line per namespace. Open a namespace's page for its functions
 - [files](files.md): Files: temporary or kept files, web pages and documents fetched by address, and what's extracted from them (text, Markdown, OCR, typed fields). (9) admin.list, admin.create, admin.fetch, admin.get, admin.read, admin.link, admin.extract, admin.keep, admin.remove
 - [forms](forms.md): Forms a business defines for people to fill in: read one to show it (public), and create and change them (admin). (8) get, list, adminIf, admin.get, admin.list, admin.create, admin.update, admin.remove
 - [functions](functions.md): Call an app's own server functions. (5) siteUrl, call, list, adminIf, admin.call
-- [headless](headless.md) (3) responseShape, standardRecipe, validate
+- [headless](headless.md) (4) responseShape, standardRecipe, actionRecipe, validate
 - [http](http.md): Send a request to an API address the SDK has no function for yet. (5) get, post, put, patch, del
 - [i18n](i18n.md) (12) textDirection, normalizeLanguage, detectLanguage, init, setLanguage, language, t, has, subscribe, snapshot, forApp, _reset
 - [iframe](iframe.md): For an app running inside a frame: tell the host its height, ask it to navigate or sign the person in, and send it messages. (8) redirectParent, sendHeight, enableAutoIframeResize, disableAutoIframeResize, sendParentCustom, requestParentAuth, isIframe, supportsResizeObserver
