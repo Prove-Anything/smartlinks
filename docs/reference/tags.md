@@ -11,6 +11,7 @@ Tag Management API Manages mappings between physical tag identifiers (NFC UIDs, 
 
 - `tags.resolveTag`: Global tag resolve — returns `{ tagId, collectionId }` only.
   `resolveTag(params: { tagId: string }): Promise<TagIndexEntry>`
+  Uses [ScanAccess](shared-types.md#scanaccess).
 - `tags.getByCollection`: Single tag lookup with optional embedded data (public).
   `getByCollection(tagId: string, params: { collectionId: string; embed?: string }): Promise<PublicGetTagResult>`
 - `tags.resolve`: Batch tag lookup via POST (public).
@@ -190,6 +191,8 @@ Lightweight index entry returned by the global resolve endpoint only (`GET /publ
 interface TagIndexEntry {
     tagId: string;
     collectionId: string;
+    /** Only when the business has closed its items: sign the visitor in before the collection's own call. */
+    access?: import("./publicAccess").ScanAccess;
 }
 ```
 

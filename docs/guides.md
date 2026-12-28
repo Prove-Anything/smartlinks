@@ -94,6 +94,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 
 - [auth-kit](auth-kit.md): Signing people in: email, social, phone, passkeys and multi-factor. Reference: [authKit](reference/authKit.md), [auth](reference/auth.md).
 - [sign-in-history](sign-in-history.md): Every sign-in kept a year: your own, a contact's, the team's; device, IP, country, and whether they're new. Reference: [signInHistory](reference/signInHistory.md).
+- [public-access](public-access.md): A business decides who its public API answers: the levels, the two refusals, scans, and a fully closed business. Reference: [publicAccess](reference/publicAccess.md).
 - [companies](companies.md): Companies: customers that aren't one person, and the people at each. Reference: [companies](reference/companies.md).
 - [members](members.md): Members: signed-in people with a level. Reference: [contacts](reference/contacts.md).
 - [memberships](memberships.md): Memberships: paid plans that keep a member's level. Reference: [memberships](reference/memberships.md).

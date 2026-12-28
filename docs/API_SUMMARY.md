@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.25  |  Generated: 2026-12-27T15:16:14.077Z
+Version: 3.0.0-alpha.25  |  Generated: 2026-12-28T08:27:03.674Z
 
 This is a concise summary of all available API functions and types.
 
@@ -169,6 +169,7 @@ The Smartlinks SDK is organized into the following namespaces:
 - **payments** - Functions for payments operations
 - **places** - Functions for places operations
 - **products** - Functions for products operations
+- **publicAccess** - Functions for publicAccess operations
 - **realtime** - Functions for realtime operations
 - **research** - Functions for research operations
 - **secrets** - Functions for secrets operations
@@ -10769,6 +10770,7 @@ interface NfcValidateResult {
   batchId?:  string
   variantId?:  string
   proofId?:  string
+  access?: import("./publicAccess").ScanAccess
 }
 ```
 
@@ -11991,6 +11993,43 @@ interface TransferOptions {
 
 **CommsTriggerMap** = `Record<string, CommsTrigger>`
 
+### publicAccess
+
+**PublicAccessView** (interface)
+```typescript
+interface PublicAccessView {
+  levels: PublicAccessLevels
+}
+```
+
+**PublicAccessSetting** (interface)
+```typescript
+interface PublicAccessSetting {
+  preset: PublicAccessPreset
+  groups: PublicAccessLevels
+  teamUserGroups: string[]
+}
+```
+
+**PublicAccessInput** (interface)
+```typescript
+interface PublicAccessInput {
+  preset?: PublicAccessPreset
+  groups?: Partial<PublicAccessLevels>
+  teamUserGroups?: string[]
+}
+```
+
+**PublicAccessLevel** = `'anyone' | 'link' | 'signedIn' | 'team' | 'none'`
+
+**PublicAccessGroup** = ``
+
+**PublicAccessLevels** = `Record<PublicAccessGroup, PublicAccessLevel>`
+
+**PublicAccessPreset** = `'publicBrand' | 'customersOnly' | 'internal' | 'custom'`
+
+**ScanAccess** = `'signedIn' | 'team' | 'none'`
+
 ### qr
 
 **QrShortCodeLookupResult** (interface)
@@ -12000,6 +12039,7 @@ interface QrShortCodeLookupResult {
   productId?: string
   proofId?: string
   code: string
+  access?: ScanAccess
 }
 ```
 
@@ -13138,6 +13178,7 @@ interface Tag {
 interface TagIndexEntry {
   tagId:        string
   collectionId: string
+  access?:      import("./publicAccess").ScanAccess
 }
 ```
 
@@ -16934,6 +16975,25 @@ Get proofs for a batch (admin only), a page at a time. GET /admin/collection/:co
 
 **migrate**(proofId: string, params: { collectionId: string; productId: string } & { targetProductId: string }) → `Promise<AdminProof>`
 Migrate a proof to a different product within the same collection (admin only). Because the Firestore ledger document ID is `{productId}-{proofId}`, a proof cannot simply be re-assigned to another product by updating a field — the document must be re-keyed. This endpoint handles that atomically: 1. Reads the source ledger document (`{sourceProductId}-{proofId}`). 2. Writes a new document (`{targetProductId}-{proofId}`) with `productId` and `proofGroup` updated. The short `proofId` (nanoid) is unchanged. 3. Writes a migration history entry to the new document's `history` subcollection (snapshot of the original proof + migration metadata). 4. Copies all subcollections — `assets`, `attestations`, `history` — from the old document to the new one. 5. Deletes the old subcollections and then the old document. Repeated migrations are safe — each one appends a history record; no migration metadata is stored on the proof document itself. ```typescript const migrated = await proofs.admin.migrate('proof_abc', { collectionId: 'coll_123', productId: 'prod_old', targetProductId: 'prod_new', }) console.log(migrated.productId) // 'prod_new' ```
+
+### publicAccess
+
+**get**(named: { collectionId: string }) → `Promise<PublicAccessView>`
+The level of every kind of data for this business. Anyone may read it, so a page can tell before it loads anything whether to show sign-in. It never says who is on the team. ```typescript const { levels } = await publicAccess.get({ collectionId }) if (levels.items !== 'anyone' && levels.items !== 'link' && !signedIn) showSignIn() ```
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof publicAccess
+  export function adminIf(isAdmin: boolean): typeof admin | typeof publicAccess
+  export function adminIf(isAdmin: boolean): typeof admin | typeof publicAccess`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `publicAccess.adminIf(isAdmin).get(…)`. Always admin is `publicAccess.admin.get(…)`; always public is `publicAccess.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### publicAccess.admin
+
+**get**(named: { collectionId: string }) → `Promise<AdminPublicAccessView>`
+The levels, with what only the business sees: the user groups that count as its team, the starting point it last saved, and whether it has saved a choice at all (`saved: false`: every kind is `anyone`).
+
+**set**(named: { collectionId: string } & PublicAccessInput) → `Promise<PublicAccessSetting>`
+Save who the public API answers. The whole setting is stored, every kind written out, and comes back. A level or kind the server doesn't know is refused: 400 `INVALID_PUBLIC_ACCESS`. ```typescript // A cask can be scanned and its places opened by id; nobody outside the team can list them. await publicAccess.admin.set({ collectionId, groups: { places: 'link', people: 'team' } }) // An internal system: nothing answers the public. await publicAccess.admin.set({ collectionId, preset: 'internal' }) ```
 
 ### publicClient
 

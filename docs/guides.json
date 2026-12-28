@@ -457,6 +457,13 @@
           ]
         },
         {
+          "file": "public-access.md",
+          "summary": "A business decides who its public API answers: the levels, the two refusals, scans, and a fully closed business.",
+          "namespaces": [
+            "publicAccess"
+          ]
+        },
+        {
           "file": "companies.md",
           "summary": "Companies: customers that aren't one person, and the people at each.",
           "namespaces": [
