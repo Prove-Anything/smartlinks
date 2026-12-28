@@ -564,6 +564,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `proof.findByProduct` | `proofs.admin.listForProduct` | Reads many: `list…`. |
 | `proof.get` | `proofs.get` |  |
 | `proof.getTransfer` | `proofs.getTransfer` |  |
+| `proof.listWaiting` | `proofs.listWaiting` |  |
 | `proof.list` | `proofs.list` |  |
 | `proof.listByBatch` | `proofs.admin.listByBatch` |  |
 | `proof.listByProduct` | `proofs.admin.listByProduct` |  |
@@ -1980,7 +1981,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-818 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+819 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2050,6 +2051,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `proofs.acceptTransfer(collectionId, productId, proofId, options)` | `proofs.acceptTransfer(proofId, { collectionId, productId, … })` |
 | `proofs.cancelTransfer(collectionId, productId, proofId, options)` | `proofs.cancelTransfer(proofId, { collectionId, productId, … })` |
 | `proofs.getTransfer(collectionId, productId, proofId)` | `proofs.getTransfer(proofId, { collectionId, productId })` |
+| `proofs.listWaiting(collectionId, options)` | `proofs.listWaiting({ collectionId, … })` |
 | `proofs.admin.get(collectionId, productId, proofId, include)` | `proofs.admin.get(proofId, { collectionId, productId, include })` |
 | `collections.admin.checkHubAvailability(collectionId, name)` | `collections.admin.checkHubAvailability(collectionId, { name })` |
 | `collections.admin.claimHub(collectionId, hubName)` | `collections.admin.claimHub(collectionId, { hubName })` |

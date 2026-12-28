@@ -1839,6 +1839,14 @@
     },
     {
       "kind": "renamed",
+      "name": "proof.listWaiting",
+      "to": "proofs.listWaiting",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.26"
+    },
+    {
+      "kind": "renamed",
       "name": "proof.list",
       "to": "proofs.list",
       "mechanical": true,
@@ -7508,6 +7516,19 @@
       "spread": null,
       "usage": "proofs.getTransfer(proofId, { collectionId, productId })",
       "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.listWaiting",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "proofs.listWaiting({ collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.26"
     },
     {
       "kind": "arguments",
