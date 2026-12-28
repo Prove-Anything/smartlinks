@@ -42,10 +42,14 @@ export interface ProductSchemaOptions {
 export interface PostSchemaOptions {
     /** The words, as plain text. */
     text?: string;
-    /** The name the person chose to show, or `{ name, url }` with their profile page. */
+    /**
+     * The name the person chose to show, or `{ name, url }` with their profile page. `organization: true` when the
+     * business itself wrote it.
+     */
     author?: string | {
         name: string;
         url?: string;
+        organization?: boolean;
     };
     /** When it was posted: an ISO string, a Date or milliseconds. */
     datePublished?: string | number | Date;
@@ -124,10 +128,14 @@ export declare const schema: {
         /** The question itself: the thread's title. */
         name: string;
         acceptedAnswer?: PostSchemaOptions;
-        /** The other answers on the page (not the accepted one). */
+        /** The other answers on the page (not the accepted one). Only replies known to be answers. */
         answers?: PostSchemaOptions[];
         /** All the answers, when the page doesn't show every one. */
         answerCount?: number;
+        /** The replies on the page that may not be answers: a thank-you, another question. In a forum, all but the accepted one. */
+        comments?: PostSchemaOptions[];
+        /** All of those, when the page doesn't show every one. With `answerCount` it should add up to all the replies. */
+        commentCount?: number;
     }): Obj;
 };
 export {};

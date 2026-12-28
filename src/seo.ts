@@ -123,8 +123,11 @@ export interface ProductSchemaOptions {
 export interface PostSchemaOptions {
   /** The words, as plain text. */
   text?: string
-  /** The name the person chose to show, or `{ name, url }` with their profile page. */
-  author?: string | { name: string; url?: string }
+  /**
+   * The name the person chose to show, or `{ name, url }` with their profile page. `organization: true` when the
+   * business itself wrote it.
+   */
+  author?: string | { name: string; url?: string; organization?: boolean }
   /** When it was posted: an ISO string, a Date or milliseconds. */
   datePublished?: string | number | Date
   dateModified?: string | number | Date
@@ -149,7 +152,7 @@ function postOf(type: string, p: PostSchemaOptions): Obj {
   return clean({
     '@type': type,
     text: p.text,
-    author: author && author.name ? clean({ '@type': 'Person', name: author.name, url: author.url }) : undefined,
+    author: author && author.name ? clean({ '@type': typeof p.author === 'object' && p.author.organization ? 'Organization' : 'Person', name: author.name, url: author.url }) : undefined,
     datePublished: isoDate(p.datePublished),
     dateModified: isoDate(p.dateModified),
     url: p.url,
@@ -158,6 +161,8 @@ function postOf(type: string, p: PostSchemaOptions): Obj {
 }
 const interactions = (action: 'LikeAction' | 'CommentAction', count: number | undefined): Obj | undefined =>
   count === undefined ? undefined : { '@type': 'InteractionCounter', interactionType: `${CTX}/${action}`, userInteractionCount: count }
+
+const commentOf = (r: PostSchemaOptions): Obj => clean({ ...postOf('Comment', r), interactionStatistic: interactions('LikeAction', r.likes) })
 
 /** Builders for the structured data (schema.org) a page carries for search engines. */
 export const schema = {
@@ -270,10 +275,7 @@ export const schema = {
         isPartOf: thread.partOf ? clean({ '@type': 'CollectionPage', name: thread.partOf.name, url: thread.partOf.url }) : undefined,
         commentCount: count,
         interactionStatistic: [interactions('LikeAction', thread.likes), interactions('CommentAction', count)].filter(Boolean),
-        comment: replies.map((r) => clean({
-          ...postOf('Comment', r),
-          interactionStatistic: interactions('LikeAction', r.likes),
-        })),
+        comment: replies.map(commentOf),
       }),
     }
   },
@@ -287,14 +289,19 @@ export const schema = {
     /** The question itself: the thread's title. */
     name: string
     acceptedAnswer?: PostSchemaOptions
-    /** The other answers on the page (not the accepted one). */
+    /** The other answers on the page (not the accepted one). Only replies known to be answers. */
     answers?: PostSchemaOptions[]
     /** All the answers, when the page doesn't show every one. */
     answerCount?: number
+    /** The replies on the page that may not be answers: a thank-you, another question. In a forum, all but the accepted one. */
+    comments?: PostSchemaOptions[]
+    /** All of those, when the page doesn't show every one. With `answerCount` it should add up to all the replies. */
+    commentCount?: number
   }): Obj {
     const answer = (a: PostSchemaOptions) => clean({ ...postOf('Answer', a), upvoteCount: a.likes })
     const accepted = question.acceptedAnswer && question.acceptedAnswer.text ? question.acceptedAnswer : undefined
     const others = (question.answers || []).filter((a) => a && a.text)
+    const comments = (question.comments || []).filter((c) => c && c.text)
     return {
       '@context': CTX,
       '@type': 'QAPage',
@@ -305,6 +312,8 @@ export const schema = {
         answerCount: question.answerCount ?? others.length + (accepted ? 1 : 0),
         acceptedAnswer: accepted ? answer(accepted) : undefined,
         suggestedAnswer: others.map(answer),
+        commentCount: question.commentCount ?? (question.comments ? comments.length : undefined),
+        comment: comments.map(commentOf),
       }),
     }
   },

@@ -63,11 +63,14 @@ SL.seo.jsonLd('org', SL.seo.schema.organization(collection))
 const post = (p) => ({ text: p.body, author: p.author?.name, datePublished: p.postedAt, likes: p.likes })
 
 const block = accepted
-  ? SL.seo.schema.qaPage({ ...post(thread), name: thread.title, url, acceptedAnswer: post(accepted), answers: others.map(post) })
+  ? SL.seo.schema.qaPage({ ...post(thread), name: thread.title, url, acceptedAnswer: post(accepted), comments: others.map(post), commentCount: thread.replies - 1 })
   : SL.seo.schema.discussionForumPosting({ ...post(thread), headline: thread.title, url, replies: replies.map(post), replyCount: thread.replies })
 ```
 
 - Dates can be an ISO string, a `Date` or milliseconds.
+- Only the accepted reply is known to be an answer. The others may be a thank-you or another question, so they are
+  `comments`; `answerCount` and `commentCount` together make all the replies.
+- `author: { name, organization: true }` when the business itself wrote it.
 - Describe only what the page shows: the replies on this page in `replies`, the total in `replyCount`.
 - Only threads everyone may read, and only the name each person chose to show.
 - What people wrote is untrusted. Put the block in the page with `SL.seo.jsonLd`, or escape `<` yourself
