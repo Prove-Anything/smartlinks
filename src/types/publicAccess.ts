@@ -41,6 +41,16 @@ export interface PublicAccessView {
 export type PublicAccessPreset = 'publicBrand' | 'customersOnly' | 'internal' | 'custom'
 
 /**
+ * A starting set for a NEW business, by the way it was made. The server holds what each name means.
+ *
+ * - `products`: made to put products and their items in front of the public. Items, places and people are
+ *   `link`; the rest `anyone`.
+ * - `website`: a business's own site and tools. As `products`, with facts at `link` too.
+ * - `internal`: a tool for the team. Every kind is `team`: nothing answers the public.
+ */
+export type PublicAccessStart = 'products' | 'website' | 'internal'
+
+/**
  * What an admin reads: the levels everyone can read, and with them what only the business sees.
  */
 export interface AdminPublicAccessView extends PublicAccessView {
@@ -59,6 +69,8 @@ export interface PublicAccessSetting {
   groups: PublicAccessLevels
   /** The user groups that count as the team, by key. Empty: anyone in any user group. */
   teamUserGroups: string[]
+  /** The starting set it was made with, until the business saves a choice of its own. */
+  start?: PublicAccessStart | null
 }
 
 /** What to save. Kinds left out keep the level they would have from the preset, or `anyone`. */
@@ -66,6 +78,11 @@ export interface PublicAccessInput {
   preset?: PublicAccessPreset
   groups?: Partial<PublicAccessLevels>
   teamUserGroups?: string[]
+  /**
+   * For a business being made, never one that exists: the starting set to begin from. Send it instead of
+   * `preset`. A kind in `groups` wins over the set.
+   */
+  start?: PublicAccessStart
 }
 
 /**

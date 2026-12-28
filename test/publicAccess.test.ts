@@ -59,6 +59,8 @@ describe('publicAccess', () => {
     reply = { status: 200, body: { preset: 'custom', groups: levels, teamUserGroups: [] } }
     await publicAccess.admin.set({ collectionId: 'c1', groups: { places: 'link', people: 'team' }, teamUserGroups: [] })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/settings/publicAccess', { groups: { places: 'link', people: 'team' }, teamUserGroups: [] }])
+    await publicAccess.admin.set({ collectionId: 'c1', start: 'website' })
+    assert.deepEqual(call(), ['POST', '/admin/collection/c1/settings/publicAccess', { start: 'website' }])
     await publicAccess.admin.set({ collectionId: 'c1', preset: 'internal' })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/settings/publicAccess', { preset: 'internal' }])
   })

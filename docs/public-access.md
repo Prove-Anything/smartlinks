@@ -152,6 +152,27 @@ await publicAccess.admin.set({ collectionId, preset: 'internal', teamUserGroups:
 const { levels, teamUserGroups, saved } = await publicAccess.admin.get({ collectionId }) // saved: false until a choice is saved
 ```
 
+### Starting a new business
+
+A tool that makes a business (a wizard, Forge) sends the name of a starting set, not eight levels. The
+server holds what each name means, so every tool starts from the same table.
+
+```ts
+await publicAccess.admin.set({ collectionId, start: 'website' })
+```
+
+| `start` | For | Levels |
+|---|---|---|
+| `products` | Products and their items in front of the public | Items, places and people `link`; the rest `anyone` |
+| `website` | A business's own site and tools | As `products`, with facts at `link` too |
+| `internal` | A tool for the team | Every kind `team` |
+
+Send `start` only for a business you have just made. Never send it for one that exists: other apps and
+pages may depend on what it shows today. A business with nothing saved has every kind at `anyone`.
+
+At `link`, people can still sign up, send an enquiry and have a visit recorded. Only listing them is
+kept to the team.
+
 `set` stores the whole setting, so send every kind you want closed each time. A level or kind the server
 doesn't know is refused with 400 `INVALID_PUBLIC_ACCESS`.
 

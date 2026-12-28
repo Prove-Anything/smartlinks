@@ -56,6 +56,8 @@ interface PublicAccessInput {
     preset?: PublicAccessPreset;
     groups?: Partial<PublicAccessLevels>;
     teamUserGroups?: string[];
+    /** For a business being made, never one that exists: the starting set to begin from. */
+    start?: PublicAccessStart;
 }
 ```
 
@@ -90,7 +92,16 @@ interface PublicAccessSetting {
     groups: PublicAccessLevels;
     /** The user groups that count as the team, by key. */
     teamUserGroups: string[];
+    /** The starting set it was made with, until the business saves a choice of its own. */
+    start?: PublicAccessStart | null;
 }
+```
+
+### PublicAccessStart
+A starting set for a NEW business, by the way it was made.
+
+```ts
+type PublicAccessStart = 'products' | 'website' | 'internal';
 ```
 
 ### PublicAccessView
