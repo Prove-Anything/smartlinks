@@ -67,6 +67,7 @@ model and channel resolution.
 | `transfer` (directed) | `recipient`, `sender` | on initiation |
 | `transfer` (`release: true`) | `owner` | on initiation |
 | `acceptTransfer` | `recipient` (new owner), `sender` (previous owner) | after the ownership move completes |
+| `declineTransfer` | `sender` | after the transfer is turned down |
 | `cancelTransfer` | `owner` (canceller), `recipient` (earmarked, directed only) | after the transfer is cancelled |
 
 Timing is deliberate: comms fire **only after the durable write** (the ledger

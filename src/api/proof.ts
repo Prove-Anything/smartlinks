@@ -4,7 +4,7 @@ import {
   ProofResponse, ProofCreateRequest, ProofUpdateRequest, ProofValuesUpdateRequest, ProofClaimRequest,
   ProofGrant, CreateGrantOptions, RedeemGrantOptions, RedeemGrantResult,
   ProofTransfer, TransferProofOptions, TransferProofResult,
-  AcceptTransferOptions, CancelTransferOptions, WaitingTransfer,
+  AcceptTransferOptions, CancelTransferOptions, DeclineTransferOptions, WaitingTransfer,
 } from "../types/proof"
 
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
@@ -437,6 +437,20 @@ export namespace proof {
     return post<{ ok: boolean; proof: ProofResponse }>(`${transferBase(collectionId, productId, proofId)}/accept`, { ...options })
   }
 
+  /**
+   * Turn down a directed transfer: it isn't theirs, or they don't want it. For the person it is for, by the
+   * same rule as {@link acceptTransfer}. The proof stays with its owner, who can hand it over again.
+   * Comms role: `sender`.
+   */
+  export async function declineTransfer(
+    collectionId: string,
+    productId: string,
+    proofId: string,
+    options: DeclineTransferOptions = {}
+  ): Promise<{ ok: boolean }> {
+    return post<{ ok: boolean }>(`${transferBase(collectionId, productId, proofId)}/decline`, { ...options })
+  }
+
   /** Cancel a pending push transfer (current owner / collection admin only). */
   export async function cancelTransfer(
     collectionId: string,
@@ -461,7 +475,9 @@ export namespace proof {
 
   /**
    * The transfers waiting for the signed-in person in this collection: ones that name them, and ones
-   * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}.
+   * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer},
+   * or turn it down with {@link declineTransfer}. The person must have signed in to this
+   * collection: a session made at another one is refused (403 `SIGN_IN_HERE`), whether or not anything waits.
    * GET /public/collection/:collectionId/proof/transfers/waiting
    *
    * @example
@@ -480,5 +496,22 @@ export namespace proof {
     const qs = qp.toString()
     return request<{ items: WaitingTransfer[]; nextCursor: string | null }>(
       `/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/waiting${qs ? `?${qs}` : ''}`)
+  }
+
+  /**
+   * The directed transfers the signed-in person has started that nobody has accepted yet. Until someone
+   * does, the proof is still theirs and still in {@link list}. Never says who a transfer is for.
+   * GET /public/collection/:collectionId/proof/transfers/sent
+   */
+  export async function listSent(
+    collectionId: string,
+    options: { limit?: number; cursor?: string } = {}
+  ): Promise<{ items: WaitingTransfer[]; nextCursor: string | null }> {
+    const qp = new URLSearchParams()
+    if (options.limit) qp.set('limit', String(options.limit))
+    if (options.cursor) qp.set('cursor', options.cursor)
+    const qs = qp.toString()
+    return request<{ items: WaitingTransfer[]; nextCursor: string | null }>(
+      `/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/sent${qs ? `?${qs}` : ''}`)
   }
 }

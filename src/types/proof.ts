@@ -279,7 +279,7 @@ export type ProofTransferType = 'directed' | 'open_release' | 'contested'
  * means ownership moved. `disputed`/`escalated` are Phase 2 (contested claims).
  */
 export type ProofTransferState =
-  | 'pending' | 'completed' | 'cancelled' | 'expired'
+  | 'pending' | 'completed' | 'cancelled' | 'declined' | 'expired'
   | 'disputed' | 'escalated' | 'rejected'
 
 /** An ownership-transfer record on a proof. */
@@ -428,6 +428,13 @@ export interface TransferProofResult {
 export interface AcceptTransferOptions {
   comms?: CommsTriggerMap
   /** Set false to skip all completion comms. */
+  notify?: boolean
+}
+
+/** Options for turning down a directed transfer. Comms role: `sender` (who handed it over). */
+export interface DeclineTransferOptions {
+  comms?: CommsTriggerMap
+  /** Set false to skip all comms. */
   notify?: boolean
 }
 

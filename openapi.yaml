@@ -39531,6 +39531,13 @@ components:
           $ref: "#/components/schemas/CommsTriggerMap"
         notify:
           type: boolean
+    DeclineTransferOptions:
+      type: object
+      properties:
+        comms:
+          $ref: "#/components/schemas/CommsTriggerMap"
+        notify:
+          type: boolean
     CancelTransferOptions:
       type: object
       properties:
@@ -39574,6 +39581,7 @@ components:
         - pending
         - completed
         - cancelled
+        - declined
         - expired
         - disputed
         - escalated
