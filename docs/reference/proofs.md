@@ -38,12 +38,17 @@ A proof is one owned item of a product: a single bottle, ticket or bike.
 - `proofs.acceptTransfer`: Accept a directed transfer (the named recipient only). Completes the ownership move — the proof's `userId` becomes the caller and the previous owner's private data and share grants are cleared/voided.
   `acceptTransfer(proofId: string, params: { collectionId: string; productId: string } & TransferOptions): Promise<{ ok: boolean; proof: Proof }>`
   Uses [Proof](shared-types.md#proof).
+- `proofs.declineTransfer`: Turn down a directed transfer: it isn't theirs, or they don't want it. For the person it is for, by the same rule as {@link acceptTransfer}. The proof stays with its owner, who can hand it over again. Comms role: `sender`.
+  `declineTransfer(proofId: string, params: { collectionId: string; productId: string } & TransferOptions): Promise<{ ok: boolean }>`
 - `proofs.cancelTransfer`: Cancel a pending push transfer (current owner / collection admin only).
   `cancelTransfer(proofId: string, params: { collectionId: string; productId: string } & TransferOptions): Promise<{ ok: boolean }>`
 - `proofs.getTransfer`: Get the active transfer/status for a proof (owner, collection admin, or the named recipient). Returns `{ transfer: null }` when nothing is in flight.
   `getTransfer(proofId: string, params: { collectionId: string; productId: string }): Promise<{ transfer: ProofTransfer | null }>`
-- `proofs.listWaiting`: The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}. GET /public/collection/:collectionId/proof/transfers/waiting
+- `proofs.listWaiting`: The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}, or turn it down with {@link declineTransfer}. The person must have signed in to this collection: a session made at another one is refused (403 `SIGN_IN_HERE`), whether or not anything waits.
   `listWaiting(params: { collectionId: string } & ListOptions): Promise<ListResult<WaitingTransfer>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `proofs.listSent`: The directed transfers the signed-in person has started that nobody has accepted yet. Until someone does, the proof is still theirs and still in their own list. Never says who a transfer is for. GET /public/collection/:collectionId/proof/transfers/sent
+  `listSent(params: { collectionId: string } & ListOptions): Promise<ListResult<WaitingTransfer>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `proofs.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `proofs.adminIf(isAdmin).get(…)`. Always admin is `proofs.admin.get(…)`; always public is `proofs.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
@@ -290,7 +295,7 @@ interface ProofTransfer {
 Where a transfer is in its lifecycle.
 
 ```ts
-type ProofTransferState = 'pending' | 'completed' | 'cancelled' | 'expired' | 'disputed' | 'escalated' | 'rejected';
+type ProofTransferState = 'pending' | 'completed' | 'cancelled' | 'declined' | 'expired' | 'disputed' | 'escalated' | 'rejected';
 ```
 
 ### ProofTransferType

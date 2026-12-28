@@ -36438,6 +36438,7 @@ components:
         - pending
         - completed
         - cancelled
+        - declined
         - expired
         - disputed
         - escalated

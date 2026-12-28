@@ -302,7 +302,7 @@ export type ProofTransferType = 'directed' | 'open_release' | 'contested'
  * means ownership moved. `disputed`/`escalated` are Phase 2 (contested claims).
  */
 export type ProofTransferState =
-  | 'pending' | 'completed' | 'cancelled' | 'expired'
+  | 'pending' | 'completed' | 'cancelled' | 'declined' | 'expired'
   | 'disputed' | 'escalated' | 'rejected'
 
 /** An ownership-transfer record on a proof. */
