@@ -1,3 +1,4 @@
+import type { QueryWhere } from './query.js';
 export interface InteractionFilterValue {
     interactionId: string;
     scope?: string;
@@ -53,6 +54,10 @@ export type SegmentFilterRule = {
     olderThanDays?: number;
     withinDays?: number;
     includeDeleted?: boolean;
+} | {
+    type: 'filter';
+    where?: QueryWhere;
+    q?: string;
 } | {
     type: 'interaction';
     interactionId: string;

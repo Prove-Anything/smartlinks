@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.55  |  Generated: 2026-12-29T09:44:23.813Z
+Version: 2.2.56  |  Generated: 2026-12-29T14:36:18.599Z
 
 This is a concise summary of all available API functions and types.
 
@@ -7904,6 +7904,7 @@ interface Contact {
   customFields: ContactCustomFields
   createdAt: string
   updatedAt: string
+  lastActivityAt?: string | null
   deletedAt: string | null
   erasedAt: string | null
 }
