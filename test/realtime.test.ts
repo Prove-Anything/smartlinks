@@ -18,6 +18,11 @@ class FakeEventSource {
     const env = { channel, name, data: JSON.stringify(data), encoding: 'json', timestamp: 1 }
     for (const fn of this.listeners.message || []) fn({ data: JSON.stringify(env), lastEventId: 'e1' })
   }
+  open() { for (const fn of this.listeners.open || []) fn({}) }
+  /** An error the stream itself sends (with a body); the stream stays open. */
+  fail(code: number) { for (const fn of this.listeners.error || []) fn({ data: JSON.stringify({ code, statusCode: 404, message: 'no' }) }) }
+  /** The connection drops for good (no body). */
+  drop() { this.readyState = 2; for (const fn of this.listeners.error || []) fn({}) }
   close() { this.closed = true; this.readyState = 2 }
 }
 
@@ -138,5 +143,42 @@ describe('realtime', () => {
     FakeEventSource.last!.emit('sl:c1:public', 'change', { type: 'product', id: 'p1', at: 1 })
     assert.deepEqual(got, ['p1'])
     off()
+  })
+  test('a dropped stream resumes from the last message; if that place is refused, it starts from now instead', async (ctx) => {
+    const got: any[] = []
+    const off = realtime.onChange({ collectionId: 'c1' }, { type: 'product' }, (c) => got.push(c.id))
+    ctx.after(off)
+    await wait()
+    FakeEventSource.last!.open()
+    FakeEventSource.last!.emit('sl:c1:public', 'change', { type: 'product', id: 'p1', at: 1 })
+    FakeEventSource.last!.drop()
+    await wait(1200)
+    assert.equal(connects.length, 2)
+    assert.match(FakeEventSource.last!.url, /lastEvent=e1/)
+
+    // The provider opens the stream, then says the place we asked for is too old.
+    FakeEventSource.last!.open()
+    FakeEventSource.last!.fail(90003)
+    await wait(2300)
+    assert.equal(connects.length, 3)
+    assert.doesNotMatch(FakeEventSource.last!.url, /lastEvent/)
+    FakeEventSource.last!.open()
+    FakeEventSource.last!.emit('sl:c1:public', 'change', { type: 'product', id: 'p2', at: 2 })
+    assert.deepEqual(got, ['p1', 'p2'])
+  })
+
+  test('a stream that opens and fails at once waits longer each time', async (ctx) => {
+    const off = realtime.onChange({ collectionId: 'c1' }, { type: 'product' }, (c) => void c)
+    ctx.after(off)
+    await wait()
+    for (const ms of [1000, 2000]) {
+      const before = connects.length
+      FakeEventSource.last!.open()
+      FakeEventSource.last!.fail(50000)
+      await wait(ms - 200)
+      assert.equal(connects.length, before, `no new connection before ${ms} ms`)
+      await wait(500)
+      assert.equal(connects.length, before + 1)
+    }
   })
 })

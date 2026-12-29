@@ -341,6 +341,15 @@ export var proof;
         return post(`${transferBase(collectionId, productId, proofId)}/accept`, Object.assign({}, options));
     }
     proof.acceptTransfer = acceptTransfer;
+    /**
+     * Turn down a directed transfer: it isn't theirs, or they don't want it. For the person it is for, by the
+     * same rule as {@link acceptTransfer}. The proof stays with its owner, who can hand it over again.
+     * Comms role: `sender`.
+     */
+    async function declineTransfer(collectionId, productId, proofId, options = {}) {
+        return post(`${transferBase(collectionId, productId, proofId)}/decline`, Object.assign({}, options));
+    }
+    proof.declineTransfer = declineTransfer;
     /** Cancel a pending push transfer (current owner / collection admin only). */
     async function cancelTransfer(collectionId, productId, proofId, options = {}) {
         return post(`${transferBase(collectionId, productId, proofId)}/cancel`, Object.assign({}, options));
@@ -356,7 +365,9 @@ export var proof;
     proof.getTransfer = getTransfer;
     /**
      * The transfers waiting for the signed-in person in this collection: ones that name them, and ones
-     * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}.
+     * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer},
+     * or turn it down with {@link declineTransfer}. The person must have signed in to this
+     * collection: a session made at another one is refused (403 `SIGN_IN_HERE`), whether or not anything waits.
      * GET /public/collection/:collectionId/proof/transfers/waiting
      *
      * @example
@@ -375,4 +386,19 @@ export var proof;
         return request(`/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/waiting${qs ? `?${qs}` : ''}`);
     }
     proof.listWaiting = listWaiting;
+    /**
+     * The directed transfers the signed-in person has started that nobody has accepted yet. Until someone
+     * does, the proof is still theirs and still in {@link list}. Never says who a transfer is for.
+     * GET /public/collection/:collectionId/proof/transfers/sent
+     */
+    async function listSent(collectionId, options = {}) {
+        const qp = new URLSearchParams();
+        if (options.limit)
+            qp.set('limit', String(options.limit));
+        if (options.cursor)
+            qp.set('cursor', options.cursor);
+        const qs = qp.toString();
+        return request(`/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/sent${qs ? `?${qs}` : ''}`);
+    }
+    proof.listSent = listSent;
 })(proof || (proof = {}));

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // =============================================================================
-// smartlinks-headless — check an app's headless-provider declaration (manifest `data` + `headless`).
+// smartlinks-headless — check an app's headless-provider declaration (manifest `data`, with its types and
+// actions, + `headless`).
 //
 //   smartlinks-headless [appDir]                                  # the declaration on its own
 //   smartlinks-headless [appDir] --collection <id> --app <appId>  # also against real public data
@@ -80,6 +81,10 @@ for (const w of result.warnings) console.log(`${C.yellow}! ${w.path}${C.reset}  
 if (Object.keys(result.recipes).length) {
   console.log(`\n${C.bold}Read recipes${C.reset}`)
   for (const [t, r] of Object.entries(result.recipes)) console.log(`  ${t}\n    list: ${r.list}${r.get ? `\n    get:  ${r.get}` : ''}`)
+}
+if (result.actions && Object.keys(result.actions).length) {
+  console.log(`\n${C.bold}Actions${C.reset}`)
+  for (const [id, a] of Object.entries(result.actions)) console.log(`  ${id}\n    call:    ${a.call}\n    returns: ${a.returns}`)
 }
 console.log(result.ok
   ? `\n${C.green}✓ valid${result.warnings.length ? ` (${result.warnings.length} warning${result.warnings.length === 1 ? '' : 's'})` : ''}${C.reset}`

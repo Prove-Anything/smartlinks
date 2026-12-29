@@ -6,6 +6,8 @@ To become a provider, an app declares two blocks in `app.manifest.json`:
 - **`data`**: its data types, meaning how each is stored, its fields, examples and read recipes;
 - **`headless`**: the opt-in, meaning its purpose, categories, which types a site renders, where the owner edits it, and rendering guidance.
 
+An app can also declare **actions**: what a site may ask it to do, such as make a claim. They go in the `data` block too, and need no `headless` block. See [Actions](#actions-what-a-site-may-ask-the-app-to-do).
+
 Site builders (the Forge agent included) read these declarations to decide "install the FAQ app and use its content" instead of inventing their own.
 
 ## The `data` block
@@ -72,7 +74,7 @@ Products, contacts and proofs are platform data. Reference them with `ref` field
 "headless": {
   "purpose": "What content this holds and when a site should use it instead of building its own.",
   "categories": ["faq"],                    // faq | media | pages | articles | catalog | events | locations
-                                            // | people | reviews | documents | forms | other
+                                            // | people | reviews | documents | forms | community | support | other
   "primaryTypes": ["faq.item"],             // the types a site renders; others are supporting (e.g. categories)
   "editedIn": { "label": "FAQ → Questions", "adminPath": "#/questions" },
   "render": {
@@ -84,12 +86,68 @@ Products, contacts and proofs are platform data. Reference them with `ref` field
 
 A primary type must be readable by visitors: public visibility, at least one public field, and at least one example.
 
+## Actions: what a site may ask the app to do
+
+Some things a site shows are not content but work: make a warranty claim, answer a question from the team, post a reply. A business can design its own pages for these. The app keeps the rules, the saved data, the emails and the admin. Each thing a page may ask for is a **declared action**, in the `data` block beside `types`:
+
+```jsonc
+"data": {
+  "schemaVersion": "1.1.0",
+  "types": {},                              // may be empty: an app can have actions and no content
+  "actions": {
+    "warranty.makeClaim": {                 // <app>.<what it does>
+      "description": "Make a claim for the signed-in customer.",
+      "function": "myClaims",               // in `functions.definitions`: http, visibility "public"
+      "body": { "action": "make" },         // the fixed part of the body
+      "input": {                            // JSON Schema for the rest; leave out if there is nothing to fill in
+        "type": "object",
+        "properties": { "what": { "type": "string", "description": "What went wrong, in the customer's words" } },
+        "required": ["what"]
+      },
+      "output": {                           // JSON Schema for the answer when ok is true
+        "type": "object",
+        "properties": { "ok": { "type": "boolean" }, "number": { "type": "string" } }
+      },
+      "signIn": "required",                 // required | optional | none
+      "refusals": {                         // every code a page must handle when ok is false
+        "photos_needed": "Ask for photos, then send again."
+      },
+      "since": "1.1.0"                      // the schemaVersion that added it
+    }
+  }
+}
+```
+
+The names and codes above are an example: declare the app's real ones.
+
+**A site calls it** with the app's ID, sending `body` and the input together. The fixed part goes last, so nothing a visitor typed can replace it:
+
+```ts
+const res = await SL.functions.call(collectionId, 'myClaims', { ...input, action: 'make' }, { appId: 'warranty-claim' })
+if (res.ok) showClaim(res.number)
+else if (res.code === 'photos_needed') askForPhotos()
+else showSorry()                            // a code the page doesn't know yet: say something useful
+```
+
+**What the app promises:**
+
+- **The answer** is `{ ok: true, … }`, or `{ ok: false, code, … }` when it refuses. A refusal is a normal answer, not an exception.
+- **Only what is declared.** Other actions the same function takes, and fields it returns that aren't in `output`, can change without notice.
+- **The rules stay in the function.** It checks who is calling, every value and every limit, because any page can call it. The declaration describes the function; it doesn't protect it.
+- **Versions.** Adding an action, an optional input or an output field is a minor bump of `schemaVersion`. Renaming or removing one, or making an input required, is a major one. A new refusal code is a minor bump, so a page must cope with a code it doesn't know.
+
+**When to build a page, and when to embed the app's.** Embed the app's own page (its `linkable` entries) unless the business wants its own design: it has every step, and new features arrive by themselves. Build a page on actions when the design must be the business's own. Never build a second admin, and never copy the app.
+
+An app with actions and no `headless` block is normal. Claims are private, so there is no content to offer.
+
 ## Checking a declaration
 
 - **In Forge:** `forge-headless check` validates it against the app's real public data on its test collection. `forge-headless register` validates it and records it in Forge, which makes the app a provider that site builds can find.
 - **Anywhere else:**
   - `npx smartlinks-headless [appDir] [--collection <id> --app <appId>]`;
   - or `SL.headless.validate(manifest, { samples })` in code.
+
+For actions the check is that each function exists, is `http`, takes POST and is public, that the schemas are object schemas, and that sign-in and every refusal are described. The answer's `actions` holds the exact call for each one.
 
 Errors block. Warnings are worth fixing, and the most useful one is *real data has "x" but it isn't declared*.
 
@@ -107,6 +165,6 @@ Errors block. Warnings are worth fixing, and the most useful one is *real data h
 5. **Write the `headless` block:** purpose, categories, primary types, where it's edited (the admin screen's name and route), and render and SEO guidance.
 6. **Check against real data** (`forge-headless check`). Declare any real fields you missed, or confirm they're internal.
 7. **Register** (`forge-headless register`) once it's valid.
-8. **Keep the data contract stable.** Adding fields or types is a minor bump of `schemaVersion`; renaming or removing them is a major one.
+8. **Keep the data contract stable.** Adding fields, types or actions is a minor bump of `schemaVersion`; renaming or removing them is a major one.
 
 Don't change how the app stores data just to declare it. The declaration describes what already exists. If something must change (say, an internal field sitting in the public `data` zone), make that a separate, deliberate change.

@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.52  |  Generated: 2026-12-28T10:25:05.274Z
+Version: 2.2.57  |  Generated: 2026-12-29T16:42:32.760Z
 
 This is a concise summary of all available API functions and types.
 
@@ -27,7 +27,7 @@ For detailed guides on specific features:
 - **[iframe Responder](iframe-responder.md)** - iframe integration and cross-origin communication (incl. hand-rolled streaming protocol)
 - **[Utilities](utils.md)** - Helper functions for building portal paths, URLs, and common tasks
 - **[UI Utils](ui-utils.md)** - Reusable, themeable admin UI React component library for microapps
-- **[Headless Providers](headless-providers.md)** - Declaring an app's content for other sites: the manifest `data` + `headless` blocks (types, storage, public fields, examples, read recipes, categories), `SL.headless.validate`, `smartlinks-headless`, and the procedure for adding a headless mode
+- **[Headless Providers](headless-providers.md)** - Declaring an app's content for other sites: the manifest `data` + `headless` blocks (types, storage, public fields, examples, read recipes, categories), declared actions a site may call, `SL.headless.validate`, `smartlinks-headless`, and the procedure for adding a headless mode
 - **[Websites: SEO + GEO](site-seo.md)** - For apps served as websites: platform-generated robots/sitemap/llms.txt, canonical addresses, `SL.seo.head` / `SL.seo.jsonLd` / `SL.seo.schema.*`, `SL.site.ready()`, routes in `sitemap-paths.txt`
 - **[Agent Tools](agent-tools.md)** - Exposing app functions as AI agent tools
 - **[Host Dependency Contract](host-dependency-contract.md)** - The shared dependencies (React, the SDK…) the host provides, and what an app must externalise
@@ -7938,6 +7938,7 @@ interface Contact {
   customFields: ContactCustomFields
   createdAt: string
   updatedAt: string
+  lastActivityAt?: string | null
   deletedAt: string | null
   erasedAt: string | null
 }
@@ -9246,11 +9247,26 @@ interface AppDataType {
 }
 ```
 
+**AppDataAction** (interface)
+```typescript
+interface AppDataAction {
+  description: string;
+  function: string;
+  body?: Record<string, any>;
+  input?: Record<string, any>;
+  output?: Record<string, any>;
+  signIn: AppActionSignIn;
+  refusals?: Record<string, string>;
+  since?: string;
+}
+```
+
 **AppDataDeclaration** (interface)
 ```typescript
 interface AppDataDeclaration {
   schemaVersion: string;
   types: Record<string, AppDataType>;
+  actions?: Record<string, AppDataAction>;
   lists?: Record<string, AppValueList>;
 }
 ```
@@ -9270,9 +9286,11 @@ interface AppHeadlessDeclaration {
 
 **AppDataStorage** = ``
 
+**AppActionSignIn** = `'required' | 'optional' | 'none'`
+
 **HeadlessCategory** = ``
 
-**HeadlessSeoHelper** = `'faqPage' | 'product' | 'article' | 'breadcrumbs' | 'organization' | 'localBusiness'`
+**HeadlessSeoHelper** = ``
 
 ### iframeResponder
 
@@ -12999,6 +13017,14 @@ interface TransferProofResult {
 **AcceptTransferOptions** (interface)
 ```typescript
 interface AcceptTransferOptions {
+  comms?: CommsTriggerMap
+  notify?: boolean
+}
+```
+
+**DeclineTransferOptions** (interface)
+```typescript
+interface DeclineTransferOptions {
   comms?: CommsTriggerMap
   notify?: boolean
 }
@@ -18169,6 +18195,12 @@ Start a push transfer of a proof (current owner / collection admin only). Direct
     options: AcceptTransferOptions = {}) → `Promise<`
 Accept a directed transfer (the named recipient only). Completes the ownership move — the proof's `userId` becomes the caller and the previous owner's private data and share grants are cleared/voided.
 
+**declineTransfer**(collectionId: string,
+    productId: string,
+    proofId: string,
+    options: DeclineTransferOptions = {}) → `Promise<`
+Turn down a directed transfer: it isn't theirs, or they don't want it. For the person it is for, by the same rule as {@link acceptTransfer}. The proof stays with its owner, who can hand it over again. Comms role: `sender`.
+
 **cancelTransfer**(collectionId: string,
     productId: string,
     proofId: string,
@@ -18182,7 +18214,11 @@ Get the active transfer/status for a proof (owner, collection admin, or the name
 
 **listWaiting**(collectionId: string,
     options: { limit?: number; cursor?: string } = {}) → `Promise<`
-The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}. GET /public/collection/:collectionId/proof/transfers/waiting ```typescript const { items } = await proof.listWaiting('coll_123') for (const t of items) await proof.acceptTransfer('coll_123', t.productId!, t.proofId) ```
+The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}, or turn it down with {@link declineTransfer}. The person must have signed in to this collection: a session made at another one is refused (403 `SIGN_IN_HERE`), whether or not anything waits. GET /public/collection/:collectionId/proof/transfers/waiting ```typescript const { items } = await proof.listWaiting('coll_123') for (const t of items) await proof.acceptTransfer('coll_123', t.productId!, t.proofId) ```
+
+**listSent**(collectionId: string,
+    options: { limit?: number; cursor?: string } = {}) → `Promise<`
+The directed transfers the signed-in person has started that nobody has accepted yet. Until someone does, the proof is still theirs and still in {@link list}. Never says who a transfer is for. GET /public/collection/:collectionId/proof/transfers/sent
 
 ### publicClient
 
