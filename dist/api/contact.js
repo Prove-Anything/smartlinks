@@ -91,7 +91,7 @@ export var contacts;
          * The standard query on contacts (admin only): filter, sort, page, count and total in one call.
          * POST /admin/collection/:collectionId/contacts/query
          *
-         * Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source,
+         * Fields: id, userId, firstName, lastName, displayName, company, email, phone, tags, source,
          * locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased
          * contacts are never returned. `company` is the name they typed; the company they are linked to is
          * `companyId` and `companyName`, which come when you name them in `select`, and `expand: ['company']`
@@ -101,7 +101,7 @@ export var contacts;
          * await contacts.admin.query({
          *   collectionId,
          *   where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } },
-         *   select: ['contactId', 'firstName', 'email'], count: true,
+         *   select: ['id', 'firstName', 'email'], count: true,
          * })
          * await contacts.admin.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } })
          * ```

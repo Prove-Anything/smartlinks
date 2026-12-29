@@ -929,10 +929,10 @@ interface BotCheckOptions {
 ```
 
 ### BroadcastChannel
-Broadcast channels.
+Broadcast channels, and the channels a contact's consent is kept for.
 
 ```ts
-type BroadcastChannel = 'email' | 'push' | 'sms';
+type BroadcastChannel = 'email' | 'push' | 'sms' | 'whatsapp';
 ```
 
 ### ChannelName

@@ -147,7 +147,10 @@ export function indexTable(table, applied = null) {
   }
   const groups = new Map() // old group → new group
   for (const [from, tos] of leftFor) if (tos.size === 1 && !kept.has(from)) groups.set(from, [...tos][0])
-  return { groups, renames, renamesNext, unless, removed, lists, options, deletes, fields, hold, admin, args, objects, adminIf, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
+  // First parts SDK 3 has: where a name went to, and every name a change is written under in SDK 3's own words.
+  const exists = new Set(kept)
+  for (const c of table.changes) if (c.kind !== 'renamed' && c.kind !== 'removed' && c.kind !== 'behaviour' && c.name && !groups.has(c.name.split('.')[0])) exists.add(c.name.split('.')[0])
+  return { groups, exists, renames, renamesNext, unless, removed, lists, options, deletes, fields, hold, admin, args, objects, adminIf, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
 }
 
 // ── one file ─────────────────────────────────────────────────────────────────────────────────────
@@ -160,11 +163,13 @@ export function indexTable(table, applied = null) {
  */
 function localSdkModules(ts, program, files) {
   const out = new Map()
+  const reexports = new Map() // absolute file → the names it re-exports straight from the SDK
   for (const file of files) {
     const sf = program.getSourceFile(file)
     if (!sf || !/@proveanything\/smartlinks/.test(sf.text)) continue
     const local = new Map() // local name → SDK path
     const exported = new Map()
+    const straight = new Set() // names re-exported straight from the SDK (`export { contact } from '…'`)
     const pathOf = (e) => {
       if (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isNonNullExpression(e)) return pathOf(e.expression)
       if (ts.isIdentifier(e)) return local.get(e.text) || null
@@ -198,12 +203,14 @@ function localSdkModules(ts, program, files) {
           const inner = (sp.propertyName || sp.name).text
           const p = fromSdk ? [inner] : st.moduleSpecifier ? null : local.get(inner)
           if (p) exported.set(sp.name.text, p)
+          if (p && fromSdk) straight.add(sp.name.text)
         }
       }
     }
     if (exported.size) out.set(path.resolve(file), exported)
+    if (straight.size) reexports.set(path.resolve(file), straight)
   }
-  return out
+  return { modules: out, reexports }
 }
 
 /** Where an import in the app points: relative, or through tsconfig `paths` (`@/x` → `src/x`). */
@@ -282,6 +289,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   const imports = new Map() // symbol → { imported, local, spec, decl }
   const namespaces = new Set() // symbols of `import * as X` / default imports of the SDK
   const viaApp = new Map() // symbol → SDK path, for names imported from the app's own SDK file
+  const viaReexport = new Set() // … of those, the ones that file re-exports straight from the SDK
   for (const st of sf.statements) {
     if (local && ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier) && !SDK.test(st.moduleSpecifier.text) && st.importClause) {
       const target = local.resolve(sf.fileName, st.moduleSpecifier.text)
@@ -292,6 +300,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
           const p = names.get((sp.propertyName || sp.name).text)
           const sy = p && checker.getSymbolAtLocation(sp.name)
           if (sy) viaApp.set(sy, p)
+          if (sy && local.reexports && (local.reexports.get(target) || new Set()).has((sp.propertyName || sp.name).text)) viaReexport.add(sy)
         }
       }
     }
@@ -311,10 +320,14 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     if (ts.isExportDeclaration(st) && st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier) && SDK.test(st.moduleSpecifier.text) && st.exportClause && ts.isNamedExports(st.exportClause)) {
       for (const spec of st.exportClause.elements) {
         const name = (spec.propertyName || spec.name).text
+        // A group renamed whole: re-export the new one under the name this file gives it, as for a plain name.
+        if (idx.groups.has(name)) { edits.push({ start: spec.getStart(sf), end: spec.getEnd(), text: `${spec.isTypeOnly ? 'type ' : ''}${idx.groups.get(name)} as ${spec.name.text}` }); continue }
         const hit = [...idx.renames.keys(), ...idx.removed.keys()].find((n) => n === name || n.startsWith(name + '.'))
         // A whole name that only changed name: re-export the new one under the old, so nothing that imports it from this file changes.
         const plainTo = hit === name && idx.renames.get(name)
         if (plainTo && /^[A-Za-z0-9_$]+$/.test(plainTo)) { edits.push({ start: spec.getStart(sf), end: spec.getEnd(), text: `${spec.isTypeOnly ? 'type ' : ''}${plainTo} as ${spec.name.text}` }); continue }
+        // A group SDK 3 still has (`contacts`): only calls inside it changed, and those are moved where they are made.
+        if (hit && hit !== name && idx.exists.has(name)) continue
         if (hit) push('by-hand', spec, name, { note: `Re-exported from the SDK here. \`${name}\` is ${idx.renames.has(hit) ? 'renamed' : 'gone'} in SDK 3: change the re-export, then whatever imports it from this file.` })
       }
     }
@@ -536,7 +549,8 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     if (args.some((a) => ts.isSpreadElement(a))) return hand('Its arguments are spread from an array, so the script can\'t move them.')
     // Already the new shape. Where nothing is spread, the new object holds only the named keys, so an SDK 2 call
     // whose own second argument was an object (`userAppData.setConfig(appId, { ...cfg, theme })`) isn't taken for it.
-    if (shape.own && args.length === 2 && objectArg(args[0]) !== true && namesAParent(shape, args[1])) return
+    // `ownNow` in the table: an id that was a key of the object and comes first now (`add(contactId, { … })`).
+    if ((shape.own || shape.ownNow) && args.length === 2 && objectArg(args[0]) !== true && namesAParent(shape, args[1])) return
     if (shape.own && args.length === 2 && objectArg(args[1]) === true) {
       const fits = shape.spread ? true : namedOnly(shape, args[1])
       if (fits === true) return
@@ -954,6 +968,8 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   const groupSetBy = (id, group, depth = 0) => {
     if (depth > 6 || !id || !ts.isIdentifier(id)) return false
     let sym = symbolOf(id)
+    // Re-exported straight from the SDK by one of the app's files (`export { contact } from '…'`): renamed there.
+    if (sym && viaReexport.has(sym)) { const p = viaApp.get(sym); return !!p && p.length === 1 && p[0] === group }
     if (sym && (sym.flags & ts.SymbolFlags.Alias)) { try { const t = checker.getAliasedSymbol(sym); if (t && t !== sym) sym = t } catch { return false } }
     const decl = sym && sym.declarations && sym.declarations[0]
     if (!decl) return false
@@ -1571,7 +1587,7 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null, from = 
     jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, types: [],
   })
   const checker = program.getTypeChecker()
-  const local = { modules: localSdkModules(ts, program, files), resolve: moduleResolver(appDir) }
+  const local = { ...localSdkModules(ts, program, files), resolve: moduleResolver(appDir) }
   const appSdkFiles = [...local.modules.keys()].map((f) => path.basename(f).replace(/\.[^.]+$/, ''))
   const mentionsAppSdk = (text) => appSdkFiles.some((b) => text.includes('/' + b + "'") || text.includes('/' + b + '"'))
 

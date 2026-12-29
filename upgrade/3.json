@@ -17460,6 +17460,7 @@
         "data"
       ],
       "own": null,
+      "ownNow": "contactId",
       "spread": "data",
       "usage": "companies.contacts.admin.add(contactId, { collectionId, companyId, … })",
       "mechanical": false,
@@ -17600,6 +17601,11 @@
       "kind": "behaviour",
       "name": "products.admin.refresh",
       "note": "Typed as what it answers, `{ success: true }`, not the product. It never returned the product; read it with `products.admin.get` if you need it."
+    },
+    {
+      "kind": "behaviour",
+      "name": "broadcasts.admin.preview",
+      "note": "It can answer `{ channel: 'whatsapp', body }`, and every answer has `ok: true`. The API always did; the types now say so, and `BroadcastChannel` has `whatsapp` (a broadcast can go by it, and a contact's consent is kept for it). Where the type-check stops (a `Record<BroadcastChannel, …>` with three keys, a `switch` with no default), add the fourth."
     },
     {
       "kind": "behaviour",

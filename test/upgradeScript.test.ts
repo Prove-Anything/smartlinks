@@ -2045,22 +2045,68 @@ describe('smartlinks-upgrade: a group of calls the app holds under a name of its
   })
 
   test('a group SDK 3 no longer has, reached through a name the script can\'t rename, is listed until it is', async () => {
-    // Re-exported from the SDK by one file and used in another: the re-export is the place to change, and the
-    // script says so there. Until it is, the call made through it is listed too, by the name it has now.
+    // Imported under one name, handed on under another, and used in a second file: the script won't rename an
+    // import that is used as a value, and says so there. Until a person does, the call made through it is
+    // listed too, by the name it has now.
     const files = {
-      'src/lib/sl.ts': "export { contact } from '@proveanything/smartlinks'\n",
-      'src/b.ts': "import { contact } from './lib/sl'\nexport const list = (c: string) => contact.admin.list({ collectionId: c })\n",
+      'src/lib/sl.ts': "import { contact as c } from '@proveanything/smartlinks'\nexport const contactApi = c\n",
+      'src/b.ts': "import { contactApi } from './lib/sl'\nexport const list = (c: string) => contactApi.admin.list({ collectionId: c })\n",
     }
     const { work, report } = await run(files)
-    assert.deepEqual(byHand(work).sort(), [['src/b.ts', 2, 'contact.admin.list'], ['src/lib/sl.ts', 1, 'contact']])
-    assert.match(work.find((w) => w.kind === 'by-hand' && w.file === 'src/b.ts').note, /`contact` is `contacts` in SDK 3, and `contact` still stands for the old one/)
+    assert.deepEqual(byHand(work).sort(), [['src/b.ts', 2, 'contact.admin.list'], ['src/lib/sl.ts', 2, 'contact']])
+    assert.match(work.find((w) => w.kind === 'by-hand' && w.file === 'src/b.ts').note, /`contact` is `contacts` in SDK 3, and `contactApi` still stands for the old one/)
     assert.match(report, /\| 2 \| \*\*Calls to replace and options that went\*\* \(`replace`\) \| 2 \|/)
     assert.equal((await again()).left.replace, 2)
-    // Renamed by hand where it is exported: the call is SDK 3's, and is read as the list it is.
-    write('src/lib/sl.ts', "export { contacts as contact } from '@proveanything/smartlinks'\n")
+    // Renamed by hand where it is imported: the call is SDK 3's, and is read as the list it is.
+    write('src/lib/sl.ts', "import { contacts as c } from '@proveanything/smartlinks'\nexport const contactApi = c\n")
     const mended = await again()
-    assert.deepEqual(byHand(mended.work).filter((w) => w[0] === 'src/b.ts'), [])
+    assert.equal(mended.left.replace, 0)
     assert.deepEqual(mended.work.filter((w) => w.kind === 'list').map((w) => [w.file, w.name]), [['src/b.ts', 'contacts.admin.list']])
+  })
+
+  test('a group re-exported from the SDK is renamed in the re-export; one SDK 3 still has is left alone', async () => {
+    const files = {
+      'src/lib/sl.ts': "export { contact, product as oldProduct, contacts as people, tags } from '@proveanything/smartlinks'\n",
+      'src/b.ts': [
+        "import { contact, oldProduct, people, tags } from './lib/sl'",
+        'export const list = (c: string) => contact.list(c, { limit: 10 })',
+        'export const one = (c: string, id: string) => oldProduct.get(c, id)',
+        'export const dups = (c: string) => people.admin.listDuplicates({ collectionId: c })',
+        'export const t = (c: string) => tags.admin.list({ collectionId: c, limit: 5 })',
+        '',
+      ].join('\n'),
+    }
+    const { work } = await run(files)
+    assert.equal(read('src/lib/sl.ts'), "export { contacts as contact, products as oldProduct, contacts as people, tags } from '@proveanything/smartlinks'\n")
+    assert.equal(read('src/b.ts'), [
+      "import { contact, oldProduct, people, tags } from './lib/sl'",
+      'export const list = (c: string) => contact.admin.list({ collectionId: c, limit: 10 })',
+      'export const one = (c: string, id: string) => oldProduct.get(id, { collectionId: c })',
+      'export const dups = (c: string) => people.admin.listDuplicates({ collectionId: c })',
+      'export const t = (c: string) => tags.admin.list({ collectionId: c, limit: 5 })',
+      '',
+    ].join('\n'))
+    assert.deepEqual(byHand(work), [])
+    // The run after: `contacts` and `tags` are SDK 3's own groups, so re-exporting them is nothing to change,
+    // though calls inside each of them were renamed.
+    const second = await again()
+    assert.deepEqual(second.result.changed, [])
+    assert.deepEqual(byHand(second.work), [])
+    assert.equal(second.left.replace, 0)
+  })
+
+  test('a person added to a company: the old shape is listed, and the call written the new way is not', async () => {
+    // The person's id was a key of the object and comes first now. Only a person can move it, and once it is
+    // moved the call is left alone, with no mark needed.
+    const { work } = await run({ 'src/c.ts': [
+      "import { companies } from '@proveanything/smartlinks'",
+      "export const old = (c: string, co: string, id: string) => companies.contacts.admin.add(c, co, { contactId: id, role: 'Buyer' })",
+      "export const now = (c: string, co: string, id: string) => companies.contacts.admin.add(id, { collectionId: c, companyId: co, role: 'Buyer' })",
+      'export const built = (id: string, link: any) => companies.contacts.admin.add(id, link)',
+      'export const spread = (c: string, co: string, id: string, link: { role?: string }) => companies.contacts.admin.add(id, { ...link, collectionId: c, companyId: co })',
+      '',
+    ].join('\n') }, { write: false })
+    assert.deepEqual(byHand(work), [['src/c.ts', 2, 'companies.contacts.admin.add'], ['src/c.ts', 4, 'companies.contacts.admin.add']])
   })
 
   test('calls through a name set with a cast to `any` are hidden from the type-check, and the report says where the cast is', async () => {

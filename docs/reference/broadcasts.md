@@ -99,19 +99,27 @@ interface BroadcastPreviewInput {
 ```
 
 ### BroadcastPreviewResult
+What `broadcasts.admin.preview` answers: the message as that contact would get it.
 
 ```ts
 type BroadcastPreviewResult = {
+    ok: true;
     channel: 'email';
     html: string;
     subject?: string;
     templateId?: string;
 } | {
+    ok: true;
     channel: 'push';
     payload: any;
     subject?: string;
 } | {
+    ok: true;
     channel: 'sms';
+    body: string;
+} | {
+    ok: true;
+    channel: 'whatsapp';
     body: string;
 };
 ```

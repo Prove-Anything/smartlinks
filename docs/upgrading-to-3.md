@@ -123,7 +123,7 @@ nothing the second time. It never installs, builds, commits or releases.
 
 **A group you hold under a name of your own** (`const contactApi = SL.contact` or `const { contact } = SL`,
 often one per group at the top of a hooks file) is renamed where you take it from the SDK: `SL.contacts`,
-`{ contacts: contact }`. Your own name for it stays, in that file and in any that import it, and the calls
+`{ contacts: contact }`, and `export { contacts as contact } from …` where a file of yours hands it on. Your own name for it stays, in that file and in any that import it, and the calls
 made through it are moved where they are made. Where that name was set with a cast
 (`(SL as any).contact`), every call through it is hidden from the type-check: pass 7 lists them under the
 name, and taking the cast away there is the one change that lets the type-check see them all.

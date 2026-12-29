@@ -3455,7 +3455,7 @@ paths:
     post:
       tags:
         - admin
-      summary: admin.query
+      summary: "The standard query on contacts (admin only): filter, sort, page, count and total in one call."
       operationId: admin_query
       security:
         - bearerAuth: []
@@ -25510,6 +25510,7 @@ components:
         - email
         - push
         - sms
+        - whatsapp
     BroadcastPreviewResult:
       type: object
       additionalProperties: true

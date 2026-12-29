@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.33  |  Generated: 2026-12-29T18:16:59.956Z
+Version: 3.0.0-alpha.33  |  Generated: 2026-12-29T18:38:13.983Z
 
 This is a concise summary of all available API functions and types.
 
@@ -5931,7 +5931,7 @@ interface BroadcastAppendBulkInput {
 }
 ```
 
-**BroadcastChannel** = `'email' | 'push' | 'sms'`
+**BroadcastChannel** = `'email' | 'push' | 'sms' | 'whatsapp'`
 
 **BroadcastPreviewResult** = ``
 
@@ -15800,7 +15800,7 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `co
 ### contacts.admin
 
 **query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
-The standard query on contacts (admin only): filter, sort, page, count and total in one call. POST /admin/collection/:collectionId/contacts/query Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source, locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased contacts are never returned. `company` is the name they typed; the company they are linked to is `companyId` and `companyName`, which come when you name them in `select`, and `expand: ['company']` brings the company itself. ```typescript await contacts.admin.query({ collectionId, where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } }, select: ['contactId', 'firstName', 'email'], count: true, }) await contacts.admin.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } }) ```
+The standard query on contacts (admin only): filter, sort, page, count and total in one call. POST /admin/collection/:collectionId/contacts/query Fields: id, userId, firstName, lastName, displayName, company, email, phone, tags, source, locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased contacts are never returned. `company` is the name they typed; the company they are linked to is `companyId` and `companyName`, which come when you name them in `select`, and `expand: ['company']` brings the company itself. ```typescript await contacts.admin.query({ collectionId, where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } }, select: ['id', 'firstName', 'email'], count: true, }) await contacts.admin.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } }) ```
 
 **queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query

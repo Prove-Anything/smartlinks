@@ -103,8 +103,8 @@ and `companyName` by name in `select`, filter and group on them, or bring the co
 `expand: ['company']`.
 
 ```typescript
-await contacts.query({ collectionId, where: { companyId: acme.id }, select: ['contactId', 'firstName', 'email'] })
-await contacts.query({ collectionId, groupBy: ['companyName'], aggregates: { people: { count: true } } })
+await contacts.admin.query({ collectionId, where: { companyId: acme.id }, select: ['id', 'firstName', 'email'] })
+await contacts.admin.query({ collectionId, groupBy: ['companyName'], aggregates: { people: { count: true } } })
 ```
 
 ## What a company has done
