@@ -1965,3 +1965,162 @@ describe('smartlinks-upgrade: calls hidden from the type-check without `any`', (
     assert.match(report, /more notes? left out/)
   })
 })
+
+// An admin app that reaches the SDK through names of its own (`const contactApi = (SL as any).contact`,
+// one per group, at the top of each hooks file). The script followed such a name to see which call it was
+// and moved the call (`contactApi.list(c)` → `contactApi.admin.list({ collectionId: c })`), but left the
+// name pointing at a group SDK 3 no longer has. The next run knew no `contact.admin.list`, so it said
+// nothing: every pass clean, the type-check clean (the name is `any`), and no contact call that worked.
+describe('smartlinks-upgrade: a group of calls the app holds under a name of its own', () => {
+  before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-upgrade-')) })
+  after(() => { fs.rmSync(dir, { recursive: true, force: true }) })
+  const again = async () => { const { upgradeApp, passesOf, leftToDo } = await load; const result = upgradeApp({ dir, major: '3', types: false }); return { result, work: result.work as any[], left: Object.fromEntries(passesOf(result).map((p: any) => [p.id, p.left.length])) as Record<string, number>, total: leftToDo(result) as number } }
+  const byHand = (work: any[]) => work.filter((w) => w.kind === 'by-hand').map((w) => [w.file, w.line, w.name])
+
+  test('a renamed group is renamed where the app takes it from the SDK: through `any`, typed, and taken apart', async () => {
+    const { work } = await run({ 'src/a.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      'const contactApi = (SL as any).contact',
+      'const typed = SL.template',
+      'const { product, tags } = SL',
+      'const { proof: mine } = SL',
+      'export const list = (c: string) => contactApi.list(c, { limit: 10 })',
+      'export const tpl = (c: string) => typed.getAll(c)',
+      'export const p = (c: string, id: string) => product.get(c, id)',
+      'export const q = (c: string) => mine.list(c)',
+      'export const t = (c: string) => tags.list(c)',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/a.ts'), [
+      "import * as SL from '@proveanything/smartlinks'",
+      'const contactApi = (SL as any).contacts',
+      'const typed = SL.templates',
+      'const { products: product, tags } = SL',
+      'const { proofs: mine } = SL',
+      'export const list = (c: string) => contactApi.admin.list({ collectionId: c, limit: 10 })',
+      'export const tpl = (c: string) => typed.admin.list({ collectionId: c })',
+      'export const p = (c: string, id: string) => product.get(id, { collectionId: c })',
+      'export const q = (c: string) => mine.list({ collectionId: c })',
+      'export const t = (c: string) => tags.admin.list({ collectionId: c })',
+      '',
+    ].join('\n'))
+    // Nothing is left for a person to rename: the script did it where the name is set.
+    assert.deepEqual(byHand(work), [])
+    // A second run finds the app as it left it.
+    const second = await again()
+    assert.deepEqual(second.result.changed, [])
+    assert.equal(second.left.automatic + second.left.replace, 0)
+  })
+
+  test('a group set in one of the app\'s files and used in another is renamed in the file that sets it', async () => {
+    const { work } = await run({
+      'src/lib/sl.ts': "import * as SL from '@proveanything/smartlinks'\nexport const proofApi = (SL as any).proof\nexport const { contact } = SL\n",
+      'src/b.ts': "import { proofApi, contact } from './lib/sl'\nexport const proofs = (c: string) => proofApi.list(c)\nexport const one = (c: string, id: string) => contact.get(c, id)\n",
+    })
+    assert.equal(read('src/lib/sl.ts'), "import * as SL from '@proveanything/smartlinks'\nexport const proofApi = (SL as any).proofs\nexport const { contacts: contact } = SL\n")
+    assert.equal(read('src/b.ts'), "import { proofApi, contact } from './lib/sl'\nexport const proofs = (c: string) => proofApi.list({ collectionId: c })\nexport const one = (c: string, id: string) => contact.admin.get(id, { collectionId: c })\n")
+    assert.deepEqual(byHand(work), [])
+  })
+
+  test('an app whose calls were moved and whose names were not: the names are renamed, and the run after is clean', async () => {
+    // What an earlier version of this script left behind.
+    const { work, result } = await run({ 'src/a.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      'const contactApi = (SL as any).contact',
+      'const templateApi = SL.template',
+      'export const list = (c: string) => contactApi.admin.list({ collectionId: c, limit: 10 })',
+      'export const dups = (c: string) => contactApi.admin.listDuplicates({ collectionId: c })',
+      'export const tpl = (c: string) => templateApi.admin.list({ collectionId: c })',
+      'export const direct = (c: string) => SL.contact.admin.list({ collectionId: c })',
+      '',
+    ].join('\n') })
+    assert.deepEqual(result.changed, ['src/a.ts'])
+    assert.match(read('src/a.ts'), /const contactApi = \(SL as any\)\.contacts\nconst templateApi = SL\.templates\n/)
+    assert.match(read('src/a.ts'), /SL\.contacts\.admin\.list\(\{ collectionId: c \}\)/)
+    assert.deepEqual(byHand(work), [])
+    const second = await again()
+    assert.deepEqual(second.result.changed, [])
+    // Now that the names are SDK 3's, the lists behind them are seen again.
+    assert.deepEqual(second.work.filter((w) => w.kind === 'list').map((w) => w.name).sort(), ['contacts.admin.list', 'contacts.admin.list', 'contacts.admin.listDuplicates', 'templates.admin.list'])
+  })
+
+  test('a group SDK 3 no longer has, reached through a name the script can\'t rename, is listed until it is', async () => {
+    // Re-exported from the SDK by one file and used in another: the re-export is the place to change, and the
+    // script says so there. Until it is, the call made through it is listed too, by the name it has now.
+    const files = {
+      'src/lib/sl.ts': "export { contact } from '@proveanything/smartlinks'\n",
+      'src/b.ts': "import { contact } from './lib/sl'\nexport const list = (c: string) => contact.admin.list({ collectionId: c })\n",
+    }
+    const { work, report } = await run(files)
+    assert.deepEqual(byHand(work).sort(), [['src/b.ts', 2, 'contact.admin.list'], ['src/lib/sl.ts', 1, 'contact']])
+    assert.match(work.find((w) => w.kind === 'by-hand' && w.file === 'src/b.ts').note, /`contact` is `contacts` in SDK 3, and `contact` still stands for the old one/)
+    assert.match(report, /\| 2 \| \*\*Calls to replace and options that went\*\* \(`replace`\) \| 2 \|/)
+    assert.equal((await again()).left.replace, 2)
+    // Renamed by hand where it is exported: the call is SDK 3's, and is read as the list it is.
+    write('src/lib/sl.ts', "export { contacts as contact } from '@proveanything/smartlinks'\n")
+    const mended = await again()
+    assert.deepEqual(byHand(mended.work).filter((w) => w[0] === 'src/b.ts'), [])
+    assert.deepEqual(mended.work.filter((w) => w.kind === 'list').map((w) => [w.file, w.name]), [['src/b.ts', 'contacts.admin.list']])
+  })
+
+  test('calls through a name set with a cast to `any` are hidden from the type-check, and the report says where the cast is', async () => {
+    const hidden = await run({
+      'src/lib/sl.ts': "import * as SL from '@proveanything/smartlinks'\nexport const loyaltyApi = (SL as any).loyalty\n",
+      'src/a.ts': [
+        "import * as SL from '@proveanything/smartlinks'",
+        "import { loyaltyApi } from './lib/sl'",
+        'const contactApi = (SL as any).contacts',
+        'const { segments } = SL as any',
+        'export const dups = (c: string) => contactApi.admin.listDuplicates({ collectionId: c })',
+        'export const get = (c: string, id: string) => contactApi.admin.get(id, { collectionId: c })',
+        'export const segs = (c: string) => segments.admin.list({ collectionId: c, limit: 20 })',
+        'export const schemes = (c: string) => loyaltyApi.admin.list({ collectionId: c, limit: 20 })',
+        '// sl-upgrade: ok checked by hand',
+        'export const seen = (c: string, id: string) => contactApi.admin.get(id, { collectionId: c })',
+        '',
+      ].join('\n'),
+    }, { write: false })
+    assert.deepEqual(hidden.work.filter((w) => w.kind === 'untyped').map((w) => [w.line, w.name]), [[5, 'contacts.admin.listDuplicates'], [6, 'contacts.admin.get'], [7, 'segments.admin.list'], [8, 'loyalty.admin.list']])
+    assert.deepEqual(hidden.work.filter((w) => w.kind === 'list').map((w) => [w.line, w.untyped]), [[5, true], [7, true], [8, true]])
+    // One line per name, not one per call: the cast is what to change.
+    assert.match(hidden.report, /2 calls go through `contactApi`, set with a cast to `any` at src\/a\.ts:3/)
+    assert.match(hidden.report, /1 call goes through `loyaltyApi`, set with a cast to `any` at src\/lib\/sl\.ts:2/)
+    const { passesOf } = await load
+    const left = (r: any) => Object.fromEntries(passesOf(r).map((p: any) => [p.id, p.left.length]))
+    assert.equal(left(hidden.result).untyped, 4)
+    assert.equal(left(hidden.result).lists, 3)
+
+    // The casts taken away: the type-check sees every call, and nothing is left here.
+    const typed = await run({
+      'src/lib/sl.ts': "import * as SL from '@proveanything/smartlinks'\nexport const loyaltyApi = SL.loyalty\n",
+      'src/a.ts': [
+        "import * as SL from '@proveanything/smartlinks'",
+        "import { loyaltyApi } from './lib/sl'",
+        'const contactApi = SL.contacts',
+        'const { segments } = SL',
+        'export const dups = (c: string) => contactApi.admin.listDuplicates({ collectionId: c })',
+        'export const segs = (c: string) => segments.admin.list({ collectionId: c, limit: 20 })',
+        'export const schemes = (c: string) => loyaltyApi.admin.list({ collectionId: c, limit: 20 })',
+        '',
+      ].join('\n'),
+    }, { write: false })
+    assert.equal(left(typed.result).untyped, 0)
+    assert.equal(left(typed.result).lists, 0)
+  })
+
+  test('every group the table renames whole is gone from SDK 3 under its old name, and there under its new one', async () => {
+    // The script renames `SL.<old>` wherever it finds it, so the table must be right about which groups went.
+    const { loadTable, indexTable } = await load
+    const index = fs.readFileSync(path.resolve(__dirname, '../src/api/index.ts'), 'utf8')
+    const exported = new Set<string>()
+    for (const m of index.matchAll(/export \{([^}]+)\}/g)) for (const part of m[1].split(',')) { const name = part.trim().split(/\s+as\s+/).pop()!.trim(); if (name) exported.add(name) }
+    for (const m of index.matchAll(/export \* as (\w+)/g)) exported.add(m[1])
+    const moved: Map<string, string> = indexTable(loadTable('3')).groups
+    assert.ok(moved.size >= 15, `only ${moved.size} groups`)
+    assert.equal(moved.get('contact'), 'contacts')
+    assert.equal(moved.get('wallet'), 'walletPasses')
+    const wrong: string[] = []
+    for (const [from, to] of moved) { if (exported.has(from)) wrong.push(`${from} is still exported`); if (!exported.has(to)) wrong.push(`${to} is not exported`) }
+    assert.deepEqual(wrong, [])
+  })
+})

@@ -121,6 +121,13 @@ Where the new name is already a variable in a file (`const products = await prod
 common), it imports the SDK's under another name: `products as productsApi`. Running it twice changes
 nothing the second time. It never installs, builds, commits or releases.
 
+**A group you hold under a name of your own** (`const contactApi = SL.contact` or `const { contact } = SL`,
+often one per group at the top of a hooks file) is renamed where you take it from the SDK: `SL.contacts`,
+`{ contacts: contact }`. Your own name for it stays, in that file and in any that import it, and the calls
+made through it are moved where they are made. Where that name was set with a cast
+(`(SL as any).contact`), every call through it is hidden from the type-check: pass 7 lists them under the
+name, and taking the cast away there is the one change that lets the type-check see them all.
+
 **The automatic changes come in two steps.** The first reads your code on its own: it knows which calls
 are the SDK's, not what they answer. The second type-checks the app against SDK 3 with the first step's
 changes in place (using `tsconfig.app.json`, else `tsconfig.json`; `--project` names another) and mends
