@@ -1,7 +1,7 @@
 // =============================================================================
 // headless — validate an app's headless-provider declaration (manifest `data` + `headless`).
 //
-//   SL.headless.validate(manifest, { samples })  → { ok, errors, warnings, recipes }
+//   SL.headless.validate(manifest, { samples })  → { ok, errors, warnings, recipes, actions? }
 //
 // Pure (no network): the `smartlinks-headless` CLI and Forge both call it. `samples` are real items
 // (each type's `data` zone JSON) — the check then reports fields the real data has but the
@@ -10,6 +10,7 @@
 // =============================================================================
 
 import type {
+  AppDataAction,
   AppDataDeclaration,
   AppDataField,
   AppDataType,
@@ -34,6 +35,8 @@ export interface HeadlessValidation {
    * platform's response shape), never from the app, so a custom recipe can't leave them out.
    */
   recipes: Record<string, { list: string; get?: string; returns: string; item: string }>
+  /** How a site calls each declared action, and what comes back. Only when the app declares `data.actions`. */
+  actions?: Record<string, { call: string; returns: string }>
 }
 
 const FIELD_TYPES = new Set([
@@ -42,7 +45,8 @@ const FIELD_TYPES = new Set([
 ])
 const TEXT_TYPES = new Set(['string', 'text', 'richtext', 'markdown'])
 const PLATFORM_REFS = new Set(['product', 'contact', 'proof'])
-const SEO_HELPERS = new Set(['faqPage', 'product', 'article', 'breadcrumbs', 'organization', 'localBusiness'])
+const SEO_HELPERS = new Set(['faqPage', 'product', 'article', 'breadcrumbs', 'organization', 'localBusiness', 'discussionForumPosting', 'qaPage'])
+const ACTION_SIGN_IN = new Set(['required', 'optional', 'none'])
 const STORAGE_KINDS = new Set(['record', 'case', 'thread', 'config'])
 const SEMVER = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/
 
@@ -89,6 +93,83 @@ export function standardRecipe(type: AppDataType): { list: string; get?: string 
     default:
       return { list: '(unknown storage)' }
   }
+}
+
+const isObject = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+/**
+ * How a site calls a declared action, and what comes back. The fixed part of the body goes last, so what a
+ * visitor typed can't replace it. `input`, `appId` and `collectionId` are the caller's variables.
+ */
+export function actionRecipe(action: AppDataAction): { call: string; returns: string } {
+  const fixed = Object.entries(action.body || {}).map(([k, v]) => `${/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)}: ${JSON.stringify(v)}`)
+  const parts = [...(action.input ? ['...input'] : []), ...fixed]
+  const body = parts.length ? `{ ${parts.join(', ')} }` : '{}'
+  const codes = Object.keys(action.refusals || {})
+  return {
+    call: `SL.functions.call('${action.function}', { collectionId, appId, body: ${body} })`,
+    returns: `{ ok: true, … } or { ok: false, code, … }${codes.length ? `; code is one of ${codes.join(', ')}` : ''}. Check ok before using the answer.`,
+  }
+}
+
+const compareVersions = (a: string, b: string): number => {
+  const [x, y] = [a, b].map((v) => v.split(/[-+]/)[0].split('.').map(Number))
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]
+}
+
+/** The declared actions: each names a function a visitor's browser can call, and says what goes in, out and wrong. */
+function checkActions(
+  actions: Record<string, AppDataAction>,
+  manifest: { data?: AppDataDeclaration; [k: string]: any },
+  err: (path: string, message: string) => void,
+  warn: (path: string, message: string) => void,
+): NonNullable<HeadlessValidation['actions']> {
+  const out: NonNullable<HeadlessValidation['actions']> = {}
+  const defs = manifest.functions && manifest.functions.definitions
+  const functions = new Map<string, any>((Array.isArray(defs) ? defs : []).filter((f) => f && f.name).map((f) => [f.name, f]))
+  const version = manifest.data && manifest.data.schemaVersion
+  for (const [id, a] of Object.entries(actions)) {
+    const at = `data.actions.${id}`
+    if (!/^[a-z][A-Za-z0-9-]*(\.[a-z][A-Za-z0-9-]*)+$/.test(id)) err(at, 'action ids are the app, a dot and what it does (e.g. "warranty.makeClaim")')
+    if (!isObject(a)) { err(at, 'an action is an object'); continue }
+    if (typeof a.description !== 'string' || a.description.trim().length < 10) err(`${at}.description`, 'say what it does for the visitor, in a sentence')
+
+    // The function: there, and callable from a visitor's page (functions.call POSTs to the public surface).
+    const fn = functions.get(a.function)
+    if (typeof a.function !== 'string' || !a.function) err(`${at}.function`, 'name the server function that does it')
+    else if (!fn) err(`${at}.function`, `"${a.function}" isn't in functions.definitions`)
+    else {
+      if (!fn.trigger || fn.trigger.type !== 'http') err(`${at}.function`, `"${a.function}" must have an http trigger, so a page can call it`)
+      else if (Array.isArray(fn.trigger.methods) && fn.trigger.methods.length && !fn.trigger.methods.includes('POST')) err(`${at}.function`, `"${a.function}" must accept POST, which functions.call uses`)
+      if (fn.visibility !== 'public') err(`${at}.function`, `"${a.function}" must have visibility "public": a site's visitors aren't admins`)
+    }
+
+    if (a.body !== undefined && !isObject(a.body)) err(`${at}.body`, 'the fixed part of the body is an object')
+    for (const key of ['input', 'output'] as const) {
+      const schema = a[key]
+      if (schema === undefined) continue
+      if (!isObject(schema)) err(`${at}.${key}`, 'must be a JSON Schema object')
+      else if (schema.type !== 'object') err(`${at}.${key}.type`, `a JSON Schema with type "object": ${key === 'input' ? 'the input is sent as fields of the body' : 'the answer is an object'}`)
+      else if (schema.properties !== undefined && !isObject(schema.properties)) err(`${at}.${key}.properties`, 'must be an object of fields')
+    }
+    if (a.output === undefined) warn(`${at}.output`, 'no output schema: a site can only rely on what is declared')
+    if (isObject(a.body) && isObject(a.input) && isObject(a.input.properties)) {
+      for (const k of Object.keys(a.body)) if (k in a.input.properties) warn(`${at}.input.properties.${k}`, `"${k}" is fixed by body, so a site can't set it`)
+    }
+
+    if (!ACTION_SIGN_IN.has(a.signIn)) err(`${at}.signIn`, 'say if the visitor must be signed in: required, optional or none')
+    if (a.refusals === undefined) warn(`${at}.refusals`, 'list each code a page must handle when ok is false, and what to do about it')
+    else if (!isObject(a.refusals)) err(`${at}.refusals`, 'an object of { code: what a page should do }')
+    else for (const [code, what] of Object.entries(a.refusals)) {
+      if (typeof what !== 'string' || !what.trim()) err(`${at}.refusals.${code}`, 'say what a page should do when this comes back')
+    }
+    if (a.since !== undefined) {
+      if (typeof a.since !== 'string' || !SEMVER.test(a.since)) err(`${at}.since`, 'the schemaVersion that added it, e.g. "1.1.0"')
+      else if (version && SEMVER.test(version) && compareVersions(a.since, version) > 0) warn(`${at}.since`, `later than data.schemaVersion (${version}): adding an action is a minor bump`)
+    }
+    if (typeof a.function === 'string' && a.function) out[id] = actionRecipe(a)
+  }
+  return out
 }
 
 function isPlaceholder(v: unknown): boolean {
@@ -173,11 +254,12 @@ export interface ValidateOptions {
   samples?: Record<string, Array<Record<string, unknown>>>
 }
 
-/** Validate a manifest's `data` + `headless` blocks. */
+/** Validate a manifest's `data` (types and actions) + `headless` blocks. */
 export function validate(manifest: { data?: AppDataDeclaration; headless?: AppHeadlessDeclaration; [k: string]: any }, opts: ValidateOptions = {}): HeadlessValidation {
   const errors: HeadlessIssue[] = []
   const warnings: HeadlessIssue[] = []
   const recipes: HeadlessValidation['recipes'] = {}
+  let actions: HeadlessValidation['actions']
   const err = (path: string, message: string) => errors.push({ path, message })
   const warn = (path: string, message: string) => warnings.push({ path, message })
 
@@ -190,7 +272,11 @@ export function validate(manifest: { data?: AppDataDeclaration; headless?: AppHe
   } else {
     if (!data.schemaVersion || !SEMVER.test(data.schemaVersion)) err('data.schemaVersion', 'set a semver, e.g. "1.0.0"')
     const types = data.types || {}
-    if (!Object.keys(types).length) err('data.types', 'declare at least one type')
+    const declared = data.actions
+    const hasActions = isObject(declared) && Object.keys(declared).length > 0
+    if (declared !== undefined && declared !== null && !isObject(declared)) err('data.actions', 'an object of actions by id')
+    // Actions on their own are fine: claims are private, so such an app has no content to declare.
+    if (!Object.keys(types).length && !hasActions) err('data.types', 'declare at least one type')
     const typeIds = new Set(Object.keys(types))
     for (const [typeId, type] of Object.entries(types)) {
       const at = `data.types.${typeId}`
@@ -244,6 +330,10 @@ export function validate(manifest: { data?: AppDataDeclaration; headless?: AppHe
     }
   }
 
+  if (data && isObject(data.actions) && Object.keys(data.actions).length) {
+    actions = checkActions(data.actions, manifest, err, warn)
+  }
+
   // ---- headless
   if (headless) {
     if (!headless.purpose || headless.purpose.trim().length < 40) {
@@ -269,5 +359,5 @@ export function validate(manifest: { data?: AppDataDeclaration; headless?: AppHe
     if (!(headless.render && headless.render.guidance)) warn('headless.render.guidance', 'add a line on how a site should present this content')
   }
 
-  return { ok: errors.length === 0, errors, warnings, recipes }
+  return { ok: errors.length === 0, errors, warnings, recipes, ...(actions ? { actions } : {}) }
 }

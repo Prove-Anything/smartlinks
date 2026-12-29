@@ -105,3 +105,79 @@ test('site.fromRequest reads the router header; current() reads the page; junk i
   delete (globalThis as any).__SMARTLINKS_SITE__
   assert.equal(site.current(), null)
 })
+
+test('schema.discussionForumPosting: the post, the replies on the page and the counts', () => {
+  const s = seo.schema.discussionForumPosting({
+    headline: 'Which soil for ferns?',
+    text: 'Mine keep going brown.',
+    author: { name: 'Anna', url: 'https://garden.example/community/m/anna' },
+    datePublished: Date.UTC(2026, 11, 1, 9),
+    url: 'https://garden.example/community/t/which-soil-ab12',
+    likes: 0,
+    replyCount: 12,
+    partOf: { name: 'Ferns', url: 'https://garden.example/community/c/ferns' },
+    replies: [
+      { text: 'Try leaf mould.', author: 'Ben', datePublished: '2026-12-01T10:00:00Z', likes: 3 },
+      { text: '', author: 'Removed' },
+    ],
+  })
+  assert.equal(s['@context'], 'https://schema.org')
+  assert.equal(s['@type'], 'DiscussionForumPosting')
+  assert.equal(s.headline, 'Which soil for ferns?')
+  assert.deepEqual(s.author, { '@type': 'Person', name: 'Anna', url: 'https://garden.example/community/m/anna' })
+  assert.equal(s.datePublished, '2026-12-01T09:00:00.000Z')
+  assert.equal(s.commentCount, 12)
+  assert.deepEqual(s.interactionStatistic.map((i: any) => [i.interactionType, i.userInteractionCount]), [['https://schema.org/LikeAction', 0], ['https://schema.org/CommentAction', 12]])
+  assert.equal(s.isPartOf.name, 'Ferns')
+  assert.equal(s.comment.length, 1) // a reply with no words is left out
+  assert.deepEqual(s.comment[0], {
+    '@type': 'Comment', text: 'Try leaf mould.', author: { '@type': 'Person', name: 'Ben' }, datePublished: '2026-12-01T10:00:00Z',
+    interactionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/LikeAction', userInteractionCount: 3 },
+  })
+})
+
+test('schema.discussionForumPosting leaves out what it was not given, and a date that is not one', () => {
+  assert.deepEqual(seo.schema.discussionForumPosting({ headline: 'Hello', text: 'Hi all', datePublished: 'soon' }), {
+    '@context': 'https://schema.org', '@type': 'DiscussionForumPosting', text: 'Hi all', headline: 'Hello',
+  })
+})
+
+test('schema.qaPage: the question, its accepted answer and the others', () => {
+  const s = seo.schema.qaPage({
+    name: 'Which soil for ferns?',
+    text: 'Mine keep going brown.',
+    author: 'Anna',
+    datePublished: '2026-12-01T09:00:00Z',
+    likes: 2,
+    acceptedAnswer: { text: 'Leaf mould.', author: 'Ben', likes: 5, url: 'https://garden.example/community/t/x-ab12#r1' },
+    answers: [{ text: 'Peat-free compost.', author: 'Clara' }, { author: 'Nobody' }],
+  })
+  assert.equal(s['@type'], 'QAPage')
+  const q = s.mainEntity
+  assert.equal(q['@type'], 'Question')
+  assert.equal(q.name, 'Which soil for ferns?')
+  assert.equal(q.answerCount, 2)
+  assert.equal(q.upvoteCount, 2)
+  assert.deepEqual(q.acceptedAnswer, { '@type': 'Answer', text: 'Leaf mould.', author: { '@type': 'Person', name: 'Ben' }, url: 'https://garden.example/community/t/x-ab12#r1', upvoteCount: 5 })
+  assert.deepEqual(q.suggestedAnswer, [{ '@type': 'Answer', text: 'Peat-free compost.', author: { '@type': 'Person', name: 'Clara' } }])
+  assert.equal(seo.schema.qaPage({ name: 'Q?', answerCount: 9, acceptedAnswer: { text: 'A' } }).mainEntity.answerCount, 9)
+  assert.deepEqual(seo.schema.qaPage({ name: 'Q?' }).mainEntity, { '@type': 'Question', name: 'Q?', answerCount: 0 })
+})
+
+test('schema.qaPage in a forum: only the accepted reply is an answer, the others are comments', () => {
+  const q = seo.schema.qaPage({
+    name: 'Which soil for ferns?',
+    author: { name: 'Garden Club', organization: true },
+    acceptedAnswer: { text: 'Leaf mould.', author: 'Ben' },
+    comments: [{ text: 'Thanks!', author: 'Anna', likes: 1 }, { author: 'Nobody' }],
+    commentCount: 7,
+  }).mainEntity
+  assert.deepEqual(q.author, { '@type': 'Organization', name: 'Garden Club' })
+  assert.equal(q.answerCount, 1)
+  assert.equal(q.commentCount, 7)
+  assert.deepEqual(q.comment, [{
+    '@type': 'Comment', text: 'Thanks!', author: { '@type': 'Person', name: 'Anna' },
+    interactionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/LikeAction', userInteractionCount: 1 },
+  }])
+  assert.equal(q.suggestedAnswer, undefined)
+})

@@ -270,6 +270,17 @@ export var proofs;
         return post(`${transferBase(collectionId, productId, proofId)}/accept`, Object.assign({}, options));
     }
     proofs.acceptTransfer = acceptTransfer;
+    /**
+     * Turn down a directed transfer: it isn't theirs, or they don't want it. For the person it is for, by the
+     * same rule as {@link acceptTransfer}. The proof stays with its owner, who can hand it over again.
+     * Comms role: `sender`.
+     */
+    async function declineTransfer(proofId, params) {
+        checkArgs("proofs.declineTransfer(proofId, { collectionId, productId, … })", arguments, true);
+        const { collectionId, productId } = params, options = __rest(params, ["collectionId", "productId"]);
+        return post(`${transferBase(collectionId, productId, proofId)}/decline`, Object.assign({}, options));
+    }
+    proofs.declineTransfer = declineTransfer;
     /** Cancel a pending push transfer (current owner / collection admin only). */
     async function cancelTransfer(proofId, params) {
         checkArgs("proofs.cancelTransfer(proofId, { collectionId, productId, … })", arguments, true);
@@ -289,7 +300,9 @@ export var proofs;
     proofs.getTransfer = getTransfer;
     /**
      * The transfers waiting for the signed-in person in this collection: ones that name them, and ones
-     * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}.
+     * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer},
+     * or turn it down with {@link declineTransfer}. The person must have signed in to this
+     * collection: a session made at another one is refused (403 `SIGN_IN_HERE`), whether or not anything waits.
      * GET /public/collection/:collectionId/proof/transfers/waiting
      *
      * @example
@@ -305,6 +318,18 @@ export var proofs;
         return request(`/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/waiting${qp}`);
     }
     proofs.listWaiting = listWaiting;
+    /**
+     * The directed transfers the signed-in person has started that nobody has accepted yet. Until someone
+     * does, the proof is still theirs and still in their own list. Never says who a transfer is for.
+     * GET /public/collection/:collectionId/proof/transfers/sent
+     */
+    async function listSent(params) {
+        checkArgs("proofs.listSent({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
+        const qp = listQuery({ limit: options.limit, cursor: options.cursor });
+        return request(`/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/sent${qp}`);
+    }
+    proofs.listSent = listSent;
     /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.

@@ -39,7 +39,7 @@ The whole SDK, one line per namespace. Open a namespace's page for its functions
 - [files](files.md): Files: temporary or kept files, web pages and documents fetched by address, and what's extracted from them (text, Markdown, OCR, typed fields). (9) admin.list, admin.create, admin.fetch, admin.get, admin.read, admin.link, admin.extract, admin.keep, admin.remove
 - [forms](forms.md): Forms a business defines for people to fill in: read one to show it (public), and create and change them (admin). (8) get, list, adminIf, admin.get, admin.list, admin.create, admin.update, admin.remove
 - [functions](functions.md): Call an app's own server functions. (5) siteUrl, call, list, adminIf, admin.call
-- [headless](headless.md) (3) responseShape, standardRecipe, validate
+- [headless](headless.md) (4) responseShape, standardRecipe, actionRecipe, validate
 - [http](http.md): Send a request to an API address the SDK has no function for yet. (5) get, post, put, patch, del
 - [i18n](i18n.md) (12) textDirection, normalizeLanguage, detectLanguage, init, setLanguage, language, t, has, subscribe, snapshot, forApp, _reset
 - [iframe](iframe.md): For an app running inside a frame: tell the host its height, ask it to navigate or sign the person in, and send it messages. (8) redirectParent, sendHeight, enableAutoIframeResize, disableAutoIframeResize, sendParentCustom, requestParentAuth, isIframe, supportsResizeObserver
@@ -61,7 +61,8 @@ The whole SDK, one line per namespace. Open a namespace's page for its functions
 - [payments](payments.md): Taking money on the business's one connected payment account: in-page payments for apps, and the account's set-up and status for admin screens. (12) config, createIntent, admin.status, admin.connect, admin.disconnect, admin.requestSetup, admin.cancelSetupRequest, admin.intents, admin.sync, admin.methods, admin.setMethods, admin.registerDomain
 - [places](places.md): Moving things between places (docs/tag-codes.md, "Moving things"). (1) admin.move
 - [products](products.md): The products in a collection: read them (public), and create, change, search and query them (admin). (22) get, list, search, listAssets, getByClaim, createClaim, adminIf, admin.get, admin.list, admin.search, admin.listAssets, admin.create, …
-- [proofs](proofs.md): A proof is one owned item of a product: a single bottle, ticket or bike. (26) get, list, updateValues, claim, claimProduct, createGrant, listGrants, revokeGrant, redeemGrant, transfer, acceptTransfer, cancelTransfer, …
+- [proofs](proofs.md): A proof is one owned item of a product: a single bottle, ticket or bike. (28) get, list, updateValues, claim, claimProduct, createGrant, listGrants, revokeGrant, redeemGrant, transfer, acceptTransfer, declineTransfer, …
+- [publicAccess](publicAccess.md): Who a business's public API answers, for each kind of its data. (4) get, adminIf, admin.get, admin.set
 - [qr](qr.md): QR namespace for public short code lookups. (1) resolveShortCode
 - [realtime](realtime.md) (4) channel, onChange, onStaffChange, onMine
 - [research](research.md): Fetch a web page on the server and pull out its content or structured data, without going through the assistant. (1) admin.fetch

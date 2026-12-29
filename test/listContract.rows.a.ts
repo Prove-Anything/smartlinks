@@ -11,9 +11,9 @@ const RANGE = { gte: DAY, lte: END }
 const TARGET = { productId: 'p1' }
 
 // What each cases / threads / records list takes beside limit and cursor.
-const CASES = { orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }], createdAt: RANGE, updatedAt: RANGE, closedAt: RANGE }
+const CASES = { customId: 'RMA-1', sourceSystem: 'erp', orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }], createdAt: RANGE, updatedAt: RANGE, closedAt: RANGE }
 const THREADS = { visibility: 'public', orderBy: [{ lastReplyAt: 'desc' }], createdAt: RANGE, updatedAt: RANGE }
-const RECORDS = { q: 'water', orderBy: [{ updatedAt: 'desc' }], createdAt: RANGE, updatedAt: RANGE, startsAt: RANGE, expiresAt: RANGE }
+const RECORDS = { scopeType: 'product', scopeId: 'p1', q: 'water', orderBy: [{ updatedAt: 'desc' }], createdAt: RANGE, updatedAt: RANGE, startsAt: RANGE, expiresAt: RANGE }
 const BOOKINGS = { orderBy: [{ startsAt: 'desc' }], from: DAY, to: END }
 
 export const ROWS_A: Row[] = [

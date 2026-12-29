@@ -123,6 +123,11 @@ type SegmentFilterRule = {
     olderThanDays?: number;
     withinDays?: number;
     includeDeleted?: boolean;
+}
+ | {
+    type: 'filter';
+    where?: QueryWhere;
+    q?: string;
 } | {
     type: 'interaction';
     interactionId: string;

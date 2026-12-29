@@ -52,6 +52,8 @@ export interface Tag {
 export interface TagIndexEntry {
   tagId:        string
   collectionId: string
+  /** Only when the business has closed its items: sign the visitor in before the collection's own call. */
+  access?:      import("./publicAccess").ScanAccess
 }
 
 // ─── Embedded objects ─────────────────────────────────────────────────────────

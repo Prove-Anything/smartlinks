@@ -119,6 +119,51 @@ export interface ProductSchemaOptions {
   rating?: { value: number; count: number }
 }
 
+/** Something a person wrote: a thread's first post, a reply or an answer. */
+export interface PostSchemaOptions {
+  /** The words, as plain text. */
+  text?: string
+  /**
+   * The name the person chose to show, or `{ name, url }` with their profile page. `organization: true` when the
+   * business itself wrote it.
+   */
+  author?: string | { name: string; url?: string; organization?: boolean }
+  /** When it was posted: an ISO string, a Date or milliseconds. */
+  datePublished?: string | number | Date
+  dateModified?: string | number | Date
+  /** The absolute URL of this post (a reply's own link, `#reply-…` included). */
+  url?: string
+  /** Absolute URLs of the pictures in it. */
+  images?: string[]
+  /** Likes, votes or reactions. Leave out when the site doesn't show them. */
+  likes?: number
+}
+
+const isoDate = (v: string | number | Date | undefined): string | undefined => {
+  if (v === undefined || v === null || v === '') return undefined
+  const d = v instanceof Date ? v : new Date(v)
+  if (Number.isNaN(d.getTime())) return undefined
+  return typeof v === 'string' ? v : d.toISOString()
+}
+
+/** The parts every post has in common, whatever its schema.org type. */
+function postOf(type: string, p: PostSchemaOptions): Obj {
+  const author = typeof p.author === 'string' ? { name: p.author } : p.author
+  return clean({
+    '@type': type,
+    text: p.text,
+    author: author && author.name ? clean({ '@type': typeof p.author === 'object' && p.author.organization ? 'Organization' : 'Person', name: author.name, url: author.url }) : undefined,
+    datePublished: isoDate(p.datePublished),
+    dateModified: isoDate(p.dateModified),
+    url: p.url,
+    image: p.images,
+  })
+}
+const interactions = (action: 'LikeAction' | 'CommentAction', count: number | undefined): Obj | undefined =>
+  count === undefined ? undefined : { '@type': 'InteractionCounter', interactionType: `${CTX}/${action}`, userInteractionCount: count }
+
+const commentOf = (r: PostSchemaOptions): Obj => clean({ ...postOf('Comment', r), interactionStatistic: interactions('LikeAction', r.likes) })
+
 /** Builders for the structured data (schema.org) a page carries for search engines. */
 export const schema = {
   /** schema.org Product from a SmartLinks product. */
@@ -206,5 +251,70 @@ export const schema = {
       author: a.author ? { '@type': 'Person', name: a.author } : undefined,
       publisher: a.publisher ? { '@type': 'Organization', name: a.publisher } : undefined,
     })
+  },
+
+  /**
+   * schema.org DiscussionForumPosting: one forum thread, on the page that shows it. `replies` are the ones
+   * on this page, `replyCount` is all of them. For a question with an accepted answer use `qaPage`.
+   */
+  discussionForumPosting(thread: PostSchemaOptions & {
+    headline: string
+    replies?: PostSchemaOptions[]
+    replyCount?: number
+    /** The forum or category it is in. */
+    partOf?: { name: string; url?: string }
+  }): Obj {
+    const replies = (thread.replies || []).filter((r) => r && r.text)
+    const count = thread.replyCount ?? (thread.replies ? replies.length : undefined)
+    return {
+      '@context': CTX,
+      ...clean({
+        ...postOf('DiscussionForumPosting', thread),
+        headline: thread.headline,
+        mainEntityOfPage: thread.url,
+        isPartOf: thread.partOf ? clean({ '@type': 'CollectionPage', name: thread.partOf.name, url: thread.partOf.url }) : undefined,
+        commentCount: count,
+        interactionStatistic: [interactions('LikeAction', thread.likes), interactions('CommentAction', count)].filter(Boolean),
+        comment: replies.map(commentOf),
+      }),
+    }
+  },
+
+  /**
+   * schema.org QAPage: a page about ONE question people answer, such as a forum question with an accepted
+   * answer. Search engines only use it when there is an answer. For questions the business answers itself
+   * use `faqPage`.
+   */
+  qaPage(question: PostSchemaOptions & {
+    /** The question itself: the thread's title. */
+    name: string
+    acceptedAnswer?: PostSchemaOptions
+    /** The other answers on the page (not the accepted one). Only replies known to be answers. */
+    answers?: PostSchemaOptions[]
+    /** All the answers, when the page doesn't show every one. */
+    answerCount?: number
+    /** The replies on the page that may not be answers: a thank-you, another question. In a forum, all but the accepted one. */
+    comments?: PostSchemaOptions[]
+    /** All of those, when the page doesn't show every one. With `answerCount` it should add up to all the replies. */
+    commentCount?: number
+  }): Obj {
+    const answer = (a: PostSchemaOptions) => clean({ ...postOf('Answer', a), upvoteCount: a.likes })
+    const accepted = question.acceptedAnswer && question.acceptedAnswer.text ? question.acceptedAnswer : undefined
+    const others = (question.answers || []).filter((a) => a && a.text)
+    const comments = (question.comments || []).filter((c) => c && c.text)
+    return {
+      '@context': CTX,
+      '@type': 'QAPage',
+      mainEntity: clean({
+        ...postOf('Question', question),
+        name: question.name,
+        upvoteCount: question.likes,
+        answerCount: question.answerCount ?? others.length + (accepted ? 1 : 0),
+        acceptedAnswer: accepted ? answer(accepted) : undefined,
+        suggestedAnswer: others.map(answer),
+        commentCount: question.commentCount ?? (question.comments ? comments.length : undefined),
+        comment: comments.map(commentOf),
+      }),
+    }
   },
 }

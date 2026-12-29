@@ -635,6 +635,10 @@ interface CaseListOptions extends AppObjectListOptions {
     category?: string;
     priority?: string; // gte:N / lte:N
     ref?: string;
+    /** Only cases with this `customId`. */
+    customId?: string;
+    /** Only cases whose `sourceSystem` is this: one value, or `in:a,b,c`. */
+    sourceSystem?: string;
     proofId?: string;
     contactId?: string; // admin only
     /** Only those for this company (a company's id). */
@@ -868,6 +872,10 @@ interface RecordListOptions extends AppObjectListOptions {
     ref?: string;
     /** Filter records whose ref starts with this value */
     refPrefix?: string;
+    /** Only records whose `scopeType` is exactly this. */
+    scopeType?: string;
+    /** Only records whose `scopeId` is exactly this. */
+    scopeId?: string;
     customId?: string;
     sourceSystem?: string;
     proofId?: string;

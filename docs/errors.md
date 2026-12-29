@@ -33,6 +33,7 @@ async function findProduct(collectionId: string, productId: string) {
 | `error.details` | Extra facts, when the server sent any: `{ unknown: ['serach'], allowed: [...] }`. |
 | `error.requestId` | The request's id on the server. Quote it when reporting a problem. |
 | `error.isNotFound()` | `true` for a 404. Also `isAuthError()` (401 or 403), `isRateLimited()` (429), `isClientError()` (4xx), `isServerError()` (5xx). |
+| `error.needsSignIn()` | `true` when the business asks for a sign-in to see this. Also `isNotPublic()`. See [public access](public-access.md). |
 
 `error.code` is a number (the status again), not the server's code. The text code is `error.errorCode`,
 and nowhere else: don't read it from `error.details`.
@@ -67,6 +68,10 @@ Codes worth knowing everywhere:
   ones and the ones it does read.
 - **`INVALID_QUERY`** (400): a [standard query](standard-query.md) asked for a field or comparison the
   resource doesn't offer. `details.at` says where in the query.
+- **`SIGN_IN_REQUIRED`** (401) and **`NOT_PUBLIC`** (403): the business has closed this kind of data to
+  the caller. `error.needsSignIn()` and `error.isNotPublic()` check for them. Show sign-in for the
+  first and "not available here" for the second, never an empty screen. See
+  [public access](public-access.md).
 - **`ROUTE_NOT_FOUND`** (404): the address itself doesn't exist. This means an SDK and API mismatch, not
   missing data. `isNotFound()` is `true` for it as well.
 

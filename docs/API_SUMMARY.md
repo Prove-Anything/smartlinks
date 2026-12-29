@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.26  |  Generated: 2026-12-28T10:25:06.588Z
+Version: 3.0.0-alpha.31  |  Generated: 2026-12-29T16:42:35.060Z
 
 This is a concise summary of all available API functions and types.
 
@@ -29,7 +29,7 @@ Every guide, one line each by task: [guides.md](guides.md). Every namespace and 
 - **[iframe Responder](iframe-responder.md)** - iframe integration and cross-origin communication (incl. hand-rolled streaming protocol)
 - **[Utilities](utils.md)** - Helper functions for building portal paths, URLs, and common tasks
 - **[UI Utils](ui-utils.md)** - Reusable, themeable admin UI React component library for microapps
-- **[Headless Providers](headless-providers.md)** - Declaring an app's content for other sites: the manifest `data` + `headless` blocks (types, storage, public fields, examples, read recipes, categories), `SL.headless.validate`, `smartlinks-headless`, and the procedure for adding a headless mode
+- **[Headless Providers](headless-providers.md)** - Declaring an app's content for other sites: the manifest `data` + `headless` blocks (types, storage, public fields, examples, read recipes, categories), declared actions a site may call, `SL.headless.validate`, `smartlinks-headless`, and the procedure for adding a headless mode
 - **[Websites: SEO + GEO](site-seo.md)** - For apps served as websites: platform-generated robots/sitemap/llms.txt, canonical addresses, `SL.seo.head` / `SL.seo.jsonLd` / `SL.seo.schema.*`, `SL.site.ready()`, routes in `sitemap-paths.txt`
 - **[Agent Tools](agent-tools.md)** - Exposing app functions as AI agent tools
 - **[Host Dependency Contract](host-dependency-contract.md)** - The shared dependencies (React, the SDK…) the host provides, and what an app must externalise
@@ -169,6 +169,7 @@ The Smartlinks SDK is organized into the following namespaces:
 - **payments** - Functions for payments operations
 - **places** - Functions for places operations
 - **products** - Functions for products operations
+- **publicAccess** - Functions for publicAccess operations
 - **realtime** - Functions for realtime operations
 - **research** - Functions for research operations
 - **secrets** - Functions for secrets operations
@@ -7625,6 +7626,7 @@ interface Contact {
   customFields: ContactCustomFields
   createdAt: string
   updatedAt: string
+  lastActivityAt?: string | null
   deletedAt: string | null
   erasedAt: string | null
 }
@@ -8741,11 +8743,26 @@ interface AppDataType {
 }
 ```
 
+**AppDataAction** (interface)
+```typescript
+interface AppDataAction {
+  description: string;
+  function: string;
+  body?: Record<string, any>;
+  input?: Record<string, any>;
+  output?: Record<string, any>;
+  signIn: AppActionSignIn;
+  refusals?: Record<string, string>;
+  since?: string;
+}
+```
+
 **AppDataDeclaration** (interface)
 ```typescript
 interface AppDataDeclaration {
   schemaVersion: string;
   types: Record<string, AppDataType>;
+  actions?: Record<string, AppDataAction>;
   lists?: Record<string, AppValueList>;
 }
 ```
@@ -8765,9 +8782,11 @@ interface AppHeadlessDeclaration {
 
 **AppDataStorage** = ``
 
+**AppActionSignIn** = `'required' | 'optional' | 'none'`
+
 **HeadlessCategory** = ``
 
-**HeadlessSeoHelper** = `'faqPage' | 'product' | 'article' | 'breadcrumbs' | 'organization' | 'localBusiness'`
+**HeadlessSeoHelper** = ``
 
 ### iframeResponder
 
@@ -10803,6 +10822,7 @@ interface NfcValidateResult {
   batchId?:  string
   variantId?:  string
   proofId?:  string
+  access?: import("./publicAccess").ScanAccess
 }
 ```
 
@@ -12054,6 +12074,47 @@ interface TransferOptions {
 
 **CommsTriggerMap** = `Record<string, CommsTrigger>`
 
+### publicAccess
+
+**PublicAccessView** (interface)
+```typescript
+interface PublicAccessView {
+  levels: PublicAccessLevels
+}
+```
+
+**PublicAccessSetting** (interface)
+```typescript
+interface PublicAccessSetting {
+  preset: PublicAccessPreset
+  groups: PublicAccessLevels
+  teamUserGroups: string[]
+  start?: PublicAccessStart | null
+}
+```
+
+**PublicAccessInput** (interface)
+```typescript
+interface PublicAccessInput {
+  preset?: PublicAccessPreset
+  groups?: Partial<PublicAccessLevels>
+  teamUserGroups?: string[]
+  start?: PublicAccessStart
+}
+```
+
+**PublicAccessLevel** = `'anyone' | 'link' | 'signedIn' | 'team' | 'none'`
+
+**PublicAccessGroup** = ``
+
+**PublicAccessLevels** = `Record<PublicAccessGroup, PublicAccessLevel>`
+
+**PublicAccessPreset** = `'publicBrand' | 'customersOnly' | 'internal' | 'custom'`
+
+**PublicAccessStart** = `'products' | 'website' | 'internal'`
+
+**ScanAccess** = `'signedIn' | 'team' | 'none'`
+
 ### qr
 
 **QrShortCodeLookupResult** (interface)
@@ -12063,6 +12124,7 @@ interface QrShortCodeLookupResult {
   productId?: string
   proofId?: string
   code: string
+  access?: ScanAccess
 }
 ```
 
@@ -13201,6 +13263,7 @@ interface Tag {
 interface TagIndexEntry {
   tagId:        string
   collectionId: string
+  access?:      import("./publicAccess").ScanAccess
 }
 ```
 
@@ -16951,6 +17014,9 @@ Start a push transfer of a proof (current owner / collection admin only). Direct
 **acceptTransfer**(proofId: string, params: { collectionId: string; productId: string } & TransferOptions) → `Promise<`
 Accept a directed transfer (the named recipient only). Completes the ownership move — the proof's `userId` becomes the caller and the previous owner's private data and share grants are cleared/voided.
 
+**declineTransfer**(proofId: string, params: { collectionId: string; productId: string } & TransferOptions) → `Promise<`
+Turn down a directed transfer: it isn't theirs, or they don't want it. For the person it is for, by the same rule as {@link acceptTransfer}. The proof stays with its owner, who can hand it over again. Comms role: `sender`.
+
 **cancelTransfer**(proofId: string, params: { collectionId: string; productId: string } & TransferOptions) → `Promise<`
 Cancel a pending push transfer (current owner / collection admin only).
 
@@ -16958,7 +17024,10 @@ Cancel a pending push transfer (current owner / collection admin only).
 Get the active transfer/status for a proof (owner, collection admin, or the named recipient). Returns `{ transfer: null }` when nothing is in flight.
 
 **listWaiting**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<WaitingTransfer>>`
-The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}. GET /public/collection/:collectionId/proof/transfers/waiting ```typescript const { items } = await proofs.listWaiting({ collectionId }) for (const t of items) await proofs.acceptTransfer(t.proofId, { collectionId, productId: t.productId! }) ```
+The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}, or turn it down with {@link declineTransfer}. The person must have signed in to this collection: a session made at another one is refused (403 `SIGN_IN_HERE`), whether or not anything waits. GET /public/collection/:collectionId/proof/transfers/waiting ```typescript const { items } = await proofs.listWaiting({ collectionId }) for (const t of items) await proofs.acceptTransfer(t.proofId, { collectionId, productId: t.productId! }) ```
+
+**listSent**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<WaitingTransfer>>`
+The directed transfers the signed-in person has started that nobody has accepted yet. Until someone does, the proof is still theirs and still in their own list. Never says who a transfer is for. GET /public/collection/:collectionId/proof/transfers/sent
 
 **adminIf**(isAdmin: true) → `typeof admin
   export function adminIf(isAdmin: false): typeof proofs
@@ -17000,6 +17069,25 @@ Get proofs for a batch (admin only), a page at a time. GET /admin/collection/:co
 
 **migrate**(proofId: string, params: { collectionId: string; productId: string } & { targetProductId: string }) → `Promise<AdminProof>`
 Migrate a proof to a different product within the same collection (admin only). Because the Firestore ledger document ID is `{productId}-{proofId}`, a proof cannot simply be re-assigned to another product by updating a field — the document must be re-keyed. This endpoint handles that atomically: 1. Reads the source ledger document (`{sourceProductId}-{proofId}`). 2. Writes a new document (`{targetProductId}-{proofId}`) with `productId` and `proofGroup` updated. The short `proofId` (nanoid) is unchanged. 3. Writes a migration history entry to the new document's `history` subcollection (snapshot of the original proof + migration metadata). 4. Copies all subcollections — `assets`, `attestations`, `history` — from the old document to the new one. 5. Deletes the old subcollections and then the old document. Repeated migrations are safe — each one appends a history record; no migration metadata is stored on the proof document itself. ```typescript const migrated = await proofs.admin.migrate('proof_abc', { collectionId: 'coll_123', productId: 'prod_old', targetProductId: 'prod_new', }) console.log(migrated.productId) // 'prod_new' ```
+
+### publicAccess
+
+**get**(named: { collectionId: string }) → `Promise<PublicAccessView>`
+The level of every kind of data for this business. Anyone may read it, so a page can tell before it loads anything whether to show sign-in. It never says who is on the team. ```typescript const { levels } = await publicAccess.get({ collectionId }) if (levels.items !== 'anyone' && levels.items !== 'link' && !signedIn) showSignIn() ```
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof publicAccess
+  export function adminIf(isAdmin: boolean): typeof admin | typeof publicAccess
+  export function adminIf(isAdmin: boolean): typeof admin | typeof publicAccess`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `publicAccess.adminIf(isAdmin).get(…)`. Always admin is `publicAccess.admin.get(…)`; always public is `publicAccess.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### publicAccess.admin
+
+**get**(named: { collectionId: string }) → `Promise<AdminPublicAccessView>`
+The levels, with what only the business sees: the user groups that count as its team, the starting point it last saved, and whether it has saved a choice at all (`saved: false`: every kind is `anyone`).
+
+**set**(named: { collectionId: string } & PublicAccessInput) → `Promise<PublicAccessSetting>`
+Save who the public API answers. The whole setting is stored, every kind written out, and comes back. A level or kind the server doesn't know is refused: 400 `INVALID_PUBLIC_ACCESS`. ```typescript // A cask can be scanned and its places opened by id; nobody outside the team can list them. await publicAccess.admin.set({ collectionId, groups: { places: 'link', people: 'team' } }) // An internal system: nothing answers the public. await publicAccess.admin.set({ collectionId, preset: 'internal' }) ```
 
 ### publicClient
 

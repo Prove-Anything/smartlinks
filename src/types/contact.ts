@@ -46,6 +46,11 @@ export interface Contact {
 
   createdAt: string
   updatedAt: string
+  /**
+   * When the person last did something: an interaction, a message from them, a paid order. Null when
+   * nothing has been seen. Not the same as `updatedAt`, which is when the contact was last edited.
+   */
+  lastActivityAt?: string | null
   deletedAt: string | null
   erasedAt: string | null
 }

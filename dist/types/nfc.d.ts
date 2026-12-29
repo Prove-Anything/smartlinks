@@ -39,6 +39,11 @@ export interface NfcValidateResult {
     batchId?: string;
     variantId?: string;
     proofId?: string;
+    /**
+     * Only when the business has closed its items or products: sign the visitor in before loading the page.
+     * `data`, `product` and `collection` are then left out for a caller the business does not admit.
+     */
+    access?: import("./publicAccess.js").ScanAccess;
 }
 export interface NfcClaimTagInput {
     claimSetId: string;

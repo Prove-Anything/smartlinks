@@ -54,6 +54,28 @@ SL.seo.jsonLd('org', SL.seo.schema.organization(collection))
 | `schema.localBusiness(collection, { type, address, telephone, openingHours })` | a business with a place (`type: 'Florist'`, `'Restaurant'`…) |
 | `schema.breadcrumbs([{ name, url }])` | nested pages |
 | `schema.article({ headline, datePublished, … })` | posts, guides, news |
+| `schema.qaPage({ name, text, acceptedAnswer, answers })` | a page about one question people answered, e.g. a forum question with an accepted answer |
+| `schema.discussionForumPosting({ headline, text, author, replies, … })` | any other forum thread |
+
+**Forum pages.** Each thread has one page and one block on it:
+
+```ts
+const post = (p) => ({ text: p.body, author: p.author?.name, datePublished: p.postedAt, likes: p.likes })
+
+const block = accepted
+  ? SL.seo.schema.qaPage({ ...post(thread), name: thread.title, url, acceptedAnswer: post(accepted), comments: others.map(post), commentCount: thread.replies - 1 })
+  : SL.seo.schema.discussionForumPosting({ ...post(thread), headline: thread.title, url, replies: replies.map(post), replyCount: thread.replies })
+```
+
+- Dates can be an ISO string, a `Date` or milliseconds.
+- Only the accepted reply is known to be an answer. The others may be a thank-you or another question, so they are
+  `comments`; `answerCount` and `commentCount` together make all the replies.
+- `author: { name, organization: true }` when the business itself wrote it.
+- Describe only what the page shows: the replies on this page in `replies`, the total in `replyCount`.
+- Only threads everyone may read, and only the name each person chose to show.
+- What people wrote is untrusted. Put the block in the page with `SL.seo.jsonLd`, or escape `<` yourself
+  (`JSON.stringify(block).replace(/</g, '\\u003c')`), so a post can't close the script tag.
+- Links inside posts carry `rel="ugc nofollow"`.
 
 `seo.head` removes tags a previous route set and the next one doesn't. Both are no-ops without a
 `document`. In a server-rendered site, prefer the router's own head support (TanStack Start's route

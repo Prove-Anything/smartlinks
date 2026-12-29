@@ -557,6 +557,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `proof.acceptTransfer` | `proofs.acceptTransfer` | The `proof` namespace is `proofs` in SDK 3: stored things are plural (docs/conventions.md). |
 | `proof.admin.get` | `proofs.admin.get` |  |
 | `proof.cancelTransfer` | `proofs.cancelTransfer` |  |
+| `proof.declineTransfer` | `proofs.declineTransfer` |  |
 | `proof.claim` | `proofs.claim` |  |
 | `proof.claimProduct` | `proofs.claimProduct` |  |
 | `proof.create` | `proofs.admin.create` |  |
@@ -564,6 +565,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `proof.findByProduct` | `proofs.admin.listForProduct` | Reads many: `list…`. |
 | `proof.get` | `proofs.get` |  |
 | `proof.getTransfer` | `proofs.getTransfer` |  |
+| `proof.listWaiting` | `proofs.listWaiting` |  |
+| `proof.listSent` | `proofs.listSent` |  |
 | `proof.list` | `proofs.list` |  |
 | `proof.listByBatch` | `proofs.admin.listByBatch` |  |
 | `proof.listByProduct` | `proofs.admin.listByProduct` |  |
@@ -702,6 +705,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `MagicLinkSendResponse` | `AuthKitActionResult` |  |
 | `ScopedFieldOption` | `FieldOption` |  |
 | `CancelTransferOptions` | `TransferOptions` |  |
+| `DeclineTransferOptions` | `TransferOptions` |  |
 | `AcceptTransferOptions` | `TransferOptions` |  |
 | `ContactUpdateRequest` | `ContactInput` | What you write is `ContactInput`, for a create and for an update. |
 | `ContactBulkRequest` | `ContactBulkInput` |  |
@@ -1980,7 +1984,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-818 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+821 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2049,7 +2053,10 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `proofs.transfer(collectionId, productId, proofId, options)` | `proofs.transfer(proofId, { collectionId, productId, … })` |
 | `proofs.acceptTransfer(collectionId, productId, proofId, options)` | `proofs.acceptTransfer(proofId, { collectionId, productId, … })` |
 | `proofs.cancelTransfer(collectionId, productId, proofId, options)` | `proofs.cancelTransfer(proofId, { collectionId, productId, … })` |
+| `proofs.declineTransfer(collectionId, productId, proofId, options)` | `proofs.declineTransfer(proofId, { collectionId, productId, … })` |
 | `proofs.getTransfer(collectionId, productId, proofId)` | `proofs.getTransfer(proofId, { collectionId, productId })` |
+| `proofs.listWaiting(collectionId, options)` | `proofs.listWaiting({ collectionId, … })` |
+| `proofs.listSent(collectionId, options)` | `proofs.listSent({ collectionId, … })` |
 | `proofs.admin.get(collectionId, productId, proofId, include)` | `proofs.admin.get(proofId, { collectionId, productId, include })` |
 | `collections.admin.checkHubAvailability(collectionId, name)` | `collections.admin.checkHubAvailability(collectionId, { name })` |
 | `collections.admin.claimHub(collectionId, hubName)` | `collections.admin.claimHub(collectionId, { hubName })` |
@@ -3093,7 +3100,7 @@ Search for these by hand (or let the Forge step do it):
 | `containers.admin.list` | `ListContainersResponse = { containers, limit, offset }` | `ListResult<Container>` | no `offset`; now `cursor` |
 | `containers.admin.listItems` | `ContainerItemsResponse = { items, limit, offset }` | `ListResult<ContainerItem>` | no `offset`; now `cursor` |
 | `containers.list` | `PublicListContainersResponse = { containers }` | `ListResult<Container>` | no `offset`; now `cursor` |
-| `containers.listItems` | `ContainerItemsResponse = { items, limit, offset }` | `ListResult<ContainerItem>` | no `limit`, `offset`; now `limit`, `cursor`; **one page now** |
+| `containers.listItems` | `ContainerItemsResponse = { items, limit, offset }` | `ListResult<ContainerItem>` | no `offset`; now `cursor`; **one page now** |
 | `crates.admin.list` | `ListCratesResponse = { items, hasMore, lastId }` | `ListResult<Crate>` | no `startAfter`; now `cursor` |
 | `dpp.admin.groups` | `DppGroup[] (the function unwrapped { groups })` | `ListResult<DppGroup>` | always whole |
 | `dpp.passports.admin.list` | `DppPassport[] (unwrapped { passports })` | `ListResult<DppPassport>` | no `offset`; now `cursor` |

@@ -4,7 +4,8 @@
 //
 // Two manifest blocks:
 //   data      the app's data types: how each is stored, its fields (JSON types, zone, public or not),
-//             examples, and how to read it. Useful on its own (typed reads, generated editors).
+//             examples, and how to read it. Useful on its own (typed reads, generated editors). Also its
+//             `actions`: what a site may ask the app to do (a claim, a post), on the app's own rules.
 //   headless  the opt-in: purpose, categories, which types a site renders, where the owner edits the
 //             content, rendering + SEO guidance. Requires a complete `data` block.
 //
@@ -131,10 +132,40 @@ export interface AppDataType {
   checked?: boolean;
 }
 
+/** Whether the visitor must be signed in for an action: `required`, `optional` (it does more when they are) or `none`. */
+export type AppActionSignIn = 'required' | 'optional' | 'none';
+
+/**
+ * Something a site may ask the app to do: make a claim, post a reply. The site builds the page; the app
+ * keeps the rules, the saved data, the emails and the admin. A site calls it with `SL.functions.call`,
+ * sending `body` and the input together. The answer is `{ ok: true, … }` or `{ ok: false, code, … }`.
+ * docs/headless-providers.md "Actions".
+ */
+export interface AppDataAction {
+  /** What it does for the visitor, in a sentence. */
+  description: string;
+  /** The server function that does it: in the manifest's `functions`, `http`, visibility `public`. */
+  function: string;
+  /** The fixed part of the body, e.g. `{ action: 'make' }`. The site sends it with the input, unchanged. */
+  body?: Record<string, any>;
+  /** JSON Schema (`type: 'object'`) for the rest of the body: what the site fills in. Absent = nothing to fill in. */
+  input?: Record<string, any>;
+  /** JSON Schema (`type: 'object'`) for what comes back when `ok` is true. */
+  output?: Record<string, any>;
+  signIn: AppActionSignIn;
+  /** Every `code` a page must handle when `ok` is false, with what to do about it. */
+  refusals?: Record<string, string>;
+  /** The data block's `schemaVersion` that added it. */
+  since?: string;
+}
+
 export interface AppDataDeclaration {
   /** Semver of the data contract itself (not the app's version). Major = breaking. */
   schemaVersion: string;
+  /** The data types. May be empty (`{}`) in an app that only declares `actions`. */
   types: Record<string, AppDataType>;
+  /** What a site may ask the app to do, by id (`<app>.<verb>`, e.g. `warranty.makeClaim`). Needs no `headless` block. */
+  actions?: Record<string, AppDataAction>;
   /** Value lists the admin edits, by id (lowercase, dashes): picked by `enum` fields with `list`. */
   lists?: Record<string, AppValueList>;
 }
@@ -152,14 +183,25 @@ export type HeadlessCategory =
   | 'reviews'      // testimonials, ratings
   | 'documents'    // manuals, downloads
   | 'forms'
+  | 'community'    // forums, discussions
+  | 'support'      // questions with answers, help
   | 'other';
 
 export const HEADLESS_CATEGORIES: readonly HeadlessCategory[] = [
-  'faq', 'media', 'pages', 'articles', 'catalog', 'events', 'locations', 'people', 'reviews', 'documents', 'forms', 'other',
+  'faq', 'media', 'pages', 'articles', 'catalog', 'events', 'locations', 'people', 'reviews', 'documents', 'forms',
+  'community', 'support', 'other',
 ];
 
 /** SEO structured-data helpers a site should use with this content (`SL.seo.schema.*`). */
-export type HeadlessSeoHelper = 'faqPage' | 'product' | 'article' | 'breadcrumbs' | 'organization' | 'localBusiness';
+export type HeadlessSeoHelper =
+  | 'faqPage'
+  | 'product'
+  | 'article'
+  | 'breadcrumbs'
+  | 'organization'
+  | 'localBusiness'
+  | 'discussionForumPosting'
+  | 'qaPage';
 
 export interface AppHeadlessDeclaration {
   /** What content this app holds, and when a site should use it rather than build its own. */

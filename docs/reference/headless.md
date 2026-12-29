@@ -11,7 +11,10 @@
 - `headless.standardRecipe`: The standard SDK read calls for a type, from how it's stored. `appId` / `collectionId` are the caller's variables.
   `standardRecipe(type: AppDataType): { list: string; get?: string }`
   Uses [AppDataType](shared-types.md#appdatatype).
-- `headless.validate`: Validate a manifest's `data` + `headless` blocks.
+- `headless.actionRecipe`: How a site calls a declared action, and what comes back. The fixed part of the body goes last, so what a visitor typed can't replace it. `input`, `appId` and `collectionId` are the caller's variables.
+  `actionRecipe(action: AppDataAction): { call: string; returns: string }`
+  Uses [AppDataAction](shared-types.md#appdataaction).
+- `headless.validate`: Validate a manifest's `data` (types and actions) + `headless` blocks.
   `validate(manifest: { data?: AppDataDeclaration; headless?: AppHeadlessDeclaration; [k: string]: any }, opts: ValidateOptions = {}): HeadlessValidation`
   Uses [AppDataDeclaration](shared-types.md#appdatadeclaration), [AppHeadlessDeclaration](shared-types.md#appheadlessdeclaration).
 
@@ -30,6 +33,11 @@ interface HeadlessValidation {
         get?: string;
         returns: string;
         item: string;
+    }>;
+    /** How a site calls each declared action, and what comes back. */
+    actions?: Record<string, {
+        call: string;
+        returns: string;
     }>;
 }
 ```

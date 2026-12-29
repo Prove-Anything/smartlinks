@@ -23,6 +23,7 @@ export * from "./badges.js";
 export * from "./shortLinks.js";
 export * from "./serviceAccounts.js";
 export * from "./signInHistory.js";
+export * from "./publicAccess.js";
 export * from "./dpp.js";
 export * from "./operations.js";
 export * from "./common.js";

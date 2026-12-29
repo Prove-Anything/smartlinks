@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { validate, standardRecipe } from '../src/headless'
+import { validate, standardRecipe, actionRecipe } from '../src/headless'
 
 // A complete, minimal headless provider (an illustrative shape — not any real app's declaration).
 const good = () => ({
@@ -112,4 +112,122 @@ test('every recipe says what the call returns and where the fields are — even 
   assert.match(r.returns, /items are in response\.items \(not response\.data/) // …and the platform's shape is added
   assert.match(r.item, /record\.data \(e\.g\. record\.data\.title\)/)
   assert.match(validate(good()).recipes['tip.topic'].item, /record\.data\.name/)
+})
+
+// ---- declared actions
+
+/** An app that only offers actions: its data is private, so it has no `headless` block and no types. */
+const claims = (): any => ({
+  functions: {
+    definitions: [
+      { name: 'myClaims', trigger: { type: 'http', methods: ['POST'] }, visibility: 'public', authority: 'collection', elevated: true },
+      { name: 'teamClaims', trigger: { type: 'http' }, visibility: 'admin' },
+      { name: 'nightly', trigger: { type: 'cron', schedule: '@daily' }, visibility: 'public' },
+      { name: 'readOnly', trigger: { type: 'http', methods: ['GET'] }, visibility: 'public' },
+    ],
+  },
+  data: {
+    schemaVersion: '1.1.0',
+    types: {},
+    actions: {
+      'claims.make': {
+        description: 'Make a claim for the signed-in customer.',
+        function: 'myClaims',
+        body: { action: 'make' },
+        input: { type: 'object', properties: { what: { type: 'string' } }, required: ['what'] },
+        output: { type: 'object', properties: { ok: { type: 'boolean' }, claim: { type: 'object' } } },
+        signIn: 'required',
+        refusals: { photos_needed: 'Ask for photos, then send again.' },
+        since: '1.1.0',
+      },
+    },
+  },
+})
+const errorPaths = (m: any) => validate(m).errors.map((e) => e.path)
+
+test('actions on their own are valid, and the answer says how to call each one', () => {
+  const r = validate(claims())
+  assert.deepEqual(r.errors, [])
+  assert.deepEqual(r.warnings, [])
+  assert.match(r.actions!['claims.make'].call, /^SL\.functions\.call\('myClaims', \{ collectionId, appId, body: \{ \.\.\.input, action: "make" \} \}\)$/)
+  assert.match(r.actions!['claims.make'].returns, /ok: false, code.*photos_needed/)
+})
+
+test('a manifest without actions is checked exactly as before', () => {
+  const r = validate(good())
+  assert.equal('actions' in r, false)
+  const none: any = good()
+  none.data.types = {}
+  assert.ok(errorPaths(none).includes('data.types'))
+  none.data.actions = {} // declared, but empty: still nothing in the block
+  assert.ok(errorPaths(none).includes('data.types'))
+})
+
+test('actions sit beside content without changing how the content is checked', () => {
+  const m: any = { ...claims(), ...good() }
+  m.data.actions = claims().data.actions
+  const r = validate(m)
+  assert.equal(r.ok, true, JSON.stringify(r.errors))
+  assert.deepEqual(r.recipes, validate(good()).recipes)
+  assert.ok(r.actions!['claims.make'])
+})
+
+test('the function must exist, be http, accept POST and be public', () => {
+  const withFunction = (name: any) => { const m = claims(); m.data.actions['claims.make'].function = name; return validate(m).errors }
+  assert.match(withFunction('nope')[0].message, /"nope" isn't in functions\.definitions/)
+  assert.match(withFunction('teamClaims')[0].message, /visibility "public"/)
+  assert.match(withFunction('nightly')[0].message, /http trigger/)
+  assert.match(withFunction('readOnly')[0].message, /must accept POST/)
+  assert.match(withFunction(undefined)[0].message, /name the server function/)
+  // Visibility is admin when a function doesn't say, so a missing one is refused too.
+  const unsaid = claims()
+  delete unsaid.functions.definitions[0].visibility
+  assert.deepEqual(errorPaths(unsaid), ['data.actions.claims.make.function'])
+  const noFunctions = claims()
+  delete noFunctions.functions
+  assert.deepEqual(errorPaths(noFunctions), ['data.actions.claims.make.function'])
+})
+
+test('schemas are object schemas, the sign-in is said, and every refusal is described', () => {
+  const m = claims()
+  const a = m.data.actions['claims.make']
+  a.input = 'what: string'
+  a.output = { type: 'array' }
+  a.body = ['make']
+  a.signIn = 'yes'
+  a.refusals = { photos_needed: ' ' }
+  a.since = 'v1'
+  a.description = 'Claim'
+  const at = 'data.actions.claims.make'
+  assert.deepEqual(errorPaths(m).sort(), [`${at}.body`, `${at}.description`, `${at}.input`, `${at}.output.type`, `${at}.refusals.photos_needed`, `${at}.signIn`, `${at}.since`].sort())
+  const list = claims()
+  list.data.actions = [a]
+  assert.ok(errorPaths(list).includes('data.actions'))
+  const named = claims()
+  named.data.actions = { Make: named.data.actions['claims.make'] }
+  assert.deepEqual(errorPaths(named), ['data.actions.Make'])
+})
+
+test('worth fixing, not refused: no output or refusals, a fixed field offered as input, a later version', () => {
+  const m = claims()
+  const a = m.data.actions['claims.make']
+  delete a.output
+  delete a.refusals
+  a.input.properties.action = { type: 'string' }
+  a.since = '1.2.0'
+  const r = validate(m)
+  assert.equal(r.ok, true, JSON.stringify(r.errors))
+  const at = 'data.actions.claims.make'
+  assert.deepEqual(r.warnings.map((w) => w.path).sort(), [`${at}.input.properties.action`, `${at}.output`, `${at}.refusals`, `${at}.since`].sort())
+})
+
+test('an action with nothing to fill in is called with an empty body', () => {
+  assert.match(actionRecipe({ description: 'List them', function: 'myClaims', signIn: 'required' }).call, /^SL\.functions\.call\('myClaims', \{ collectionId, appId, body: \{\} \}\)$/)
+})
+
+test('community and support are categories, and the two forum helpers are known', () => {
+  const m: any = good()
+  m.headless.categories = ['community', 'support']
+  m.headless.render.seo = ['discussionForumPosting', 'qaPage']
+  assert.equal(validate(m).ok, true, JSON.stringify(validate(m).errors))
 })

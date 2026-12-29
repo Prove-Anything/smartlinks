@@ -24,6 +24,8 @@ still thrown as this class, with the same `statusCode`, and whatever code they s
 - `isClientError(): boolean`: True for a 4xx status: something about the request was wrong.
 - `isServerError(): boolean`: True for a 5xx status: the fault is the server's, and the same call may work later.
 - `isAuthError(): boolean`: True for 401 (not signed in) or 403 (signed in but not allowed).
+- `needsSignIn(): boolean`: True when the business has closed this data to people who are not signed in, and signing in could open it (401 `SIGN_IN_REQUIRED`).
+- `isNotPublic(): boolean`: True when the business has closed this data to this caller and signing in again would not help (403 `NOT_PUBLIC`): it is for the business's team, or for nobody.
 - `isNotFound(): boolean`: True for a 404, whatever its code: "NOT_FOUND", "ROUTE_NOT_FOUND", or an app function's own.
 - `isRateLimited(): boolean`: True for a 429: too many requests; wait before trying again.
 - `toJSON(): Record<string, any>`: Returns a JSON representation of the error for logging/debugging.

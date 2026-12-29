@@ -80,6 +80,16 @@ export declare class SmartlinksApiError extends Error {
      */
     isAuthError(): boolean;
     /**
+     * True when the business has closed this data to people who are not signed in, and signing in could
+     * open it (401 `SIGN_IN_REQUIRED`). Show sign-in, then make the call again. See docs/public-access.md.
+     */
+    needsSignIn(): boolean;
+    /**
+     * True when the business has closed this data to this caller and signing in again would not help
+     * (403 `NOT_PUBLIC`): it is for the business's team, or for nobody. Say it isn't available here.
+     */
+    isNotPublic(): boolean;
+    /**
      * True for a 404, whatever its code: "NOT_FOUND", "ROUTE_NOT_FOUND", or an app function's own.
      */
     isNotFound(): boolean;
