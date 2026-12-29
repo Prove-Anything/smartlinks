@@ -1,5 +1,7 @@
 // src/api/realtime.ts
 import { request, post } from "../http.js";
+/** How long a stream has to stay up before it counts as working and the retry wait starts again at 1 s. */
+const STEADY_MS = 30000;
 /** One live stream per (collection, app): every listener on this page shares it. */
 class Stream {
     constructor(collectionId, appId, onEmpty) {
@@ -14,6 +16,7 @@ class Stream {
         this.refreshTimer = null;
         this.retryTimer = null;
         this.pending = null;
+        this.steadyTimer = null;
         this.retries = 0;
         this.closed = false;
     }
@@ -79,12 +82,21 @@ class Stream {
         source.addEventListener("message", (e) => this.deliver(e));
         source.addEventListener("error", (e) => {
             const data = e.data;
-            // A stream error with a body (e.g. the token expired): get a fresh token and resume.
+            // A stream error with a body: the token expired, or the place we asked to resume from is too old
+            // ("messages expired"). Start again with a fresh token and from now: asking for the same old place
+            // is refused every time, and would reconnect for ever.
+            if (data)
+                this.lastEvent = null;
             if (data || source.readyState === EventSource.CLOSED)
                 this.retryLater(data);
         });
         source.addEventListener("open", () => {
-            this.retries = 0;
+            // Opening is not enough: a stream can open and then fail at once, and the wait has to keep growing.
+            if (this.steadyTimer)
+                clearTimeout(this.steadyTimer);
+            this.steadyTimer = setTimeout(() => {
+                this.retries = 0;
+            }, STEADY_MS);
         });
         // Renew a minute before the token expires (the stream can't renew its own token).
         if (this.refreshTimer)
@@ -100,6 +112,8 @@ class Stream {
             return;
         (_a = this.source) === null || _a === void 0 ? void 0 : _a.close();
         this.source = null;
+        if (this.steadyTimer)
+            clearTimeout(this.steadyTimer);
         if (this.retryTimer)
             clearTimeout(this.retryTimer);
         const ms = Math.min(30000, 1000 * 2 ** this.retries++);
@@ -141,7 +155,7 @@ class Stream {
     close() {
         var _a;
         this.closed = true;
-        for (const t of [this.pending, this.refreshTimer, this.retryTimer])
+        for (const t of [this.pending, this.refreshTimer, this.retryTimer, this.steadyTimer])
             if (t)
                 clearTimeout(t);
         (_a = this.source) === null || _a === void 0 ? void 0 : _a.close();
