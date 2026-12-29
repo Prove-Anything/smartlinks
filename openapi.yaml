@@ -20528,6 +20528,10 @@ components:
           type: string
         ref:
           type: string
+        customId:
+          type: string
+        sourceSystem:
+          type: string
         proofId:
           type: string
         contactId:
@@ -21109,6 +21113,10 @@ components:
         ref:
           type: string
         refPrefix:
+          type: string
+        scopeType:
+          type: string
+        scopeId:
           type: string
         customId:
           type: string
