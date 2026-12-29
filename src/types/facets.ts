@@ -97,6 +97,7 @@ export interface FacetValueResult {
 export interface FacetCountsInput {
   facetKeys?: string[]
   includeEmpty?: boolean
+  /** `facets.admin.counts` only: count deleted products too. */
   includeDeleted?: boolean
   namespace?: string | null
   /** Search text: count only products that match it. */

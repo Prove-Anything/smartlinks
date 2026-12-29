@@ -115,7 +115,7 @@ export namespace facets {
    * const { items, buckets } = await facets.counts({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' })
    * ```
    */
-  export async function counts(params: { collectionId: string } & FacetCountsInput
+  export async function counts(params: { collectionId: string } & Omit<FacetCountsInput, 'includeDeleted'>
   ): Promise<FacetCountsResult> {
     checkArgs("facets.counts({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params

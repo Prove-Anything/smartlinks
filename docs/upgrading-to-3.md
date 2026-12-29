@@ -2887,6 +2887,8 @@ longer have them.
 | `memberships.admin.cancel` | `atPeriodEnd` | `cancel` always ends at the end of the paid period. `atPeriodEnd: true` was the default: drop it. For `atPeriodEnd: false` call `memberships.admin.end(subscriptionId, { collectionId })`, which ends it now. A call that still passes `atPeriodEnd` is refused. |
 | `shop.products` | `sort` | Sort with the standard `orderBy`: `'price-low'` is `[{ amount: 'asc' }]`, `'price-high'` `[{ amount: 'desc' }]`, `'newest'` `[{ createdAt: 'desc' }]`, `'name'` `[{ name: 'asc' }]`; `'featured'` (the seller's order) is leaving `orderBy` out. |
 | `app.records.list` | `status` | The public list always returns active records, and refuses `status` (400 UNKNOWN_PARAMETER). SDK 2 sent it and the API never read it, so the answer is the same without it. To list records by status, as the business, use `app.records.admin.list`. |
+| `products.search` | `includeDeleted` | Admin only: the public search never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `products.admin.search`. |
+| `facets.counts` | `includeDeleted` | Admin only: the public counts never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `facets.admin.counts`. |
 | `app.records.list` | `includeScheduled` | Admin only: the public list never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `app.records.admin.list`. |
 | `app.records.list` | `includeExpired` | Admin only: the public list never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `app.records.admin.list`. |
 | `contacts.upsert` | `userId` | A user id comes only from a sign-in, never from what a page sends (public identity). The API never read it here. |

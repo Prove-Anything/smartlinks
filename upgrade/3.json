@@ -15462,6 +15462,20 @@
     },
     {
       "kind": "option",
+      "name": "products.search",
+      "option": "includeDeleted",
+      "ignored": true,
+      "note": "Admin only: the public search never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `products.admin.search`."
+    },
+    {
+      "kind": "option",
+      "name": "facets.counts",
+      "option": "includeDeleted",
+      "ignored": true,
+      "note": "Admin only: the public counts never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `facets.admin.counts`."
+    },
+    {
+      "kind": "option",
       "name": "app.records.list",
       "option": "includeScheduled",
       "ignored": true,

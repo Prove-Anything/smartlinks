@@ -109,7 +109,7 @@ export namespace products {
    * await products.admin.search({ collectionId, q: 'cabernet' })
    * ```
    */
-  export async function search(params: { collectionId: string } & ProductSearchOptions): Promise<ListResult<Product> & { meta?: ProductSearchMeta }> {
+  export async function search(params: { collectionId: string } & Omit<ProductSearchOptions, 'includeDeleted'>): Promise<ListResult<Product> & { meta?: ProductSearchMeta }> {
     checkArgs("products.search({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     return _search(false, collectionId, body)

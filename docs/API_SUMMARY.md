@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.31  |  Generated: 2026-12-29T16:01:52.703Z
+Version: 3.0.0-alpha.32  |  Generated: 2026-12-29T16:33:54.244Z
 
 This is a concise summary of all available API functions and types.
 
@@ -16014,7 +16014,7 @@ One facet and its values (public), a page at a time. The values are in `items`; 
 **getValue**(valueKey: string, params: { collectionId: string; facetKey: string }) → `Promise<FacetValueResult>`
 One value of a facet, as a visitor sees it (public).
 
-**counts**(params: { collectionId: string } & FacetCountsInput) → `Promise<FacetCountsResult>`
+**counts**(params: { collectionId: string } & Omit<FacetCountsInput, 'includeDeleted'>) → `Promise<FacetCountsResult>`
 Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.search`. ```typescript const { items, buckets } = await facets.counts({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' }) ```
 
 **namespaces**(params: { collectionId: string }) → `Promise<FacetNamespaceListResult>`
@@ -16880,7 +16880,7 @@ One product, as a visitor sees it (public). The business's own view, with the fi
 **list**(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> }) → `void`
 The products in a collection, a page at a time. For searching, filtering and sorting use `products.search`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
-**search**(params: { collectionId: string } & ProductSearchOptions) → `Promise<ListResult<Product> &`
+**search**(params: { collectionId: string } & Omit<ProductSearchOptions, 'includeDeleted'>) → `Promise<ListResult<Product> &`
 Search products in a collection: free text, the product filters, sorting and paging. Public by default; `products.admin.search` is the same call as the business. POST /public/collection/:collectionId/products/search and the other filters in `filter`, plus `limit` (default 50) and `cursor` for paging authenticated admin context). Defaults to `false`, which targets the `/public` endpoint — consistent with `get`, `list`, and `listAssets`. for the next page (null on the last), how many match in all where the server counted, and `meta` (how the query was run) ```typescript // Public search (default) const { items, nextCursor, count } = await products.search({ collectionId, q: 'cabernet', limit: 20 }) // The next page: the same search with the cursor if (nextCursor) { await products.search({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor }) } // Newest first, created this month, active only, with full facet values await products.search({ collectionId, orderBy: [{ createdAt: 'desc' }], createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, filter: { status: ['active'] }, expand: ['facets'], }) // As the business await products.admin.search({ collectionId, q: 'cabernet' }) ```
 
 **listAssets**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<Asset>>`

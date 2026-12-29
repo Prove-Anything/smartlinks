@@ -16,7 +16,7 @@ import { ROWS } from './listContract.table'
 //   1. the request goes to a route the table knows;
 //   2. `limit` and `cursor` are sent (a small fixed set, `whole`, sends neither and takes no options);
 //   3. nothing retired is sent (`search` where the word is `q`, `sort` for `orderBy`, …);
-//   4. where the route refuses unknown parameters, everything sent is something it reads;
+//   4. where the route refuses unknown parameters, everything sent is something it reads (in a body too);
 //   5. every standard word the route takes is offered by the function (the row's `opts` exercise them).
 //
 // Add a row to listContract.table.ts for every list function. `upgrade/3.json` lists them; the last test
@@ -123,6 +123,18 @@ describe('every list function keeps to the API\'s list table', () => {
         const gone = new Set([...retired.keys()].filter((p) => !p.includes('.')))
         const allowed = new Set([...e.params.filter((p) => !p.includes('.') && !gone.has(p)), ...standard, ...(e.whole ? [] : ['limit', 'cursor'])])
         for (const k of Object.keys(query)) assert.ok(allowed.has(k), `sends "${k}", which ${e.path} does not read (it reads: ${[...allowed].sort().join(', ')})`)
+      }
+
+      // The same for a list that takes its options in the body, inside its filters as well ("query.status").
+      if (inBody && e.params && !e.params.includes('*')) {
+        const gone = new Set(retired.keys())
+        const allowed = new Set([...e.params.filter((p) => !gone.has(p)).map(top), ...standard, ...(e.whole ? [] : ['limit', 'cursor'])])
+        for (const k of Object.keys(bag)) assert.ok(allowed.has(k), `sends "${k}", which ${e.path} does not read (it reads: ${[...allowed].sort().join(', ')})`)
+        for (const part of new Set(e.params.filter((p) => p.includes('.')).map(top))) {
+          const inside = new Set(e.params.filter((p) => p.startsWith(part + '.') && !gone.has(p)).map((p) => p.split('.')[1]))
+          for (const k of Object.keys(bag[part] || {})) assert.ok(inside.has(k), `sends "${part}.${k}", which ${e.path} does not read (it reads: ${[...inside].sort().join(', ')})`)
+        }
+        assert.deepEqual(Object.keys(query), [], 'a list that takes its options in the body takes none in the address')
       }
 
       // 5. every standard word the route takes is offered

@@ -16,7 +16,7 @@ The products in a collection: read them (public), and create, change, search and
   `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<Product>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
 - `products.search`: Search products in a collection: free text, the product filters, sorting and paging. Public by default; `products.admin.search` is the same call as the business. POST /public/collection/:collectionId/products/search
-  `search(params: { collectionId: string } & ProductSearchOptions): Promise<ListResult<Product> & { meta?: ProductSearchMeta }>`
+  `search(params: { collectionId: string } & Omit<ProductSearchOptions, 'includeDeleted'>): Promise<ListResult<Product> & { meta?: ProductSearchMeta }>`
   Uses [ProductSearchOptions](shared-types.md#productsearchoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
 - `products.listAssets`: A product's assets (images, documents), a page at a time.
   `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<Asset>>`

@@ -77,7 +77,7 @@ export declare namespace products {
      */
     function search(params: {
         collectionId: string;
-    } & ProductSearchOptions): Promise<ListResult<Product> & {
+    } & Omit<ProductSearchOptions, 'includeDeleted'>): Promise<ListResult<Product> & {
         meta?: ProductSearchMeta;
     }>;
     /**

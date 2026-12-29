@@ -21,7 +21,7 @@ Facet management and aggregation endpoints.
 - `facets.getValue`: One value of a facet, as a visitor sees it (public).
   `getValue(valueKey: string, params: { collectionId: string; facetKey: string }): Promise<FacetValueResult>`
 - `facets.counts`: Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null.
-  `counts(params: { collectionId: string } & FacetCountsInput): Promise<FacetCountsResult>`
+  `counts(params: { collectionId: string } & Omit<FacetCountsInput, 'includeDeleted'>): Promise<FacetCountsResult>`
   Uses [DateRange](shared-types.md#daterange), [ProductSearchOptions](shared-types.md#productsearchoptions), [JsonValue](shared-types.md#jsonvalue), [ListResult](shared-types.md#listresult).
 - `facets.namespaces`: The facet namespaces in use (public). A small fixed set: all the names are in `items`, there is no `limit` or `cursor`, and `nextCursor` is always null.
   `namespaces(params: { collectionId: string }): Promise<FacetNamespaceListResult>`
@@ -91,6 +91,7 @@ Body for `facets.admin.counts` / `facets.counts`: which facets to count, and whi
 interface FacetCountsInput {
     facetKeys?: string[];
     includeEmpty?: boolean;
+    /** `facets.admin.counts` only: count deleted products too. */
     includeDeleted?: boolean;
     namespace?: string | null;
     /** Search text: count only products that match it. */

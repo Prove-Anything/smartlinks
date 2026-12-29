@@ -60,7 +60,7 @@ export declare namespace facets {
      */
     function counts(params: {
         collectionId: string;
-    } & FacetCountsInput): Promise<FacetCountsResult>;
+    } & Omit<FacetCountsInput, 'includeDeleted'>): Promise<FacetCountsResult>;
     /**
      * The facet namespaces in use (public). A small fixed set: all the names are in `items`, there is no
      * `limit` or `cursor`, and `nextCursor` is always null.
