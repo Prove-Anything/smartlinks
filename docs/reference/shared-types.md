@@ -1768,6 +1768,17 @@ interface ProductSearchOptions extends ListOptions {
         productIds?: string[];
         sku?: string;
         gtin?: string;
+        /** Only products of one of these kinds: the product's `schemaType`, for example `['exhibit']`. */
+        schemaType?: string[];
+        /** Only products of one of these types: the product's `type`, which is its `schemaType` when it has none of its own. */
+        type?: string[];
+        /** Only products in one of these categories. */
+        category?: string[];
+        /** Only products that carry all of these tags. */
+        tags?: string[];
+        /** Only the products of this group. */
+        groupKey?: string;
+        /** Only products with these facet values, by facet key. */
         facetEquals?: Record<string, JsonValue>;
     };
     includeDeleted?: boolean;

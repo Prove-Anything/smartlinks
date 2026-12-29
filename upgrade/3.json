@@ -4515,11 +4515,9 @@
       "was": "items",
       "paged": true,
       "optionsRemoved": [
-        "limit",
         "offset"
       ],
       "optionsAdded": [
-        "limit",
         "cursor"
       ],
       "note": "publicListItems(collectionId, containerId, options?). Now paged (50 at a time): follow nextCursor.",

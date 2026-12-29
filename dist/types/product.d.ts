@@ -53,12 +53,23 @@ export interface ProductSearchOptions extends ListOptions {
     updatedAt?: DateRange;
     /** Related things to bring along: `'facets'` gives each product's facets as full values. */
     expand?: Array<'facets'>;
-    /** The other filters. */
+    /** The other filters. A product has to match every one you give. Text is compared ignoring case. */
     filter?: {
         status?: string[];
         productIds?: string[];
         sku?: string;
         gtin?: string;
+        /** Only products of one of these kinds: the product's `schemaType`, for example `['exhibit']`. */
+        schemaType?: string[];
+        /** Only products of one of these types: the product's `type`, which is its `schemaType` when it has none of its own. */
+        type?: string[];
+        /** Only products in one of these categories. */
+        category?: string[];
+        /** Only products that carry all of these tags. */
+        tags?: string[];
+        /** Only the products of this group. */
+        groupKey?: string;
+        /** Only products with these facet values, by facet key. Give several values and a product must have them all. */
         facetEquals?: Record<string, JsonValue>;
     };
     includeDeleted?: boolean;

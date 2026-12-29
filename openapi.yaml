@@ -35818,6 +35818,24 @@ components:
           type: string
         gtin:
           type: string
+        schemaType:
+          type: array
+          items:
+            type: string
+        type:
+          type: array
+          items:
+            type: string
+        category:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        groupKey:
+          type: string
         facetEquals:
           type: object
           additionalProperties:
