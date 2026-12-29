@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.57  |  Generated: 2026-12-29T16:42:32.760Z
+Version: 2.2.58  |  Generated: 2026-12-29T21:52:15.607Z
 
 This is a concise summary of all available API functions and types.
 
@@ -6270,7 +6270,7 @@ interface BroadcastAppendBulkBody {
 }
 ```
 
-**BroadcastChannel** = `'email' | 'push' | 'sms'`
+**BroadcastChannel** = `'email' | 'push' | 'sms' | 'whatsapp'`
 
 **BroadcastPreviewResponse** = ``
 

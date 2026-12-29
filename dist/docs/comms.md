@@ -7,7 +7,7 @@ This guide covers the full communications surface of the SDK: transactional send
 ## What You Can Do
 
 - **Transactional Send** — Fire a single targeted message to one contact without creating a broadcast record.
-- **Broadcasts** — Define and enqueue multi-channel campaigns (email, push, SMS, wallet); preview and test before sending.
+- **Broadcasts** — Define and enqueue multi-channel campaigns (email, push, SMS, WhatsApp); preview and test before sending.
 - **Comms Settings** — Configure topics and unsubscribe behaviour per collection.
 - **Consent & Preferences** — Record opt-ins/outs and per-subject preferences.
 - **Method Registration** — Register email, SMS, and Web Push contact methods.
@@ -195,8 +195,9 @@ const preview = await broadcasts.preview('collectionId', 'broadcastId', {
   hydrate: true,
   include: { product: true, proof: true }
 })
-// preview.channel — which channel was rendered
-// preview.payload / preview.subject / preview.body — channel-specific render output
+// preview.ok      — true
+// preview.channel — the channel it was rendered for: 'email' | 'push' | 'sms' | 'whatsapp'
+// email: preview.html, preview.subject · push: preview.payload, preview.subject · sms and whatsapp: preview.body
 ```
 
 ### Test Send

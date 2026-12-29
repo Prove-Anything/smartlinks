@@ -28295,6 +28295,7 @@ components:
         - email
         - push
         - sms
+        - whatsapp
     BroadcastPreviewResponse:
       type: object
       additionalProperties: true
