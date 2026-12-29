@@ -27815,6 +27815,8 @@ components:
           type: string
         updatedAt:
           type: string
+        lastActivityAt:
+          type: string
         deletedAt:
           type: string
         erasedAt:

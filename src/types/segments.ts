@@ -1,5 +1,6 @@
 // src/types/segments.ts
 import type { ListResult, ListOptions } from './list'
+import type { QueryWhere } from './query'
 
 // Filter rule types based on actual segment code
 export interface InteractionFilterValue {
@@ -70,6 +71,11 @@ export type SegmentFilterRule =
       withinDays?: number
       includeDeleted?: boolean
     }
+  // A saved filter: the contacts query's own `where` and `q` (see the standard query guide), so a
+  // segment can be anything a contacts list can show: tags, source, dates from now ("-12 months"), a
+  // search, the business's own fields. It combines with the other rules (all must hold). The server
+  // refuses, when the segment is saved, a filter the query would refuse.
+  | { type: 'filter'; where?: QueryWhere; q?: string }
   | { type: 'interaction'; interactionId: string; scope?: string; outcome?: string; from?: string; to?: string }  // Legacy format
 
   

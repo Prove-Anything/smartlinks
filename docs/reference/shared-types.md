@@ -1372,6 +1372,8 @@ interface Contact {
     customFields: ContactCustomFields;
     createdAt: string;
     updatedAt: string;
+    /** When the person last did something: an interaction, a message from them, a paid order. */
+    lastActivityAt?: string | null;
     deletedAt: string | null;
     erasedAt: string | null;
 }
