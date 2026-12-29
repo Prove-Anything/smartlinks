@@ -14,7 +14,7 @@
 //  - `ctx.secrets` are FIXTURES you provide; real sealed secrets are server-only and
 //    never resolvable locally.
 //  - `ctx.fetch` is gated by the `network` capability just like production.
-//  - Without an injected impl, appRecords / counters / contacts / interactions / bookings run against
+//  - Without an injected impl, appRecords / counters / contacts / interactions / messages / bookings run against
 //    an in-memory store with the platform's rules (claim: singletonPer + customId; contacts by
 //    email/phone, fill-empty only; bookings: capacity, per-person limits, no overlapping time,
 //    idempotent creates), so idempotency, "never two of the same number" and "never oversold" are
@@ -77,7 +77,7 @@ function allowsSl(p, resource, op) {
 }
 /** A fresh in-memory store — pass the same one to several test contexts to simulate concurrent callers. */
 export function createFunctionTestMemory() {
-    return { records: [], counters: {}, contacts: [], interactions: [], bookings: createBookingsMemory(), transactions: {}, history: [] };
+    return { records: [], counters: {}, contacts: [], interactions: [], messages: [], bookings: createBookingsMemory(), transactions: {}, history: [] };
 }
 const stub = (method, args) => ({ __stub: true, method, args });
 /**
@@ -101,7 +101,8 @@ export function createFunctionTestContext(opts) {
         return fn ? fn(...args) : stub(`${resource}.${name}`, args);
     };
     const mem = opts.memory || createFunctionTestMemory();
-    // A memory built before history / transactions existed still works.
+    // A memory built before history / transactions / messages existed still works.
+    mem.messages = mem.messages || [];
     mem.history = mem.history || [];
     mem.transactions = mem.transactions || {};
     const ar = impl.appRecords || {};
@@ -423,6 +424,45 @@ export function createFunctionTestContext(opts) {
     if (!mem.bookings)
         mem.bookings = createBookingsMemory(); // a memory made before bookings existed
     const callerContactId = (_b = (_a = opts.caller) === null || _a === void 0 ? void 0 : _a.contactId) !== null && _b !== void 0 ? _b : (((_c = opts.caller) === null || _c === void 0 ? void 0 : _c.userId) ? `contact-of-${opts.caller.userId}` : null);
+    // Messages: the server's checks and answers (prove server/services/functions/messages.js), nothing sent.
+    sl.messages = {
+        send: gated('messages', 'write', async (input) => {
+            var _a;
+            const i = input && typeof input === 'object' ? input : {};
+            const bad = (message) => Object.assign(new Error(message), { code: 'BAD_REQUEST', status: 400 });
+            const text = (v) => typeof v === 'string' && !!v.trim();
+            if (text(i.templateId) === (i.message != null))
+                throw bad('Give either templateId or message: { subject, body }');
+            if (i.message != null && !text(i.message.body))
+                throw bad('message.body is required');
+            const channel = (_a = i.channel) !== null && _a !== void 0 ? _a : 'preferred';
+            if (!['preferred', 'email', 'sms', 'whatsapp', 'push', 'wallet'].includes(channel))
+                throw bad('channel must be one of preferred, email, sms, whatsapp, push, wallet');
+            if (i.about != null && !(text(i.about.type) && text(i.about.id)))
+                throw bad('about needs a type and an id');
+            if (i.replies != null) {
+                if (i.replies !== 'app')
+                    throw bad("replies takes 'app': what they write back comes to this app");
+                if (!allowsSl(parsed, 'replies', 'read'))
+                    throw new CapabilityError('sl:replies:read');
+                if (!i.about)
+                    throw bad("replies: 'app' needs about: { type, id }, so a reply says what it answers");
+                if (i.about.appId != null && i.about.appId !== (opts.appId || 'test-app'))
+                    throw bad("replies: 'app' needs about to be one of this app's own records");
+            }
+            if (i.to !== 'caller' && !text(i.contactId))
+                throw bad("Say who to message: contactId, or to: 'caller'");
+            const contactId = i.to === 'caller' ? callerContactId : i.contactId.trim();
+            if (!contactId)
+                return { ok: false, reason: 'no_contact' };
+            if (impl.messages && impl.messages.send)
+                return impl.messages.send(i);
+            const sent = channel === 'preferred' ? 'email' : channel;
+            const messageId = `message-${mem.messages.length + 1}`;
+            mem.messages.push(Object.assign(Object.assign({}, i), { messageId, contactId, channel: sent }));
+            return Object.assign({ ok: true, channel: sent, messageId }, (i.replies ? { repliesTo: sent === 'email' ? 'app' : null } : {}));
+        }, 'messages.send'),
+    };
     const bk = impl.bookings || bookingsMemoryImpl(mem.bookings, { contactId: callerContactId });
     const bkFn = (obj, name) => (obj && typeof obj[name] === 'function' ? obj[name].bind(obj) : undefined);
     const BOOKING_READS = new Set(['get', 'query', 'mine', 'freebusy']);

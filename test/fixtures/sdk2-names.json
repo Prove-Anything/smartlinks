@@ -1,5 +1,5 @@
 {
- "sdk2": "2.2.56",
+ "sdk2": "2.2.57",
  "values": [
   "ADMIN_CARD_CSS",
   "ADMIN_CARD_MAX_BYTES",
@@ -2215,6 +2215,8 @@
   "ServerFunctionInteractionEvent",
   "ServerFunctionMessage",
   "ServerFunctionMessageResult",
+  "ServerFunctionReply",
+  "ServerFunctionReplyEvent",
   "ServerFunctionSl",
   "ServiceAccount",
   "ServiceAccountAccess",

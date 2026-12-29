@@ -205,6 +205,7 @@ Declare the minimum you need.
 | Capability | Grants |
 |---|---|
 | `sl:<resource>:read` / `sl:<resource>:write` | SDK access to that resource, e.g. `sl:products:read`, `sl:records:write`, `sl:attestations:write`, `sl:contacts:write`, `sl:bookings:write`. |
+| `sl:replies:read` | Read what people reply to the emails your app sends: ask for replies, and hear them (see [Hearing replies to your emails](#hearing-replies-to-your-emails)). `sl:messages:write` does not include it. |
 | `network` | `ctx.fetch` to any host. |
 | `network:<host>` | `ctx.fetch` to that host only (repeat for several). Prefer this over blanket `network`. |
 | `network:*.<domain>` | `ctx.fetch` to any subdomain of `<domain>` (not `<domain>` itself), for a customer's own endpoint at a provider, e.g. `network:*.servicebus.windows.net`. `<domain>` needs at least two labels (`*.com` is not honoured). |
@@ -391,7 +392,7 @@ export async function onProductChanged(ctx, event) {
 
 | Input | What you get | Needs | Triggers |
 |---|---|---|---|
-| `entity` | The record the event is about: the product, your app's record, or the interaction event. **On by default**; `"entity": false` opts out. | read on that resource (`sl:products:read`, `sl:records:read`) | event |
+| `entity` | The record the event is about: the product, your app's record, the interaction event, or [a reply to your email](#hearing-replies-to-your-emails). **On by default**; `"entity": false` opts out. | read on that resource (`sl:products:read`, `sl:records:read`, `sl:replies:read`) | event |
 | `collection` | The collection's public record | — | all |
 | `appConfig` | Your app's config for this collection (where setup like `interactionIds` lives) | `sl:data:read` | all |
 | `product` | A product named by the request: `{ "from": "body.productId" }`, `"query.<field>"` or `"path"` | `sl:products:read` | http |
@@ -568,6 +569,7 @@ Prefer the platform primitives above over a dependency; when you do need one, pi
 | Put a visitor's details on a contact | `ctx.sl.contacts.upsert({ email, firstName, … })` → `{ contactId, created }` (fills empty fields only) | `sl:contacts:write` |
 | Record "they did X" | `ctx.sl.interactions.record({ interactionId, contactId, outcome, metadata })` | `sl:interactions:write` |
 | Message one person: a confirmation, a reminder, a cancellation, an update | `ctx.sl.messages.send({ to: 'caller' \| contactId, templateId \| message: { subject, body }, about: { type, id, view?, params? } })` → `{ ok, channel }` or `{ ok: false, reason }` — their preferred channel, their opt-outs respected, logged with your app and what it's about; see [comms.md](comms.md#messaging-one-person-from-an-app) | `sl:messages:write` |
+| Hear what they reply to that email | Send with `replies: 'app'` and `about`, and listen for `message.replied:<about.type>`; see [Hearing replies to your emails](#hearing-replies-to-your-emails) | `sl:replies:read` |
 | Land a loyalty / CRM provider's view of a person (member id, tier, points, tags, external ids) | `ctx.sl.members.apply({ identity, contact?, loyalty?, tags?, externalIds? }, { provider })` → `{ contactId, op }` — matches by id, external id, email or phone; profile fields fill-empty only; see [connectors.md](connectors.md#loyalty-and-crm-connectors) | `sl:members:write` |
 | Invoke a connector's action — redeem, enrol, issue a coupon, raise a ticket — with the connector's credentials | `ctx.sl.connectors.call('acme-loyalty', 'redeem', { rewardId })` → the action's result; `ctx.sl.connectors.actions(appId)` lists them; see [connectors.md](connectors.md#actions-provider-operations-on-demand) | `sl:connectors:write` |
 | Ask "is this person gold or above?" without holding their member record | `ctx.sl.entitlements.check('tier>=gold')` → `{ allowed, basis, asOf, attributes }` for the signed-in caller (or `{ identity, token, fallback }`); see [entitlements.md](entitlements.md) | `sl:entitlements:read` |
@@ -1098,6 +1100,116 @@ Each run is logged like any other function run, and a failure shows in the colle
 
 ---
 
+## Hearing replies to your emails
+
+Your app emails somebody and they press Reply. A function that listens for `message.replied` gets what
+they wrote, so your app can act on it: post it in the forum thread, add it to the repair, answer the
+question.
+
+**1. Ask for replies when you send** ([comms.md](comms.md#replies-that-come-back-to-your-app)):
+
+```js
+await ctx.sl.messages.send({
+  contactId,
+  message: { subject: 'Your repair is ready', body: 'Reply to this email if you have a question.' },
+  about: { type: 'repair', id: repairId },   // your app's own record: a reply says which one it answers
+  replies: 'app',
+})
+```
+
+**2. Declare a function that listens.** Both the sending function and this one need `sl:replies:read`.
+
+```jsonc
+{
+  "name": "onEmailReply",
+  "trigger": { "type": "event", "eventTypes": ["message.replied:repair"] },
+  "capabilities": ["sl:replies:read", "sl:records:write"]
+}
+```
+
+`message.replied:<about.type>` hears replies about one kind of record; plain `message.replied` hears them
+all. Listening without `sl:replies:read` is refused when you publish (`EVENT_CAPABILITY`). The business sees
+the permission as "Read what people reply to the emails this app sends", and a third-party app hears nothing
+until the business has approved it.
+
+**3. Act on the reply:**
+
+```js
+export async function onEmailReply(ctx, event) {
+  const { messageId, contactId, about } = event.context
+  const reply = ctx.inputs.entity
+  if (!reply) throw new Error('reply not available')   // tried again later
+  if (!reply.text) return                              // nothing to post: leave it in Messages for a person
+
+  // The message id is the record's unique key, so a second run adds nothing.
+  await ctx.sl.appRecords.claim({
+    recordType: 'repair-note',
+    customId: messageId,
+    data: { repairId: about.id, contactId, text: reply.text },
+  })
+  return { handled: true }                             // done: close the conversation
+}
+```
+
+**The event** (`event`) carries ids only:
+
+```ts
+{
+  type: 'message.replied:repair',
+  entityType: 'message', entityId: '<messageId>',
+  context: {
+    appId,                    // your app
+    messageId,                // the reply
+    conversationId,           // its conversation in Messages
+    contactId,                // who replied: the person you wrote to
+    channel: 'email',
+    inReplyTo,                // the message of yours it answers
+    about: { type, id },      // what that message was about
+  },
+}
+```
+
+**The reply** (`ctx.inputs.entity`) is on by default, like any event's record:
+
+| Field | What it is |
+|---|---|
+| `id`, `conversationId`, `contactId`, `channel`, `inReplyTo` | The same ids as in `event.context` (`id` is the `messageId`) |
+| `subject` | The email's subject, or `null` |
+| `text` | What they wrote, without the quoted email and signature, up to 50,000 characters. **It can be `null`** (a long reply whose stored email can't be read) or empty (only a photo, say). If they wrote nothing above the quoted email, it is the quoted email |
+| `attachments` | `[{ filename, contentType, size }]`: what was attached. A function can't open the files; staff can, in Messages |
+| `createdAt` | When it was sent. Read it with `new Date(reply.createdAt)` |
+
+- **Act once per `messageId`.** The same reply can run your function twice. Return `{ handled: true }` the
+  second time too.
+- **Throw to be tried again.** Unlike other events, a run that throws is tried again: up to 10 tries over
+  about three and a half hours. After that the reply is still in Messages, waiting for a person.
+- **Return `{ handled: true }` when you have dealt with it.** That closes the conversation, which staff can
+  still read under Closed. It stays open if a member of staff has taken it, staff wrote last, or another
+  message in it still waits for a person. Without it, every reply waits in Messages as needing an answer.
+- **Only your app hears it.** The event goes to the app that sent the email, never to other apps or to
+  integration flows, even those listening for `*`.
+- **Without `replies: 'app'`** you still hear the reply if the email had an `about` and the business has
+  chosen to have every reply come to Messages.
+- **Test it** by passing the reply in: `createFunctionTestContext({ def, inputs: { entity: { id: 'm1', text: 'Thanks!' } } })`.
+
+### When you are not told
+
+These replies raise no event. They wait in Messages for a person:
+
+- **Somebody else answered.** The sender's address is not one we hold for the person you wrote to (a
+  forwarded email, for example). Another address of the same contact is fine.
+- **Spam,** or an email whose sender is forged.
+- **Automatic answers,** such as an out-of-office.
+- **Too many.** More than 20 in an hour from one person about one record: the rest wait.
+- **It answers staff.** A reply to something a member of staff wrote in the conversation is between them.
+
+An email carrying a virus is dropped and is not kept at all. Replies to texts and WhatsApp messages do not
+raise this event.
+
+So never tell people your app has seen every reply, and don't use a missing reply as a "no".
+
+---
+
 ## Invoking an http function
 
 An `http` function is called by POSTing to the app-scoped functions endpoint on the
@@ -1197,10 +1309,14 @@ const ctx = createFunctionTestContext({
 
 const res = await submitCompetitionEntry(ctx, { method: 'POST', body: { email: 'a@b.com', answer: '42' } })
 // ctx.sl.appRecords.create(...) throws CapabilityError unless `def` declares sl:records:write
-// With no `sl` impl, records / counters / contacts / interactions run in memory with the platform's
+// With no `sl` impl, records / counters / contacts / interactions / messages run in memory with the platform's
 // uniqueness rules — assert on ctx.memory. Share createFunctionTestMemory() between contexts to
 // simulate concurrent callers; restrict ids with knownTags / knownInteractionTypes.
 ```
+
+Nothing is really sent: `ctx.sl.messages.send` makes the platform's main checks and keeps each message in
+`ctx.memory.messages`. To test somebody who can't be reached, pass
+`sl: { messages: { send: () => ({ ok: false, reason: 'opted_out' }) } }`.
 
 Pass the **`def`** (not a hand-typed capability list) so "tested" can't drift from
 "declared". By default `ctx.sl` methods return a stub result (pure unit test — no network);

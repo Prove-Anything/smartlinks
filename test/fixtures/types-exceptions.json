@@ -1185,6 +1185,18 @@
   },
   {
    "rule": "unused",
+   "name": "ServerFunctionReply",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionReplyEvent",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
    "name": "ServerFunctionInteractionEvent",
    "status": "allowed",
    "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
