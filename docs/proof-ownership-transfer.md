@@ -118,6 +118,19 @@ for (const t of items) {
 `listWaiting` returns the transfers that name the signed-in user and the ones waiting for an email or
 phone their login has proven. Until they accept, the proof still belongs to the seller.
 
+The person must have signed in to **this** collection. A session made by signing in at another one is
+refused with 403 `SIGN_IN_HERE`, the same answer whether or not anything is waiting: ask them to sign in
+here. The same goes for accepting and turning down a transfer that waits for an address.
+
+It isn't theirs, or they don't want it? They can turn it down. The proof stays with its owner:
+
+```ts
+await proofs.declineTransfer(proofId, { collectionId, productId })
+```
+
+`listSent` is the other side: the transfers the signed-in person has started that nobody has accepted
+yet, so a list of their items can say one is on its way.
+
 ### Issuing a proof to an address (admin)
 
 An admin create can issue the proof straight to an email or phone. No login is made: the proof is
@@ -177,6 +190,7 @@ sends a transactional message once the action's write is durable. Roles:
 | `transfer` (directed) | `recipient`, `sender` |
 | `transfer` (`release: true`) | `owner` |
 | `acceptTransfer` | `recipient` (new owner), `sender` (previous owner) |
+| `declineTransfer` | `sender` |
 | `cancelTransfer` | `owner`, `recipient` (directed only) |
 
 You author each template; the server owns who each role resolves to and hydrates
@@ -190,11 +204,13 @@ You author each template; the server owns who each role resolves to and hydrates
 |--------|----------|
 | `proofs.transfer(id, { collectionId, productId, … })` | `POST …/proof/:id/transfer` |
 | `proofs.acceptTransfer(id, { collectionId, productId, … })` | `POST …/proof/:id/transfer/accept` |
+| `proofs.declineTransfer(id, { collectionId, productId, … })` | `POST …/proof/:id/transfer/decline` |
 | `proofs.cancelTransfer(id, { collectionId, productId, … })` | `POST …/proof/:id/transfer/cancel` |
 | `proofs.getTransfer(id, { collectionId, productId })` | `GET …/proof/:id/transfer` |
 | `proofs.listWaiting({ collectionId })` | `GET …/collection/:id/proof/transfers/waiting` |
+| `proofs.listSent({ collectionId })` | `GET …/collection/:id/proof/transfers/sent` |
 
-`opts` on transfer/accept/cancel carries the `comms` map (and `notify`).
+`opts` on transfer/accept/decline/cancel carries the `comms` map (and `notify`).
 
 See also [Comms Triggers](./proof-comms-triggers.md),
 [Proof Share Grants](./proof-share-grants.md) and

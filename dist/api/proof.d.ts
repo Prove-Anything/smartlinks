@@ -194,6 +194,17 @@ export declare namespace proofs {
         ok: boolean;
         proof: Proof;
     }>;
+    /**
+     * Turn down a directed transfer: it isn't theirs, or they don't want it. For the person it is for, by the
+     * same rule as {@link acceptTransfer}. The proof stays with its owner, who can hand it over again.
+     * Comms role: `sender`.
+     */
+    function declineTransfer(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    } & TransferOptions): Promise<{
+        ok: boolean;
+    }>;
     /** Cancel a pending push transfer (current owner / collection admin only). */
     function cancelTransfer(proofId: string, params: {
         collectionId: string;
@@ -213,7 +224,9 @@ export declare namespace proofs {
     }>;
     /**
      * The transfers waiting for the signed-in person in this collection: ones that name them, and ones
-     * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}.
+     * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer},
+     * or turn it down with {@link declineTransfer}. The person must have signed in to this
+     * collection: a session made at another one is refused (403 `SIGN_IN_HERE`), whether or not anything waits.
      * GET /public/collection/:collectionId/proof/transfers/waiting
      *
      * @example
@@ -223,6 +236,14 @@ export declare namespace proofs {
      * ```
      */
     function listWaiting(params: {
+        collectionId: string;
+    } & ListOptions): Promise<ListResult<WaitingTransfer>>;
+    /**
+     * The directed transfers the signed-in person has started that nobody has accepted yet. Until someone
+     * does, the proof is still theirs and still in their own list. Never says who a transfer is for.
+     * GET /public/collection/:collectionId/proof/transfers/sent
+     */
+    function listSent(params: {
         collectionId: string;
     } & ListOptions): Promise<ListResult<WaitingTransfer>>;
     /**

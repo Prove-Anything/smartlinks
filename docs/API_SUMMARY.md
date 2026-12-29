@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.27  |  Generated: 2026-12-28T12:35:17.385Z
+Version: 3.0.0-alpha.29  |  Generated: 2026-12-29T13:15:22.548Z
 
 This is a concise summary of all available API functions and types.
 
@@ -16979,6 +16979,9 @@ Start a push transfer of a proof (current owner / collection admin only). Direct
 **acceptTransfer**(proofId: string, params: { collectionId: string; productId: string } & TransferOptions) → `Promise<`
 Accept a directed transfer (the named recipient only). Completes the ownership move — the proof's `userId` becomes the caller and the previous owner's private data and share grants are cleared/voided.
 
+**declineTransfer**(proofId: string, params: { collectionId: string; productId: string } & TransferOptions) → `Promise<`
+Turn down a directed transfer: it isn't theirs, or they don't want it. For the person it is for, by the same rule as {@link acceptTransfer}. The proof stays with its owner, who can hand it over again. Comms role: `sender`.
+
 **cancelTransfer**(proofId: string, params: { collectionId: string; productId: string } & TransferOptions) → `Promise<`
 Cancel a pending push transfer (current owner / collection admin only).
 
@@ -16986,7 +16989,10 @@ Cancel a pending push transfer (current owner / collection admin only).
 Get the active transfer/status for a proof (owner, collection admin, or the named recipient). Returns `{ transfer: null }` when nothing is in flight.
 
 **listWaiting**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<WaitingTransfer>>`
-The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}. GET /public/collection/:collectionId/proof/transfers/waiting ```typescript const { items } = await proofs.listWaiting({ collectionId }) for (const t of items) await proofs.acceptTransfer(t.proofId, { collectionId, productId: t.productId! }) ```
+The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}, or turn it down with {@link declineTransfer}. The person must have signed in to this collection: a session made at another one is refused (403 `SIGN_IN_HERE`), whether or not anything waits. GET /public/collection/:collectionId/proof/transfers/waiting ```typescript const { items } = await proofs.listWaiting({ collectionId }) for (const t of items) await proofs.acceptTransfer(t.proofId, { collectionId, productId: t.productId! }) ```
+
+**listSent**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<WaitingTransfer>>`
+The directed transfers the signed-in person has started that nobody has accepted yet. Until someone does, the proof is still theirs and still in their own list. Never says who a transfer is for. GET /public/collection/:collectionId/proof/transfers/sent
 
 **adminIf**(isAdmin: true) → `typeof admin
   export function adminIf(isAdmin: false): typeof proofs

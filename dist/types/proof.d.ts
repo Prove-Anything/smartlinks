@@ -287,7 +287,7 @@ export type ProofTransferType = 'directed' | 'open_release' | 'contested';
  * Where a transfer is in its lifecycle. `pending` is in-flight; `completed`
  * means ownership moved. `disputed`/`escalated` are Phase 2 (contested claims).
  */
-export type ProofTransferState = 'pending' | 'completed' | 'cancelled' | 'expired' | 'disputed' | 'escalated' | 'rejected';
+export type ProofTransferState = 'pending' | 'completed' | 'cancelled' | 'declined' | 'expired' | 'disputed' | 'escalated' | 'rejected';
 /** An ownership-transfer record on a proof. */
 export interface ProofTransfer {
     id: string;

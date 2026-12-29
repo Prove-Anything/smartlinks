@@ -293,6 +293,18 @@ export namespace proofs {
     return post<{ ok: boolean; proof: Proof }>(`${transferBase(collectionId, productId, proofId)}/accept`, { ...options })
   }
 
+  /**
+   * Turn down a directed transfer: it isn't theirs, or they don't want it. For the person it is for, by the
+   * same rule as {@link acceptTransfer}. The proof stays with its owner, who can hand it over again.
+   * Comms role: `sender`.
+   */
+  export async function declineTransfer(proofId: string, params: { collectionId: string; productId: string } & TransferOptions
+  ): Promise<{ ok: boolean }> {
+    checkArgs("proofs.declineTransfer(proofId, { collectionId, productId, … })", arguments, true)
+    const { collectionId, productId, ...options } = params
+    return post<{ ok: boolean }>(`${transferBase(collectionId, productId, proofId)}/decline`, { ...options })
+  }
+
   /** Cancel a pending push transfer (current owner / collection admin only). */
   export async function cancelTransfer(proofId: string, params: { collectionId: string; productId: string } & TransferOptions
   ): Promise<{ ok: boolean }> {
@@ -314,7 +326,9 @@ export namespace proofs {
 
   /**
    * The transfers waiting for the signed-in person in this collection: ones that name them, and ones
-   * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}.
+   * that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer},
+   * or turn it down with {@link declineTransfer}. The person must have signed in to this
+   * collection: a session made at another one is refused (403 `SIGN_IN_HERE`), whether or not anything waits.
    * GET /public/collection/:collectionId/proof/transfers/waiting
    *
    * @example
@@ -329,6 +343,19 @@ export namespace proofs {
     const { collectionId, ...options } = params
     const qp = listQuery({ limit: options.limit, cursor: options.cursor })
     return request<ListResult<WaitingTransfer>>(`/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/waiting${qp}`)
+  }
+
+  /**
+   * The directed transfers the signed-in person has started that nobody has accepted yet. Until someone
+   * does, the proof is still theirs and still in their own list. Never says who a transfer is for.
+   * GET /public/collection/:collectionId/proof/transfers/sent
+   */
+  export async function listSent(params: { collectionId: string } & ListOptions
+  ): Promise<ListResult<WaitingTransfer>> {
+    checkArgs("proofs.listSent({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
+    const qp = listQuery({ limit: options.limit, cursor: options.cursor })
+    return request<ListResult<WaitingTransfer>>(`/public/collection/${encodeURIComponent(collectionId)}/proof/transfers/sent${qp}`)
   }
 
   /**
