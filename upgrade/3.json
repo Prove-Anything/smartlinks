@@ -1790,6 +1790,14 @@
     },
     {
       "kind": "renamed",
+      "name": "proof.declineTransfer",
+      "to": "proofs.declineTransfer",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.28"
+    },
+    {
+      "kind": "renamed",
       "name": "proof.claim",
       "to": "proofs.claim",
       "mechanical": true,
@@ -1844,6 +1852,14 @@
       "mechanical": true,
       "note": "",
       "since": "3.0.0-alpha.26"
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.listSent",
+      "to": "proofs.listSent",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.28"
     },
     {
       "kind": "renamed",
@@ -7506,6 +7522,21 @@
     },
     {
       "kind": "arguments",
+      "name": "proofs.declineTransfer",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "options"
+      ],
+      "own": "proofId",
+      "spread": "options",
+      "usage": "proofs.declineTransfer(proofId, { collectionId, productId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.28"
+    },
+    {
+      "kind": "arguments",
       "name": "proofs.getTransfer",
       "from": [
         "collectionId",
@@ -7529,6 +7560,19 @@
       "usage": "proofs.listWaiting({ collectionId, … })",
       "mechanical": true,
       "since": "3.0.0-alpha.26"
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.listSent",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "proofs.listSent({ collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.28"
     },
     {
       "kind": "arguments",
@@ -23325,6 +23369,15 @@
       "mechanical": true,
       "what": "type",
       "since": "3.0.0-alpha.22",
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "DeclineTransferOptions",
+      "to": "TransferOptions",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.28",
       "note": ""
     },
     {

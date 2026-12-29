@@ -1,5 +1,5 @@
 {
- "sdk2": "2.2.54",
+ "sdk2": "2.2.55",
  "values": [
   "ADMIN_CARD_CSS",
   "ADMIN_CARD_MAX_BYTES",
@@ -807,6 +807,7 @@
   "proof.claimProduct",
   "proof.create",
   "proof.createGrant",
+  "proof.declineTransfer",
   "proof.findByProduct",
   "proof.get",
   "proof.getByBatch",
@@ -815,6 +816,7 @@
   "proof.getTransfer",
   "proof.list",
   "proof.listGrants",
+  "proof.listSent",
   "proof.listWaiting",
   "proof.migrate",
   "proof.query",
@@ -1546,6 +1548,7 @@
   "DataChangedMessage",
   "DataExtractArgs",
   "DataExtractResult",
+  "DeclineTransferOptions",
   "DeepLinkEntry",
   "DeleteAssetOptions",
   "DeleteCrateResponse",
