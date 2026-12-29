@@ -62,6 +62,7 @@ The whole SDK, one line per namespace. Open a namespace's page for its functions
 - [places](places.md): Moving things between places (docs/tag-codes.md, "Moving things"). (1) admin.move
 - [products](products.md): The products in a collection: read them (public), and create, change, search and query them (admin). (22) get, list, search, listAssets, getByClaim, createClaim, adminIf, admin.get, admin.list, admin.search, admin.listAssets, admin.create, …
 - [proofs](proofs.md): A proof is one owned item of a product: a single bottle, ticket or bike. (26) get, list, updateValues, claim, claimProduct, createGrant, listGrants, revokeGrant, redeemGrant, transfer, acceptTransfer, cancelTransfer, …
+- [publicAccess](publicAccess.md): Who a business's public API answers, for each kind of its data. (4) get, adminIf, admin.get, admin.set
 - [qr](qr.md): QR namespace for public short code lookups. (1) resolveShortCode
 - [realtime](realtime.md) (4) channel, onChange, onStaffChange, onMine
 - [research](research.md): Fetch a web page on the server and pull out its content or structured data, without going through the assistant. (1) admin.fetch

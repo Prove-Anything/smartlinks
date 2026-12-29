@@ -48,6 +48,8 @@ export interface Tag {
 export interface TagIndexEntry {
     tagId: string;
     collectionId: string;
+    /** Only when the business has closed its items: sign the visitor in before the collection's own call. */
+    access?: import("./publicAccess.js").ScanAccess;
 }
 /**
  * Deduplicated embedded objects attached to collection-scoped tag lookup

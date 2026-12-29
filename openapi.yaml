@@ -84,6 +84,8 @@ tags:
     description: Product collections and bulk operations.
   - name: proofs
     description: proofs API
+  - name: publicAccess
+    description: publicAccess API
   - name: qr
     description: QR code generation and resolution.
   - name: realtime
@@ -7794,6 +7796,39 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /admin/collection/{collectionId}/settings/publicAccess:
+    post:
+      tags:
+        - admin
+      summary: Save who the public API answers.
+      operationId: admin_set
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicAccessSetting"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicAccessInput"
   /admin/collection/{collectionId}/tags:
     get:
       tags:
@@ -10915,6 +10950,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Variant"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /public/collection/publicAccess:
+    get:
+      tags:
+        - publicAccess
+      summary: The level of every kind of data for this business.
+      operationId: publicAccess_get
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicAccessView"
         400:
           description: Bad request
         401:
@@ -33911,6 +33966,9 @@ components:
           type: string
         proofId:
           type: string
+        access:
+          type: object
+          additionalProperties: true
       required:
         - claimSetId
         - codeId
@@ -36446,6 +36504,100 @@ components:
       type: object
       additionalProperties:
         $ref: "#/components/schemas/CommsTrigger"
+    PublicAccessView:
+      type: object
+      properties:
+        levels:
+          $ref: "#/components/schemas/PublicAccessLevels"
+      required:
+        - levels
+    AdminPublicAccessView:
+      type: object
+      properties:
+        saved:
+          type: boolean
+        preset:
+          $ref: "#/components/schemas/PublicAccessPreset"
+        teamUserGroups:
+          type: array
+          items:
+            type: string
+      required:
+        - saved
+        - preset
+        - teamUserGroups
+    PublicAccessSetting:
+      type: object
+      properties:
+        preset:
+          $ref: "#/components/schemas/PublicAccessPreset"
+        groups:
+          $ref: "#/components/schemas/PublicAccessLevels"
+        teamUserGroups:
+          type: array
+          items:
+            type: string
+        start:
+          $ref: "#/components/schemas/PublicAccessStart"
+      required:
+        - preset
+        - groups
+        - teamUserGroups
+    PublicAccessInput:
+      type: object
+      properties:
+        preset:
+          $ref: "#/components/schemas/PublicAccessPreset"
+        groups:
+          $ref: "#/components/schemas/PublicAccessLevels"
+        teamUserGroups:
+          type: array
+          items:
+            type: string
+        start:
+          $ref: "#/components/schemas/PublicAccessStart"
+    PublicAccessLevel:
+      type: string
+      enum:
+        - anyone
+        - link
+        - signedIn
+        - team
+        - none
+    PublicAccessGroup:
+      type: string
+      enum:
+        - products
+        - items
+        - places
+        - facts
+        - appData
+        - people
+        - files
+        - commerce
+    PublicAccessLevels:
+      type: object
+      additionalProperties:
+        $ref: "#/components/schemas/PublicAccessLevel"
+    PublicAccessPreset:
+      type: string
+      enum:
+        - publicBrand
+        - customersOnly
+        - internal
+        - custom
+    PublicAccessStart:
+      type: string
+      enum:
+        - products
+        - website
+        - internal
+    ScanAccess:
+      type: string
+      enum:
+        - signedIn
+        - team
+        - none
     QrShortCodeLookupResult:
       type: object
       properties:
@@ -36457,6 +36609,8 @@ components:
           type: string
         code:
           type: string
+        access:
+          $ref: "#/components/schemas/ScanAccess"
       required:
         - code
     QueryFieldTest:
@@ -38773,6 +38927,9 @@ components:
           type: string
         collectionId:
           type: string
+        access:
+          type: object
+          additionalProperties: true
       required:
         - tagId
         - collectionId

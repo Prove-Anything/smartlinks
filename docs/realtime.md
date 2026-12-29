@@ -121,6 +121,10 @@ example, `scan`: a tag they just scanned with Sidekick on another device.
 
 ## How it behaves
 
+A business can close its data to the public ([public access](public-access.md)). The public feed goes
+with its products and an app's channels with its app data: a caller the business does not admit is
+connected without them, and a publish is refused.
+
 - **One connection per page** (per collection and app), shared by everything listening. It opens with the
   first listener and closes after the last.
 - **It reconnects on its own** and renews its access before it expires.

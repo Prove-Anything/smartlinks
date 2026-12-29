@@ -1988,6 +1988,13 @@ interface RecipientsResult extends ListResult<import('./contact').Contact> {
 }
 ```
 
+### ScanAccess
+On a scan answer (`nfc.validate`, `qr.resolveShortCode`, `tags.resolveTag`): present only when the business has closed its items, and says what a visitor needs before the page loads anything.
+
+```ts
+type ScanAccess = 'signedIn' | 'team' | 'none';
+```
+
 ### SortDirection
 Which way to sort.
 

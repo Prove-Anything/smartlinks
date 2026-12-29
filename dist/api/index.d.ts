@@ -61,6 +61,7 @@ export { integrations } from "./integrations.js";
 export { secrets } from "./secrets.js";
 export { serviceAccounts } from "./serviceAccounts.js";
 export { signInHistory } from "./signInHistory.js";
+export { publicAccess } from "./publicAccess.js";
 export { dpp } from "./dpp.js";
 export { research } from "./research.js";
 export { config } from "./config.js";
