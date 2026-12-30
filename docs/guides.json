@@ -281,6 +281,13 @@
           "summary": "Every field each standard query can filter, sort, group or total on, and what it means."
         },
         {
+          "file": "reports.md",
+          "summary": "Building a report page: let the platform count, lines over time, names not ids, money, downloads.",
+          "namespaces": [
+            "reports"
+          ]
+        },
+        {
           "file": "PRODUCT_FACETS_SDK.md",
           "summary": "Facets: the attributes products are grouped and filtered by.",
           "namespaces": [

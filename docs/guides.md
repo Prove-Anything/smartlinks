@@ -65,6 +65,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 - [app-data-storage](app-data-storage.md): Where an app keeps data: per-user, per-collection and per-item storage. Reference: [userAppData](reference/userAppData.md), [appConfiguration](reference/appConfiguration.md).
 - [standard-query](standard-query.md): The standard query: filter, sort, count, total and follow links, the same on every resource that has `query`. Reference: [conversations](reference/conversations.md).
 - [query-fields](query-fields.md): Every field each standard query can filter, sort, group or total on, and what it means.
+- [reports](reports.md): Building a report page: let the platform count, lines over time, names not ids, money, downloads. Reference: [reports](reference/reports.md).
 - [PRODUCT_FACETS_SDK](PRODUCT_FACETS_SDK.md): Facets: the attributes products are grouped and filtered by. Reference: [facets](reference/facets.md).
 - [versions](versions.md): Versions: more than one GS1 Digital Link for one product (`?v=`). Reference: [products](reference/products.md).
 - [lots](lots.md): Lots: production runs of a product, with their own data. Reference: [lots](reference/lots.md).

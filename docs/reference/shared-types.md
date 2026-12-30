@@ -485,6 +485,14 @@ interface AppDataField {
     options?: string[];
     /** For `enum`: the id of a value list in `data.lists` whose values the admin edits (hold reasons, teams). */
     list?: string;
+    /** For a `number`, how a report shows it. */
+    unit?: 'money' | 'minutes' | 'hours' | 'days' | 'percent';
+    /** For money: the key of the field, in the same zone, holding its currency. */
+    currencyField?: string;
+    /** Personal data: reports keep it out of emailed files. */
+    personal?: boolean;
+    /** `false`: not offered to reports. */
+    report?: boolean;
 }
 ```
 
@@ -1864,6 +1872,47 @@ type QueryAggregateKind = {
 };
 ```
 
+### QueryDeclaredField
+One field an installed app declares (its manifest's `data.types`), keyed by the path a query uses: `"data.outcome"`.
+
+```ts
+interface QueryDeclaredField {
+    /** The declared kind: `string`, `number`, `date`, `enum`, `ref`… */
+    type: string;
+    /** Its name on screen. */
+    label?: string;
+    /** An `enum`'s choices. */
+    options?: Array<string | number>;
+    /** The value list the choices come from. */
+    list?: string;
+    /** What a `ref` points at. */
+    to?: string;
+    /** How to show a number. */
+    unit?: 'money' | 'minutes' | 'hours' | 'days' | 'percent';
+    /** For money: the path of its currency (`"data.currency"`). */
+    currencyField?: string;
+    /** Personal data: keep it out of emailed files. */
+    personal?: boolean;
+    /** `filter`, `group`, `group by day, month or year`, `aggregate`, `select`. */
+    can: string[];
+}
+```
+
+### QueryDeclaredType
+One kind of thing an installed app declares, with its fields by path.
+
+```ts
+interface QueryDeclaredType {
+    /** Its id, e.g. `"warranty.claim"`. */
+    type: string;
+    /** For records: the `recordType` to filter on. */
+    recordType?: string;
+    label: string;
+    about?: string;
+    fields: Record<string, QueryDeclaredField>;
+}
+```
+
 ### QueryDescription
 What a resource's query can use (from `GET …/query`).
 
@@ -1890,6 +1939,8 @@ interface QueryDescription {
     };
     /** The query shape in a few lines of plain words. */
     shape: string;
+    /** App records, cases and threads: the fields the installed app declares. */
+    declared?: QueryDeclaredType[];
 }
 ```
 

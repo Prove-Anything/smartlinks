@@ -58,6 +58,14 @@ export interface AppDataField {
    * teams). Instead of `options`. The record stores the value's code. docs/admin-lists-and-pickers.md
    */
   list?: string;
+  /** For a `number`, how a report shows it. `money` is minor units, with `currencyField`. docs/reports.md */
+  unit?: 'money' | 'minutes' | 'hours' | 'days' | 'percent';
+  /** For money: the key of the field, in the same zone, holding its currency. */
+  currencyField?: string;
+  /** Personal data: reports keep it out of emailed files. */
+  personal?: boolean;
+  /** `false`: not offered to reports. */
+  report?: boolean;
 }
 
 /** One value of a value list. The code never changes and is never removed (only switched off). */

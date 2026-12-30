@@ -65,6 +65,7 @@ The whole SDK, one line per namespace. Open a namespace's page for its functions
 - [publicAccess](publicAccess.md): Who a business's public API answers, for each kind of its data. (4) get, adminIf, admin.get, admin.set
 - [qr](qr.md): QR namespace for public short code lookups. (1) resolveShortCode
 - [realtime](realtime.md) (4) channel, onChange, onStaffChange, onMine
+- [reports](reports.md) (5) periods, fillPeriods, againstBefore, change, toCsv
 - [research](research.md): Fetch a web page on the server and pull out its content or structured data, without going through the assistant. (1) admin.fetch
 - [secrets](secrets.md): Sealed secrets: credentials kept on the server for integration flows and server functions. (8) admin.setValue, admin.listOwn, admin.removeOwn, admin.list, admin.create, admin.get, admin.rotate, admin.remove
 - [segments](segments.md): Saved rules that pick out contacts (everyone who bought in the last month, say), and who matches now. (7) admin.create, admin.list, admin.get, admin.update, admin.remove, admin.calculate, admin.recipients
