@@ -41,6 +41,8 @@ interface AdminAsset extends Asset {
     uploadTokenId: string | null;
     /** Address it was uploaded from. */
     uploaderIp: string | null;
+    /** Tags and a description an AI model suggested and nobody has accepted or dismissed yet; `null` when nothing waits. */
+    suggested: AssetSuggestions | null;
     /** Asset management (a paid add-on): where the file is in the business's approval. */
     reviewState?: AssetReviewState;
     /** Asset management: when the business's right to use the file ends. */
@@ -782,6 +784,8 @@ interface Asset {
     hash: string | null;
     /** Arbitrary string labels for filtering */
     labels: string[];
+    /** One line that says what the file shows, written or accepted by a person: the default alt text for a picture. */
+    description: string | null;
     metadata: Record<string, any>;
     /** Previous file versions, populated by replace */
     versions: AssetVersion[];
@@ -892,6 +896,20 @@ Where an asset stands.
 
 ```ts
 type AssetStatus = 'active' | 'pending_review' | 'approved' | 'rejected' | 'deleted';
+```
+
+### AssetSuggestions
+What an AI model suggested for a file and nobody has dealt with yet ({@link AdminAsset.suggested}).
+
+```ts
+interface AssetSuggestions {
+    /** Suggested tags, not yet in `labels`. */
+    tags: string[];
+    /** A suggested one-line description. */
+    description?: string;
+    /** When the file was looked at (ISO date). */
+    at: string | null;
+}
 ```
 
 ### AssetVersion

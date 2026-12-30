@@ -1,4 +1,5 @@
 import type { QueryAggregate } from './types/query.js';
+import type { ReportPeriodName, ReportResponds } from './types/appManifest.js';
 /** The periods a date can be grouped by. */
 export type ReportPeriod = 'day' | 'week' | 'month' | 'year';
 /** A calendar day (`"2026-12-01"`, `"2026-12"`, `"2026"`) or a moment (a Date, an ISO time, milliseconds). */
@@ -101,3 +102,55 @@ export type CsvColumn<T = Record<string, unknown>> = string | {
 export declare function toCsv<T extends Record<string, unknown>>(rows: T[], opts?: {
     columns?: Array<CsvColumn<T>>;
 }): string;
+/** Every named period, in the order a picker shows them. */
+export declare const REPORT_PERIODS: ReportPeriodName[];
+/** A stretch of whole days. `range` is the same stretch as two moments, for a `where` on a date and time. */
+export interface ReportSpan {
+    /** The first day, `2026-12-01`. */
+    from: string;
+    /** The last day, included. */
+    to: string;
+    /** `{ gte, lt }`: from the start of `from` to the start of the day after `to`, in the report's time zone. */
+    range: {
+        gte: string;
+        lt: string;
+    };
+}
+/** What the reader chose for a report, worked out and ready to put in a query. */
+export interface ReportConditions extends ReportSpan {
+    /** The named period, or `custom` for the reader's own dates. */
+    period: ReportPeriodName | 'custom';
+    /** How to cut a line over time: the reader's choice, else one that suits the length of the period. */
+    by: ReportPeriod;
+    /** The time zone the days are counted in. Pass the same one to the query. */
+    timeZone: string;
+    compare: 'before' | 'year-before' | 'none';
+    /** The stretch to compare against, or null with `compare: 'none'`. */
+    before: ReportSpan | null;
+    /** The report's own filters by key: text, an id, the chosen values of a `many` choice, on or off for a toggle. One the reader left empty is absent. */
+    filters: Record<string, string | string[] | boolean>;
+}
+/**
+ * What the reader chose for this report, worked out: the days it covers, how to cut a line, what to
+ * compare against, and the report's own filters. Give it the `responds` block the report declares in
+ * its manifest and the params it was opened with; with no `params` it reads the page's own address.
+ *
+ * Every report works out "this month" here, so no two reports disagree. Days are counted in
+ * `timeZone` (the `timeZone` param, else this option, else the reader's own); pass the same zone to
+ * the query. A param the report does not declare is ignored, and so is a value it does not offer.
+ *
+ * @example
+ * ```typescript
+ * const c = reports.conditions({ responds: view.responds, params: Object.fromEntries(searchParams) })
+ * const answer = await orders.admin.query({ collectionId, timeZone: c.timeZone,
+ *   where: { paidAt: c.range, ...(c.filters.productId ? { productId: c.filters.productId } : {}) },
+ *   groupBy: [{ field: 'paidAt', by: c.by }], aggregates: { sales: { sum: 'total' } } })
+ * const line = reports.fillPeriods(answer.groups, { field: 'paidAt', by: c.by, from: c.from, to: c.to, timeZone: c.timeZone })
+ * ```
+ */
+export declare function conditions(opts?: {
+    responds?: ReportResponds | null;
+    params?: Record<string, string | undefined | null> | URLSearchParams;
+    timeZone?: string;
+    now?: ReportDate;
+}): ReportConditions;

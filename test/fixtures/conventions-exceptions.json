@@ -105,6 +105,12 @@
   },
   {
    "rule": "one-positional",
+   "name": "assets.sizedUrl",
+   "status": "allowed",
+   "reason": "A pure helper that writes an address and sends no request: the picture's address, then the width, read naturally in order."
+  },
+  {
+   "rule": "one-positional",
    "name": "attestation.create",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -390,6 +396,12 @@
    "name": "appConfiguration",
    "status": "allowed",
    "reason": "An app's settings: one per app, not a set of things."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "assets.library",
+   "status": "allowed",
+   "reason": "The business's one Media library (its suggestion settings and the run over its pictures), not a set of stored things."
   },
   {
    "rule": "plural-namespace",

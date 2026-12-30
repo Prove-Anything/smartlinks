@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.36  |  Generated: 2026-12-30T18:36:46.502Z
+Version: 3.0.0-alpha.37  |  Generated: 2026-12-30T22:45:55.345Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2916,11 +2916,35 @@ interface AdminView {
   id: string;
   title: string;
   path: string;
-  group?: 'main' | 'settings' | 'record';
+  group?: 'main' | 'settings' | 'record' | 'report';
   within?: string;
   icon?: string;
   description?: string;
   params?: Record<string, string>;
+  card?: string;
+  responds?: ReportResponds;
+}
+```
+
+**ReportResponds** (interface)
+```typescript
+interface ReportResponds {
+  period?: boolean | { default?: ReportPeriodName };
+  compare?: boolean;
+  by?: Array<'day' | 'week' | 'month' | 'year'>;
+  filters?: ReportFilter[];
+}
+```
+
+**ReportFilter** (interface)
+```typescript
+interface ReportFilter {
+  key: string;
+  kind: 'product' | 'choice' | 'text' | 'toggle';
+  label: string;
+  options?: Array<{ value: string; label: string }>;
+  many?: boolean;
+  default?: string;
 }
 ```
 
@@ -3285,6 +3309,8 @@ interface CollectionWidgetsGetOptions {
 ```typescript
 type ServerFunctionFileInput = { base64: string; contentType: string }
 ```
+
+**ReportPeriodName** = ``
 
 **AppDocsAudience** = `'team' | 'admin' | 'customer' | 'developer'`
 
@@ -3853,6 +3879,7 @@ interface Asset {
   height: number | null
   hash: string | null
   labels: string[]
+  description: string | null
   metadata: Record<string, any>
   versions: AssetVersion[]
   retention?: 'permanent' | 'temporary'
@@ -3884,6 +3911,7 @@ interface AssetUpdateOptions {
   name?: string
   appId?: string
   labels?: string[]
+  description?: string
   metadata?: Record<string, any>
   thumbnail?: string
 }
@@ -4115,6 +4143,77 @@ interface AssetHistoryEntry {
   authorId?: string | null
   createdAt: string
   [key: string]: any
+}
+```
+
+**AssetSuggestions** (interface)
+```typescript
+interface AssetSuggestions {
+  tags: string[]
+  description?: string
+  at: string | null
+}
+```
+
+**AssetSuggestionChoice** (interface)
+```typescript
+interface AssetSuggestionChoice {
+  tags?: string[] | 'all'
+  description?: true
+}
+```
+
+**DecideSuggestionsInput** (interface)
+```typescript
+interface DecideSuggestionsInput {
+  accept?: AssetSuggestionChoice
+  dismiss?: AssetSuggestionChoice
+}
+```
+
+**MediaLibrarySettings** (interface)
+```typescript
+interface MediaLibrarySettings {
+  suggestions: boolean
+  language: string | null
+}
+```
+
+**MediaLibraryRun** (interface)
+```typescript
+interface MediaLibraryRun {
+  state: 'running' | 'done' | 'stopped'
+  asked: number
+  done: number
+  failed: number
+  startedAt: string
+  endedAt?: string
+  reason?: 'finished' | 'nothing_left' | 'stopped' | 'switched_off' | 'allowance'
+  maxUsd: number
+}
+```
+
+**MediaLibraryStatus** (interface)
+```typescript
+interface MediaLibraryStatus {
+  settings: MediaLibrarySettings
+  counts: {
+  pictures: number
+  waiting: number
+  toReview: number
+  }
+  run: MediaLibraryRun | null
+  estimate: {
+  usdPerPicture: number
+  maxPerRun: number
+  }
+}
+```
+
+**SizedUrlOptions** (interface)
+```typescript
+interface SizedUrlOptions {
+  apiBase?: string | null
 }
 ```
 
@@ -14803,6 +14902,12 @@ Open a resumable upload for a large file (e.g. video). The bytes are chunked dir
 **resumeUpload**(handleId: string, file: File) → `Promise<ResumableUploadHandle>`
 Resume a previously-created resumable upload after a reload/app restart. Pass the persisted `handle.id` and the same `File`; the transfer continues from the offset storage already holds rather than restarting.
 
+**sizedUrl**(address: string | null | undefined, width: number, options?: SizedUrlOptions) → `string | undefined`
+The address of a library picture at one width, as WebP, for anyone to load: `width` is 320, 640, 1280 or 1920 (anything else is rounded up to the next), and a picture is never enlarged. It makes no request and runs the same on a server and in a browser. `address` is the picture's file address (`url`) or its lasting one (`assetUrl`). Only a library picture has sizes (`https://…/sites/{collectionId}/…`; the business is read from the address). For any other address, and for a GIF or an SVG, it answers `undefined`: use the address as it is. ```typescript const small = assets.sizedUrl(picture.url, 640) ?? picture.url ``` The address answers 404 for a picture that is not public now (private, withdrawn, deleted), so a page that uses it must fall back to the plain address when it fails to load.
+
+**srcSet**(address: string | null | undefined, options?: SizedUrlOptions) → `string | undefined`
+A `srcset` for a library picture: every width the API makes, so the browser loads the smallest that fits. `undefined` for an address that is not a library picture, so it can be handed straight to an image. ```tsx <img src={url} srcSet={assets.srcSet(url)} sizes="(max-width: 640px) 100vw, 50vw" onError={(e) => { e.currentTarget.removeAttribute('srcset'); e.currentTarget.removeAttribute('sizes') }} /> ``` Keep the plain address as `src`, give `sizes` a true value for the place the picture is drawn, and take `srcset` off when the picture fails to load: a browser does not go back to `src` by itself.
+
 **adminIf**(isAdmin: true) → `typeof admin
   export function adminIf(isAdmin: false): typeof assets
   export function adminIf(isAdmin: boolean): typeof admin | typeof assets
@@ -14821,13 +14926,13 @@ Fetch a file from a URL into the business's assets (the admin route). Takes what
 Open a resumable upload as the business (the admin route). Takes what {@link createResumableUpload} takes.
 
 **list**(options: AdminListAssetsOptions) → `Promise<ListResult<AdminAsset>>`
-List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`, `size` or `assetType`). ```typescript let page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 }) console.log(`${page.count} images`) while (page.nextCursor) { page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor }) } ```
+List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`, `size` or `assetType`). `q` searches the whole library: every word must be in a file's name, a tag, its description, or a suggested tag or description. ```typescript let page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 }) console.log(`${page.count} images`) while (page.nextCursor) { page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor }) } ```
 
 **get**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
 Get a single asset by ID (admin).
 
 **update**(assetId: string, params: AssetUpdateOptions) → `Promise<AdminAsset>`
-Update asset metadata (admin). Use `replaceFile` to swap the file.
+Update asset metadata (admin): its name, tags (`labels`), `description` and `metadata`. Use `replaceFile` to swap the file. A `description` saved here is the person's own (a picture's default alt text) and deals with a suggested one.
 
 **remove**(assetId: string, options: AssetDeleteOptions) → `Promise<Deleted>`
 Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30). Recoverable via `assets.admin.restore` until purge runs.
@@ -14853,8 +14958,28 @@ Replace the file of an existing asset. The previous file URL is snapshotted into
 **ensureAssetUrl**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
 Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically; this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
 
+**suggest**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
+Have an AI model look at one library picture now and suggest tags and a one-line description, also when it was looked at before. The person's own tags and description are never changed: the answer is the asset with `suggested`. It costs a little of the business's AI allowance. (409: private, on a proof, a customer's upload, an SVG), 402 when the AI allowance is used up, `NO_ANSWER` (502)
+
+**decideSuggestions**(assetId: string, params: { collectionId: string } & DecideSuggestionsInput) → `Promise<AdminAsset>`
+Accept or dismiss what was suggested for a file. Accepted tags join `labels`; an accepted description becomes `description`; a dismissed tag is not suggested for that file again. Answers the asset. ```typescript await assets.admin.decideSuggestions(assetId, { collectionId, accept: { tags: ['trainers'], description: true } }) await assets.admin.decideSuggestions(assetId, { collectionId, dismiss: { tags: 'all' } }) // A person's own words instead: assets.admin.update(assetId, { collectionId, description }) ```
+
 **bulkDelete**(options: BulkDeleteAssetsOptions) → `Promise<`
 Soft-delete multiple assets in one request.
+
+### assets.library.admin
+
+**getSettings**(params: { collectionId: string }) → `Promise<MediaLibraryStatus>`
+The switch and the language, how many pictures wait (`counts`), the run under way or the last one (`run`), and what a run costs (`estimate`). ```typescript const { settings, counts, estimate } = await assets.library.admin.getSettings({ collectionId }) const mostItCosts = Math.min(counts.waiting, estimate.maxPerRun) * estimate.usdPerPicture ```
+
+**updateSettings**(params: { collectionId: string } & Partial<MediaLibrarySettings>) → `Promise<MediaLibraryStatus>`
+Switch suggestions on or off, or set the language they are written in. Only what you give changes. Off: no picture of this business is shown to an AI model, on upload or in a run.
+
+**suggest**(params: { collectionId: string; limit?: number }) → `Promise<MediaLibraryStatus>`
+Start a run over the pictures never looked at, newest first, in the background: at most `limit` of them (500 unless you say, at most 5,000). Read how far it is with `getSettings` (`run`). A run that meets the end of the AI allowance stops with `reason: 'allowance'`.
+
+**stop**(params: { collectionId: string }) → `Promise<MediaLibraryStatus>`
+Stop the run under way. Pictures already looked at keep their suggestions.
 
 ### assets.management.admin
 

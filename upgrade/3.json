@@ -773,6 +773,78 @@
     },
     {
       "kind": "renamed",
+      "name": "asset.suggest",
+      "to": "assets.admin.suggest",
+      "mechanical": true,
+      "note": "The business's asset calls are in `assets.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.decideSuggestions",
+      "to": "assets.admin.decideSuggestions",
+      "mechanical": true,
+      "note": "The business's asset calls are in `assets.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.getSettings",
+      "to": "assets.library.admin.getSettings",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.updateSettings",
+      "to": "assets.library.admin.updateSettings",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.suggest",
+      "to": "assets.library.admin.suggest",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.stop",
+      "to": "assets.library.admin.stop",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.sizedUrl",
+      "to": "assets.sizedUrl",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.srcSet",
+      "to": "assets.srcSet",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.SIZED_WIDTHS",
+      "to": "assets.SIZED_WIDTHS",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
       "name": "asset.get",
       "to": "assets.get",
       "mechanical": true,
@@ -7837,6 +7909,83 @@
       "spread": null,
       "usage": "assets.admin.ensureAssetUrl(assetId, { collectionId })",
       "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.admin.suggest",
+      "from": [
+        "collectionId",
+        "assetId"
+      ],
+      "own": "assetId",
+      "spread": null,
+      "usage": "assets.admin.suggest(assetId, { collectionId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.admin.decideSuggestions",
+      "from": [
+        "collectionId",
+        "assetId",
+        "decision"
+      ],
+      "own": "assetId",
+      "spread": "decision",
+      "usage": "assets.admin.decideSuggestions(assetId, { collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.getSettings",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "assets.library.admin.getSettings({ collectionId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.updateSettings",
+      "from": [
+        "collectionId",
+        "settings"
+      ],
+      "own": null,
+      "spread": "settings",
+      "usage": "assets.library.admin.updateSettings({ collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.suggest",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "assets.library.admin.suggest({ collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.stop",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "assets.library.admin.stop({ collectionId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
     },
     {
       "kind": "arguments",

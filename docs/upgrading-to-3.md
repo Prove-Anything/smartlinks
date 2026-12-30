@@ -419,6 +419,15 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `asset.bulkDelete` | `assets.admin.bulkDelete` |  |
 | `asset.createResumableUpload` | `assets.createResumableUpload` |  |
 | `asset.ensureAssetUrl` | `assets.admin.ensureAssetUrl` |  |
+| `asset.suggest` | `assets.admin.suggest` | The business's asset calls are in `assets.admin`. |
+| `asset.decideSuggestions` | `assets.admin.decideSuggestions` | The business's asset calls are in `assets.admin`. |
+| `asset.library.getSettings` | `assets.library.admin.getSettings` | The Media library's calls need an admin sign-in, so they are in `assets.library.admin`. |
+| `asset.library.updateSettings` | `assets.library.admin.updateSettings` | The Media library's calls need an admin sign-in, so they are in `assets.library.admin`. |
+| `asset.library.suggest` | `assets.library.admin.suggest` | The Media library's calls need an admin sign-in, so they are in `assets.library.admin`. |
+| `asset.library.stop` | `assets.library.admin.stop` | The Media library's calls need an admin sign-in, so they are in `assets.library.admin`. |
+| `asset.sizedUrl` | `assets.sizedUrl` |  |
+| `asset.srcSet` | `assets.srcSet` |  |
+| `asset.SIZED_WIDTHS` | `assets.SIZED_WIDTHS` |  |
 | `asset.get` | `assets.get` |  |
 | `asset.getForCollection` | `assets.getForCollection` |  |
 | `asset.getForProduct` | `assets.getForProduct` |  |
@@ -1991,7 +2000,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-821 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+827 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2085,6 +2094,12 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `assets.getForProof(collectionId, productId, proofId, assetId)` | `assets.getForProof(assetId, { collectionId, productId, proofId })` |
 | `assets.listForProof(collectionId, productId, proofId, appId, options)` | `assets.listForProof({ collectionId, productId, proofId, appId, … })` |
 | `assets.admin.ensureAssetUrl(collectionId, assetId)` | `assets.admin.ensureAssetUrl(assetId, { collectionId })` |
+| `assets.admin.suggest(collectionId, assetId)` | `assets.admin.suggest(assetId, { collectionId })` |
+| `assets.admin.decideSuggestions(collectionId, assetId, decision)` | `assets.admin.decideSuggestions(assetId, { collectionId, … })` |
+| `assets.library.admin.getSettings(collectionId)` | `assets.library.admin.getSettings({ collectionId })` |
+| `assets.library.admin.updateSettings(collectionId, settings)` | `assets.library.admin.updateSettings({ collectionId, … })` |
+| `assets.library.admin.suggest(collectionId, options)` | `assets.library.admin.suggest({ collectionId, … })` |
+| `assets.library.admin.stop(collectionId)` | `assets.library.admin.stop({ collectionId })` |
 | `assets.admin.get(collectionId, assetId)` | `assets.admin.get(assetId, { collectionId })` |
 | `assets.admin.restore(collectionId, assetId)` | `assets.admin.restore(assetId, { collectionId })` |
 | `assets.admin.link(collectionId, assetId, options)` | `assets.admin.link(assetId, { collectionId, purpose })` |
