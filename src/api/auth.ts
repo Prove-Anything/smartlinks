@@ -151,18 +151,6 @@ export namespace auth {
 
 
   /**
-   * Requests a JWT for the current user and a specific collection/product/proof
-   * Validates if the user has access to the resource, and returns a JWT
-   */
-  export async function requestPublicJWT(proofId: string, params: { collectionId: string; productId: string }): Promise<string> {
-    checkArgs("auth.requestPublicJWT(proofId, { collectionId, productId })", arguments, true)
-    const { collectionId, productId } = params
-    // Use the provided token, or the one from getApiHeaders
-    return post<string>("/public/auth/requestJWT", {collectionId, productId, proofId})
-  }
-
-
-  /**
    * Tries to register a new user account. Can return a bearer token, or a Firebase token
    */
   export async function registerUser(user: UserAccountRegistrationInput): Promise<LoginResult> {

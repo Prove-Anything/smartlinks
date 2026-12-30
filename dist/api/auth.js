@@ -118,17 +118,6 @@ export var auth;
     }
     auth.verifyToken = verifyToken;
     /**
-     * Requests a JWT for the current user and a specific collection/product/proof
-     * Validates if the user has access to the resource, and returns a JWT
-     */
-    async function requestPublicJWT(proofId, params) {
-        checkArgs("auth.requestPublicJWT(proofId, { collectionId, productId })", arguments, true);
-        const { collectionId, productId } = params;
-        // Use the provided token, or the one from getApiHeaders
-        return post("/public/auth/requestJWT", { collectionId, productId, proofId });
-    }
-    auth.requestPublicJWT = requestPublicJWT;
-    /**
      * Tries to register a new user account. Can return a bearer token, or a Firebase token
      */
     async function registerUser(user) {

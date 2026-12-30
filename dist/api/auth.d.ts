@@ -37,14 +37,6 @@ export declare namespace auth {
      */
     function verifyToken(token?: string): Promise<VerifyTokenResult>;
     /**
-     * Requests a JWT for the current user and a specific collection/product/proof
-     * Validates if the user has access to the resource, and returns a JWT
-     */
-    function requestPublicJWT(proofId: string, params: {
-        collectionId: string;
-        productId: string;
-    }): Promise<string>;
-    /**
      * Tries to register a new user account. Can return a bearer token, or a Firebase token
      */
     function registerUser(user: UserAccountRegistrationInput): Promise<LoginResult>;

@@ -14990,9 +14990,6 @@ Logout (clears bearerToken for future API calls).
 **verifyToken**(token?: string) → `Promise<VerifyTokenResult>`
 Verifies the current bearerToken (or a provided token). Returns user/account info if valid.
 
-**requestPublicJWT**(proofId: string, params: { collectionId: string; productId: string }) → `Promise<string>`
-Requests a JWT for the current user and a specific collection/product/proof Validates if the user has access to the resource, and returns a JWT
-
 **registerUser**(user: UserAccountRegistrationInput) → `Promise<LoginResult>`
 Tries to register a new user account. Can return a bearer token, or a Firebase token
 

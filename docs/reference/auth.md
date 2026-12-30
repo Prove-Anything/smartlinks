@@ -15,8 +15,6 @@ Platform sign-in for the people who run a collection, and the tokens the SDK car
   `logout(): void`
 - `auth.verifyToken`: Verifies the current bearerToken (or a provided token). Returns user/account info if valid.
   `verifyToken(token?: string): Promise<VerifyTokenResult>`
-- `auth.requestPublicJWT`: Requests a JWT for the current user and a specific collection/product/proof Validates if the user has access to the resource, and returns a JWT
-  `requestPublicJWT(proofId: string, params: { collectionId: string; productId: string }): Promise<string>`
 - `auth.registerUser`: Tries to register a new user account. Can return a bearer token, or a Firebase token
   `registerUser(user: UserAccountRegistrationInput): Promise<LoginResult>`
 - `auth.getLocation`: Gets a best-effort coarse location for the current anonymous caller.

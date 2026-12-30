@@ -1120,6 +1120,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ai.generateContent` | Use `ai.chat.completions.admin.create`. A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.admin.create({ collectionId, messages: [{ role: "user", content }] })`. |
 | `Asset.thumbnails` | Use `Asset.thumbnail`. One thumbnail address (`string \| null`), not a map of sizes. |
 | `asset.uploadAsset` | Use `assets.upload`. Takes one options object: `assets.upload({ file, scope, … })` (type UploadAssetOptions). |
+| `auth.requestPublicJWT` | The API route behind it is retired and answers `410 ENDPOINT_RETIRED`; it never answered a signed-in caller. Nothing replaces it: take the call out. `auth.admin.requestAdminJWT` is a different call and is unchanged. |
 | `BatchCreateRequest.id` | The server generates the batch id. Don't send one. |
 | `BroadcastList` | Use `ListResult<BroadcastRecord>`. What `broadcasts.admin.list` returns: the list is `items`. |
 | `ClaimSetRangeTagsPage` | Use `ListResult<ClaimSetRangeTag>`. What `claimSets.ranges.admin.tags` returns: the list is `items`. |
@@ -1991,7 +1992,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-821 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+820 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2430,7 +2431,6 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `userAppData.set(appId, item)` | `userAppData.set({ appId, item })` |
 | `userAppData.remove(appId, itemId)` | `userAppData.remove(itemId, { appId })` |
 | `auth.login(email, password)` | `auth.login({ email, password })` |
-| `auth.requestPublicJWT(collectionId, productId, proofId)` | `auth.requestPublicJWT(proofId, { collectionId, productId })` |
 | `forms.get(collectionId, formId)` | `forms.get(formId, { collectionId })` |
 | `forms.list(collectionId, options)` | `forms.list({ collectionId, … })` |
 | `forms.admin.create(collectionId, data)` | `forms.admin.create({ collectionId, … })` |

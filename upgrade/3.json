@@ -2832,6 +2832,13 @@
     },
     {
       "kind": "removed",
+      "name": "auth.requestPublicJWT",
+      "to": null,
+      "mechanical": false,
+      "note": "The API route behind it is retired and answers `410 ENDPOINT_RETIRED`; it never answered a signed-in caller. Nothing replaces it: take the call out. `auth.admin.requestAdminJWT` is a different call and is unchanged."
+    },
+    {
+      "kind": "removed",
       "name": "BatchCreateRequest.id",
       "to": null,
       "mechanical": false,
@@ -12247,19 +12254,6 @@
       "own": null,
       "spread": null,
       "usage": "auth.login({ email, password })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "auth.requestPublicJWT",
-      "from": [
-        "collectionId",
-        "productId",
-        "proofId"
-      ],
-      "own": "proofId",
-      "spread": null,
-      "usage": "auth.requestPublicJWT(proofId, { collectionId, productId })",
       "mechanical": true
     },
     {
