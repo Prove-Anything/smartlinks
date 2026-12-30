@@ -75,6 +75,10 @@ export type QueryAggregate = QueryAggregateKind & {
  * A date grouped by a period. The group comes back as text: `"2026-12-27"` (day), `"2026-12-21"` (week,
  * by its Monday), `"2026-12"` (month), `"2026"` (year), in the query's `timeZone`. Any date field that
  * can be filtered can be grouped this way.
+ *
+ * A date an app keeps INSIDE a document as ISO text (`"data.openedAt"`) is grouped the same way by
+ * `day`, `month` or `year` (not `week`), as it is written: no time zone is applied, and a value that is
+ * not a date falls in the empty group.
  */
 export interface QueryPeriodGroup {
     field: string;
@@ -103,7 +107,11 @@ export interface StandardQuery {
     aggregates?: Record<string, QueryAggregate>;
     /**
      * Follow a link and return the linked thing inside each row: `["product", "owner"]`, or with the
-     * fields wanted `{ owner: ["firstName", "email"] }`. Rows only. Null where there is nothing linked.
+     * fields wanted `{ owner: ["firstName", "email"] }`. Null where there is nothing linked.
+     *
+     * With `groupBy`, it names what each group is grouped by: `groupBy: ["productId"]`,
+     * `expand: { product: ["name"] }` puts the product inside each group, so a total shows a name, not an
+     * id. Only a link that starts at a field in `groupBy`.
      */
     expand?: string[] | Record<string, string[] | true>;
     /**
@@ -130,6 +138,37 @@ export interface QueryGroups<G = Record<string, unknown>> {
     more: boolean;
 }
 export type QueryResult<T = Record<string, unknown>, G = Record<string, unknown>> = QueryRows<T> | QueryGroups<G>;
+/** One field an installed app declares (its manifest's `data.types`), keyed by the path a query uses: `"data.outcome"`. */
+export interface QueryDeclaredField {
+    /** The declared kind: `string`, `number`, `date`, `enum`, `ref`… */
+    type: string;
+    /** Its name on screen. */
+    label?: string;
+    /** An `enum`'s choices. */
+    options?: Array<string | number>;
+    /** The value list the choices come from. */
+    list?: string;
+    /** What a `ref` points at. */
+    to?: string;
+    /** How to show a number. Money is in minor units. */
+    unit?: 'money' | 'minutes' | 'hours' | 'days' | 'percent';
+    /** For money: the path of its currency (`"data.currency"`). */
+    currencyField?: string;
+    /** Personal data: keep it out of emailed files. */
+    personal?: boolean;
+    /** `filter`, `group`, `group by day, month or year`, `aggregate`, `select`. */
+    can: string[];
+}
+/** One kind of thing an installed app declares, with its fields by path. */
+export interface QueryDeclaredType {
+    /** Its id, e.g. `"warranty.claim"`. */
+    type: string;
+    /** For records: the `recordType` to filter on. */
+    recordType?: string;
+    label: string;
+    about?: string;
+    fields: Record<string, QueryDeclaredField>;
+}
 /** What a resource's query can use (from `GET …/query`). */
 export interface QueryDescription {
     name: string;
@@ -153,4 +192,6 @@ export interface QueryDescription {
     };
     /** The query shape in a few lines of plain words. */
     shape: string;
+    /** App records, cases and threads: the fields the installed app declares. Left out when it declares none. */
+    declared?: QueryDeclaredType[];
 }

@@ -325,19 +325,43 @@ export const format = {
 };
 const appSets = new Set();
 const withSlash = (u) => (u.endsWith('/') ? u : `${u}/`);
+/** The classic script running right now. Null in a module, after an `await`, in an event, or with no page. */
+function runningScript() {
+    try {
+        return document.currentScript || null;
+    }
+    catch (_a) {
+        return null;
+    }
+}
+/** The script this SDK itself arrived in, when that was a classic script: the host's own, never an app's. */
+const sdkScript = runningScript();
+/**
+ * The address of the bundle calling us, for a UMD build that can't say (its `import.meta.url` is undefined).
+ * A bundle loaded with a script tag is `document.currentScript` while it first runs. The script the SDK
+ * came in is the host's, so an app whose source the host runs from there is not mistaken for it.
+ */
+function callingBundleUrl() {
+    const script = runningScript();
+    if (!script || script === sdkScript)
+        return undefined;
+    const src = script.src; // an inline script has '', an SVG one has none
+    return typeof src === 'string' && src ? src : undefined;
+}
 /** Where an app's catalogs may be, in order: an exact base, else beside its bundle, else beside the page. */
 function appBases(options) {
     if (options.baseUrl)
         return [withSlash(options.baseUrl)];
     const out = [];
-    if (options.moduleUrl) {
+    const moduleUrl = options.moduleUrl || callingBundleUrl();
+    if (moduleUrl) {
         try {
-            const folder = new URL('.', options.moduleUrl);
+            const folder = new URL('.', moduleUrl);
             // Vite puts a page's chunks in assets/; the catalogs are beside the page, one folder up.
             const home = /\/assets\/$/.test(folder.pathname) ? new URL('..', folder) : folder;
             out.push(new URL('i18n/', home).toString());
         }
-        catch ( /* not a URL */_a) { /* not a URL */ }
+        catch ( /* not a URL with a folder (a blob: or data: script) */_a) { /* not a URL with a folder (a blob: or data: script) */ }
     }
     try {
         out.push(new URL('i18n/', document.baseURI).toString());

@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.35  |  Generated: 2026-12-30T08:28:31.227Z
+Version: 3.0.0-alpha.36  |  Generated: 2026-12-30T17:26:02.198Z
 
 This is a concise summary of all available API functions and types.
 
@@ -8697,6 +8697,10 @@ interface AppDataField {
   to?: string;
   options?: string[];
   list?: string;
+  unit?: 'money' | 'minutes' | 'hours' | 'days' | 'percent';
+  currencyField?: string;
+  personal?: boolean;
+  report?: boolean;
 }
 ```
 
@@ -12185,6 +12189,32 @@ interface StandardQuery {
 }
 ```
 
+**QueryDeclaredField** (interface)
+```typescript
+interface QueryDeclaredField {
+  type: string
+  label?: string
+  options?: Array<string | number>
+  list?: string
+  to?: string
+  unit?: 'money' | 'minutes' | 'hours' | 'days' | 'percent'
+  currencyField?: string
+  personal?: boolean
+  can: string[]
+}
+```
+
+**QueryDeclaredType** (interface)
+```typescript
+interface QueryDeclaredType {
+  type: string
+  recordType?: string
+  label: string
+  about?: string
+  fields: Record<string, QueryDeclaredField>
+}
+```
+
 **QueryDescription** (interface)
 ```typescript
 interface QueryDescription {
@@ -12196,6 +12226,7 @@ interface QueryDescription {
   links: Record<string, { to: string; by: string; about?: string }>
   limits: { limit: number; groups: number }
   shape: string
+  declared?: QueryDeclaredType[]
 }
 ```
 
