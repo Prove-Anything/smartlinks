@@ -37,7 +37,7 @@ one list of the jobs.
 | Capability | Covers |
 |---|---|
 | `sl:workorders:read` / `:write` | `ctx.sl.workOrders` |
-| `sl:stock:read` / `:write` | `ctx.sl.stock`, including `position` and `short` |
+| `sl:stock:read` / `:write` | `ctx.sl.stock`, including `position`, `short`, `movements` and the minimums |
 | `sl:boms:read` / `:write` | `ctx.sl.boms` |
 | `sl:madefrom:read` / `:write` | `ctx.sl.madeFrom` |
 
@@ -167,6 +167,44 @@ await ctx.sl.stock.where({ productId: 'brass-cap' })
 
 await ctx.sl.stock.lines({ containerId: bin })      // what is in this bin
 ```
+
+### What happened: movements
+
+```ts
+const { items } = await ctx.sl.stock.movements({ productId: 'brass-cap', kinds: ['receive', 'adjust'], limit: 50 })
+// [{ id, at: '2026-12-30T09:00:00.000Z', kind: 'adjust', quantity: 3, by: -3,
+//    from: { containerId, state: 'available' }, to: null, reason: 'Counted 4097', byApp, actor }, …]
+```
+
+Newest first, read from the history every movement is written to. Filter by `productId`, `variantId`,
+`containerId` (either side of the movement), `kinds` and dates (`from`, `to`). It covers the last 30
+days unless `from` says otherwise, 400 days at most in one ask, and gives 100 rows unless `limit` says
+(500 at most). `by` is the signed change of a correction; `from` or `to` is null when that side is
+nowhere. A movement shows here a few seconds after it is made.
+
+### Minimums: what is running low
+
+A business says how few of a product is too few. There is one minimum per product for the collection,
+and every app reads the same numbers:
+
+```ts
+await ctx.sl.stock.setMinimums({ minimums: { 'brass-cap': 500, 'old-pump': null } })   // null takes one away
+await ctx.sl.stock.minimums()
+// { minimums: { 'brass-cap': 500 }, notify: true, appId: 'core-containers' }
+
+const { items } = await ctx.sl.stock.low()
+// [{ productId: 'brass-cap', variantId: null, name: 'Brass cap', option: null,
+//    available: 400, minimum: 500, short: 100, soldOut: false, unit: 'each' }]
+```
+
+- `low` lists everything at or under its minimum now, lowest first. It counts what is **available**,
+  over every place: stock held or set aside for something is not counted.
+- A product kept in options is counted per option, each against the product's minimum.
+- `setMinimums` changes only the products it names (up to 5,000 can have a minimum). It is a setting,
+  not a movement: inside `operations.transaction` it is not undone with the other steps.
+- With `notify` on, the platform raises the event `stock.low` when a product goes from above its
+  minimum to at or under it, at most once a day per product or option, for the app named in `appId`.
+- `low` is about now. `short` (below) looks ahead: what will run out given what is on order and needed.
 
 ### Containers as places
 
