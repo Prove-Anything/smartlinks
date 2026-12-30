@@ -13,7 +13,7 @@ Selling: the shop's products and prices, the basket and checkout, and orders, di
   `config(params: { collectionId: string }): Promise<ShopPublicConfig>`
 - `shop.products`: What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account). A page at a time: page with `limit` (50 unless you say) and `cursor`. The shop's `currency` and its `categories` (with how many products each has) come beside the list. Pass `productIds` for just those products.
   `products(named: { collectionId: string } & ShopProductsOptions): Promise<ShopProductList>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `shop.product`: A product's own page: its name, full description, all its pictures, and the options a buyer chooses from (each with its price and stock). Put one in the basket as `{ productId, variantId }`.
   `product(productId: string, params: { collectionId: string }): Promise<ShopProductPage>`
 - `shop.notifyWhenBack`: "Tell me when it's back": on something sold out (a product, or one of its options), the buyer leaves their email; when the shop has it again they get one email (the Shop's "Back in stock" email, on `stock.back`). Asking again while waiting changes nothing. `pageUrl` (the page they're on, on the site's own addresses) is the link in the email.
@@ -42,7 +42,7 @@ Selling: the shop's products and prices, the basket and checkout, and orders, di
   `setReceiptDetails(orderId: string, params: { collectionId: string } & ShopReceiptDetailsInput): Promise<ShopReceipt>`
 - `shop.myOrders`: The signed-in buyer's orders, newest first, with their download links, a page at a time. `count` is how many they have in all.
   `myOrders(named: { collectionId: string } & ListOptions): Promise<ListResult<ShopBuyerOrder>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `shop.formatMoney`: Format minor units as money, in the page's language unless `locale` says otherwise: `formatMoney(1299, 'EUR')` → "€12.99" in English, "12,99 €" in German. Zero-decimal currencies (JPY, KRW) are whole units: `formatMoney(1299, 'JPY')` → "¥1,299".
   `formatMoney(amount: number, currency: string, locale?: string): string`
 - `shop.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `shop.adminIf(isAdmin).getOrder(…)`. Always admin is `shop.admin.getOrder(…)`; always public is `shop.getOrder(…)`. Only functions both have can be called through it (`getOrder`, `getReceipt`). It makes no request.
@@ -64,17 +64,17 @@ The seller's side: settings, Stripe, prices and orders (collection admins).
   `connectStatus(params: { collectionId: string }): Promise<ShopConnectStatus>`
 - `shop.admin.listPrices`: The shop's prices, a page at a time. Filter by product, currency, app, or whether it is on sale (`active`). `count` is how many match in all.
   `listPrices(named: { collectionId: string } & ShopPriceListOptions): Promise<ListResult<ShopPrice>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `shop.admin.setPrice`: Put a product (or variant) on sale, or change its price in that currency (one price per product per currency). @throws `INVALID_INPUT`, `APP_NOT_INSTALLED`
   `setPrice(params: { collectionId: string } & ShopPriceInput): Promise<ShopPrice>`
 - `shop.admin.updatePrice`: Change a price: only the fields given (admin only).
   `updatePrice(priceId: string, params: { collectionId: string } & ShopPriceUpdate): Promise<ShopPrice>`
 - `shop.admin.removePrice`: Take it off sale for good (or set `active: false` to pause).
   `removePrice(priceId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `shop.admin.listDiscounts`: Discount codes, a page at a time, with how many orders used each (`uses`) and how many checkouts are paying with it now (`paying`). Filter with `active`, search the code with `q`.
   `listDiscounts(named: { collectionId: string } & ShopDiscountListOptions): Promise<ListResult<ShopDiscountCode>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `shop.admin.getDiscount`: One discount code by id (admin only).
   `getDiscount(discountId: string, params: { collectionId: string }): Promise<ShopDiscountCode>`
 - `shop.admin.createDiscount`: Make a discount code: a percentage or an amount off (in the shop's currency), and/or free delivery; with an optional minimum spend, dates, use limit, once per customer, and products it is limited to.
@@ -83,7 +83,7 @@ The seller's side: settings, Stripe, prices and orders (collection admins).
   `updateDiscount(discountId: string, params: { collectionId: string } & ShopDiscountCodeUpdate): Promise<ShopDiscountCode>`
 - `shop.admin.removeDiscount`: Delete a code no order has used. @throws `DISCOUNT_IN_USE` (switch it off instead)
   `removeDiscount(discountId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `shop.admin.exportOrders`: Orders as a spreadsheet: one row per order (reference, date paid, customer, items, totals in pounds and pence, discount, VAT, refunds, delivery address). Save `csv` as `filename`.
   `exportOrders(params: { collectionId: string } & ShopOrderExportOptions): Promise<ShopOrderExport>`
 - `shop.admin.checkFeed`: What would make the shop's marketplace listings better, before a marketplace says so: each problem with how many products have it and up to 50 of them. `needed` ones get a listing refused. May take a minute on a large shop.
@@ -92,10 +92,10 @@ The seller's side: settings, Stripe, prices and orders (collection admins).
   `summary(params: { collectionId: string; from?: string; to?: string }): Promise<ShopSummary>`
 - `shop.admin.listStockLevels`: How many are left to sell of every product that tracks stock, with its low-stock level and how many buyers are `waiting` for it to come back. A page at a time (`limit`, `cursor`).
   `listStockLevels(named: { collectionId: string } & ListOptions): Promise<ListResult<ShopStockLevel>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `shop.admin.listOrders`: Shop orders, newest first, a page at a time. Unpaid and expired checkouts are left out unless asked for. `count` is how many match in all.
   `listOrders(named: { collectionId: string } & ShopOrderListOptions): Promise<ListResult<ShopAdminOrder>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `shop.admin.getOrder`: One shop order by id, as the business sees it (admin only).
   `getOrder(orderId: string, params: { collectionId: string }): Promise<ShopAdminOrder>`
 - `shop.admin.ship`: Send some or all of what's left, with tracking. The held stock leaves; the buyer's "shipped" email goes out if the shop has one. @throws `NOT_SHIPPABLE`, `NOTHING_TO_SHIP`

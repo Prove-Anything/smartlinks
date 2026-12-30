@@ -23,22 +23,22 @@ Files: images, video and documents attached to a collection, product or proof.
   Uses [Asset](shared-types.md#asset).
 - `assets.listForCollection`: The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listForCollection(params: { collectionId: string } & ListOptions): Promise<ListResult<Asset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Asset](shared-types.md#asset).
 - `assets.getForProduct`: One of a product's assets, as a visitor sees it (public).
   `getForProduct(assetId: string, params: { collectionId: string; productId: string }): Promise<Asset>`
   Uses [Asset](shared-types.md#asset).
 - `assets.listForProduct`: A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listForProduct(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<Asset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Asset](shared-types.md#asset).
 - `assets.getForProof`: One of a proof's assets, as a visitor sees it (public).
   `getForProof(assetId: string, params: { collectionId: string; productId: string; proofId: string }): Promise<Asset>`
   Uses [Asset](shared-types.md#asset).
 - `assets.listForProof`: A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listForProof(params: { collectionId: string; productId: string; proofId: string; appId?: string } & ListOptions): Promise<ListResult<Asset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Asset](shared-types.md#asset).
 - `assets.list`: List assets for a given scope (a collection, a product or a proof). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `list(options: AssetListOptions): Promise<ListResult<Asset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Asset](shared-types.md#asset).
 - `assets.get`: One asset of a collection, a product or a proof (public).
   `get(assetId: string, params: AssetPlace): Promise<Asset>`
   Uses [Asset](shared-types.md#asset).
@@ -73,7 +73,7 @@ The business's own asset calls: every asset, any scope, with the admin route's e
   Uses [Asset](shared-types.md#asset).
 - `assets.admin.list`: List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`, `size` or `assetType`).
   `list(options: AdminListAssetsOptions): Promise<ListResult<AdminAsset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [AssetStatus](shared-types.md#assetstatus), [AssetReviewState](shared-types.md#assetreviewstate), [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [AssetStatus](shared-types.md#assetstatus), [AssetReviewState](shared-types.md#assetreviewstate), [ListResult](shared-types-2.md#listresult), [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.get`: Get a single asset by ID (admin).
   `get(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
@@ -82,7 +82,7 @@ The business's own asset calls: every asset, any scope, with the admin route's e
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.remove`: Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30). Recoverable via `assets.admin.restore` until purge runs.
   `remove(assetId: string, options: AssetDeleteOptions): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `assets.admin.approve`: Approve a public upload that is waiting for review: it shows in public lists from now on, and its asset address works again. A decision can be changed later. An asset that was never under review answers 422 `NOT_UNDER_REVIEW`. Find what is waiting with `assets.admin.list({ collectionId, status: 'pending_review' })`.
   `approve(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
@@ -97,7 +97,7 @@ The business's own asset calls: every asset, any scope, with the admin route's e
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.removeScoped`: Remove an asset from where it belongs: a collection, a product or a proof (admin).
   `removeScoped(assetId: string, params: AssetPlace): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `assets.admin.replaceFile`: Replace the file of an existing asset. The previous file URL is snapshotted into `versions[]` on the asset.
   `replaceFile(assetId: string, options: ReplaceAssetFileOptions): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
@@ -135,7 +135,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.management.admin.history`: Everything that happened to a file, oldest first: submits, decisions, rights changes, withdraws. Pages like every list: pass `nextCursor` back as `cursor`.
   `history(assetId: string, params: { collectionId: string } & ListOptions): Promise<ListResult<AssetHistoryEntry>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 
 ## Types
 

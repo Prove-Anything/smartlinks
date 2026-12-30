@@ -11,18 +11,18 @@ Tag Management API Manages mappings between physical tag identifiers (NFC UIDs, 
 
 - `tags.resolveTag`: Global tag resolve — returns `{ tagId, collectionId }` only.
   `resolveTag(params: { tagId: string }): Promise<TagIndexEntry>`
-  Uses [ScanAccess](shared-types.md#scanaccess).
+  Uses [ScanAccess](shared-types-2.md#scanaccess).
 - `tags.getByCollection`: Single tag lookup with optional embedded data (public).
   `getByCollection(tagId: string, params: { collectionId: string; embed?: string }): Promise<PublicGetTagResult>`
 - `tags.resolve`: Batch tag lookup via POST (public).
   `resolve(params: { collectionId: string } & LookupTagsInput): Promise<TagLookupResult>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `tags.byRef`: Reverse lookup by ref via GET (public).
   `byRef(named: { collectionId: string } & ByRefOptions): Promise<ByRefResult>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `tags.byRefPost`: Reverse lookup by ref via POST (public).
   `byRefPost(params: { collectionId: string } & ByRefOptions): Promise<ByRefResult>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `tags.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `tags.adminIf(isAdmin).byRef(…)`. Always admin is `tags.admin.byRef(…)`; always public is `tags.byRef(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof tags`
@@ -42,13 +42,13 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `update(tagId: string, params: { collectionId: string } & TagUpdateInput): Promise<Tag>`
 - `tags.admin.remove`: Delete a tag (admin).
   `remove(tagId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `tags.admin.list`: List tags with optional filters, a page at a time (admin).
   `list(named: { collectionId: string } & TagListOptions): Promise<ListResult<Tag>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `tags.admin.byRef`: Reverse lookup — find all tags linked to a given object (admin).
   `byRef(named: { collectionId: string } & ByRefOptions): Promise<ListResult<Tag>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 
 ## Types
 

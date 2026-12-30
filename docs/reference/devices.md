@@ -18,7 +18,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `devices.admin.list`: The business's devices (admin), a page at a time.
   `list(params: { collectionId: string } & DeviceListOptions): Promise<ListResult<Device>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `devices.admin.get`: One device (admin).
   `get(deviceId: string, params: { collectionId: string }): Promise<Device>`
 - `devices.admin.create`: Add a device (admin). Answers its pairing code: six digits, ten minutes, works once.

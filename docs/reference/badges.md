@@ -33,7 +33,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `badges.admin.list`: The business's badges (admin), a page at a time. `userId` for one person's.
   `list(params: { collectionId: string } & BadgeListOptions): Promise<ListResult<Badge>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `badges.admin.get`: One badge (admin).
   `get(badgeId: string, params: { collectionId: string }): Promise<Badge>`
 - `badges.admin.issue`: Give someone a badge (admin). A `qr` badge's code comes back this once, to print.

@@ -11,16 +11,16 @@ Lots — collection-scoped production groupings that span one or more products.
 
 - `lots.list`: List lots from a public context (summary rows), a page at a time. Filter by `status`, search text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`.
   `list(named: { collectionId: string } & Omit<LotListOptions, 'includeDeleted'>): Promise<ListResult<Lot>>`
-  Uses [ListOptions](shared-types.md#listoptions), [LotStatus](shared-types.md#lotstatus), [ListResult](shared-types.md#listresult), [Lot](shared-types.md#lot).
+  Uses [ListOptions](shared-types-2.md#listoptions), [LotStatus](shared-types-2.md#lotstatus), [ListResult](shared-types-2.md#listresult), [Lot](shared-types-2.md#lot).
 - `lots.get`: One lot by id, as a visitor sees it (public).
   `get(lotId: string, params: { collectionId: string }): Promise<Lot>`
-  Uses [Lot](shared-types.md#lot).
+  Uses [Lot](shared-types-2.md#lot).
 - `lots.getByNumber`: One lot by its lot number, as a visitor sees it (public).
   `getByNumber(lotNumber: string, params: { collectionId: string }): Promise<Lot>`
-  Uses [Lot](shared-types.md#lot).
+  Uses [Lot](shared-types-2.md#lot).
 - `lots.listProducts`: A lot's member products (summaries) from a public context, a page at a time.
   `listProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `lots.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `lots.adminIf(isAdmin).get(…)`. Always admin is `lots.admin.get(…)`; always public is `lots.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof lots`
@@ -32,32 +32,32 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `lots.admin.create`: Create a lot (resolves its selector into members).
   `create(params: { collectionId: string } & LotInput): Promise<AdminLot>`
-  Uses [LotData](shared-types.md#lotdata), [LotStatus](shared-types.md#lotstatus), [Lot](shared-types.md#lot).
+  Uses [LotData](shared-types-2.md#lotdata), [LotStatus](shared-types-2.md#lotstatus), [Lot](shared-types-2.md#lot).
 - `lots.admin.list`: List lots (summary rows; `payload`/`productIds` omitted), a page at a time. Filter by `status`, search text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`.
   `list(named: { collectionId: string } & LotListOptions): Promise<ListResult<AdminLot>>`
-  Uses [ListOptions](shared-types.md#listoptions), [LotStatus](shared-types.md#lotstatus), [ListResult](shared-types.md#listresult), [Lot](shared-types.md#lot).
+  Uses [ListOptions](shared-types-2.md#listoptions), [LotStatus](shared-types-2.md#lotstatus), [ListResult](shared-types-2.md#listresult), [Lot](shared-types-2.md#lot).
 - `lots.admin.get`: Get the full lot record. Pass `{ includeDeleted: true }` to fetch a soft-deleted one.
   `get(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<AdminLot>`
-  Uses [Lot](shared-types.md#lot).
+  Uses [Lot](shared-types-2.md#lot).
 - `lots.admin.getByNumber`: Look up a lot by its number (case-insensitive) — used by scan/resolver flows.
   `getByNumber(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<AdminLot>`
-  Uses [Lot](shared-types.md#lot).
+  Uses [Lot](shared-types-2.md#lot).
 - `lots.admin.update`: Update a lot. Re-resolves members if the selector changed (response then carries `diff`).
   `update(lotId: string, params: { collectionId: string } & LotUpdateInput): Promise<AdminLot>`
-  Uses [Lot](shared-types.md#lot).
+  Uses [Lot](shared-types-2.md#lot).
 - `lots.admin.remove`: Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse. Distinct from {@link archive}. Hidden from reads unless `{ includeDeleted: true }`; undo with {@link restore}.
   `remove(lotId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `lots.admin.archive`: Archive a lot — a live lifecycle state (stays visible, keeps its number). Not a delete.
   `archive(lotId: string, params: { collectionId: string }): Promise<{ success: boolean }>`
 - `lots.admin.restore`: Restore a soft-deleted lot. Rejects (409) if a live lot now uses the same number.
   `restore(lotId: string, params: { collectionId: string }): Promise<AdminLot>`
-  Uses [Lot](shared-types.md#lot).
+  Uses [Lot](shared-types-2.md#lot).
 - `lots.admin.resolve`: Re-resolve members from the current selector; returns the lot + a member diff.
   `resolve(params: { collectionId: string; lotId: string }): Promise<ResolveLotResult>`
 - `lots.admin.listProducts`: A lot's member products (summaries), a page at a time. `count` is how many members there are in all.
   `listProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 
 ## Types
 

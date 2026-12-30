@@ -1242,6 +1242,54 @@ export interface AdminView {
    * figure. Reports shows it above the list, and it opens this report.
    */
   card?: string;
+  /**
+   * For a `report`: what the reader may choose and the report reacts to (a period, a product, a
+   * status, an order). The host draws the controls and hands each choice to the report as a param.
+   * @see ReportResponds
+   */
+  responds?: ReportResponds;
+}
+
+/** A named period of time a report can cover. A reader's own dates arrive as `from` and `to` instead. */
+export type ReportPeriodName =
+  | 'today' | 'yesterday' | 'last-7-days' | 'last-30-days' | 'last-90-days'
+  | 'this-week' | 'last-week' | 'this-month' | 'last-month'
+  | 'this-quarter' | 'last-quarter' | 'this-year' | 'last-year' | 'last-12-months';
+
+/**
+ * What a report responds to. The host (Studio's Reports) draws one control for each and hands the
+ * reader's choice to the report as params on its path; `reports.conditions` reads them. A report
+ * declares only what it really reacts to: a control that changes nothing is worse than none.
+ */
+export interface ReportResponds {
+  /** It covers a period of time: `true`, or the period it opens on (default `last-30-days`). Params: `period`, or `from` and `to` (`2026-12-01`). */
+  period?: boolean | { default?: ReportPeriodName };
+  /** It can be set against the period before, or the same dates a year before. Param: `compare` (`before`, `year-before`, `none`). */
+  compare?: boolean;
+  /** The cuts of time its lines can be drawn by. With two or more, the reader chooses. Param: `by`. */
+  by?: Array<'day' | 'week' | 'month' | 'year'>;
+  /** Everything else it can be narrowed or ordered by. Each arrives as the param named by its `key`. */
+  filters?: ReportFilter[];
+}
+
+/** One thing a report can be narrowed or ordered by, besides time. */
+export interface ReportFilter {
+  /** The param's name: `productId`, `status`, `sort`. Never a name the platform uses (`period`, `from`, `to`, `compare`, `by`, `timeZone`, `app`, `report`, `path`, `collectionId`, `appId`, `lang`, `chrome`). */
+  key: string;
+  /**
+   * What it is, which decides the control: `product` (a product picker; the value is its id),
+   * `choice` (one of `options`, or several with `many`), `text` (words to search for),
+   * `toggle` (on or off). An order to sort by is a `choice` with the key `sort`.
+   */
+  kind: 'product' | 'choice' | 'text' | 'toggle';
+  /** The control's label, in the business's words ("Product", "Status", "Order by"). */
+  label: string;
+  /** `choice`: what can be chosen. */
+  options?: Array<{ value: string; label: string }>;
+  /** `choice`: several can be chosen at once. They arrive separated by commas. */
+  many?: boolean;
+  /** The value when the reader has chosen nothing (`choice`: one of the option values; `toggle`: `"true"`). */
+  default?: string;
 }
 
 export interface AppManifest {

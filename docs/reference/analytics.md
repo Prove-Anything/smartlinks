@@ -13,7 +13,7 @@ Send a web event (a page view, a click) for a collection.
 
 - `analytics.collection.track`: Fire-and-forget collection analytics event. Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
   `track(event: CollectionAnalyticsEvent & AnalyticsTrackOptions): AnalyticsTrackResult`
-  Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
+  Uses [CollectionAnalyticsEvent](shared-types-2.md#collectionanalyticsevent).
 
 ### analytics.tag
 
@@ -21,7 +21,7 @@ Send a tag event (a scan) for a collection.
 
 - `analytics.tag.track`: Fire-and-forget tag analytics event. Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
   `track(event: TagAnalyticsEvent & AnalyticsTrackOptions): AnalyticsTrackResult`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types-2.md#geolocation).
 
 ### analytics.browser
 
@@ -29,7 +29,7 @@ Helpers for a page: they add the session, visitor, device, page and campaign to 
 
 - `analytics.browser.configure`: Set defaults for every event the browser helpers send: fixed fields, a function that supplies fields at send time, and whether campaign parameters are read from the address.
   `configure(config: AnalyticsBrowserConfig): void`
-  Uses [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent), [GeoLocation](shared-types.md#geolocation).
+  Uses [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [CollectionAnalyticsEvent](shared-types-2.md#collectionanalyticsevent), [GeoLocation](shared-types-2.md#geolocation).
 - `analytics.browser.getSessionId`: This visit's session id; made on first use.
   `getSessionId(): AnalyticsSessionId | undefined`
   Uses [AnalyticsSessionId](shared-types.md#analyticssessionid).
@@ -41,42 +41,42 @@ Helpers for a page: they add the session, visitor, device, page and campaign to 
   `clearVisitorId(options?: Pick<AnalyticsVisitorIdOptions, 'storage' | 'storageKey'>): void`
 - `analytics.browser.captureCampaignParams`: The campaign fields (utm and the like) read from the page's address, or from the query string given.
   `captureCampaignParams(search?: string): Partial<CollectionAnalyticsEvent>`
-  Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
+  Uses [CollectionAnalyticsEvent](shared-types-2.md#collectionanalyticsevent).
 - `analytics.browser.setLocation`: Set the location that later tag events carry; null clears it.
   `setLocation(location: TagAnalyticsEvent['location'] | null): void`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types-2.md#geolocation).
 - `analytics.browser.clearLocation`: Stop adding a location to later events.
   `clearLocation(): void`
 - `analytics.browser.getLocation`: The location later events will carry, if one is set.
   `getLocation(): TagAnalyticsEvent['location'] | undefined`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types-2.md#geolocation).
 - `analytics.browser.detectDevice`: The kind of device this browser is on.
   `detectDevice(): CollectionAnalyticsEvent['deviceType']`
-  Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
+  Uses [CollectionAnalyticsEvent](shared-types-2.md#collectionanalyticsevent).
 - `analytics.browser.captureLocation`: Ask the browser where the device is (the visitor is asked to allow it) and keep the answer for later events. Null when refused or unavailable.
   `captureLocation(options: AnalyticsGeolocationCaptureOptions = {}): Promise<TagAnalyticsEvent['location'] | null>`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types-2.md#geolocation).
 - `analytics.browser.trackCollection`: Send a web event after filling in what the browser knows: session, visitor, device, page, referrer and campaign. Nothing to await: the event is queued. Use this, not `analytics.collection.track`, from a page.
   `trackCollection(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
-  Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
+  Uses [CollectionAnalyticsEvent](shared-types-2.md#collectionanalyticsevent).
 - `analytics.browser.trackTag`: Send a tag event after filling in what the browser knows (session, visitor, device, location). Nothing to await: the event is queued.
   `trackTag(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types-2.md#geolocation).
 - `analytics.browser.trackPageView`: Record that the visitor saw a page: `trackCollection` with `eventType` already `'page_view'`. Pass `collectionId` and whatever the page is about (`productId`, `appId`).
   `trackPageView(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
-  Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
+  Uses [CollectionAnalyticsEvent](shared-types-2.md#collectionanalyticsevent).
 - `analytics.browser.trackLinkClick`: Record a click on a link: `trackCollection` with `eventType` `'click_link'`, the page it was on, and whether the link leaves the site.
   `trackLinkClick(event: AnalyticsLinkClickInput & AnalyticsTrackOptions): AnalyticsTrackResult`
-  Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
+  Uses [CollectionAnalyticsEvent](shared-types-2.md#collectionanalyticsevent).
 - `analytics.browser.trackTagScan`: Record a tag scan: `trackTag` with `eventType` already `'scan_tag'`.
   `trackTagScan(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
-  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types.md#geolocation).
+  Uses [AnalyticsStandardEventFields](shared-types.md#analyticsstandardeventfields), [AnalyticsSessionId](shared-types.md#analyticssessionid), [AnalyticsEventType](shared-types.md#analyticseventtype), [GeoLocation](shared-types-2.md#geolocation).
 - `analytics.browser.bindPageViews`: Record a page view on load and on every later change of address in a single-page app. Returns the function that stops it.
   `bindPageViews(binding: AnalyticsPageViewBindingOptions = {}): () => void`
-  Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
+  Uses [CollectionAnalyticsEvent](shared-types-2.md#collectionanalyticsevent).
 - `analytics.browser.bindLinkTracking`: Record every click on a link inside `root` (the whole page by default). Returns the function that stops it.
   `bindLinkTracking(binding: AnalyticsLinkBindingOptions = {}): () => void`
-  Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
+  Uses [CollectionAnalyticsEvent](shared-types-2.md#collectionanalyticsevent).
 
 ### analytics.admin
 
@@ -90,7 +90,7 @@ The reports: totals, counts over time and breakdowns (admin only).
   `breakdown(params: { collectionId: string } & AnalyticsBreakdownInput): Promise<AnalyticsBreakdownResult>`
 - `analytics.admin.events`: The raw events behind the reports, newest first unless `orderBy` says otherwise. Returns `{ items, nextCursor, source, sort }`: the event rows are in `items`; `nextCursor` is `null` on the last page. Page with `limit` and `cursor`; the time window is `from` / `to`.
   `events(params: { collectionId: string } & AnalyticsEventsInput): Promise<AnalyticsEventsResult>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `analytics.admin.web`: The older web dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`.
   `web(params: { collectionId: string } & LegacyAnalyticsInput): Promise<AnalyticsDashboardResult>`
 - `analytics.admin.clicks`: The older link-clicks dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`.

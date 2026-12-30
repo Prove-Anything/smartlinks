@@ -11,10 +11,10 @@ Reading NFC tags: check that a tap is genuine, find what the tag points to, and 
   `claimTag(data: NfcClaimTagInput): Promise<NfcTagInfo>`
 - `nfc.validate`: Validate an NFC tag payload (public). POST /public/nfc/validate
   `validate(data: NfcValidateInput): Promise<NfcValidateResult>`
-  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [ScanAccess](shared-types.md#scanaccess).
+  Uses [Collection](shared-types-2.md#collection), [Product](shared-types-2.md#product), [ScanAccess](shared-types-2.md#scanaccess).
 - `nfc.resolveTag`: Lookup a tag by its ID (public): every code that tag is known as, a page at a time. GET /public/nfc/findByTag/:tagId
   `resolveTag(params: { tagId: string }): Promise<ListResult<NfcTagInfo>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 
 ## Types
 

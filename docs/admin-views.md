@@ -45,6 +45,7 @@ is built from these views.
 | `icon` | A [Lucide](https://lucide.dev/icons) name, kebab-case. |
 | `description` | One line on what the screen shows. The assistant reads it to choose a view. |
 | `params` | Each param, with a few words on what it is. `{name}` params are required; the rest are optional query params. Never list platform context (`collectionId`, `appId`, …). |
+| `responds` | For a `report`: what the reader may choose and the report reacts to (a period, a product, its own filters). See "What a report responds to". |
 | `card` | For a `report`: the `id` of one of the app's home cards ([admin-cards.md](admin-cards.md)), its headline figure. |
 
 **A record with several screens** (a product with details, proofs and variants):
@@ -69,11 +70,59 @@ owner on a Monday.
 Studio has one place, **Reports**, that lists every installed app's reports under the app's name and
 opens one with `chrome=none`. So a report:
 
-- has a `path` with no `{name}` in it, because it is opened from a list. A period or a filter is an
-  optional param;
+- has a `path` with no `{name}` in it, because it is opened from a list. A period or a filter is
+  something it **responds to** (below);
 - shows the whole report at that path with no menu around it, and changes nothing;
 - has a `title` that makes sense beside other apps' reports ("Claims by month", not "Overview");
 - may name a `card`. Reports shows that card above the list, and it opens the report.
+
+### What a report responds to
+
+A report says in `responds` what the reader may choose. Studio draws the controls, once, in a bar
+above the report, the same for every app, and hands each choice to the report as a param on its path.
+The report builds no period picker and no product picker of its own.
+
+```json
+{ "id": "report.claims", "title": "Claims by month", "path": "/reports/claims", "group": "report",
+  "responds": {
+    "period": { "default": "this-year" },
+    "compare": true,
+    "by": ["week", "month"],
+    "filters": [
+      { "key": "productId", "kind": "product", "label": "Product" },
+      { "key": "status", "kind": "choice", "label": "Status", "many": true,
+        "options": [{ "value": "open", "label": "Open" }, { "value": "closed", "label": "Closed" }] },
+      { "key": "sort", "kind": "choice", "label": "Order by", "default": "newest",
+        "options": [{ "value": "newest", "label": "Newest first" }, { "value": "cost", "label": "Highest cost" }] },
+      { "key": "overdue", "kind": "toggle", "label": "Overdue only" },
+      { "key": "q", "kind": "text", "label": "Search claims" }
+    ]
+  } }
+```
+
+| It says | The reader gets | The report is handed |
+|---|---|---|
+| `period` | A period: today, last 30 days, this month, last quarter, this year, or their own dates | `period=this-month`, or `period=custom&from=2026-12-01&to=2026-12-14` |
+| `compare` | "Compare with": nothing, the period before, the year before | `compare=before` |
+| `by` (two or more) | "Show by": automatic, or one of the cuts listed | `by=week`, or `by=` for automatic |
+| a `product` filter | A product, found by name | its `key` with the product's id |
+| a `choice` filter | One of the options, or several with `many` | its `key` with the value, several joined by commas |
+| a `text` filter | A search box | its `key` with the words |
+| a `toggle` filter | A tick box | its `key` with `true` |
+
+Read them with `reports.conditions`, which turns the names into days, a cut and a stretch to compare
+with ([reports.md](reports.md)). Rules:
+
+- **Declare only what the report reacts to.** A control that changes nothing teaches the reader to
+  distrust the rest.
+- **React without a reload.** Under a navigable host the choices arrive as a new path
+  (`smartlinks:navigate`), so read them from the route, not once at start.
+- **An order is a choice.** Give it the key `sort`.
+- **A filter sent empty (`status=`) means the reader chose nothing.** A missing one means the report
+  was opened somewhere that draws no bar: use the filter's `default`. `reports.conditions` does both.
+- A `key` is not a name the platform uses (`period`, `from`, `to`, `compare`, `by`, `timeZone`,
+  `collectionId`, `appId`, `lang`, `chrome`). Up to eight filters; a kind a host does not know is left out.
+- The bar hands over a product's id and never shows it. Show the product's name in the report too.
 
 How to build one, so its figures are right: [reports.md](reports.md).
 

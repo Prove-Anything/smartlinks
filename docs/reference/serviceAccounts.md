@@ -9,7 +9,7 @@ Accounts for programs, not people: create one, give it a key, and say which coll
 
 - `serviceAccounts.admin.list`: The service accounts that work on this collection — its own (`home: true`, with `alsoOn`) and other collections' (`home: false`, with `homeCollection`) — never their keys, and the access levels that can be given (`access`). A page at a time (`limit` and `cursor`; 50 unless you say otherwise). GET /service-accounts
   `list(params: { collectionId: string } & ListOptions): Promise<ServiceAccountList>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `serviceAccounts.admin.create`: Make a service account → `{ serviceAccount, key }`. Show the key once — it can't be read again. You can't give it more access than you have. POST /service-accounts
   `create(params: { collectionId: string } & ServiceAccountInput): Promise<ServiceAccountCreateResult>`
 - `serviceAccounts.admin.update`: Rename it (home collection only) and/or change its access on this collection. PUT /service-accounts/:id
@@ -22,7 +22,7 @@ Accounts for programs, not people: create one, give it a key, and say which coll
   `removeFrom(id: string, params: { collectionId: string; otherCollectionId: string }): Promise<{ ok: true }>`
 - `serviceAccounts.admin.remove`: On its home collection: delete it — its key stops working and its access is removed everywhere. On another collection it works on: remove it from that collection only. DELETE /service-accounts/:id
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 

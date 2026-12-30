@@ -9,7 +9,7 @@ Files: temporary or kept files, web pages and documents fetched by address, and 
 
 - `files.admin.list`: Files on this site that aren't ordinary uploads: temporary, fetched, derived or generated (admin). A page at a time: `limit` says how many, `cursor` is the previous page's `nextCursor`.
   `list(params: { collectionId: string } & FileListOptions): Promise<ListResult<AdminAsset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [AdminAsset](shared-types.md#adminasset).
 - `files.admin.create`: A new file from text, base64 or JSON. Temporary (default 1 day) and private.
   `create(params: { collectionId: string } & PutFileInput): Promise<{ ok: true; file: AdminAsset }>`
   Uses [AdminAsset](shared-types.md#adminasset).
@@ -31,7 +31,7 @@ Files: temporary or kept files, web pages and documents fetched by address, and 
   Uses [AdminAsset](shared-types.md#adminasset).
 - `files.admin.remove`: Remove a file. A kept file is only marked deleted, like any asset, and can be restored: the answer then says `softDeleted: true`. A file that is not there rejects with a 404.
   `remove(fileId: string, params: { collectionId: string }): Promise<Deleted & { softDeleted?: true }>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 

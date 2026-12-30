@@ -9,13 +9,13 @@ Tags on a collection's things (docs/tag-codes.md): what a scanned tag is, attach
 
 - `tagCodes.admin.resolve`: What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere.
   `resolve(params: { collectionId: string } & TagCodeRef): Promise<TagCodeState>`
-  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+  Uses [ClaimSetTagType](shared-types-2.md#claimsettagtype).
 - `tagCodes.admin.attach`: Put a tag on an asset: its asset type (productId) and the asset itself (proofId). Refused when the tag belongs to another organisation, or is already on another asset (detach it first).
   `attach(named: { collectionId: string } & TagCodeAttachInput): Promise<TagCodeState>`
-  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+  Uses [ClaimSetTagType](shared-types-2.md#claimsettagtype).
 - `tagCodes.admin.detach`: Take a tag off its asset. It stays this collection's, free to go on another.
   `detach(params: { collectionId: string } & TagCodeRef): Promise<TagCodeState>`
-  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+  Uses [ClaimSetTagType](shared-types-2.md#claimsettagtype).
 
 ## Types
 
