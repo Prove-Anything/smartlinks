@@ -29,7 +29,9 @@ import { callsToMove, callsToMoveInJson, moveSaveMethods } from './upgrade-text.
 const here = path.dirname(fileURLToPath(import.meta.url))
 const SDK = /^@proveanything\/smartlinks(\/.*)?$/
 const SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs|mts|cts)$/
-const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', '.git', '.next', '.output', '.vite', '.turbo', 'coverage', '.forge', '.lovable'])
+// `__sl` is Forge's preview host, which it puts in every app's workspace (public/__sl): it plays the page's
+// host, so it does set `window.SL`, but it is not the app's code and is never released with it.
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', '.git', '.next', '.output', '.vite', '.turbo', 'coverage', '.forge', '.lovable', '__sl'])
 
 /** The upgrade table for a major, from this package. */
 export function loadTable(major = '3') {

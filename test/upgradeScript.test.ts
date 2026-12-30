@@ -44,6 +44,14 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     ].join('\n'))
   })
 
+  test("leaves Forge's preview host alone, and still finds an app's own loader", async () => {
+    const loader = "import * as SL from '@proveanything/smartlinks'\nObject.assign(window, { SL })\nexport const all = (c: string) => SL.product.list(c)\n"
+    const { work } = await run({ 'public/__sl/harness.js': loader, 'src/loader.ts': loader })
+    assert.deepEqual(work.filter((w) => w.file.includes('__sl')), [])
+    assert.equal(read('public/__sl/harness.js'), loader)
+    assert.ok(work.some((w) => w.file === 'src/loader.ts' && /window\.SL/.test(w.note)), 'the app\'s own loader is no longer found')
+  })
+
   test('never touches a local name that only looks like the SDK', async () => {
     const src = [
       "import { tags } from '@proveanything/smartlinks'",
