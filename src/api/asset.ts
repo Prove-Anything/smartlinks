@@ -21,7 +21,12 @@ import {
   ResumableStartOptions,
   ResumableUploadHandle,
   AssetLink,
+  DecideSuggestionsInput,
+  MediaLibrarySettings,
+  MediaLibraryStatus,
+  SizedUrlOptions,
 } from "../types/asset"
+import * as sized from "../utils/sizedImage"
 
 export namespace asset {
   function resolveApiUrl(path: string): string {
@@ -353,7 +358,12 @@ export namespace asset {
   // ---------------------------------------------------------------------------
 
   /**
-   * List assets for a collection with full filtering options.
+   * List assets for a collection with full filtering options. `q` searches the whole library on the server:
+   * every word must be in a file's name, a tag, its description, or a suggested tag or description.
+   *
+   * ```ts
+   * const { data, total } = await asset.listAdmin({ collectionId, q: 'red shoe', limit: 50, offset: 0 })
+   * ```
    */
   export async function listAdmin(options: AdminListAssetsOptions): Promise<AdminListAssetsResponse> {
     const params = new URLSearchParams()
@@ -362,6 +372,7 @@ export namespace asset {
     if (options.appId) params.set('appId', options.appId)
     if (options.assetType) params.set('assetType', options.assetType)
     if (options.labels) params.set('labels', options.labels)
+    if (typeof options.q === 'string' && options.q.trim()) params.set('q', options.q.trim())
     if (options.sort) params.set('sort', options.sort)
     if (options.order) params.set('order', options.order)
     if (typeof options.limit === 'number') params.set('limit', String(options.limit))
@@ -397,7 +408,9 @@ export namespace asset {
   }
 
   /**
-   * Update asset metadata (admin). Use `replaceFile` to swap the file.
+   * Update asset metadata (admin): its name, tags (`labels`), `description` and `metadata`. Use `replaceFile`
+   * to swap the file. A `description` saved here is the person's own (a picture's default alt text) and
+   * deals with a suggested one.
    */
   export async function updateAdmin(options: UpdateAssetOptions): Promise<Asset> {
     const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}`
@@ -469,6 +482,88 @@ export namespace asset {
   export async function ensureAssetUrl(collectionId: string, assetId: string): Promise<Asset> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/asset-url`
     return post<Asset>(path, {})
+  }
+
+  // ---------------------------------------------------------------------------
+  // Media library: suggested tags and descriptions (admin)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Have an AI model look at one library picture now and suggest tags and a one-line description, also when it
+   * was looked at before. The person's own tags and description are never changed: the answer is the asset
+   * with `suggested`. It costs a little of the business's AI allowance.
+   *
+   * Fails with `SUGGESTIONS_OFF` (409: switched off in the Media library settings), `NOT_A_LIBRARY_PICTURE`
+   * (409: private, on a proof, a customer's upload, an SVG), 402 when the AI allowance is used up, and
+   * `NO_ANSWER` (502). The code is `error.errorCode`.
+   */
+  export async function suggest(collectionId: string, assetId: string): Promise<Asset> {
+    const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/suggest`
+    return post<Asset>(path, {})
+  }
+
+  /**
+   * Accept or dismiss what was suggested for a file. Accepted tags join `labels`; an accepted description
+   * becomes `description`; a dismissed tag is not suggested for that file again. Answers the asset.
+   *
+   * ```ts
+   * await asset.decideSuggestions(collectionId, assetId, { accept: { tags: ['trainers'], description: true } })
+   * await asset.decideSuggestions(collectionId, assetId, { dismiss: { tags: 'all' } })
+   * ```
+   *
+   * To write their own description a person saves the file: `asset.updateAdmin({ collectionId, assetId, description })`.
+   */
+  export async function decideSuggestions(collectionId: string, assetId: string, decision: DecideSuggestionsInput): Promise<Asset> {
+    const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/suggestions`
+    const body: DecideSuggestionsInput = {}
+    if (decision?.accept) body.accept = decision.accept
+    if (decision?.dismiss) body.dismiss = decision.dismiss
+    return post<Asset>(path, body)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Pictures at a width (no request: these only write an address)
+  // ---------------------------------------------------------------------------
+
+  /** The widths a library picture can be asked for, in pixels: 320, 640, 1280 and 1920. */
+  export const SIZED_WIDTHS: readonly number[] = sized.SIZED_WIDTHS
+
+  const apiBaseFor = (options?: SizedUrlOptions) => options?.apiBase || getBaseURL() || undefined
+
+  /**
+   * The address of a library picture at one width, as WebP, for anyone to load: `width` is 320, 640, 1280 or
+   * 1920 (anything else is rounded up to the next), and a picture is never enlarged. It makes no request and
+   * runs the same on a server and in a browser.
+   *
+   * `address` is the picture's file address (`url`) or its lasting one (`assetUrl`). Only a library picture has
+   * sizes (`https://…/sites/{collectionId}/…`; the business is read from the address). For any other address,
+   * and for a GIF or an SVG, it answers `undefined`: use the address as it is.
+   *
+   * ```ts
+   * const small = asset.sizedUrl(picture.url, 640) ?? picture.url
+   * ```
+   *
+   * The address answers 404 for a picture that is not public now (private, withdrawn, deleted), so a page
+   * that uses it must fall back to the plain address when it fails to load.
+   */
+  export function sizedUrl(address: string | null | undefined, width: number, options?: SizedUrlOptions): string | undefined {
+    return sized.sizedUrl(address, width, apiBaseFor(options))
+  }
+
+  /**
+   * A `srcset` for a library picture: every width the API makes, so the browser loads the smallest that fits.
+   * `undefined` for an address that is not a library picture, so it can be handed straight to an image.
+   *
+   * ```tsx
+   * <img src={url} srcSet={asset.srcSet(url)} sizes="(max-width: 640px) 100vw, 50vw"
+   *      onError={(e) => { e.currentTarget.removeAttribute('srcset'); e.currentTarget.removeAttribute('sizes') }} />
+   * ```
+   *
+   * Keep the plain address as `src`, give `sizes` a true value for the place the picture is drawn, and take
+   * `srcset` off when the picture fails to load: a browser does not go back to `src` by itself.
+   */
+  export function srcSet(address: string | null | undefined, options?: SizedUrlOptions): string | undefined {
+    return sized.srcSet(address, apiBaseFor(options))
   }
 
   /**
@@ -734,5 +829,53 @@ export namespace asset {
     const finalizeBody: Record<string, any> = {}
     if (st.n) finalizeBody.name = st.n
     return new ResumableUpload(st.u, st.s, file, st.f, finalizeBody)
+  }
+
+  // Kept last in the file: the OpenAPI generator files every function after a nested namespace under it.
+  /**
+   * The Media library's own settings (admin): whether pictures get suggested tags and descriptions, how many
+   * wait, and a run over the pictures already there. For every business; not part of asset management.
+   */
+  export namespace library {
+    /**
+     * The switch and the language, how many pictures wait (`counts`), the run under way or the last one
+     * (`run`), and what a run costs (`estimate`).
+     *
+     * ```ts
+     * const { settings, counts, estimate } = await asset.library.getSettings(collectionId)
+     * const mostItCosts = Math.min(counts.waiting, estimate.maxPerRun) * estimate.usdPerPicture
+     * ```
+     */
+    export async function getSettings(collectionId: string): Promise<MediaLibraryStatus> {
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library`
+      return request<MediaLibraryStatus>(path)
+    }
+
+    /**
+     * Switch suggestions on or off, or set the language they are written in. Only what you give changes.
+     * Off: no picture of this business is shown to an AI model, on upload or in a run.
+     */
+    export async function updateSettings(collectionId: string, settings: Partial<MediaLibrarySettings>): Promise<MediaLibraryStatus> {
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library`
+      return put<MediaLibraryStatus>(path, settings)
+    }
+
+    /**
+     * Start a run over the pictures never looked at, newest first, in the background: at most `limit` of them
+     * (500 unless you say, at most 5,000). Read how far it is with {@link getSettings} (`run`). A run that
+     * meets the end of the AI allowance stops with `reason: 'allowance'`.
+     *
+     * Fails with `SUGGESTIONS_OFF`, `ALREADY_RUNNING` or `NOTHING_WAITING` (each 409).
+     */
+    export async function suggest(collectionId: string, options: { limit?: number } = {}): Promise<MediaLibraryStatus> {
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library/suggest`
+      return post<MediaLibraryStatus>(path, typeof options?.limit === 'number' ? { limit: options.limit } : {})
+    }
+
+    /** Stop the run under way. Pictures already looked at keep their suggestions. */
+    export async function stop(collectionId: string): Promise<MediaLibraryStatus> {
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library/suggest/stop`
+      return post<MediaLibraryStatus>(path, {})
+    }
   }
 }

@@ -11,6 +11,7 @@ var __rest = (this && this.__rest) || function (s, e) {
 };
 import { request, post, put, del, getApiHeaders, getBaseURL, isProxyEnabled, proxyUploadFormData } from "../http.js";
 import { SmartlinksApiError } from "../types/error.js";
+import * as sized from "../utils/sizedImage.js";
 export var asset;
 (function (asset) {
     function resolveApiUrl(path) {
@@ -314,7 +315,12 @@ export var asset;
     // Base: /api/admin/collection/:collectionId/assets
     // ---------------------------------------------------------------------------
     /**
-     * List assets for a collection with full filtering options.
+     * List assets for a collection with full filtering options. `q` searches the whole library on the server:
+     * every word must be in a file's name, a tag, its description, or a suggested tag or description.
+     *
+     * ```ts
+     * const { data, total } = await asset.listAdmin({ collectionId, q: 'red shoe', limit: 50, offset: 0 })
+     * ```
      */
     async function listAdmin(options) {
         const params = new URLSearchParams();
@@ -328,6 +334,8 @@ export var asset;
             params.set('assetType', options.assetType);
         if (options.labels)
             params.set('labels', options.labels);
+        if (typeof options.q === 'string' && options.q.trim())
+            params.set('q', options.q.trim());
         if (options.sort)
             params.set('sort', options.sort);
         if (options.order)
@@ -368,7 +376,9 @@ export var asset;
     }
     asset.linkAdmin = linkAdmin;
     /**
-     * Update asset metadata (admin). Use `replaceFile` to swap the file.
+     * Update asset metadata (admin): its name, tags (`labels`), `description` and `metadata`. Use `replaceFile`
+     * to swap the file. A `description` saved here is the person's own (a picture's default alt text) and
+     * deals with a suggested one.
      */
     async function updateAdmin(options) {
         const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}`;
@@ -453,6 +463,86 @@ export var asset;
         return post(path, {});
     }
     asset.ensureAssetUrl = ensureAssetUrl;
+    // ---------------------------------------------------------------------------
+    // Media library: suggested tags and descriptions (admin)
+    // ---------------------------------------------------------------------------
+    /**
+     * Have an AI model look at one library picture now and suggest tags and a one-line description, also when it
+     * was looked at before. The person's own tags and description are never changed: the answer is the asset
+     * with `suggested`. It costs a little of the business's AI allowance.
+     *
+     * Fails with `SUGGESTIONS_OFF` (409: switched off in the Media library settings), `NOT_A_LIBRARY_PICTURE`
+     * (409: private, on a proof, a customer's upload, an SVG), 402 when the AI allowance is used up, and
+     * `NO_ANSWER` (502). The code is `error.errorCode`.
+     */
+    async function suggest(collectionId, assetId) {
+        const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/suggest`;
+        return post(path, {});
+    }
+    asset.suggest = suggest;
+    /**
+     * Accept or dismiss what was suggested for a file. Accepted tags join `labels`; an accepted description
+     * becomes `description`; a dismissed tag is not suggested for that file again. Answers the asset.
+     *
+     * ```ts
+     * await asset.decideSuggestions(collectionId, assetId, { accept: { tags: ['trainers'], description: true } })
+     * await asset.decideSuggestions(collectionId, assetId, { dismiss: { tags: 'all' } })
+     * ```
+     *
+     * To write their own description a person saves the file: `asset.updateAdmin({ collectionId, assetId, description })`.
+     */
+    async function decideSuggestions(collectionId, assetId, decision) {
+        const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/suggestions`;
+        const body = {};
+        if (decision === null || decision === void 0 ? void 0 : decision.accept)
+            body.accept = decision.accept;
+        if (decision === null || decision === void 0 ? void 0 : decision.dismiss)
+            body.dismiss = decision.dismiss;
+        return post(path, body);
+    }
+    asset.decideSuggestions = decideSuggestions;
+    // ---------------------------------------------------------------------------
+    // Pictures at a width (no request: these only write an address)
+    // ---------------------------------------------------------------------------
+    /** The widths a library picture can be asked for, in pixels: 320, 640, 1280 and 1920. */
+    asset.SIZED_WIDTHS = sized.SIZED_WIDTHS;
+    const apiBaseFor = (options) => (options === null || options === void 0 ? void 0 : options.apiBase) || getBaseURL() || undefined;
+    /**
+     * The address of a library picture at one width, as WebP, for anyone to load: `width` is 320, 640, 1280 or
+     * 1920 (anything else is rounded up to the next), and a picture is never enlarged. It makes no request and
+     * runs the same on a server and in a browser.
+     *
+     * `address` is the picture's file address (`url`) or its lasting one (`assetUrl`). Only a library picture has
+     * sizes (`https://…/sites/{collectionId}/…`; the business is read from the address). For any other address,
+     * and for a GIF or an SVG, it answers `undefined`: use the address as it is.
+     *
+     * ```ts
+     * const small = asset.sizedUrl(picture.url, 640) ?? picture.url
+     * ```
+     *
+     * The address answers 404 for a picture that is not public now (private, withdrawn, deleted), so a page
+     * that uses it must fall back to the plain address when it fails to load.
+     */
+    function sizedUrl(address, width, options) {
+        return sized.sizedUrl(address, width, apiBaseFor(options));
+    }
+    asset.sizedUrl = sizedUrl;
+    /**
+     * A `srcset` for a library picture: every width the API makes, so the browser loads the smallest that fits.
+     * `undefined` for an address that is not a library picture, so it can be handed straight to an image.
+     *
+     * ```tsx
+     * <img src={url} srcSet={asset.srcSet(url)} sizes="(max-width: 640px) 100vw, 50vw"
+     *      onError={(e) => { e.currentTarget.removeAttribute('srcset'); e.currentTarget.removeAttribute('sizes') }} />
+     * ```
+     *
+     * Keep the plain address as `src`, give `sizes` a true value for the place the picture is drawn, and take
+     * `srcset` off when the picture fails to load: a browser does not go back to `src` by itself.
+     */
+    function srcSet(address, options) {
+        return sized.srcSet(address, apiBaseFor(options));
+    }
+    asset.srcSet = srcSet;
     /**
      * Soft-delete multiple assets in one request.
      */
@@ -740,4 +830,53 @@ export var asset;
         return new ResumableUpload(st.u, st.s, file, st.f, finalizeBody);
     }
     asset.resumeUpload = resumeUpload;
+    // Kept last in the file: the OpenAPI generator files every function after a nested namespace under it.
+    /**
+     * The Media library's own settings (admin): whether pictures get suggested tags and descriptions, how many
+     * wait, and a run over the pictures already there. For every business; not part of asset management.
+     */
+    let library;
+    (function (library) {
+        /**
+         * The switch and the language, how many pictures wait (`counts`), the run under way or the last one
+         * (`run`), and what a run costs (`estimate`).
+         *
+         * ```ts
+         * const { settings, counts, estimate } = await asset.library.getSettings(collectionId)
+         * const mostItCosts = Math.min(counts.waiting, estimate.maxPerRun) * estimate.usdPerPicture
+         * ```
+         */
+        async function getSettings(collectionId) {
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library`;
+            return request(path);
+        }
+        library.getSettings = getSettings;
+        /**
+         * Switch suggestions on or off, or set the language they are written in. Only what you give changes.
+         * Off: no picture of this business is shown to an AI model, on upload or in a run.
+         */
+        async function updateSettings(collectionId, settings) {
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library`;
+            return put(path, settings);
+        }
+        library.updateSettings = updateSettings;
+        /**
+         * Start a run over the pictures never looked at, newest first, in the background: at most `limit` of them
+         * (500 unless you say, at most 5,000). Read how far it is with {@link getSettings} (`run`). A run that
+         * meets the end of the AI allowance stops with `reason: 'allowance'`.
+         *
+         * Fails with `SUGGESTIONS_OFF`, `ALREADY_RUNNING` or `NOTHING_WAITING` (each 409).
+         */
+        async function suggest(collectionId, options = {}) {
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library/suggest`;
+            return post(path, typeof (options === null || options === void 0 ? void 0 : options.limit) === 'number' ? { limit: options.limit } : {});
+        }
+        library.suggest = suggest;
+        /** Stop the run under way. Pictures already looked at keep their suggestions. */
+        async function stop(collectionId) {
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library/suggest/stop`;
+            return post(path, {});
+        }
+        library.stop = stop;
+    })(library = asset.library || (asset.library = {}));
 })(asset || (asset = {}));

@@ -102,6 +102,18 @@ export interface Asset {
   // Organisation
   /** Arbitrary string labels for filtering */
   labels: string[]
+  /**
+   * One line that says what the file shows, written or accepted by a person: the default alt text for a
+   * picture. `null` when it has none. Set it with {@link asset.updateAdmin}; accept a suggested one with
+   * {@link asset.decideSuggestions}. Left out by an API that does not have descriptions yet.
+   */
+  description?: string | null
+  /**
+   * Tags and a description an AI model suggested and nobody has accepted or dismissed yet; `null` when nothing
+   * waits. **Admin answers only**: a public answer never has it. Suggested tags are not in `labels` until
+   * accepted, so tag filters and share rules ignore them; the library search (`q`) does find them.
+   */
+  suggested?: AssetSuggestions | null
   metadata: Record<string, any>
   /** Previous file versions, populated by replace */
   versions: AssetVersion[]
@@ -261,6 +273,11 @@ export interface AdminListAssetsOptions {
   assetType?: 'Image' | 'Video' | 'Audio' | 'Document'
   /** Comma-separated label filter (any match) */
   labels?: string
+  /**
+   * Free text, searched on the server over the whole library: every word must be in the file's name, a tag,
+   * its description, or a suggested tag or description. An API that does not search yet ignores it.
+   */
+  q?: string
   sort?: 'createdAt' | 'name' | 'size' | 'assetType'
   order?: 'asc' | 'desc'
   limit?: number
@@ -285,6 +302,11 @@ export interface UpdateAssetOptions {
   name?: string
   appId?: string
   labels?: string[]
+  /**
+   * The file's description (a picture's default alt text), in a person's own words: one line, at most 500
+   * characters. `''` clears it. Saving one deals with a suggested description: it is no longer offered.
+   */
+  description?: string
   metadata?: Record<string, any>
   /** Manually override the thumbnail URL */
   thumbnail?: string
@@ -440,4 +462,87 @@ export interface AssetLink {
   poster?: string
   expiresAt?: string
   permanent?: boolean
+}
+
+// ---------------------------------------------------------------------------
+// Media library: suggested tags and descriptions, and pictures at a width
+// ---------------------------------------------------------------------------
+
+/**
+ * What an AI model suggested for a file and nobody has dealt with yet. On {@link Asset.suggested}, in admin
+ * answers only.
+ */
+export interface AssetSuggestions {
+  /** Suggested tags, not yet in `labels`. */
+  tags: string[]
+  /** A suggested one-line description. Left out when none waits, or the file has a person's own. */
+  description?: string
+  /** When the file was looked at (ISO date). */
+  at: string | null
+}
+
+/** Which suggestions a decision is about: some tags by name or `'all'` of them, and the description. */
+export interface AssetSuggestionChoice {
+  tags?: string[] | 'all'
+  description?: true
+}
+
+/**
+ * Accept or dismiss a file's suggestions ({@link asset.decideSuggestions}). Accepted tags join `labels`; an
+ * accepted description becomes `description`. A dismissed tag is not suggested for that file again.
+ */
+export interface DecideSuggestionsInput {
+  accept?: AssetSuggestionChoice
+  dismiss?: AssetSuggestionChoice
+}
+
+/** The Media library's settings a business may change. */
+export interface MediaLibrarySettings {
+  /** Whether new library pictures get suggested tags and a description. On unless switched off. */
+  suggestions: boolean
+  /** The language suggestions are written in (`'de'`, `'pt-BR'`); `null` = the language of the tags already used. */
+  language: string | null
+}
+
+/** A run over the pictures never looked at ({@link asset.library.suggest}). */
+export interface MediaLibraryRun {
+  state: 'running' | 'done' | 'stopped'
+  /** How many pictures the run was asked to look at. */
+  asked: number
+  /** Pictures that got suggestions. Looked at so far = `done + failed`. */
+  done: number
+  /** Pictures that could not be read. */
+  failed: number
+  startedAt: string
+  endedAt?: string
+  /** Why it ended. `allowance`: the business's AI allowance ran out. */
+  reason?: 'finished' | 'nothing_left' | 'stopped' | 'switched_off' | 'allowance'
+  /** The most the run can cost, in US dollars. */
+  maxUsd: number
+}
+
+/** The Media library's suggestion settings, what waits, and the run under way or the last one. */
+export interface MediaLibraryStatus {
+  settings: MediaLibrarySettings
+  counts: {
+    /** Public library pictures. */
+    pictures: number
+    /** Never looked at: what a run would cover. */
+    waiting: number
+    /** Have suggestions nobody has dealt with. */
+    toReview: number
+  }
+  run: MediaLibraryRun | null
+  estimate: {
+    /** About what one picture costs, in US dollars, from the business's AI allowance. */
+    usdPerPicture: number
+    /** The most pictures one run looks at. */
+    maxPerRun: number
+  }
+}
+
+/** Where the sized addresses point. Without it: the API the SDK was set up with, or the standard one. */
+export interface SizedUrlOptions {
+  /** The API root, ending `/api/v1`. */
+  apiBase?: string | null
 }

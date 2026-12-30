@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.59  |  Generated: 2026-12-30T18:36:24.362Z
+Version: 2.2.60  |  Generated: 2026-12-30T22:34:16.852Z
 
 This is a concise summary of all available API functions and types.
 
@@ -4202,6 +4202,8 @@ interface Asset {
   height: number | null
   hash: string | null
   labels: string[]
+  description?: string | null
+  suggested?: AssetSuggestions | null
   metadata: Record<string, any>
   versions: AssetVersion[]
   uploadedBy: string | null
@@ -4305,6 +4307,7 @@ interface AdminListAssetsOptions {
   appId?: string
   assetType?: 'Image' | 'Video' | 'Audio' | 'Document'
   labels?: string
+  q?: string
   sort?: 'createdAt' | 'name' | 'size' | 'assetType'
   order?: 'asc' | 'desc'
   limit?: number
@@ -4331,6 +4334,7 @@ interface UpdateAssetOptions {
   name?: string
   appId?: string
   labels?: string[]
+  description?: string
   metadata?: Record<string, any>
   thumbnail?: string
 }
@@ -4466,6 +4470,77 @@ interface AssetLink {
   poster?: string
   expiresAt?: string
   permanent?: boolean
+}
+```
+
+**AssetSuggestions** (interface)
+```typescript
+interface AssetSuggestions {
+  tags: string[]
+  description?: string
+  at: string | null
+}
+```
+
+**AssetSuggestionChoice** (interface)
+```typescript
+interface AssetSuggestionChoice {
+  tags?: string[] | 'all'
+  description?: true
+}
+```
+
+**DecideSuggestionsInput** (interface)
+```typescript
+interface DecideSuggestionsInput {
+  accept?: AssetSuggestionChoice
+  dismiss?: AssetSuggestionChoice
+}
+```
+
+**MediaLibrarySettings** (interface)
+```typescript
+interface MediaLibrarySettings {
+  suggestions: boolean
+  language: string | null
+}
+```
+
+**MediaLibraryRun** (interface)
+```typescript
+interface MediaLibraryRun {
+  state: 'running' | 'done' | 'stopped'
+  asked: number
+  done: number
+  failed: number
+  startedAt: string
+  endedAt?: string
+  reason?: 'finished' | 'nothing_left' | 'stopped' | 'switched_off' | 'allowance'
+  maxUsd: number
+}
+```
+
+**MediaLibraryStatus** (interface)
+```typescript
+interface MediaLibraryStatus {
+  settings: MediaLibrarySettings
+  counts: {
+  pictures: number
+  waiting: number
+  toReview: number
+  }
+  run: MediaLibraryRun | null
+  estimate: {
+  usdPerPicture: number
+  maxPerRun: number
+  }
+}
+```
+
+**SizedUrlOptions** (interface)
+```typescript
+interface SizedUrlOptions {
+  apiBase?: string | null
 }
 ```
 
@@ -15841,7 +15916,7 @@ Get an asset by id within a scope (public)
 Remove an asset by id within a scope (admin)
 
 **listAdmin**(options: AdminListAssetsOptions) → `Promise<AdminListAssetsResponse>`
-List assets for a collection with full filtering options.
+List assets for a collection with full filtering options. `q` searches the whole library on the server: every word must be in a file's name, a tag, its description, or a suggested tag or description. ```ts const { data, total } = await asset.listAdmin({ collectionId, q: 'red shoe', limit: 50, offset: 0 }) ```
 
 **getAdmin**(collectionId: string, assetId: string) → `Promise<Asset>`
 Get a single asset by ID (admin).
@@ -15850,7 +15925,7 @@ Get a single asset by ID (admin).
 A link to open a private asset's file (admin): `{ url, thumbnail?, poster?, expiresAt }`, working for 15 minutes (`purpose: 'view'`: until the hour after next). Each one is logged: the business can see who opened what. For a public asset: its lasting address, `permanent: true`. ```ts const { url } = await asset.linkAdmin(collectionId, fileId) window.open(url) ```
 
 **updateAdmin**(options: UpdateAssetOptions) → `Promise<Asset>`
-Update asset metadata (admin). Use `replaceFile` to swap the file.
+Update asset metadata (admin): its name, tags (`labels`), `description` and `metadata`. Use `replaceFile` to swap the file. A `description` saved here is the person's own (a picture's default alt text) and deals with a suggested one.
 
 **replaceFile**(options: ReplaceAssetFileOptions) → `Promise<Asset>`
 Replace the file of an existing asset. The previous file URL is snapshotted into `versions[]` on the asset.
@@ -15863,6 +15938,18 @@ Restore a soft-deleted asset (clears `deletedAt`).
 
 **ensureAssetUrl**(collectionId: string, assetId: string) → `Promise<Asset>`
 Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically; this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
+
+**suggest**(collectionId: string, assetId: string) → `Promise<Asset>`
+Have an AI model look at one library picture now and suggest tags and a one-line description, also when it was looked at before. The person's own tags and description are never changed: the answer is the asset with `suggested`. It costs a little of the business's AI allowance. Fails with `SUGGESTIONS_OFF` (409: switched off in the Media library settings), `NOT_A_LIBRARY_PICTURE` (409: private, on a proof, a customer's upload, an SVG), 402 when the AI allowance is used up, and `NO_ANSWER` (502). The code is `error.errorCode`.
+
+**decideSuggestions**(collectionId: string, assetId: string, decision: DecideSuggestionsInput) → `Promise<Asset>`
+Accept or dismiss what was suggested for a file. Accepted tags join `labels`; an accepted description becomes `description`; a dismissed tag is not suggested for that file again. Answers the asset. ```ts await asset.decideSuggestions(collectionId, assetId, { accept: { tags: ['trainers'], description: true } }) await asset.decideSuggestions(collectionId, assetId, { dismiss: { tags: 'all' } }) ``` To write their own description a person saves the file: `asset.updateAdmin({ collectionId, assetId, description })`.
+
+**sizedUrl**(address: string | null | undefined, width: number, options?: SizedUrlOptions) → `string | undefined`
+The address of a library picture at one width, as WebP, for anyone to load: `width` is 320, 640, 1280 or 1920 (anything else is rounded up to the next), and a picture is never enlarged. It makes no request and runs the same on a server and in a browser. `address` is the picture's file address (`url`) or its lasting one (`assetUrl`). Only a library picture has sizes (`https://…/sites/{collectionId}/…`; the business is read from the address). For any other address, and for a GIF or an SVG, it answers `undefined`: use the address as it is. ```ts const small = asset.sizedUrl(picture.url, 640) ?? picture.url ``` The address answers 404 for a picture that is not public now (private, withdrawn, deleted), so a page that uses it must fall back to the plain address when it fails to load.
+
+**srcSet**(address: string | null | undefined, options?: SizedUrlOptions) → `string | undefined`
+A `srcset` for a library picture: every width the API makes, so the browser loads the smallest that fits. `undefined` for an address that is not a library picture, so it can be handed straight to an image. ```tsx <img src={url} srcSet={asset.srcSet(url)} sizes="(max-width: 640px) 100vw, 50vw" onError={(e) => { e.currentTarget.removeAttribute('srcset'); e.currentTarget.removeAttribute('sizes') }} /> ``` Keep the plain address as `src`, give `sizes` a true value for the place the picture is drawn, and take `srcset` off when the picture fails to load: a browser does not go back to `src` by itself.
 
 **bulkDelete**(options: BulkDeleteAssetsOptions) → `Promise<`
 Soft-delete multiple assets in one request.
@@ -15878,6 +15965,20 @@ Open a resumable upload for a large file (e.g. video). The bytes are chunked dir
 
 **resumeUpload**(handleId: string, file: File) → `Promise<ResumableUploadHandle>`
 Resume a previously-created resumable upload after a reload/app restart. Pass the persisted `handle.id` and the same `File`; the transfer continues from the offset storage already holds rather than restarting.
+
+### asset.library
+
+**getSettings**(collectionId: string) → `Promise<MediaLibraryStatus>`
+The switch and the language, how many pictures wait (`counts`), the run under way or the last one (`run`), and what a run costs (`estimate`). ```ts const { settings, counts, estimate } = await asset.library.getSettings(collectionId) const mostItCosts = Math.min(counts.waiting, estimate.maxPerRun) * estimate.usdPerPicture ```
+
+**updateSettings**(collectionId: string, settings: Partial<MediaLibrarySettings>) → `Promise<MediaLibraryStatus>`
+Switch suggestions on or off, or set the language they are written in. Only what you give changes. Off: no picture of this business is shown to an AI model, on upload or in a run.
+
+**suggest**(collectionId: string, options: { limit?: number } = {}) → `Promise<MediaLibraryStatus>`
+Start a run over the pictures never looked at, newest first, in the background: at most `limit` of them (500 unless you say, at most 5,000). Read how far it is with {@link getSettings} (`run`). A run that meets the end of the AI allowance stops with `reason: 'allowance'`. Fails with `SUGGESTIONS_OFF`, `ALREADY_RUNNING` or `NOTHING_WAITING` (each 409).
+
+**stop**(collectionId: string) → `Promise<MediaLibraryStatus>`
+Stop the run under way. Pictures already looked at keep their suggestions.
 
 ### async
 
