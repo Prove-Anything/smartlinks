@@ -1216,9 +1216,11 @@ export interface AdminView {
    * - `main` (default): an area in the side menu, in declared order;
    * - `settings`: pinned at the bottom of the menu;
    * - `record`: inside one record (a campaign, a product). Not in the main menu: opening the record
-   *   swaps the menu for the record's own views, headed by "← back to" its `within` area.
+   *   swaps the menu for the record's own views, headed by "← back to" its `within` area;
+   * - `report`: a report for someone who reads and does not change things. Studio lists every
+   *   installed app's reports in one place, Reports. See docs/reports.md.
    */
-  group?: 'main' | 'settings' | 'record';
+  group?: 'main' | 'settings' | 'record' | 'report';
   /**
    * The view this one sits inside. A record's first view names its area (`campaign` within
    * `campaigns`); the record's other views name the record's first view (`campaign.results` within
@@ -1235,6 +1237,11 @@ export interface AdminView {
    * and travels as a query param. Platform context (collectionId, appId, …) is never listed.
    */
   params?: Record<string, string>;
+  /**
+   * For a `report`: the `id` of one of the app's home cards (`adminCards.cards`), its headline
+   * figure. Reports shows it above the list, and it opens this report.
+   */
+  card?: string;
 }
 
 export interface AppManifest {

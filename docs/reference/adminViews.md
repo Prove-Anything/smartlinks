@@ -11,8 +11,8 @@
 - `adminViews.match`: Which declared view a hash path is (with its params), or null. When several match, the one with the most fixed segments wins (`/campaigns/new` over `/campaigns/{campaignId}`).
   `match(views: AdminView[], path: string): { view: AdminView; params: Record<string, string> } | null`
   Uses [AdminView](shared-types.md#adminview).
-- `adminViews.menu`: The side menu: areas in declared order, and Settings for the bottom. Record views are left out.
-  `menu(views: AdminView[]): { main: AdminView[]; settings: AdminView[] }`
+- `adminViews.menu`: The side menu: areas in declared order, the app's reports, and Settings for the bottom. Record views are left out. `reports` are the views Studio also lists in its own Reports place; a report needs a path with no `{name}` in it, since it is opened from a list.
+  `menu(views: AdminView[]): { main: AdminView[]; reports: AdminView[]; settings: AdminView[] }`
   Uses [AdminView](shared-types.md#adminview).
 - `adminViews.trail`: The chain from a top-level area down to `id`: `['campaigns', 'campaign', 'campaign.results']`. The first entry is the menu item to show as current; for a record view, the record's first view is `chain[1]`.
   `trail(views: AdminView[], id: string): AdminView[]`

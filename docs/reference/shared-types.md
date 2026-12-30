@@ -229,7 +229,7 @@ interface AdminView {
     /** Hash route within the admin page, with `{name}` placeholders for the params it needs: `"/campaigns"`, `"/campaigns/{campaignId}"`, `"/day/{date}"`. */
     path: string;
     /** Where the view sits: - `main` (default): an area in the side menu, in declared order; - `settings`: pinned at the bottom of the menu; - `record`: inside one rec */
-    group?: 'main' | 'settings' | 'record';
+    group?: 'main' | 'settings' | 'record' | 'report';
     /** The view this one sits inside. */
     within?: string;
     /** A Lucide icon name, kebab-case (`megaphone`, `scroll-text`, `package`). */
@@ -238,6 +238,8 @@ interface AdminView {
     description?: string;
     /** The params the view takes, each with a few words on what it is (`{ campaignId: "a campaign's id", status: "draft | scheduled | sent" }`). */
     params?: Record<string, string>;
+    /** For a `report`: the `id` of one of the app's home cards (`adminCards.cards`), its headline figure. */
+    card?: string;
 }
 ```
 

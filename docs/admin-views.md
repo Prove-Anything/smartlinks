@@ -40,11 +40,12 @@ is built from these views.
 | `id` | Stable, unique in the app. Hosts and the assistant keep it, so never reuse one for another screen. |
 | `title` | The menu label, in the business's words. |
 | `path` | Hash route in the admin page. `{name}` marks a required param. |
-| `group` | `main` (default), an area in the menu. `settings`, pinned at the bottom. `record`, a screen inside one record, never in the main menu. |
+| `group` | `main` (default), an area in the menu. `settings`, pinned at the bottom. `record`, a screen inside one record, never in the main menu. `report`, a report: see below. |
 | `within` | The view this one sits in. A record's first view names its area. The record's other views name the record's first view. |
 | `icon` | A [Lucide](https://lucide.dev/icons) name, kebab-case. |
 | `description` | One line on what the screen shows. The assistant reads it to choose a view. |
 | `params` | Each param, with a few words on what it is. `{name}` params are required; the rest are optional query params. Never list platform context (`collectionId`, `appId`, …). |
+| `card` | For a `report`: the `id` of one of the app's home cards ([admin-cards.md](admin-cards.md)), its headline figure. |
 
 **A record with several screens** (a product with details, proofs and variants):
 
@@ -55,6 +56,26 @@ is built from these views.
 ```
 
 While a product is open, the menu reads "← Products", then Details, Proofs, Variants.
+
+**A report** is a screen for someone who reads and does not change things: a manager, finance, the
+owner on a Monday.
+
+```json
+{ "id": "report.claims", "title": "Claims by month", "path": "/reports/claims", "group": "report",
+  "card": "openClaims", "icon": "chart-column",
+  "description": "Claims opened and closed each month, and how long they took." }
+```
+
+Studio has one place, **Reports**, that lists every installed app's reports under the app's name and
+opens one with `chrome=none`. So a report:
+
+- has a `path` with no `{name}` in it, because it is opened from a list. A period or a filter is an
+  optional param;
+- shows the whole report at that path with no menu around it, and changes nothing;
+- has a `title` that makes sense beside other apps' reports ("Claims by month", not "Overview");
+- may name a `card`. Reports shows that card above the list, and it opens the report.
+
+How to build one, so its figures are right: [reports.md](reports.md).
 
 Declare only screens worth opening by name. A dialog, a step inside a form or a filter state is not a
 view; it is a param of one (`status`, `tab`).
@@ -71,7 +92,7 @@ import manifest from '../public/app.manifest.json'
 
 const views = manifest.adminViews as SL.AdminView[]
 
-SL.adminViews.menu(views)                       // { main: [...areas], settings: [...] }
+SL.adminViews.menu(views)                       // { main: [...areas], reports: [...], settings: [...] }
 SL.adminViews.match(views, location.pathname)   // { view, params } | null — what screen this is
 SL.adminViews.trail(views, 'campaign')          // [campaigns, campaign] — campaigns is the current menu item
 SL.adminViews.recordMenu(views, 'campaign')     // { back: campaigns, record, items } — the swapped menu

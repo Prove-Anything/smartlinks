@@ -107,10 +107,15 @@ export function match(views: AdminView[], path: string): { view: AdminView; para
   return { view: best.view, params: best.params }
 }
 
-/** The side menu: areas in declared order, and Settings for the bottom. Record views are left out. */
-export function menu(views: AdminView[]): { main: AdminView[]; settings: AdminView[] } {
+/**
+ * The side menu: areas in declared order, the app's reports, and Settings for the bottom. Record
+ * views are left out. `reports` are the views Studio also lists in its own Reports place; a report
+ * needs a path with no `{name}` in it, since it is opened from a list.
+ */
+export function menu(views: AdminView[]): { main: AdminView[]; reports: AdminView[]; settings: AdminView[] } {
   return {
     main: views.filter((v) => (v.group ?? 'main') === 'main'),
+    reports: views.filter((v) => v.group === 'report' && !/\{[A-Za-z0-9_]+\}/.test(v.path)),
     settings: views.filter((v) => v.group === 'settings'),
   }
 }

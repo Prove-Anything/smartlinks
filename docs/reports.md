@@ -266,6 +266,10 @@ totalled. The whole block is described in [headless-providers.md](headless-provi
 
 - **A page in your app's admin.** The usual place, and where everything in this guide runs: the
   query calls are admin calls, made as the signed-in member of staff.
+- **Studio's Reports place.** Declare the page as an admin view with `"group": "report"` and Studio
+  lists it in Reports beside every other app's, under your app's name. Give it a path with no
+  `{name}` in it and a title that reads well in that list. Name a home card as its `card` and Reports
+  shows that figure above the list. See [admin-views.md](admin-views.md), "A report".
 - **A card on the Studio home.** See [admin-cards.md](admin-cards.md). A card's function runs on the
   server and reads your app's own data with its usual calls; it cannot run the standard query yet.
 - **A regular email.** A timed [server function](server-functions.md) can run on a schedule. It
@@ -294,3 +298,4 @@ A report that needs more than 500 groups is a table of rows, not a chart: page i
 - The empty group, a deleted link and `more: true` are each shown honestly.
 - Each figure can show how it was worked out and lead to its rows.
 - The download uses `reports.toCsv`, with real headings and no personal data by default.
+- Declared as an admin view with `"group": "report"`, so Studio lists it in Reports.
