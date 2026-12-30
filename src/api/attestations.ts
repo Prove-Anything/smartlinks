@@ -11,6 +11,7 @@ import type {
   AttestationLatestParams,
   AttestationLatestResponse,
   PublicAttestationLatestResponse,
+  AttestationItemOptions,
   AttestationVerifyParams,
   ChainVerifyResult,
   AttestationTreeSummaryParams,
@@ -325,12 +326,13 @@ export namespace attestations {
    * const { attestations: records, audience } = await attestations.publicList('coll_123', {
    *   subjectType: 'proof',
    *   subjectId:   'proof-uuid',
+   *   productId:   'prod_abc', // item ids repeat between products
    * })
    * ```
    */
   export async function publicList(
     collectionId: string,
-    params: ListAttestationsParams
+    params: ListAttestationsParams & AttestationItemOptions
   ): Promise<PublicListAttestationsResponse> {
     const qs = buildAttestationQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations${qs}`
@@ -355,14 +357,14 @@ export namespace attestations {
    * ```ts
    * // Owner:
    * await attestations.publicCreate('coll_123', {
-   *   subjectType: 'proof', subjectId: 'proof_1',
+   *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
    *   attestationType: 'condition-report',
    *   value: { grade: 'excellent' }, visibility: 'public',
    * })
    * // Contributor on a shared link:
    * setGrantToken(shareToken)
    * await attestations.publicCreate('coll_123', {
-   *   subjectType: 'proof', subjectId: 'proof_1',
+   *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
    *   attestationType: 'photo', value: { url }, visibility: 'public',
    *   guestName: 'Sam',
    * })
@@ -408,7 +410,7 @@ export namespace attestations {
    */
   export async function publicSummary(
     collectionId: string,
-    params: AttestationSummaryParams
+    params: AttestationSummaryParams & AttestationItemOptions
   ): Promise<PublicAttestationSummaryResponse> {
     const qs = buildAttestationQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/summary${qs}`
@@ -426,7 +428,7 @@ export namespace attestations {
    */
   export async function publicLatest(
     collectionId: string,
-    params: AttestationLatestParams
+    params: AttestationLatestParams & AttestationItemOptions
   ): Promise<PublicAttestationLatestResponse> {
     const qs = buildAttestationQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/latest${qs}`

@@ -1,4 +1,4 @@
-import type { Attestation, CreateAttestationInput, ListAttestationsParams, ListAttestationsResponse, AttestationSummaryParams, AttestationSummaryResponse, PublicAttestationSummaryResponse, AttestationLatestParams, AttestationLatestResponse, PublicAttestationLatestResponse, AttestationVerifyParams, ChainVerifyResult, AttestationTreeSummaryParams, AttestationTreeSummaryResponse, PublicAttestationTreeSummaryResponse, AttestationTreeLatestParams, AttestationTreeLatestResponse, PublicAttestationTreeLatestResponse, PublicListAttestationsResponse, OwnerAttestationInput, CreateOwnerAttestationResponse, ModerateAttestationInput, ModerateAttestationResponse } from "../types/attestations.js";
+import type { Attestation, CreateAttestationInput, ListAttestationsParams, ListAttestationsResponse, AttestationSummaryParams, AttestationSummaryResponse, PublicAttestationSummaryResponse, AttestationLatestParams, AttestationLatestResponse, PublicAttestationLatestResponse, AttestationItemOptions, AttestationVerifyParams, ChainVerifyResult, AttestationTreeSummaryParams, AttestationTreeSummaryResponse, PublicAttestationTreeSummaryResponse, AttestationTreeLatestParams, AttestationTreeLatestResponse, PublicAttestationTreeLatestResponse, PublicListAttestationsResponse, OwnerAttestationInput, CreateOwnerAttestationResponse, ModerateAttestationInput, ModerateAttestationResponse } from "../types/attestations.js";
 /**
  * Postgres-backed Attestations API (v2).
  *
@@ -208,10 +208,11 @@ export declare namespace attestations {
      * const { attestations: records, audience } = await attestations.publicList('coll_123', {
      *   subjectType: 'proof',
      *   subjectId:   'proof-uuid',
+     *   productId:   'prod_abc', // item ids repeat between products
      * })
      * ```
      */
-    function publicList(collectionId: string, params: ListAttestationsParams): Promise<PublicListAttestationsResponse>;
+    function publicList(collectionId: string, params: ListAttestationsParams & AttestationItemOptions): Promise<PublicListAttestationsResponse>;
     /**
      * Create a public attestation — the counterpart to the admin {@link create}.
      * Authorised two ways, same call (the server decides from the request):
@@ -230,14 +231,14 @@ export declare namespace attestations {
      * ```ts
      * // Owner:
      * await attestations.publicCreate('coll_123', {
-     *   subjectType: 'proof', subjectId: 'proof_1',
+     *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
      *   attestationType: 'condition-report',
      *   value: { grade: 'excellent' }, visibility: 'public',
      * })
      * // Contributor on a shared link:
      * setGrantToken(shareToken)
      * await attestations.publicCreate('coll_123', {
-     *   subjectType: 'proof', subjectId: 'proof_1',
+     *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
      *   attestationType: 'photo', value: { url }, visibility: 'public',
      *   guestName: 'Sam',
      * })
@@ -266,7 +267,7 @@ export declare namespace attestations {
      *   `attestationType` are required
      * @returns `{ summary: AttestationSummaryBucket[], audience: 'public' }`
      */
-    function publicSummary(collectionId: string, params: AttestationSummaryParams): Promise<PublicAttestationSummaryResponse>;
+    function publicSummary(collectionId: string, params: AttestationSummaryParams & AttestationItemOptions): Promise<PublicAttestationSummaryResponse>;
     /**
      * Latest snapshot per `attestationType` (public).
      *
@@ -276,7 +277,7 @@ export declare namespace attestations {
      * @param params - `subjectType` and `subjectId` are required
      * @returns `{ latest: LatestAttestation[], audience: AttestationAudience }`
      */
-    function publicLatest(collectionId: string, params: AttestationLatestParams): Promise<PublicAttestationLatestResponse>;
+    function publicLatest(collectionId: string, params: AttestationLatestParams & AttestationItemOptions): Promise<PublicAttestationLatestResponse>;
     /**
      * Tree time-series summary (public).
      *

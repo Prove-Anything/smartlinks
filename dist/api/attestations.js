@@ -269,6 +269,7 @@ export var attestations;
      * const { attestations: records, audience } = await attestations.publicList('coll_123', {
      *   subjectType: 'proof',
      *   subjectId:   'proof-uuid',
+     *   productId:   'prod_abc', // item ids repeat between products
      * })
      * ```
      */
@@ -296,14 +297,14 @@ export var attestations;
      * ```ts
      * // Owner:
      * await attestations.publicCreate('coll_123', {
-     *   subjectType: 'proof', subjectId: 'proof_1',
+     *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
      *   attestationType: 'condition-report',
      *   value: { grade: 'excellent' }, visibility: 'public',
      * })
      * // Contributor on a shared link:
      * setGrantToken(shareToken)
      * await attestations.publicCreate('coll_123', {
-     *   subjectType: 'proof', subjectId: 'proof_1',
+     *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
      *   attestationType: 'photo', value: { url }, visibility: 'public',
      *   guestName: 'Sam',
      * })

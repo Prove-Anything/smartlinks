@@ -132,6 +132,10 @@ export interface CreateAttestationInput {
     subjectType: AttestationSubjectType;
     /** Required — UUID or identifier of the subject */
     subjectId: string;
+    /**
+     * The item's product, for `subjectType: 'proof'`. Item ids repeat between products: always send it.
+     */
+    productId?: string;
     /** Required — domain label for this measurement/fact */
     attestationType: string;
     /** ISO 8601; defaults to `now()` when omitted */
@@ -166,6 +170,12 @@ export interface CreateAttestationInput {
 export interface OwnerAttestationInput {
     subjectType: AttestationSubjectType;
     subjectId: string;
+    /**
+     * The item's product, for `subjectType: 'proof'`. Item ids repeat between products: always send it.
+     * Without it the entry goes to the caller's own item with that id, and someone who owns several of them,
+     * but not all, gets 400 `AMBIGUOUS_ITEM`.
+     */
+    productId?: string;
     attestationType: string;
     recordedAt?: string;
     /** `'public'` | `'owner'` only — defaults to `'owner'`. */
@@ -231,6 +241,14 @@ export interface PublicAttestationTreeLatestResponse {
     latest: LatestAttestation[];
     audience: 'public';
     subjectCount: number;
+}
+/**
+ * Which product's item is meant, on the public reads of a `proof`. Item ids repeat between products, so
+ * item `1` of one product is not item `1` of another. Without it, the answer covers every item with that id.
+ */
+export interface AttestationItemOptions {
+    /** The item's product. Always send it with `subjectType: 'proof'`. */
+    productId?: string;
 }
 export interface ListAttestationsParams {
     /** Required */
