@@ -66,8 +66,9 @@ shifts to show one person theirs). Declare that in `app.manifest.json`
   SDK's `{ items, nextCursor }` is not what you get here.
 - Times come back as ISO strings over the wire; inside a function treat them as "a string or a Date"
   and normalise once (`new Date(x).toISOString()`).
-- Server functions run only for an app the platform trusts. Until then every call answers
-  `FUNCTIONS_NOT_ENABLED` ([server-functions.md](server-functions.md)).
+- An app's functions run only where the platform will run its server code. Where it won't yet, every
+  call answers `403 FUNCTIONS_NOT_ENABLED` ([server-functions.md](server-functions.md)): show that as
+  "not switched on yet", not as an empty rota.
 
 ---
 
@@ -351,4 +352,4 @@ these yourself around the harness, following what this page says the platform do
 
 Badges and shared devices need the `workforce` capability ([badges.md](badges.md#switching-it-on)).
 Rotas, clock records and timesheets don't: they use bookings and attestations, which every business has.
-Server functions have to be enabled for the app.
+The app's server functions do have to be running: see `FUNCTIONS_NOT_ENABLED` above.
