@@ -10,17 +10,17 @@ Postgres-backed Attestations API (v2).
 ### attestations
 
 - `attestations.list`: List attestations for a subject (public).
-  `list(named: { collectionId: string } & AttestationListOptions): Promise<PublicListAttestationsResult>`
+  `list(named: { collectionId: string } & AttestationListOptions & AttestationItemOptions): Promise<PublicListAttestationsResult>`
   Uses [ListOptions](shared-types.md#listoptions), [DateRange](shared-types.md#daterange), [ListResult](shared-types.md#listresult).
 - `attestations.create`: Create a public attestation — the counterpart to the admin {@link create}. Authorised two ways, same call (the server decides from the request): 1. the proof OWNER (identity, via `Authorization: Bearer <Firebase ID token>`) adds an attestation to their own item; or 2.
   `create(params: { collectionId: string } & OwnerAttestationInput): Promise<OwnerAttestationCreateResult>`
 - `attestations.moderate`: Moderate a contributed attestation (proof OWNER by identity, or collection admin). `'approve'` releases it to its declared visibility; `'reject'` keeps it author + admin only. Only the `moderationStatus` changes — the hashed fact and its chain are untouched. Find pending items with {@link publicList } + `moderationStatus: 'pending'`. POST /public/collection/:collectionId/attestations/:attestationId/moderate
   `moderate(attestationId: string, params: { collectionId: string } & ModerateAttestationInput): Promise<ModerateAttestationResult>`
 - `attestations.summary`: Time-series summary (public).
-  `summary(named: { collectionId: string } & AttestationSummaryOptions): Promise<PublicAttestationSummaryResult>`
+  `summary(named: { collectionId: string } & AttestationSummaryOptions & AttestationItemOptions): Promise<PublicAttestationSummaryResult>`
   Uses [DateRange](shared-types.md#daterange).
 - `attestations.latest`: Latest snapshot per `attestationType` (public).
-  `latest(named: { collectionId: string } & AttestationLatestOptions): Promise<PublicAttestationLatestResult>`
+  `latest(named: { collectionId: string } & AttestationLatestOptions & AttestationItemOptions): Promise<PublicAttestationLatestResult>`
 - `attestations.treeSummary`: Tree time-series summary (public).
   `treeSummary(named: { collectionId: string } & AttestationTreeSummaryOptions): Promise<PublicAttestationTreeSummaryResult>`
   Uses [DateRange](shared-types.md#daterange).
@@ -139,6 +139,8 @@ interface AttestationInput {
     subjectType: AttestationSubjectType;
     /** Required — UUID or identifier of the subject */
     subjectId: string;
+    /** The item's product, for `subjectType: 'proof'`. */
+    productId?: string;
     /** Required — domain label for this measurement/fact */
     attestationType: string;
     /** ISO 8601; defaults to `now()` when omitted */
@@ -155,6 +157,16 @@ interface AttestationInput {
     source?: string;
     authorId?: string;
     metadata?: Record<string, any>;
+}
+```
+
+### AttestationItemOptions
+Which product's item is meant, on the public reads of a `proof`.
+
+```ts
+interface AttestationItemOptions {
+    /** The item's product. */
+    productId?: string;
 }
 ```
 
@@ -381,6 +393,8 @@ Public attestation write input, used by {@link attestations.create }.
 interface OwnerAttestationInput {
     subjectType: AttestationSubjectType;
     subjectId: string;
+    /** The item's product, for `subjectType: 'proof'`. */
+    productId?: string;
     attestationType: string;
     recordedAt?: string;
     /** `'public'` | `'owner'` only — defaults to `'owner'`. */

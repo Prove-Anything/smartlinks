@@ -22353,6 +22353,8 @@ components:
           $ref: "#/components/schemas/AttestationSubjectType"
         subjectId:
           type: string
+        productId:
+          type: string
         attestationType:
           type: string
         recordedAt:
@@ -22387,6 +22389,8 @@ components:
         subjectType:
           $ref: "#/components/schemas/AttestationSubjectType"
         subjectId:
+          type: string
+        productId:
           type: string
         attestationType:
           type: string
@@ -22549,6 +22553,11 @@ components:
         - latest
         - audience
         - subjectCount
+    AttestationItemOptions:
+      type: object
+      properties:
+        productId:
+          type: string
     AttestationListOptions:
       type: object
       properties:

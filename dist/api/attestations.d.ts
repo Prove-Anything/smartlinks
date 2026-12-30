@@ -1,4 +1,4 @@
-import type { Attestation, AttestationInput, AttestationListOptions, AttestationListResult, AttestationSummaryOptions, AttestationSummaryResult, PublicAttestationSummaryResult, AttestationLatestOptions, AttestationLatestResult, PublicAttestationLatestResult, AttestationVerifyOptions, ChainVerifyResult, AttestationTreeSummaryOptions, AttestationTreeSummaryResult, PublicAttestationTreeSummaryResult, AttestationTreeLatestOptions, AttestationTreeLatestResult, PublicAttestationTreeLatestResult, PublicListAttestationsResult, OwnerAttestationInput, OwnerAttestationCreateResult, ModerateAttestationInput, ModerateAttestationResult } from "../types/attestations.js";
+import type { Attestation, AttestationInput, AttestationListOptions, AttestationListResult, AttestationSummaryOptions, AttestationSummaryResult, PublicAttestationSummaryResult, AttestationLatestOptions, AttestationLatestResult, PublicAttestationLatestResult, AttestationItemOptions, AttestationVerifyOptions, ChainVerifyResult, AttestationTreeSummaryOptions, AttestationTreeSummaryResult, PublicAttestationTreeSummaryResult, AttestationTreeLatestOptions, AttestationTreeLatestResult, PublicAttestationTreeLatestResult, PublicListAttestationsResult, OwnerAttestationInput, OwnerAttestationCreateResult, ModerateAttestationInput, ModerateAttestationResult } from "../types/attestations.js";
 /**
  * Postgres-backed Attestations API (v2).
  *
@@ -43,6 +43,7 @@ export declare namespace attestations {
      *   collectionId: 'coll_123',
      *   subjectType: 'proof',
      *   subjectId:   'proof-uuid',
+     *   productId:   'prod_abc', // item ids repeat between products
      *   recordedAt:  { gte: '2025-01-01T00:00:00Z', lte: '2025-12-31T23:59:59Z' },
      *   limit: 50,
      * })
@@ -50,7 +51,7 @@ export declare namespace attestations {
      */
     function list(named: {
         collectionId: string;
-    } & AttestationListOptions): Promise<PublicListAttestationsResult>;
+    } & AttestationListOptions & AttestationItemOptions): Promise<PublicListAttestationsResult>;
     /**
      * Create a public attestation — the counterpart to the admin {@link create}.
      * Authorised two ways, same call (the server decides from the request):
@@ -70,7 +71,7 @@ export declare namespace attestations {
      * // Owner:
      * await attestations.create({
      *   collectionId: 'coll_123',
-     *   subjectType: 'proof', subjectId: 'proof_1',
+     *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
      *   attestationType: 'condition-report',
      *   value: { grade: 'excellent' }, visibility: 'public',
      * })
@@ -78,7 +79,7 @@ export declare namespace attestations {
      * setGrantToken(shareToken)
      * await attestations.create({
      *   collectionId: 'coll_123',
-     *   subjectType: 'proof', subjectId: 'proof_1',
+     *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
      *   attestationType: 'photo', value: { url }, visibility: 'public',
      *   guestName: 'Sam',
      * })
@@ -113,7 +114,7 @@ export declare namespace attestations {
      */
     function summary(named: {
         collectionId: string;
-    } & AttestationSummaryOptions): Promise<PublicAttestationSummaryResult>;
+    } & AttestationSummaryOptions & AttestationItemOptions): Promise<PublicAttestationSummaryResult>;
     /**
      * Latest snapshot per `attestationType` (public).
      *
@@ -125,7 +126,7 @@ export declare namespace attestations {
      */
     function latest(named: {
         collectionId: string;
-    } & AttestationLatestOptions): Promise<PublicAttestationLatestResult>;
+    } & AttestationLatestOptions & AttestationItemOptions): Promise<PublicAttestationLatestResult>;
     /**
      * Tree time-series summary (public).
      *

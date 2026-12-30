@@ -66,6 +66,7 @@ export var attestations;
      *   collectionId: 'coll_123',
      *   subjectType: 'proof',
      *   subjectId:   'proof-uuid',
+     *   productId:   'prod_abc', // item ids repeat between products
      *   recordedAt:  { gte: '2025-01-01T00:00:00Z', lte: '2025-12-31T23:59:59Z' },
      *   limit: 50,
      * })
@@ -98,7 +99,7 @@ export var attestations;
      * // Owner:
      * await attestations.create({
      *   collectionId: 'coll_123',
-     *   subjectType: 'proof', subjectId: 'proof_1',
+     *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
      *   attestationType: 'condition-report',
      *   value: { grade: 'excellent' }, visibility: 'public',
      * })
@@ -106,7 +107,7 @@ export var attestations;
      * setGrantToken(shareToken)
      * await attestations.create({
      *   collectionId: 'coll_123',
-     *   subjectType: 'proof', subjectId: 'proof_1',
+     *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
      *   attestationType: 'photo', value: { url }, visibility: 'public',
      *   guestName: 'Sam',
      * })

@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.36  |  Generated: 2026-12-30T17:26:02.198Z
+Version: 3.0.0-alpha.36  |  Generated: 2026-12-30T18:36:46.502Z
 
 This is a concise summary of all available API functions and types.
 
@@ -4215,6 +4215,7 @@ interface ChainVerifyResult {
 interface AttestationInput {
   subjectType: AttestationSubjectType
   subjectId: string
+  productId?: string
   attestationType: string
   recordedAt?: string
   visibility?: AttestationVisibility
@@ -4233,6 +4234,7 @@ interface AttestationInput {
 interface OwnerAttestationInput {
   subjectType: AttestationSubjectType
   subjectId: string
+  productId?: string
   attestationType: string
   recordedAt?: string
   visibility?: 'public' | 'owner'
@@ -4327,6 +4329,13 @@ interface PublicAttestationTreeLatestResult {
   latest: LatestAttestation[]
   audience: 'public'
   subjectCount: number
+}
+```
+
+**AttestationItemOptions** (interface)
+```typescript
+interface AttestationItemOptions {
+  productId?: string
 }
 ```
 
@@ -14911,19 +14920,19 @@ Delete an attestation. Use `attestations.admin.create()` to append a corrective/
 
 ### attestations
 
-**list**(named: { collectionId: string } & AttestationListOptions) → `Promise<PublicListAttestationsResult>`
-List attestations for a subject (public). Records with `visibility='admin'` are always excluded. Records with `visibility='owner'` are included only when the caller provides a valid Firebase ID token that resolves to the subject owner. The `audience` field in the response indicates the tier that was served. `limit` and `cursor`; filter by when it was recorded with `recordedAt: { gte, lte }` `null` on the last page ```typescript const { items: records, nextCursor, audience } = await attestations.list({ collectionId: 'coll_123', subjectType: 'proof', subjectId:   'proof-uuid', recordedAt:  { gte: '2025-01-01T00:00:00Z', lte: '2025-12-31T23:59:59Z' }, limit: 50, }) ```
+**list**(named: { collectionId: string } & AttestationListOptions & AttestationItemOptions) → `Promise<PublicListAttestationsResult>`
+List attestations for a subject (public). Records with `visibility='admin'` are always excluded. Records with `visibility='owner'` are included only when the caller provides a valid Firebase ID token that resolves to the subject owner. The `audience` field in the response indicates the tier that was served. `limit` and `cursor`; filter by when it was recorded with `recordedAt: { gte, lte }` `null` on the last page ```typescript const { items: records, nextCursor, audience } = await attestations.list({ collectionId: 'coll_123', subjectType: 'proof', subjectId:   'proof-uuid', productId:   'prod_abc', // item ids repeat between products recordedAt:  { gte: '2025-01-01T00:00:00Z', lte: '2025-12-31T23:59:59Z' }, limit: 50, }) ```
 
 **create**(params: { collectionId: string } & OwnerAttestationInput) → `Promise<OwnerAttestationCreateResult>`
-Create a public attestation — the counterpart to the admin {@link create}. Authorised two ways, same call (the server decides from the request): 1. the proof OWNER (identity, via `Authorization: Bearer <Firebase ID token>`) adds an attestation to their own item; or 2. a holder of a `contribute`-scope grant adds one — call {@link setGrantToken} with the grant token first; for a public-link (anonymous) grant, pass `guestName` for attribution. Guardrails (server-enforced): `value` + `ownerData` only (`adminData` dropped), `visibility` clamped to `'public' | 'owner'`, `authorId`/`grantId` server-stamped. If the contribute grant was issued with `moderate: true`, the returned record has `moderationStatus: 'pending'` — held to the owner until {@link moderate}. The record joins the same tamper-evident hash chain. POST /public/collection/:collectionId/attestations ```ts // Owner: await attestations.create({ collectionId: 'coll_123', subjectType: 'proof', subjectId: 'proof_1', attestationType: 'condition-report', value: { grade: 'excellent' }, visibility: 'public', }) // Contributor on a shared link: setGrantToken(shareToken) await attestations.create({ collectionId: 'coll_123', subjectType: 'proof', subjectId: 'proof_1', attestationType: 'photo', value: { url }, visibility: 'public', guestName: 'Sam', }) ```
+Create a public attestation — the counterpart to the admin {@link create}. Authorised two ways, same call (the server decides from the request): 1. the proof OWNER (identity, via `Authorization: Bearer <Firebase ID token>`) adds an attestation to their own item; or 2. a holder of a `contribute`-scope grant adds one — call {@link setGrantToken} with the grant token first; for a public-link (anonymous) grant, pass `guestName` for attribution. Guardrails (server-enforced): `value` + `ownerData` only (`adminData` dropped), `visibility` clamped to `'public' | 'owner'`, `authorId`/`grantId` server-stamped. If the contribute grant was issued with `moderate: true`, the returned record has `moderationStatus: 'pending'` — held to the owner until {@link moderate}. The record joins the same tamper-evident hash chain. POST /public/collection/:collectionId/attestations ```ts // Owner: await attestations.create({ collectionId: 'coll_123', subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc', attestationType: 'condition-report', value: { grade: 'excellent' }, visibility: 'public', }) // Contributor on a shared link: setGrantToken(shareToken) await attestations.create({ collectionId: 'coll_123', subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc', attestationType: 'photo', value: { url }, visibility: 'public', guestName: 'Sam', }) ```
 
 **moderate**(attestationId: string, params: { collectionId: string } & ModerateAttestationInput) → `Promise<ModerateAttestationResult>`
 Moderate a contributed attestation (proof OWNER by identity, or collection admin). `'approve'` releases it to its declared visibility; `'reject'` keeps it author + admin only. Only the `moderationStatus` changes — the hashed fact and its chain are untouched. Find pending items with {@link publicList} + `moderationStatus: 'pending'`. POST /public/collection/:collectionId/attestations/:attestationId/moderate ```ts await attestations.moderate('att_uuid', { collectionId: 'coll_123', decision: 'approve' }) ```
 
-**summary**(named: { collectionId: string } & AttestationSummaryOptions) → `Promise<PublicAttestationSummaryResult>`
+**summary**(named: { collectionId: string } & AttestationSummaryOptions & AttestationItemOptions) → `Promise<PublicAttestationSummaryResult>`
 Time-series summary (public). Always served at `audience='public'`.  Same parameters as the admin version. `attestationType` are required
 
-**latest**(named: { collectionId: string } & AttestationLatestOptions) → `Promise<PublicAttestationLatestResult>`
+**latest**(named: { collectionId: string } & AttestationLatestOptions & AttestationItemOptions) → `Promise<PublicAttestationLatestResult>`
 Latest snapshot per `attestationType` (public). Owner elevation applies — provide a Firebase ID token for owner-tier data.
 
 **treeSummary**(named: { collectionId: string } & AttestationTreeSummaryOptions) → `Promise<PublicAttestationTreeSummaryResult>`
