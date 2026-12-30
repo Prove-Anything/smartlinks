@@ -327,18 +327,14 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `MobileAdminComponentManifest` | `AdminMobileComponentManifest` |  |
 | `product.clone` | `products.admin.clone` |  |
 | `product.create` | `products.admin.create` |  |
-| `product.createClaimWindow` | `products.admin.createClaimWindow` |  |
 | `product.get` | `products.get` | The whole `product` namespace (singular) is gone: use `products`. |
 | `product.getSN` | `products.admin.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
 | `product.list` | `products.list` | Then treat it as a list: `products.list` returns ListResult<ProductResponse>. |
 | `product.listAssets` | `products.listAssets` | Then treat it as a list: `products.listAssets` returns ListResult<AssetResponse>. |
 | `product.lookupSN` | `products.admin.getBySerial` | A serial number reads one record: `getBySerial`. |
-| `product.publicCreateClaim` | `products.createClaim` |  |
-| `product.publicLookupClaim` | `products.getByClaim` | It reads one thing by a code, like `getBySerial`. |
 | `product.refresh` | `products.admin.refresh` |  |
 | `product.remove` | `products.admin.remove` |  |
 | `product.update` | `products.admin.update` |  |
-| `product.updateClaimWindow` | `products.admin.updateClaimWindow` |  |
 | `ScannerEventSubscriber` | `AdminMobileEventCallback` |  |
 | `async.enqueueAsyncJob` | `jobs.admin.enqueue` | The `async` namespace is gone: starting and following a job live in `jobs` with listing them. |
 | `async.getAsyncJobStatus` | `jobs.admin.status` |  |
@@ -419,10 +415,6 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `asset.bulkDelete` | `assets.admin.bulkDelete` |  |
 | `asset.createResumableUpload` | `assets.createResumableUpload` |  |
 | `asset.ensureAssetUrl` | `assets.admin.ensureAssetUrl` |  |
-| `asset.get` | `assets.get` |  |
-| `asset.getForCollection` | `assets.getForCollection` |  |
-| `asset.getForProduct` | `assets.getForProduct` |  |
-| `asset.getForProof` | `assets.getForProof` |  |
 | `asset.list` | `assets.list` |  |
 | `asset.listForCollection` | `assets.listForCollection` |  |
 | `asset.listForProduct` | `assets.listForProduct` |  |
@@ -741,8 +733,6 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `CommsRecipientIdsQuery` | `CommsRecipientIdsOptions` |  |
 | `CommsRecipientsWithoutInteractionQuery` | `CommsRecipientsWithoutInteractionOptions` |  |
 | `CommsRecipientsWithInteractionQuery` | `CommsRecipientsWithInteractionOptions` |  |
-| `LogCommunicationEventBody` | `LogCommunicationEventInput` |  |
-| `LogBulkCommunicationEventsBody` | `LogBulkCommunicationEventsInput` |  |
 | `CommsSettingsGetResponse` | `CommsSettingsGetResult` |  |
 | `CommsPublicTopicsResponse` | `CommsPublicTopicsResult` |  |
 | `UnsubscribeQuery` | `UnsubscribeOptions` |  |
@@ -767,8 +757,6 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `VariantCreateRequest` | `VariantInput` |  |
 | `VariantUpdateRequest` | `VariantUpdateInput` |  |
 | `BroadcastSendRequest` | `BroadcastSendInput` |  |
-| `ProductClaimCreateInput` | `ProductClaimInput` |  |
-| `ProductClaimCreateRequestBody` | `ProductClaimDetails` |  |
 | `ProductSearchRequest` | `ProductSearchOptions` |  |
 | `ProductUpdateRequest` | `ProductUpdateInput` |  |
 | `TranslationLookupSingleRequest` | `TranslationLookupSingleInput` |  |
@@ -1019,9 +1007,6 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `AIModel` | `AiModel` |  |
 | `AIModelListParams` | `AiModelListOptions` |  |
 | `AIModelListResponse` | `AiModelListResult` |  |
-| `TTSRequest` | `TtsInput` |  |
-| `GeneratePodcastRequest` | `GeneratePodcastInput` |  |
-| `GeneratePodcastResponse` | `GeneratePodcastResult` |  |
 | `AIGenerateImageRequest` | `AiGenerateImageInput` |  |
 | `AISearchPhotosRequest` | `AiSearchPhotosInput` |  |
 | `AISearchPhotosPhoto` | `AiSearchPhotosPhoto` |  |
@@ -1113,6 +1098,14 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 
 | SDK 2 | Do this instead |
 |---|---|
+| `product.createClaimWindow` | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `product.publicCreateClaim` | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `product.publicLookupClaim` | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `product.updateClaimWindow` | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `asset.get` | Use `assets.list`. The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `asset.getForCollection` | Use `assets.listForCollection`. The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `asset.getForProduct` | Use `assets.listForProduct`. The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `asset.getForProof` | Use `assets.listForProof`. The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
 | `tags.lookupTagsQuery` | Use `tags.resolve`. The same look-up as `tags.resolve`, sent as a GET with the ids in one comma-separated string. Use `tags.resolve({ collectionId, tagIds: [...] })`: the ids are a list. |
 | `AblyTokenRequest` | Went with `realtime.getPublicToken` and `realtime.getAdminToken`: see `realtime.onMine`. |
 | `AdminListAssetsResponse` | Use `ListResult<Asset>`. What `assets.admin.list` returns: the list is `items`. |
@@ -1214,12 +1207,19 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `LoyaltyScheme.owner` | Use `AdminLoyaltyScheme.owner`. Only `loyalty.admin` calls answer it. |
 | `LoyaltyScheme.admin` | Use `AdminLoyaltyScheme.admin`. Only `loyalty.admin` calls answer it. |
 | `LoyaltyEarningRule.data` | Use `AdminLoyaltyEarningRule.data`. Only `loyalty.admin` calls answer it. |
+| `LogCommunicationEventBody` | No call takes it: `comms.admin.logCommunicationEvent` is gone. |
+| `LogBulkCommunicationEventsBody` | No call takes it: `comms.admin.logBulkCommunicationEvents` is gone. |
+| `ProductClaimCreateInput` | No call takes it: the product claim calls are gone. |
+| `ProductClaimCreateRequestBody` | No call takes it: the product claim calls are gone. |
 | `AppConfigurationResponse` | No call returned it. An app's config is whatever the app saved: `appConfiguration.getConfig`. |
 | `VoiceSessionRequest` | No call took it. A live spoken conversation is `ai.live.start`. |
 | `VoiceSessionResponse` | No call returned it. A live spoken conversation is `ai.live.start`. |
 | `EphemeralTokenRequest` | No call took it. |
 | `EphemeralTokenResponse` | No call returned it. |
 | `TranscriptionResponse` | No call returned it. |
+| `TTSRequest` | No call takes it: `ai.tts.admin.generate` is gone. |
+| `GeneratePodcastRequest` | No call takes it: the podcast calls are gone. |
+| `GeneratePodcastResponse` | No call answers it: the podcast calls are gone. |
 | `AIGenerateContentRequest` | Went with `ai.generateContent`: use the chat types (`ChatCompletionRequest`). |
 | `AIGenerateContentCandidate` | Went with `ai.generateContent`. |
 | `AIGenerateContentResponse` | Went with `ai.generateContent`: use the chat types (`ChatCompletionResponse`). |
@@ -1250,6 +1250,17 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ProductClaimLookupInput` | No call took it. |
 | `ProductFacetValue` | Use `FacetValue`. The facets calls answer `FacetValue`. |
 | `RealtimeChannelPattern` | Use `string`. It was only another name for `string`. |
+| `auth.login` | The API has no such address, so the call always failed with a 404. A business's customers sign in with `authKit.login(clientId, { email, password })`. |
+| `authKit.googleCodeLogin` | Use `authKit.googleLogin`. The API has no such address, so the call always failed with a 404. Sign in with Google with `authKit.googleLogin(clientId, { idToken })`. |
+| `PodcastStatus` | No call answers it: the podcast calls are gone. |
+| `PodcastScript` | No call answers it: the podcast calls are gone. |
+| `GeneratePodcastInput` | No call takes it: the podcast calls are gone. |
+| `GeneratePodcastResult` | No call answers it: the podcast calls are gone. |
+| `TtsInput` | No call takes it: `ai.tts.admin.generate` is gone. |
+| `LogCommunicationEventInput` | No call takes it: `comms.admin.logCommunicationEvent` is gone. |
+| `LogBulkCommunicationEventsInput` | No call takes it: `comms.admin.logBulkCommunicationEvents` is gone. |
+| `ProductClaimInput` | No call takes it: the product claim calls are gone. |
+| `ProductClaimDetails` | No call takes it: the product claim calls are gone. |
 
 **Changed again during the SDK 3 alphas** (only an app already on an alpha has these names; `smartlinks-upgrade` makes each change once, going by the version it recorded in `.smartlinks-upgrade.json`):
 
@@ -1261,7 +1272,6 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `comms.queryRecipientsWithoutInteraction` | `comms.admin.listRecipientsWithoutInteraction` | 3.0.0-alpha.13 | A filtered list. |
 | `claimSets.tagQuery` | `claimSets.admin.getTagSummaryForProduct` | 3.0.0-alpha.13 | It returns one summary: the set's codes assigned to a product. |
 | `ProductQueryMeta` | `ProductSearchMeta` | 3.0.0-alpha.13 |  |
-| `products.publicLookupClaim` | `products.getByClaim` | 3.0.0-alpha.15 | It reads one thing by a code, like `getBySerial`. |
 | `collections.readiness` | `collections.admin.readiness` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `collections.list` | `collections.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `collections.checkHubAvailability` | `collections.admin.checkHubAvailability` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
@@ -1302,13 +1312,9 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `products.query` | `products.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `products.queryFields` | `products.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `products.clone` | `products.admin.clone` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
-| `products.createClaimWindow` | `products.admin.createClaimWindow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
-| `products.updateClaimWindow` | `products.admin.updateClaimWindow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `products.refresh` | `products.admin.refresh` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `products.listSerials` | `products.admin.listSerials` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `products.getBySerial` | `products.admin.getBySerial` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
-| `products.publicGetByClaim` | `products.getByClaim` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
-| `products.publicCreateClaim` | `products.createClaim` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
 | `proofs.query` | `proofs.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `proofs.queryFields` | `proofs.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `proofs.create` | `proofs.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
@@ -1434,9 +1440,6 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ai.sessions.append` | `ai.sessions.admin.append` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `ai.sessions.remove` | `ai.sessions.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `ai.rateLimit.reset` | `ai.rateLimit.admin.reset` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
-| `ai.podcast.generate` | `ai.podcasts.admin.generate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
-| `ai.podcast.getStatus` | `ai.podcasts.admin.getStatus` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
-| `ai.tts.generate` | `ai.tts.admin.generate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `ai.agent.run` | `ai.agent.admin.run` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `ai.agent.listTools` | `ai.agent.admin.listTools` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `ai.tools.run` | `ai.tools.admin.run` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
@@ -1454,8 +1457,6 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `comms.listRecipientsWithoutInteraction` | `comms.admin.listRecipientsWithoutInteraction` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `comms.listRecipientsWithInteraction` | `comms.admin.listRecipientsWithInteraction` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `comms.sendTransactional` | `comms.admin.sendTransactional` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
-| `comms.logCommunicationEvent` | `comms.admin.logCommunicationEvent` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
-| `comms.logBulkCommunicationEvents` | `comms.admin.logBulkCommunicationEvents` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `contacts.query` | `contacts.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `contacts.queryFields` | `contacts.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `contacts.create` | `contacts.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
@@ -1836,9 +1837,32 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ai.public.getSession` | `ai.getSession` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
 | `ai.public.clearSession` | `ai.clearSession` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
 | `ai.public.getRateLimit` | `ai.rateLimit.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
-| `ai.podcast.admin.generate` | `ai.podcasts.admin.generate` | 3.0.0-alpha.17 | The group is plural, as every group that holds stored things is. |
-| `ai.podcast.admin.getStatus` | `ai.podcasts.admin.getStatus` | 3.0.0-alpha.17 | The group is plural, as every group that holds stored things is. |
 | `tags.resolveQuery` | `tags.resolve` (by hand) | 3.0.0-alpha.13 | The same look-up as `tags.resolve`, sent as a GET with the ids in one comma-separated string. Use `tags.resolve({ collectionId, tagIds: [...] })`: the ids are a list. |
+| `products.publicLookupClaim` |  (by hand) | 3.0.0-alpha.15 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.createClaimWindow` |  (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.updateClaimWindow` |  (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.publicGetByClaim` |  (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.publicCreateClaim` |  (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.podcast.generate` |  (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.podcast.getStatus` |  (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.tts.generate` | `ai.voice.speak` (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud. |
+| `comms.logCommunicationEvent` | `broadcasts.admin.append` (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`. |
+| `comms.logBulkCommunicationEvents` | `broadcasts.admin.appendBulk` (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`. |
+| `ai.podcast.admin.generate` |  (by hand) | 3.0.0-alpha.17 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.podcast.admin.getStatus` |  (by hand) | 3.0.0-alpha.17 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `assets.get` | `assets.list` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `assets.getForCollection` | `assets.listForCollection` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `assets.getForProduct` | `assets.listForProduct` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `assets.getForProof` | `assets.listForProof` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `products.getByClaim` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.createClaim` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.admin.createClaimWindow` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.admin.updateClaimWindow` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.podcasts.admin.generate` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.podcasts.admin.getStatus` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.tts.admin.generate` | `ai.voice.speak` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud. |
+| `comms.admin.logCommunicationEvent` | `broadcasts.admin.append` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`. |
+| `comms.admin.logBulkCommunicationEvents` | `broadcasts.admin.appendBulk` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`. |
 
 <!-- upgrade-table:names:end -->
 
@@ -1991,7 +2015,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-821 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+807 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2005,13 +2029,9 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `products.admin.queryFields(collectionId)` | `products.admin.queryFields({ collectionId })` |
 | `products.admin.clone(collectionId, productId, body)` | `products.admin.clone(productId, { collectionId, data })` |
 | `products.listAssets(collectionId, productId, options)` | `products.listAssets({ collectionId, productId, … })` |
-| `products.admin.createClaimWindow(collectionId, productId, body)` | `products.admin.createClaimWindow({ collectionId, productId, data })` |
-| `products.admin.updateClaimWindow(collectionId, productId, claimId, body)` | `products.admin.updateClaimWindow(claimId, { collectionId, productId, data })` |
 | `products.admin.refresh(collectionId, productId)` | `products.admin.refresh(productId, { collectionId })` |
 | `products.admin.listSerials(collectionId, productId, startIndex, count)` | `products.admin.listSerials({ collectionId, productId, startIndex, count })` |
 | `products.admin.getBySerial(collectionId, productId, codeId)` | `products.admin.getBySerial(codeId, { collectionId, productId })` |
-| `products.getByClaim(collectionId, productId, claimId)` | `products.getByClaim(claimId, { collectionId, productId })` |
-| `products.createClaim(collectionId, productId, body)` | `products.createClaim({ collectionId, productId, … })` |
 | `products.admin.get(collectionId, productId)` | `products.admin.get(productId, { collectionId })` |
 | `products.admin.list(collectionId, options)` | `products.admin.list({ collectionId, … })` |
 | `products.admin.search(collectionId, body)` | `products.admin.search({ collectionId, … })` |
@@ -2078,11 +2098,8 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `collections.admin.listUsers(collectionId, options)` | `collections.admin.listUsers({ collectionId, … })` |
 | `collections.admin.setUserAccess(collectionId, userId, access)` | `collections.admin.setUserAccess(userId, { collectionId, access })` |
 | `collections.admin.getSettings(collectionId, settingGroup)` | `collections.admin.getSettings(collectionId, { settingGroup })` |
-| `assets.getForCollection(collectionId, assetId)` | `assets.getForCollection(assetId, { collectionId })` |
 | `assets.listForCollection(collectionId, options)` | `assets.listForCollection({ collectionId, … })` |
-| `assets.getForProduct(collectionId, productId, assetId)` | `assets.getForProduct(assetId, { collectionId, productId })` |
 | `assets.listForProduct(collectionId, productId, options)` | `assets.listForProduct({ collectionId, productId, … })` |
-| `assets.getForProof(collectionId, productId, proofId, assetId)` | `assets.getForProof(assetId, { collectionId, productId, proofId })` |
 | `assets.listForProof(collectionId, productId, proofId, appId, options)` | `assets.listForProof({ collectionId, productId, proofId, appId, … })` |
 | `assets.admin.ensureAssetUrl(collectionId, assetId)` | `assets.admin.ensureAssetUrl(assetId, { collectionId })` |
 | `assets.admin.get(collectionId, assetId)` | `assets.admin.get(assetId, { collectionId })` |
@@ -2237,7 +2254,6 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `bookings.admin.move(collectionId, appId, bookingId, input, opts)` | `bookings.admin.move(bookingId, { collectionId, appId, editToken?, … })` |
 | `authKit.login(clientId, email, password, trustedDeviceToken)` | `authKit.login(clientId, { email, password, trustedDeviceToken })` |
 | `authKit.googleLogin(clientId, idToken, trustedDeviceToken)` | `authKit.googleLogin(clientId, { idToken, trustedDeviceToken })` |
-| `authKit.googleCodeLogin(clientId, code, redirectUri)` | `authKit.googleCodeLogin(clientId, { code, redirectUri })` |
 | `authKit.linkedInLogin(clientId, code, redirectUri, trustedDeviceToken)` | `authKit.linkedInLogin(clientId, { code, redirectUri, trustedDeviceToken })` |
 | `authKit.appleLogin(clientId, identityToken, opts)` | `authKit.appleLogin(clientId, { identityToken, … })` |
 | `authKit.microsoftLogin(clientId, idToken, opts)` | `authKit.microsoftLogin(clientId, { idToken, … })` |
@@ -2429,7 +2445,6 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `userAppData.get(appId, itemId)` | `userAppData.get(itemId, { appId })` |
 | `userAppData.set(appId, item)` | `userAppData.set({ appId, item })` |
 | `userAppData.remove(appId, itemId)` | `userAppData.remove(itemId, { appId })` |
-| `auth.login(email, password)` | `auth.login({ email, password })` |
 | `auth.requestPublicJWT(collectionId, productId, proofId)` | `auth.requestPublicJWT(proofId, { collectionId, productId })` |
 | `forms.get(collectionId, formId)` | `forms.get(formId, { collectionId })` |
 | `forms.list(collectionId, options)` | `forms.list({ collectionId, … })` |
@@ -2456,7 +2471,6 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `comms.admin.listRecipientIds(collectionId, body)` | `comms.admin.listRecipientIds({ collectionId, … })` |
 | `comms.admin.listRecipientsWithoutInteraction(collectionId, body)` | `comms.admin.listRecipientsWithoutInteraction({ collectionId, … })` |
 | `comms.admin.listRecipientsWithInteraction(collectionId, body)` | `comms.admin.listRecipientsWithInteraction({ collectionId, … })` |
-| `comms.admin.logBulkCommunicationEvents(collectionId, body)` | `comms.admin.logBulkCommunicationEvents({ collectionId, … })` |
 | `nfc.resolveTag(tagId)` | `nfc.resolveTag({ tagId })` |
 | `broadcasts.admin.create(collectionId, body)` | `broadcasts.admin.create({ collectionId, … })` |
 | `broadcasts.admin.list(collectionId, query)` | `broadcasts.admin.list({ collectionId, … })` |
@@ -2536,7 +2550,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `tags.admin.remove(collectionId, tagId)` | `tags.admin.remove(tagId, { collectionId })` |
 | `tags.admin.list(collectionId, params)` | `tags.admin.list({ collectionId, … })` |
 | `tags.resolveTag(tagId)` | `tags.resolveTag({ tagId })` |
-| `tags.getByCollection(collectionId, tagId, embed)` | `tags.getByCollection(tagId, { collectionId, embed })` |
+| `tags.getByCollection(collectionId, tagId, embed)` | `tags.getByCollection(tagId, { collectionId, expand })` |
 | `tags.resolve(collectionId, data)` | `tags.resolve({ collectionId, … })` |
 | `shop.orderBySession(collectionId, sessionId)` | `shop.orderBySession(sessionId, { collectionId })` |
 | `shop.admin.listPrices(collectionId, params)` | `shop.admin.listPrices({ collectionId, … })` |
@@ -2602,7 +2616,6 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `comms.registerEmail(collectionId, body)` | `comms.registerEmail({ collectionId, … })` |
 | `comms.registerSms(collectionId, body)` | `comms.registerSms({ collectionId, … })` |
 | `comms.admin.sendTransactional(collectionId, body)` | `comms.admin.sendTransactional({ collectionId, … })` |
-| `comms.admin.logCommunicationEvent(collectionId, body)` | `comms.admin.logCommunicationEvent({ collectionId, … })` |
 | `contacts.getMine(collectionId)` | `contacts.getMine({ collectionId })` |
 | `contacts.updateMine(collectionId, data)` | `contacts.updateMine({ collectionId, … })` |
 | `contacts.getSchema(collectionId)` | `contacts.getSchema({ collectionId })` |
@@ -2778,9 +2791,6 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `ai.sessions.admin.append(collectionId, id, items, opts)` | `ai.sessions.admin.append(id, { collectionId, items, … })` |
 | `ai.sessions.admin.remove(collectionId, id)` | `ai.sessions.admin.remove(id, { collectionId })` |
 | `ai.rateLimit.admin.reset(collectionId, userId)` | `ai.rateLimit.admin.reset({ collectionId, userId })` |
-| `ai.podcasts.admin.generate(collectionId, request)` | `ai.podcasts.admin.generate({ collectionId, … })` |
-| `ai.podcasts.admin.getStatus(collectionId, podcastId)` | `ai.podcasts.admin.getStatus(podcastId, { collectionId })` |
-| `ai.tts.admin.generate(collectionId, request)` | `ai.tts.admin.generate({ collectionId, … })` |
 | `ai.agent.run(collectionId, body)` | `ai.agent.run({ collectionId, … })` |
 | `ai.getSession(collectionId, sessionId)` | `ai.getSession(sessionId, { collectionId })` |
 | `ai.clearSession(collectionId, sessionId)` | `ai.clearSession(sessionId, { collectionId })` |
@@ -2843,7 +2853,6 @@ thing's own id now comes first, or a nested `scope` is written flat.
 | `assets.createResumableUpload` | `scope` is written flat (no `type`) | `assets.createResumableUpload({ collectionId, productId?, proofId?, file, … })` | 3.0.0-alpha.18 |
 | `assets.admin.createResumableUpload` | `scope` is written flat (no `type`) | `assets.admin.createResumableUpload({ collectionId, productId?, proofId?, file, … })` | 3.0.0-alpha.18 |
 | `assets.list` | `scope` is written flat (no `type`) | `assets.list({ collectionId, productId?, proofId?, … })` | 3.0.0-alpha.18 |
-| `assets.get` | `assetId` comes first; `scope` is written flat (no `type`) | `assets.get(assetId, { collectionId, productId?, proofId? })` | 3.0.0-alpha.18 |
 | `assets.admin.removeScoped` | `assetId` comes first; `scope` is written flat (no `type`) | `assets.admin.removeScoped(assetId, { collectionId, productId?, proofId? })` | 3.0.0-alpha.18 |
 | `assets.admin.update` | `assetId` comes first | `assets.admin.update(assetId, { collectionId, … })` | 3.0.0-alpha.18 |
 | `assets.admin.remove` | `assetId` comes first | `assets.admin.remove(assetId, { collectionId, graceDays? })` | 3.0.0-alpha.18 |
@@ -2904,6 +2913,13 @@ longer have them.
 | `contacts.upsert` | `notes` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
 | `contacts.upsert` | `avatarUrl` | The contact step takes only what a visitor typed. The API never read it here: a signed-in member can set it with `contacts.updateMine` where the contacts settings allow. |
 | `contacts.upsert` | `externalIds` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
+| `tags.resolve` | `embed` | Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER). |
+| `tags.byRef` | `embed` | Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER). |
+| `tags.byRefPost` | `embed` | Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER). |
+| `tags.getByCollection` | `embed` | Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. |
+| `memberships.admin.list` | `endsAfter` | Now `endsAt: { gte: … }`, a date range like every other. A call that still sends `endsAfter` is refused (400 UNKNOWN_PARAMETER). |
+| `memberships.admin.list` | `endsBefore` | Now `endsAt: { lte: … }`, a date range like every other. A call that still sends `endsBefore` is refused (400 UNKNOWN_PARAMETER). |
+| `shortLinks.admin.list` | `sort` | Now `orderBy`, like every other list: `sort: 'opens'` is `orderBy: [{ opens: 'desc' }]`. `sort: 'newest'` is the order you get anyway: drop it. A call that still sends `sort` is refused (400 UNKNOWN_PARAMETER). |
 <!-- upgrade-table:options:end -->
 
 ## Deletes
@@ -3046,7 +3062,7 @@ Search for these by hand (or let the Forge step do it):
 ## Every list that changed
 
 <!-- upgrade-table:lists:start -->
-169 functions. `ListResult<T>` is `{ items: T[], nextCursor, count? }`.
+170 functions. `ListResult<T>` is `{ items: T[], nextCursor, count? }`.
 
 | Function | SDK 2 returned | SDK 3 returns | Options |
 |---|---|---|---|
@@ -3219,6 +3235,7 @@ Search for these by hand (or let the Forge step do it):
 | `shop.admin.listDiscounts` | `{ items, total, limit, offset }` | `ListResult<ShopDiscountCode>` | no `offset`, `search`; now `cursor`, `q` |
 | `shop.admin.listStockLevels` | `{ items }` | `ListResult<ShopStockLevel>` | now `limit`, `cursor`; **one page now** |
 | `integrations.admin.listLibrary` | `{ pieces }` | `ListResult<LibraryPiece>` | always whole |
+| `shortLinks.admin.domains` | `ShortDomain[]` | `ListResult<ShortDomain>` | always whole |
 <!-- upgrade-table:lists:end -->
 
 ## Every delete that changed

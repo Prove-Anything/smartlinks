@@ -18,30 +18,18 @@ Files: images, video and documents attached to a collection, product or proof.
 - `assets.link`: A fresh link to a private asset's files: `{ url, thumbnail?, poster?, expiresAt }` (docs/private-assets.md). Given to the proof's owner or an editor, the person who uploaded it, a business admin, or anyone who may read a record on the same proof that points at it (a share grant set with `setGrantToken` is sent along).
   `link(assetId: string, params: AssetLinkOptions): Promise<AssetLink>`
   Uses [AssetLink](shared-types.md#assetlink).
-- `assets.getForCollection`: One of a collection's own assets, as a visitor sees it (public).
-  `getForCollection(assetId: string, params: { collectionId: string }): Promise<Asset>`
-  Uses [Asset](shared-types.md#asset).
 - `assets.listForCollection`: The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listForCollection(params: { collectionId: string } & ListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
-- `assets.getForProduct`: One of a product's assets, as a visitor sees it (public).
-  `getForProduct(assetId: string, params: { collectionId: string; productId: string }): Promise<Asset>`
-  Uses [Asset](shared-types.md#asset).
 - `assets.listForProduct`: A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listForProduct(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
-- `assets.getForProof`: One of a proof's assets, as a visitor sees it (public).
-  `getForProof(assetId: string, params: { collectionId: string; productId: string; proofId: string }): Promise<Asset>`
-  Uses [Asset](shared-types.md#asset).
 - `assets.listForProof`: A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listForProof(params: { collectionId: string; productId: string; proofId: string; appId?: string } & ListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
 - `assets.list`: List assets for a given scope (a collection, a product or a proof). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `list(options: AssetListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
-- `assets.get`: One asset of a collection, a product or a proof (public).
-  `get(assetId: string, params: AssetPlace): Promise<Asset>`
-  Uses [Asset](shared-types.md#asset).
 - `assets.requestUploadToken`: Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement).
   `requestUploadToken(options: RequestUploadTokenOptions): Promise<UploadTokenResult>`
 - `assets.uploadWithToken`: Upload a file using a single-use upload token (no admin auth required). Assets are created with `status: 'pending_review'` when the token policy has `reviewRequired: true`.
@@ -53,7 +41,7 @@ Files: images, video and documents attached to a collection, product or proof.
 - `assets.resumeUpload`: Resume a previously-created resumable upload after a reload/app restart. Pass the persisted `handle.id` and the same `File`; the transfer continues from the offset storage already holds rather than restarting.
   `resumeUpload(handleId: string, file: File): Promise<ResumableUploadHandle>`
   Uses [Asset](shared-types.md#asset).
-- `assets.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `assets.adminIf(isAdmin).get(…)`. Always admin is `assets.admin.get(…)`; always public is `assets.get(…)`. Only functions both have can be called through it. It makes no request.
+- `assets.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `assets.adminIf(isAdmin).list(…)`. Always admin is `assets.admin.list(…)`; always public is `assets.list(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof assets`
   `adminIf(isAdmin: boolean): typeof admin | typeof assets`

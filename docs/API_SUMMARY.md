@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.35  |  Generated: 2026-12-30T08:28:31.227Z
+Version: 3.0.0-alpha.35  |  Generated: 2026-12-30T18:20:25.168Z
 
 This is a concise summary of all available API functions and types.
 
@@ -852,78 +852,6 @@ interface AiUsageTotals {
   totalTokens: number
   requests: number
   images: number
-}
-```
-
-**TtsInput** (interface)
-```typescript
-interface TtsInput {
-  text: string
-  voice?: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer'
-  speed?: number
-  format?: 'mp3' | 'opus' | 'aac' | 'flac'
-}
-```
-
-**GeneratePodcastInput** (interface)
-```typescript
-interface GeneratePodcastInput {
-  productId: string
-  documentText?: string
-  duration?: number
-  style?: 'casual' | 'professional' | 'educational' | 'entertaining'
-  voices?: {
-  host1?: string
-  host2?: string
-  }
-  includeAudio?: boolean
-  language?: string
-  customInstructions?: string
-}
-```
-
-**PodcastScript** (interface)
-```typescript
-interface PodcastScript {
-  title: string
-  description: string
-  segments: Array<{
-  speaker: 'host1' | 'host2'
-  text: string
-  timestamp?: number
-  duration?: number
-  }>
-}
-```
-
-**GeneratePodcastResult** (interface)
-```typescript
-interface GeneratePodcastResult {
-  success: boolean
-  podcastId: string
-  script: PodcastScript
-  audio?: {
-  host1Url?: string
-  host2Url?: string
-  mixedUrl?: string
-  }
-  metadata: {
-  duration: number
-  wordCount: number
-  generatedAt: string
-  }
-}
-```
-
-**PodcastStatus** (interface)
-```typescript
-interface PodcastStatus {
-  podcastId: string
-  status: 'generating_script' | 'generating_audio' | 'mixing' | 'completed' | 'failed'
-  progress: number
-  estimatedTimeRemaining?: number
-  error?: string
-  result?: GeneratePodcastResult
 }
 ```
 
@@ -6687,31 +6615,6 @@ interface CommsRecipientsWithInteractionOptions {
 }
 ```
 
-**LogCommunicationEventInput** (interface)
-```typescript
-interface LogCommunicationEventInput {
-  broadcastId?: string
-  journeyId?: string
-  userId?: string
-  contactId?: string
-  channel?: string
-  eventType: string
-  outcome?: string
-  templateId?: string
-  timestamp?: string
-  [k: string]: any
-}
-```
-
-**LogBulkCommunicationEventsInput** (interface)
-```typescript
-interface LogBulkCommunicationEventsInput {
-  params: { broadcastId?: string; journeyId?: string; [k: string]: any }
-  ids: string[]
-  idField?: IdField
-}
-```
-
 **AppendResult** (interface)
 ```typescript
 interface AppendResult {
@@ -7088,25 +6991,6 @@ export interface CommsRecipientsWithInteractionOptions {
   limit?: number
   /** A `nextCursor` from the previous page. */
   cursor?: string
-}
-
-export interface LogCommunicationEventInput {
-  broadcastId?: string
-  journeyId?: string
-  userId?: string
-  contactId?: string
-  channel?: string
-  eventType: string
-  outcome?: string
-  templateId?: string
-  timestamp?: string
-  [k: string]: any
-}
-
-export interface LogBulkCommunicationEventsInput {
-  params: { broadcastId?: string; journeyId?: string; [k: string]: any }
-  ids: string[]
-  idField?: IdField
 }
 
 export interface AppendResult { success: true }
@@ -8697,6 +8581,10 @@ interface AppDataField {
   to?: string;
   options?: string[];
   list?: string;
+  unit?: 'money' | 'minutes' | 'hours' | 'days' | 'percent';
+  currencyField?: string;
+  personal?: boolean;
+  report?: boolean;
 }
 ```
 
@@ -11829,8 +11717,6 @@ interface ProductFieldsConfig {
 
 **ProductFacetMap** = `Record<string, string[]>`
 
-**ProductClaimDetails** = `Omit<ProductClaimInput, 'collectionId' | 'id'>`
-
 **ProductUpdateInput** = `Partial<Omit<ProductInput, 'id'>>`
 
 **ScopedFieldType** = ``
@@ -12185,6 +12071,32 @@ interface StandardQuery {
 }
 ```
 
+**QueryDeclaredField** (interface)
+```typescript
+interface QueryDeclaredField {
+  type: string
+  label?: string
+  options?: Array<string | number>
+  list?: string
+  to?: string
+  unit?: 'money' | 'minutes' | 'hours' | 'days' | 'percent'
+  currencyField?: string
+  personal?: boolean
+  can: string[]
+}
+```
+
+**QueryDeclaredType** (interface)
+```typescript
+interface QueryDeclaredType {
+  type: string
+  recordType?: string
+  label: string
+  about?: string
+  fields: Record<string, QueryDeclaredField>
+}
+```
+
 **QueryDescription** (interface)
 ```typescript
 interface QueryDescription {
@@ -12196,6 +12108,7 @@ interface QueryDescription {
   links: Record<string, { to: string; by: string; about?: string }>
   limits: { limit: number; groups: number }
   shape: string
+  declared?: QueryDeclaredType[]
 }
 ```
 
@@ -13339,7 +13252,7 @@ interface BatchCreateResult {
 ```typescript
 interface LookupTagsInput {
   tagIds: string[]
-  embed?: string
+  expand?: TagExpand[]
 }
 ```
 
@@ -13350,6 +13263,8 @@ interface PublicGetTagResult {
   embedded: TagEmbedded
 }
 ```
+
+**TagExpand** = `'product' | 'proof' | 'container' | 'ref' | 'place'`
 
 ### template
 
@@ -14517,7 +14432,7 @@ List records with optional query parameters GET /records Returns `{ items, nextC
 Get a single record by ID GET /records/:recordId
 
 **update**(recordId: string, params: { collectionId: string; appId: string } & RecordUpdateInput) → `Promise<AppRecord>`
-Change a record: only the top-level fields given. `data` is one field, so giving `data` REPLACES the whole document: to change one key, read the record and send all of `data` back. This is the route a record's owner uses, and they may change only `data` and `owner`; `app.records.admin.update` may change any field. PATCH /records/:recordId
+Change a record: only the top-level fields given. `data` is one field, so giving `data` REPLACES the whole document: to change one key, read the record and send all of `data` back. This is the route a record's owner uses, and they may change only `data` and `owner`; `app.records.admin.update` may change any field. PATCH /records/:recordId **Replaces:** `data` is replaced whole by the one you send: `data: { stage: 'packed' }` drops every other key in `data`. To change one key, send the whole object back: `data: { ...record.data, stage: 'packed' }`.
 
 **updateWithToken**(recordId: string, params: { collectionId: string; appId: string; data: Record<string, unknown>; editToken: string }) → `Promise<AppRecord>`
 Amend the `data` zone of a record using an anonymous edit token. PATCH /records/:recordId  (public endpoint, no auth) This is the follow-up call after an anonymous `create()` that returned an `editToken`.  Present the token via `X-Edit-Token` — the server validates it with a constant-time comparison and, if `windowMinutes` is configured in the policy, checks that the token has not expired. **Scope:** only the `data` zone may be modified via this path. `owner`, `admin`, `status`, `visibility`, and indexed fields are immutable to anonymous token holders. ```ts const record = await app.records.create({ collectionId, appId, recordType: 'payment', visibility: 'public', data: { amount: 9900, currency: 'USD' }, }) const { editToken } = record  // store this immediately! // Later, once the payment gateway confirms: const updated = await app.records.updateWithToken( record.id, { collectionId, appId, data: { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' }, editToken, }, ) ``` ### Error codes | HTTP | `errorCode`           | Meaning                                           | |------|-----------------------|---------------------------------------------------| | 401  | `UNAUTHORIZED`        | No auth token and no `X-Edit-Token` header        | | 403  | `FORBIDDEN`           | Policy not enabled, or token does not match       | | 403  | `EDIT_WINDOW_EXPIRED` | `windowMinutes` elapsed since record creation     | | 404  | `NOT_FOUND`           | Record does not exist                             |
@@ -14546,7 +14461,7 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `ap
 {@link records.get} through the admin route.
 
 **update**(recordId: string, params: { collectionId: string; appId: string } & RecordUpdateInput) → `Promise<AdminAppRecord>`
-`records.update` through the admin route: any field may change. `data`, if given, replaces the whole document.
+`records.update` through the admin route: any field may change. `data`, if given, replaces the whole document. **Replaces:** `data`, `owner` and `admin` are each replaced whole by the one you send: `data: { stage: 'packed' }` drops every other key in `data`. To change one key, send the whole object back: `data: { ...record.data, stage: 'packed' }`.
 
 **match**(params: { collectionId: string; appId: string } & MatchRecordsInput) → `Promise<AdminMatchResult>`
 {@link records.match} through the admin route.
@@ -14727,29 +14642,17 @@ Upload an asset from a URL The server will fetch the file from the provided URL 
 **link**(assetId: string, params: AssetLinkOptions) → `Promise<AssetLink>`
 A fresh link to a private asset's files: `{ url, thumbnail?, poster?, expiresAt }` (docs/private-assets.md). Given to the proof's owner or an editor, the person who uploaded it, a business admin, or anyone who may read a record on the same proof that points at it (a share grant set with `setGrantToken` is sent along). Anyone else, and any id that isn't a private asset of the collection, gets a 404, so nobody can find out which files exist. Most apps never call this: records bring their links with them (`{ $asset }` references). Call it when a link shown on a page has passed its `expiresAt`, or an image stops loading. ```typescript if (assetLinkExpired(memory.data.photo)) { const fresh = await assets.link(memory.data.photo.$asset, { collectionId }) img.src = fresh.url } ```
 
-**getForCollection**(assetId: string, params: { collectionId: string }) → `Promise<Asset>`
-One of a collection's own assets, as a visitor sees it (public).
-
 **listForCollection**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<Asset>>`
 The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100 }) while (page.nextCursor) page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100, cursor: page.nextCursor }) ```
 
-**getForProduct**(assetId: string, params: { collectionId: string; productId: string }) → `Promise<Asset>`
-One of a product's assets, as a visitor sees it (public).
-
 **listForProduct**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<Asset>>`
 A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await assets.listForProduct({ collectionId: 'my-collection', productId: 'wine-bottle', limit: 100 }) ```
-
-**getForProof**(assetId: string, params: { collectionId: string; productId: string; proofId: string }) → `Promise<Asset>`
-One of a proof's assets, as a visitor sees it (public).
 
 **listForProof**(params: { collectionId: string; productId: string; proofId: string; appId?: string } & ListOptions) → `Promise<ListResult<Asset>>`
 A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await assets.listForProof({ collectionId: 'my-collection', productId: 'wine-bottle', proofId, appId: 'gallery', limit: 100 }) ```
 
 **list**(options: AssetListOptions) → `Promise<ListResult<Asset>>`
 List assets for a given scope (a collection, a product or a proof). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const scope = { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' } as const let page = await assets.list({ scope, appId: 'gallery', limit: 100 }) while (page.nextCursor) page = await assets.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor }) ```
-
-**get**(assetId: string, params: AssetPlace) → `Promise<Asset>`
-One asset of a collection, a product or a proof (public).
 
 **requestUploadToken**(options: RequestUploadTokenOptions) → `Promise<UploadTokenResult>`
 Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement). The policy is the `uploadPolicy` key of the app's config for this collection (`appConfiguration.setConfig({ collectionId, appId, config: { uploadPolicy } })`, see `UploadPolicyConfig`). Config saved on a product, and the app's own defaults, are not read. ```typescript const { tokenId, policy } = await assets.requestUploadToken({ collectionId: 'my-collection', appId: 'user-gallery', // an app that needs a contact uses the signed-in person's own }) const uploaded = await assets.uploadWithToken({ collectionId: 'my-collection', tokenId, file: selectedFile, }) ```
@@ -14767,7 +14670,7 @@ Resume a previously-created resumable upload after a reload/app restart. Pass th
   export function adminIf(isAdmin: false): typeof assets
   export function adminIf(isAdmin: boolean): typeof admin | typeof assets
   export function adminIf(isAdmin: boolean): typeof admin | typeof assets`
-The admin functions or the public ones, by the `isAdmin` the host passed in: `assets.adminIf(isAdmin).get(…)`. Always admin is `assets.admin.get(…)`; always public is `assets.get(…)`. Only functions both have can be called through it. It makes no request.
+The admin functions or the public ones, by the `isAdmin` the host passed in: `assets.adminIf(isAdmin).list(…)`. Always admin is `assets.admin.list(…)`; always public is `assets.list(…)`. Only functions both have can be called through it. It makes no request.
 
 ### assets.admin
 
@@ -14950,9 +14853,6 @@ Tree latest snapshot — most-recent record per type across a container subtree 
 
 ### auth
 
-**login**(params: { email: string; password: string }) → `Promise<LoginResult>`
-Login with email and password. Sets the bearerToken for subsequent API calls.
-
 **logout**() → `void`
 Logout (clears bearerToken for future API calls).
 
@@ -14998,11 +14898,8 @@ Register a new user (public). Not gated by step-up MFA — a brand-new user has 
 **googleLogin**(clientId: string, params: { idToken: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResult>`
 Google OAuth login via ID token (public). Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape. {@link mfaChallengeVerify}/{@link mfaRecoveryCode} (with `trustDevice: true`) to skip the challenge on this device, same as {@link login}.
 
-**googleCodeLogin**(clientId: string, params: { code: string; redirectUri: string }) → `Promise<AuthLoginResult>`
-Google OAuth login via server-side authorization code (public).
-
 **linkedInLogin**(clientId: string, params: { code: string; redirectUri: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResult>`
-Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public). LinkedIn has no client-side ID-token SDK, so this is always the authorization-code flow: redirect the browser to LinkedIn's authorize endpoint, then pass the returned one-time `code` (and the exact `redirectUri` used) here — the server exchanges it (with the app's client secret) and verifies the id_token. Mirrors {@link googleCodeLogin}: on success the bearer token is stored and the cache invalidated. Notable error codes (thrown as `SmartlinksApiError`, read via `err.errorCode`): - `MISSING_LINKEDIN_CODE` (400), `LINKEDIN_AUTH_NOT_CONFIGURED` (400), `INVALID_LINKEDIN_TOKEN` (400), `LINKEDIN_AUTH_FAILED` (500) - `ACCOUNT_EXISTS_UNVERIFIED` (409) — same shared verified-to-verified linking policy as {@link googleLogin}/{@link appleLogin}. Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape.
+Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public). LinkedIn has no client-side ID-token SDK, so this is always the authorization-code flow: redirect the browser to LinkedIn's authorize endpoint, then pass the returned one-time `code` (and the exact `redirectUri` used) here — the server exchanges it (with the app's client secret) and verifies the id_token. On success the bearer token is stored and the cache invalidated. Notable error codes (thrown as `SmartlinksApiError`, read via `err.errorCode`): - `MISSING_LINKEDIN_CODE` (400), `LINKEDIN_AUTH_NOT_CONFIGURED` (400), `INVALID_LINKEDIN_TOKEN` (400), `LINKEDIN_AUTH_FAILED` (500) - `ACCOUNT_EXISTS_UNVERIFIED` (409) — same shared verified-to-verified linking policy as {@link googleLogin}/{@link appleLogin}. Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape.
 
 **appleLogin**(clientId: string, params: { identityToken: string } & AppleLoginOptions) → `Promise<AuthLoginResult>`
 Sign in with Apple via an Apple identity token (public). Mirrors {@link googleLogin}. On success the returned bearer token is stored automatically and the cache is invalidated. Notable error codes (thrown as `SmartlinksApiError`, read via `err.errorCode`): - `MISSING_APPLE_TOKEN` (400), `APPLE_AUTH_NOT_CONFIGURED` (400), `INVALID_APPLE_TOKEN` (401), `APPLE_AUTH_FAILED` (500) - `ACCOUNT_EXISTS_UNVERIFIED` (409) — an unverified account already owns this email; the server refuses to silently link. `err.details.requiresEmailVerification` is `true`. Recoverable: the user should sign in with their password (or reset it), then link Apple from settings. **The same 409 can now come back from {@link googleLogin}** under the shared verified-to-verified linking policy. Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape. Pass `opts.trustedDeviceToken` to skip the challenge on a recognized device.
@@ -15071,7 +14968,7 @@ Send the address-verification email again.
 The signed-in person's own profile on this kit.
 
 **updateProfile**(clientId: string, data: ProfileUpdateData) → `Promise<ProfileUpdateResult>`
-Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
+Update the authenticated user's profile and replace the bearer token when refreshed claims are returned. **Merges:** `accountData` is merged into the stored one, key by key (one level).
 
 **changePassword**(clientId: string, params: { currentPassword: string; newPassword: string }) → `Promise<SuccessResult>`
 Change the signed-in person's password; they give the current one.
@@ -15245,7 +15142,7 @@ List the batches for a collection and product (admin only), 50 at a time unless 
 Create a new batch for a collection and product (admin only).
 
 **update**(batchId: string, params: { collectionId: string; productId: string } & BatchInput) → `Promise<AdminBatch>`
-Update a batch for a collection and product (admin only).
+Update a batch for a collection and product (admin only). **Merges:** `admin` is merged into the stored one, key by key (one level), and so is any key the batch has no field of its own for. Every other field you send replaces what was there.
 
 **remove**(batchId: string, params: { collectionId: string; productId: string }) → `Promise<Deleted>`
 Delete a batch for a collection and product (admin only).
@@ -15496,7 +15393,7 @@ The tag summary (as `getTagSummary`), with the codes assigned to one product add
 Assign a claim set's codes to a product (or clear them, with `clearClaim`): one code (`codeId`) or a run of them (`start` to `end`). Answers the codes as they are afterwards; for one code, a single item, which is null when there is no such code.
 
 **updateClaimData**(params: { collectionId: string } & ClaimDataUpdateInput) → `Promise<ClaimDataUpdateResult>`
-Save values on codes (collection-scoped). Answers one item per code asked for, in the same order; null where there is no such code.
+Save values on codes (collection-scoped). Answers one item per code asked for, in the same order; null where there is no such code. **Merges:** `data` is merged into the stored one, key by key (one level).
 
 ### claimSets.ranges.admin
 
@@ -15594,7 +15491,7 @@ Get the certificate status of the collection's own domain (admin only). or `"sit
 Remove the collection's links domain (admin only). It stops working straight away: QR codes, GS1 Digital Links and short links printed with it no longer open. Its certificate goes and `redirectUrl` is cleared. (Site domains are removed from the site's settings.)
 
 **updateSettings**(collectionId: string, params: { settingGroup: string; settings: Partial<T> }) → `Promise<AdminSettingsGroup<T>>`
-Update a specific settings group for a collection (admin endpoint). This writes through the admin endpoint, but root-level fields are still part of the public settings payload. Put confidential values under `settings.admin` if they should only be returned on admin reads. and plain values replace)
+Update a specific settings group for a collection (admin endpoint). This writes through the admin endpoint, but root-level fields are still part of the public settings payload. Put confidential values under `settings.admin` if they should only be returned on admin reads. and plain values replace) **Merges:** the settings you send are merged into the stored group at every depth, so send only what changes. A list is replaced whole, and so is each group inside `publicAccess` (a group you leave out of `publicAccess` goes back to its default).
 
 **create**(data: CollectionInput) → `Promise<AdminCollection>`
 Create a new collection (admin only).
@@ -15684,12 +15581,6 @@ Analytics: the recipients of a broadcast or journey who then did an interaction.
 **sendTransactional**(params: { collectionId: string } & TransactionalSendInput) → `Promise<TransactionalSendResult>`
 Send a single transactional message to one contact using a template. No broadcast record is created. The send is logged to the contact's communication history with sourceType: 'transactional'. POST /admin/collection/:collectionId/comm/send ```typescript const result = await comms.admin.sendTransactional({ collectionId, contactId:  'e4f2a1b0-...', templateId: 'warranty-update', channel:    'preferred', props:      { claimRef: 'CLM-0042', decision: 'approved' }, include:    { productId: 'prod-abc123', appCase: 'c9d1e2f3-...' }, ref:        'warranty-decision-notification', appId:      'warrantyApp', }) if (result.ok) { console.log(`Sent via ${result.channel}`, result.messageId) } else { console.error('Send failed:', result.error) } ```
 
-**logCommunicationEvent**(params: { collectionId: string } & LogCommunicationEventInput) → `Promise<AppendResult>`
-Logging: Append a single communication event. POST /admin/collection/:collectionId/comm/log
-
-**logBulkCommunicationEvents**(params: { collectionId: string } & (LogBulkCommunicationEventsInput | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }) → `void`
-Logging: Append many communication events for a list of IDs. POST /admin/collection/:collectionId/comm/log/bulk
-
 ### companies.admin
 
 **query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
@@ -15708,7 +15599,7 @@ One company. Rejects with a 404 `NOT_FOUND` when there is none; pass `includeDel
 Make a company. Give it `domains` and the contacts with an address there, and no company yet, are linked to it straight away: `linked` says how many. POST /admin/collection/:collectionId/companies Refused with `NAME_REQUIRED`, `BAD_DOMAIN`, `FREE_MAIL_DOMAIN` (gmail.com can't belong to a company) or, with a 409, `DOMAIN_TAKEN` (`details.companyId` is the company that has it). ```typescript const acme = await companies.admin.create({ collectionId, name: 'Acme Ltd', domains: ['acme.com'], tags: ['trade'] }) acme.linked // 3: the contacts already known at acme.com ```
 
 **update**(companyId: string, params: { collectionId: string } & Partial<CompanyInput>) → `Promise<CompanySaved>`
-Change the fields given, and only those. `domains` replaces the whole list; a domain that is new links the contacts at it, and one taken away leaves the people who were already linked. `customFields` are merged with the ones it has: pass a field as `null` to take it off. PATCH /admin/collection/:collectionId/companies/:companyId
+Change the fields given, and only those. `domains` replaces the whole list; a domain that is new links the contacts at it, and one taken away leaves the people who were already linked. `customFields` are merged with the ones it has: pass a field as `null` to take it off. PATCH /admin/collection/:collectionId/companies/:companyId **Merges:** `customFields` is merged into the stored one, key by key (one level), and a key sent as `null` is removed. `tags` and `externalIds` are replaced whole.
 
 **remove**(companyId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a company. It gives up its domains and its people's links end; they stay as contacts, and whichever other company each is at becomes their primary one. To join two records of the same company, use `companies.admin.merge`. DELETE /admin/collection/:collectionId/companies/:companyId
@@ -15786,7 +15677,7 @@ Create or find the visitor's own contact from what they typed (public).
 The signed-in person's own contact (public).
 
 **updateMine**(params: { collectionId: string } & ContactPatch) → `Promise<PublicUpdateMyContactResult>`
-Change the signed-in person's own contact: only the fields given (public).
+Change the signed-in person's own contact: only the fields given (public). **Merges:** `customFields` is merged into the stored one, key by key (one level).
 
 **getSchema**(params: { collectionId: string }) → `Promise<ContactSchemaResult>`
 Public: Get the contact schema for a collection. GET /public/collection/:collectionId/contact/schema Returns a ContactSchemaResult describing all publicly visible contact fields. Core fields and collection-defined custom fields are merged into a single flat schema. Fields not in `publicVisibleFields` are stripped entirely from the response. Fields visible but not in `publicEditableFields` have `ui:disabled: true` in `uiSchema`. Use `fieldOrder` to render fields in the correct sequence, and `evaluateConditions` from the types package to handle conditional field visibility. ```typescript import { contacts, evaluateConditions } from '@proveanything/smartlinks' const schema = await contacts.getSchema({ collectionId }) for (const fieldId of schema.fieldOrder) { const property = schema.schema.properties[fieldId] const ui       = schema.uiSchema[fieldId] || {} const visible  = evaluateConditions(property.conditions, property.showWhen, formValues) const disabled = ui['ui:disabled'] === true if (visible) renderField({ fieldId, property, ui, disabled }) } ```
@@ -15829,7 +15720,7 @@ Search the collection's contacts (admin only), a page at a time: free text (`q`,
 One contact by id (admin only). `includeDeleted` also finds a deleted one.
 
 **update**(contactId: string, params: { collectionId: string } & ContactInput) → `Promise<Contact>`
-Change a contact: only the fields given (admin only).
+Change a contact: only the fields given (admin only). **Merges:** `customFields` is merged into the stored one, key by key (one level). `tags` and `externalIds` are replaced whole.
 
 **remove**(contactId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a contact (admin only).
@@ -16602,7 +16493,7 @@ One loyalty scheme by id (admin only).
 Create a loyalty scheme (admin only).
 
 **update**(schemeId: string, params: { collectionId: string } & LoyaltySchemeUpdateInput) → `Promise<AdminLoyaltyScheme>`
-Change a loyalty scheme: only the fields given (admin only).
+Change a loyalty scheme: only the fields given (admin only). **Merges:** `data`, `owner` and `admin` are each merged into the stored one, key by key (one level); a list inside them, such as `data.levels`, is replaced whole.
 
 **remove**(schemeId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a loyalty scheme (admin only).
@@ -16617,7 +16508,7 @@ One of a scheme's earning rules (admin only).
 Add an earning rule to a scheme (admin only).
 
 **updateEarningRule**(ruleId: string, params: { collectionId: string; schemeId: string } & LoyaltyEarningRuleUpdateInput) → `Promise<AdminLoyaltyEarningRule>`
-Change an earning rule: only the fields given (admin only).
+Change an earning rule: only the fields given (admin only). **Merges:** `data` is merged into the stored one, key by key (one level). `conditions` is replaced whole.
 
 **removeEarningRule**(ruleId: string, params: { collectionId: string; schemeId: string }) → `Promise<Deleted>`
 Delete an earning rule (admin only).
@@ -16775,7 +16666,7 @@ Create a new order with items. ```typescript const order = await orders.admin.cr
 Get a single order by ID. ```typescript // Get order without items (faster) const order = await orders.admin.get('order_abc123', { collectionId: 'coll_123' }) console.log(`Order has ${order.itemCount} items`) // Get order with items const orderWithItems = await orders.admin.get('order_abc123', { collectionId: 'coll_123', includeItems: true }) console.log(orderWithItems.items) // Items array available ```
 
 **update**(orderId: string, params: { collectionId: string } & OrderUpdateInput) → `Promise<Order>`
-Update order status or metadata. Items are managed separately via addItems/removeItems. ```typescript const updated = await orders.admin.update('order_abc123', { collectionId: 'coll_123', status: 'shipped', metadata: { trackingNumber: '1Z999AA10123456784', shippedAt: '2026-02-02T14:30:00Z' } }) ```
+Update order status or metadata. Items are managed separately via addItems/removeItems. ```typescript const updated = await orders.admin.update('order_abc123', { collectionId: 'coll_123', status: 'shipped', metadata: { trackingNumber: '1Z999AA10123456784', shippedAt: '2026-02-02T14:30:00Z' } }) ``` **Merges:** `metadata` is merged into the stored one, key by key (one level). Every other field you send replaces what was there.
 
 **remove**(orderId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete an order and all its items (cascade delete). ```typescript await orders.admin.remove('order_abc123', { collectionId: 'coll_123' }) ```
@@ -16898,14 +16789,6 @@ Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs no
 **move**(named: { collectionId: string } & ({ to: string | null; items: PlaceMoveItem[]; note?: string }) → `void`
 Move items (by membership), chips without an item (by membership) or containers (re-parented) into `to`, or out of every place with `to: null`. Each move leaves a history line on what moved. Up to 500 at a time.
 
-### podcast
-
-**generate**(params: { collectionId: string } & GeneratePodcastInput) → `Promise<GeneratePodcastResult>`
-Generate a NotebookLM-style conversational podcast from product documents
-
-**getStatus**(podcastId: string, params: { collectionId: string }) → `Promise<PodcastStatus>`
-Get podcast generation status
-
 ### products
 
 **get**(productId: string, params: { collectionId: string }) → `Promise<Product>`
@@ -16919,12 +16802,6 @@ Search products in a collection: free text, the product filters, sorting and pag
 
 **listAssets**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<Asset>>`
 A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
-
-**getByClaim**(claimId: string, params: { collectionId: string; productId: string }) → `Promise<unknown>`
-Look up a claim on a product by the claim's id (public).
-
-**createClaim**(params: { collectionId: string; productId: string } & ProductClaimDetails) → `Promise<unknown>`
-Create a claim on a product (public).
 
 **adminIf**(isAdmin: true) → `typeof admin
   export function adminIf(isAdmin: false): typeof products
@@ -16950,7 +16827,7 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `pr
 Create a product (admin only).
 
 **update**(productId: string, params: { collectionId: string } & ProductUpdateInput) → `Promise<AdminProduct>`
-Change a product (admin only).
+Change a product (admin only). **Replaces:** `data` and `admin` are each replaced whole by the one you send. To change one key, send the whole object back: `data: { ...product.data, colour: 'red' }`.
 
 **remove**(productId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a product (admin only).
@@ -16963,12 +16840,6 @@ What a products standard query can use: its fields and what each can filter, sor
 
 **clone**(productId: string, params: { collectionId: string; data?: Record<string, JsonValue> }) → `Promise<AdminProduct>`
 Make a new product as a copy of this one, without its GTINs; `data.newProductId` chooses the copy's id (admin only).
-
-**createClaimWindow**(params: { collectionId: string; productId: string; data: Record<string, JsonValue> }) → `Promise<unknown>`
-Create a claim window on a product (admin only).
-
-**updateClaimWindow**(claimId: string, params: { collectionId: string; productId: string; data: Record<string, JsonValue> }) → `Promise<unknown>`
-Change a claim window on a product (admin only).
 
 **refresh**(productId: string, params: { collectionId: string }) → `Promise<`
 Does nothing now (admin only). It used to re-read who owns the product's items from a blockchain, and that look-up is switched off, so the route only answers `{ success: true }`. It never returned the product.
@@ -16988,7 +16859,7 @@ Retrieves a single Proof by Collection ID, Product ID, and Proof ID. Both public
 List all Proofs for a Collection, a page at a time. GET /public/collection/:collectionId/proof ```typescript let page = await proofs.list({ collectionId, limit: 50, expand: ['product'] }) while (page.nextCursor) { page = await proofs.list({ collectionId, limit: 50, expand: ['product'], cursor: page.nextCursor }) } ```
 
 **updateValues**(proofId: string, params: { collectionId: string; productId: string; values: ProofValuesUpdateInput }) → `Promise<Proof>`
-Owner self-service update of a proof's owner-writable data. PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values The public counterpart to admin `update` — the current OWNER (or a collection admin) editing their own proof, no admin credentials required. Only owner-writable zones are honoured (see {@link ProofValuesUpdateInput}): ```ts proofs.updateValues(proofId, { collectionId, productId, values: { colour:   'blue',            // → proof.values.colour   (public) owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped) personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only) }, }) ``` `personal` always targets the caller's OWN slot — you cannot write another user's personal data, even as an admin. Object zones deep-merge (owner/personal merge field-by-field), so you can change one field without wiping the rest. Business-only zones (`data`/`admin`/`private`) are not writable here — use the admin `update` for those.
+Owner self-service update of a proof's owner-writable data. PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values The public counterpart to admin `update` — the current OWNER (or a collection admin) editing their own proof, no admin credentials required. Only owner-writable zones are honoured (see {@link ProofValuesUpdateInput}): ```ts proofs.updateValues(proofId, { collectionId, productId, values: { colour:   'blue',            // → proof.values.colour   (public) owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped) personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only) }, }) ``` `personal` always targets the caller's OWN slot — you cannot write another user's personal data, even as an admin. Object zones deep-merge (owner/personal merge field-by-field), so you can change one field without wiping the rest. Business-only zones (`data`/`admin`/`private`) are not writable here — use the admin `update` for those. **Merges:** `owner` and `personal` inside `values` are merged into the stored ones, key by key (one level). Any other key in `values` replaces the stored value for that key, and keys you leave out are kept.
 
 **claim**(proofId: string, params: { collectionId: string; productId: string } & ProofClaimInput) → `Promise<Proof>`
 Claim a proof for a product using a proof ID (serial number, NFC tag, etc.). PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim What the claimer fills in goes under `data`; a field beside it is not stored. A `proofs.get` of the same proof afterwards asks the server again, so it shows the new owner. ```typescript await proofs.claim(proofId, { collectionId, productId, data: { purchaseDate: '2026-02-17' } }) ```
@@ -17306,7 +17177,7 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `sh
 The settings, what's still needed to take payments (`readiness`), and what SmartLinks takes (`fee`, read-only).
 
 **updateSettings**(params: { collectionId: string } & ShopSettingsPatch) → `Promise<ShopSettingsView>`
-Change settings: merged into what's stored; `shipping.rates` is replaced as a whole.
+Change settings: merged into what's stored; `shipping.rates` is replaced as a whole. **Merges:** the settings you send are merged into the stored ones at every depth, so send only what changes. `shipping` is the exception: it is replaced whole (its `zones` are kept when you send `shipping` without them).
 
 **connect**(params: { collectionId: string } & { returnUrl: string; refreshUrl: string }) → `Promise<`
 Connect the seller's Stripe account (a new one, set up on Stripe's own pages). Send the seller to `url`; Stripe brings them back to `returnUrl` (done or not: check `connectStatus`) or `refreshUrl` (the link ran out).
@@ -17383,7 +17254,7 @@ Put imported products on sale: the sale side of a product import (moving a shop 
 ### shortLinks.admin
 
 **list**(params: { collectionId: string } & ShortLinkListOptions) → `Promise<ListResult<ShortLink>>`
-The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time.
+The business's links, newest first (or most opened, `orderBy: [{ opens: 'desc' }]`), 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page.
 
 **get**(linkId: string, params: { collectionId: string }) → `Promise<ShortLink>`
 One link.
@@ -17392,7 +17263,7 @@ One link.
 Make a link. A web address is checked with Google Web Risk first. `shortLinks.daily_cap` (429: 500 new links a business a day), `shortLinks.target_invalid` (400)
 
 **update**(linkId: string, params: { collectionId: string } & ShortLinkUpdateInput) → `Promise<ShortLink>`
-Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
+Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`). **Replaces:** `target` and `utm` are each replaced whole by the one you send.
 
 **remove**(linkId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a link: it stops working, its opens stay in the totals, and its code is never given out again.
@@ -17406,8 +17277,8 @@ Opens of one link: by day (with QR / NFC counts and unique visitors), or broken 
 **opensAll**(params: { collectionId: string } & ShortLinkOpensOptions) → `Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>`
 Opens of all the business's links together, the same way as `opens`.
 
-**domains**(params: { collectionId: string }) → `Promise<ShortDomain[]>`
-The short domains the business can make links on. A small fixed set: it always comes back whole.
+**domains**(params: { collectionId: string }) → `Promise<ListResult<ShortDomain>>`
+The short domains the business can make links on, in `items`. A small fixed set: it always comes back whole, so there is no `limit` or `cursor` and `nextCursor` is always `null`.
 
 ### signInHistory
 
@@ -17447,19 +17318,19 @@ Take a tag off its asset. It stays this collection's, free to go on another.
 ### tags
 
 **resolveTag**(params: { tagId: string }) → `Promise<TagIndexEntry>`
-Global tag resolve — returns `{ tagId, collectionId }` only. Use this **only** when you have a raw `tagId` and do not yet know which collection it belongs to.  Queries the shared `tag_index` shard. Once `collectionId` is resolved, call `publicGetByCollection` for full data. > The global `/public/tags/by-ref` endpoint has been removed. > Use the collection-scoped `publicByRef` instead. ```typescript // Step 1: resolve collection const { collectionId } = await tags.resolveTag({ tagId: 'NFC-001' }) // Step 2: full lookup with embedded data const { tag, embedded } = await tags.getByCollection( 'NFC-001', { collectionId, embed: 'product,proof' } ) ```
+Global tag resolve — returns `{ tagId, collectionId }` only. Use this **only** when you have a raw `tagId` and do not yet know which collection it belongs to.  Queries the shared `tag_index` shard. Once `collectionId` is resolved, call `publicGetByCollection` for full data. > The global `/public/tags/by-ref` endpoint has been removed. > Use the collection-scoped `publicByRef` instead. ```typescript // Step 1: resolve collection const { collectionId } = await tags.resolveTag({ tagId: 'NFC-001' }) // Step 2: full lookup with embedded data const { tag, embedded } = await tags.getByCollection( 'NFC-001', { collectionId, expand: ['product', 'proof'] } ) ```
 
-**getByCollection**(tagId: string, params: { collectionId: string; embed?: string }) → `Promise<PublicGetTagResult>`
-Single tag lookup with optional embedded data (public). `GET /public/collection/:collectionId/tags/:tagId?embed=product,proof,container,ref` Supported `embed` values: `'product'`, `'proof'`, `'container'`, `'ref'` (`'collection'` is not supported — the collection is already known from the URL). ```typescript const { tag, embedded } = await tags.getByCollection( 'NFC-001', { collectionId: 'coll_123', embed: 'product,proof' } ) const product = embedded.products?.[tag.productId!] const proof   = embedded.proofs?.[tag.proofId!] ```
+**getByCollection**(tagId: string, params: { collectionId: string; expand?: TagExpand[] }) → `Promise<PublicGetTagResult>`
+Single tag lookup with optional embedded data (public). `GET /public/collection/:collectionId/tags/:tagId?expand=product,proof,container,ref` `expand` says what to bring along in `embedded`: `'product'`, `'proof'`, `'container'`, `'ref'`, `'place'` (the collection is already known from the address). ```typescript const { tag, embedded } = await tags.getByCollection( 'NFC-001', { collectionId: 'coll_123', expand: ['product', 'proof'] } ) const product = embedded.products?.[tag.productId!] const proof   = embedded.proofs?.[tag.proofId!] ```
 
 **resolve**(params: { collectionId: string } & LookupTagsInput) → `Promise<TagLookupResult>`
-Batch tag lookup via POST (public). `POST /public/collection/:collectionId/tags/lookup` Tags not belonging to this collection are filtered out silently. Returns deduplicated embedded objects alongside the tag array. the tags found, a page at a time ```typescript const tagIds = ['NFC-001', 'NFC-002', 'NFC-003'] // Every tag found comes back in the one answer: a look-up is never paged. const { items, embedded } = await tags.resolve({ collectionId: 'coll_123', tagIds, embed: 'product,proof' }) ```
+Batch tag lookup via POST (public). `POST /public/collection/:collectionId/tags/lookup` Tags not belonging to this collection are filtered out silently. Returns deduplicated embedded objects alongside the tag array. the tags found, a page at a time ```typescript const tagIds = ['NFC-001', 'NFC-002', 'NFC-003'] // Every tag found comes back in the one answer: a look-up is never paged. const { items, embedded } = await tags.resolve({ collectionId: 'coll_123', tagIds, expand: ['product', 'proof'] }) ```
 
 **byRef**(named: { collectionId: string } & ByRefOptions) → `Promise<ByRefResult>`
-Reverse lookup by ref via GET (public). `GET /public/collection/:collectionId/tags/by-ref?refType=container&refId=<uuid>&embed=ref` ```typescript const { items: linked, embedded, nextCursor } = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId:   'container-uuid', embed:   'container', limit:   50, }) const container = embedded.containers?.[containerId] ```
+Reverse lookup by ref via GET (public). `GET /public/collection/:collectionId/tags/by-ref?refType=container&refId=<uuid>&expand=ref` ```typescript const { items: linked, embedded, nextCursor } = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId:   'container-uuid', expand:  ['container'], limit:   50, }) const container = embedded.containers?.[containerId] ```
 
 **byRefPost**(params: { collectionId: string } & ByRefOptions) → `Promise<ByRefResult>`
-Reverse lookup by ref via POST (public). `POST /public/collection/:collectionId/tags/by-ref` ```typescript const { items: linked, embedded, nextCursor } = await tags.byRefPost({ collectionId: 'coll_123', refType: 'container', refId:   'container-uuid', embed:   'container', limit:   50, }) ```
+Reverse lookup by ref via POST (public). `POST /public/collection/:collectionId/tags/by-ref` ```typescript const { items: linked, embedded, nextCursor } = await tags.byRefPost({ collectionId: 'coll_123', refType: 'container', refId:   'container-uuid', expand:  ['container'], limit:   50, }) ```
 
 **adminIf**(isAdmin: true) → `typeof admin
   export function adminIf(isAdmin: false): typeof tags
@@ -17479,7 +17350,7 @@ Batch-create tags (admin). Tags with `productId` but no `proofId` automatically 
 Get a single tag by `tagId` (admin).
 
 **update**(tagId: string, params: { collectionId: string } & TagUpdateInput) → `Promise<Tag>`
-Update a tag (admin). Partial update — only provided fields are changed.  `metadata` is deep-merged with the existing value.  Pass `refType: null, refId: null` to clear the polymorphic ref. ```typescript const updated = await tags.admin.update('NFC-001', { collectionId: 'coll_123', variantId: 'var_premium', metadata:  { notes: 'Updated to premium variant' }, }) // Clear polymorphic ref await tags.admin.update('NFC-001', { collectionId: 'coll_123', refType: null, refId: null }) ```
+Update a tag (admin). Partial update — only provided fields are changed.  `metadata` is deep-merged with the existing value.  Pass `refType: null, refId: null` to clear the polymorphic ref. ```typescript const updated = await tags.admin.update('NFC-001', { collectionId: 'coll_123', variantId: 'var_premium', metadata:  { notes: 'Updated to premium variant' }, }) // Clear polymorphic ref await tags.admin.update('NFC-001', { collectionId: 'coll_123', refType: null, refId: null }) ``` **Merges:** `metadata` is merged into the stored one, key by key (one level). Every other field you send replaces what was there.
 
 **remove**(tagId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a tag (admin). Permanently removes the tag from the per-org shard and the shared index.
@@ -17601,11 +17472,6 @@ Admin: the site's translation rules (brief, notes per language, required terms).
 **setRules**(params: { collectionId: string } & (Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>) → `void`
 Admin: replace the site's translation rules. They apply to new translations from now on.
 
-### tts
-
-**generate**(params: { collectionId: string } & TtsInput) → `Promise<Blob>`
-Generate text-to-speech audio
-
 ### userAppData
 
 User-owned app data stored per user and app, shared across collections.
@@ -17691,7 +17557,7 @@ List the variants for a collection and product (admin only), 50 at a time unless
 Create a new variant for a collection and product (admin only).
 
 **update**(variantId: string, params: { collectionId: string; productId: string } & VariantUpdateInput) → `Promise<AdminVariant>`
-Update a variant for a collection and product (admin only).
+Update a variant for a collection and product (admin only). **Merges:** `admin` is merged into the stored one, key by key (one level), and so is any key the variant has no field of its own for. Every other field you send replaces what was there.
 
 **remove**(variantId: string, params: { collectionId: string; productId: string }) → `Promise<Deleted>`
 Delete a variant for a collection and product (admin only).

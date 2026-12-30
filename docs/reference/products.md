@@ -21,10 +21,6 @@ The products in a collection: read them (public), and create, change, search and
 - `products.listAssets`: A product's assets (images, documents), a page at a time.
   `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
-- `products.getByClaim`: Look up a claim on a product by the claim's id (public).
-  `getByClaim(claimId: string, params: { collectionId: string; productId: string }): Promise<unknown>`
-- `products.createClaim`: Create a claim on a product (public).
-  `createClaim(params: { collectionId: string; productId: string } & ProductClaimDetails): Promise<unknown>`
 - `products.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `products.adminIf(isAdmin).get(…)`. Always admin is `products.admin.get(…)`; always public is `products.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof products`
@@ -64,12 +60,6 @@ The same calls through the admin route: the business's own view and actions (Stu
 - `products.admin.clone`: Make a new product as a copy of this one, without its GTINs; `data.newProductId` chooses the copy's id (admin only).
   `clone(productId: string, params: { collectionId: string; data?: Record<string, JsonValue> }): Promise<AdminProduct>`
   Uses [JsonValue](shared-types.md#jsonvalue), [Product](shared-types.md#product).
-- `products.admin.createClaimWindow`: Create a claim window on a product (admin only).
-  `createClaimWindow(params: { collectionId: string; productId: string; data: Record<string, JsonValue> }): Promise<unknown>`
-  Uses [JsonValue](shared-types.md#jsonvalue).
-- `products.admin.updateClaimWindow`: Change a claim window on a product (admin only).
-  `updateClaimWindow(claimId: string, params: { collectionId: string; productId: string; data: Record<string, JsonValue> }): Promise<unknown>`
-  Uses [JsonValue](shared-types.md#jsonvalue).
 - `products.admin.refresh`: Does nothing now (admin only). It used to re-read who owns the product's items from a blockchain, and that look-up is switched off, so the route only answers `{ success: true }`. It never returned the product.
   `refresh(productId: string, params: { collectionId: string }): Promise<{ success: true }>`
 - `products.admin.listSerials`: Serial codes for a product: `count` of them, starting at `startIndex` (admin only).
@@ -86,25 +76,6 @@ A product as the business sees it (`products.admin.*`): the public product, plus
 interface AdminProduct extends Product {
     /** Business-only custom data, never in public reads. */
     admin?: Record<string, JsonValue>;
-}
-```
-
-### ProductClaimDetails
-
-```ts
-type ProductClaimDetails = Omit<ProductClaimInput, 'collectionId' | 'id'>;
-```
-
-### ProductClaimInput
-
-```ts
-interface ProductClaimInput extends ProductKey {
-    claimId: string;
-    email?: string;
-    name?: string;
-    emailConfirmation?: boolean;
-    data?: Record<string, JsonValue>;
-    options?: Record<string, JsonValue>;
 }
 ```
 

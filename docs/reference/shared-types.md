@@ -688,23 +688,6 @@ interface AppValueListValue {
 }
 ```
 
-### AppendBulkResult
-
-```ts
-interface AppendBulkResult {
-    success: true;
-    count: number;
-}
-```
-
-### AppendResult
-
-```ts
-interface AppendResult {
-    success: true;
-}
-```
-
 ### AppliedOverridesSummary
 
 ```ts

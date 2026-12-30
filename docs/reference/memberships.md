@@ -61,7 +61,7 @@ The business's side: plans, prices and members (collection admins).
   Uses [Deleted](shared-types.md#deleted).
 - `memberships.admin.list`: Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time. `count` is how many match in all.
   `list(named: { collectionId: string } & SubscriptionListOptions): Promise<ListResult<PlanSubscription>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types.md#listoptions), [DateRange](shared-types.md#daterange), [ListResult](shared-types.md#listresult).
 - `memberships.admin.query`: The standard query on subscriptions: filter, sort, page, count and total in one call (docs/standard-query.md). POST /admin/collection/:collectionId/memberships/subscriptions/query
   `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
   Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
@@ -416,9 +416,8 @@ interface SubscriptionListOptions extends ListOptions {
     /** Only those a company holds (a company's id). */
     companyId?: string;
     userId?: string;
-    /** Ending on or after / on or before (ISO): "ending in the next 30 days". */
-    endsAfter?: string;
-    endsBefore?: string;
+    /** When it ends, as a range: `endsAt: { lte: inThirtyDays }` is "ending in the next 30 days". */
+    endsAt?: DateRange;
 }
 ```
 

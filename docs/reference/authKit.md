@@ -15,8 +15,6 @@ Namespace containing helper functions for the new AuthKit API.
   `register(clientId: string, data: { email: string; password: string; displayName?: string; accountData?: Record<string, any> }): Promise<AuthLoginResult>`
 - `authKit.googleLogin`: Google OAuth login via ID token (public).
   `googleLogin(clientId: string, params: { idToken: string; trustedDeviceToken?: string }): Promise<AuthLoginResult>`
-- `authKit.googleCodeLogin`: Google OAuth login via server-side authorization code (public).
-  `googleCodeLogin(clientId: string, params: { code: string; redirectUri: string }): Promise<AuthLoginResult>`
 - `authKit.linkedInLogin`: Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public).
   `linkedInLogin(clientId: string, params: { code: string; redirectUri: string; trustedDeviceToken?: string }): Promise<AuthLoginResult>`
 - `authKit.appleLogin`: Sign in with Apple via an Apple identity token (public).

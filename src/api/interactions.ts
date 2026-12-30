@@ -201,7 +201,7 @@ export namespace interactions {
       if (!body.userId && !body.contactId) {
         throw new Error("InteractionEventBase must include one of userId or contactId")
       }
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/events/update`
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/event/update`
       return post<{ success: true }>(path, body)
     }
 

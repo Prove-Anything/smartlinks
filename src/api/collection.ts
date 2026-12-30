@@ -298,6 +298,8 @@ export namespace collections {
      * @param settings – The settings to save: an object, merged into what is stored (objects merge, lists
      *   and plain values replace)
      * @returns Promise resolving to the whole group after the merge
+     *
+     * **Merges:** the settings you send are merged into the stored group at every depth, so send only what changes. A list is replaced whole, and so is each group inside `publicAccess` (a group you leave out of `publicAccess` goes back to its default).
      */
     export async function updateSettings<T = any>(collectionId: string, params: { settingGroup: string; settings: Partial<T> }): Promise<AdminSettingsGroup<T>> {
       checkArgs("collections.admin.updateSettings(collectionId, { settingGroup, settings })", arguments, true)

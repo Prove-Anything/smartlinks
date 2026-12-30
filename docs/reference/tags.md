@@ -13,7 +13,7 @@ Tag Management API Manages mappings between physical tag identifiers (NFC UIDs, 
   `resolveTag(params: { tagId: string }): Promise<TagIndexEntry>`
   Uses [ScanAccess](shared-types.md#scanaccess).
 - `tags.getByCollection`: Single tag lookup with optional embedded data (public).
-  `getByCollection(tagId: string, params: { collectionId: string; embed?: string }): Promise<PublicGetTagResult>`
+  `getByCollection(tagId: string, params: { collectionId: string; expand?: TagExpand[] }): Promise<PublicGetTagResult>`
 - `tags.resolve`: Batch tag lookup via POST (public).
   `resolve(params: { collectionId: string } & LookupTagsInput): Promise<TagLookupResult>`
   Uses [ListResult](shared-types.md#listresult).
@@ -93,18 +93,18 @@ interface BatchCreateTagInput {
 ```
 
 ### ByRefOptions
-POST body for the collection-scoped public by-ref lookup.
+Options for the collection-scoped public by-ref lookup.
 
 ```ts
 interface ByRefOptions extends ListOptions {
     refType: string;
     refId: string;
-    embed?: string;
+    expand?: TagExpand[];
 }
 ```
 
 ### ByRefResult
-Response from the public by-ref endpoints (supports `embed`).
+Response from the public by-ref endpoints (supports `expand`).
 
 ```ts
 interface ByRefResult extends ListResult<Tag> {
@@ -118,7 +118,7 @@ Request body / params for the collection-scoped batch lookup.
 ```ts
 interface LookupTagsInput {
     tagIds: string[];
-    embed?: string;
+    expand?: TagExpand[];
 }
 ```
 
@@ -173,15 +173,22 @@ Deduplicated embedded objects attached to collection-scoped tag lookup responses
 
 ```ts
 interface TagEmbedded {
-    /** `productId → the product` (when `embed` includes `'product'`) */
+    /** `productId → the product` (when `expand` includes `'product'`) */
     products?: Record<string, Product>;
-    /** `proofId → proof record or virtual serial-number proof` (when `embed` includes `'proof'`) */
+    /** `proofId → proof record or virtual serial-number proof` (when `expand` includes `'proof'`) */
     proofs?: Record<string, Proof>;
-    /** `containerId → Container row` (for tags where `refType === 'container'`, when `embed` includes `'container'`) */
+    /** `containerId → Container row` (for tags where `refType === 'container'`, when `expand` includes `'container'`) */
     containers?: Record<string, Container>;
-    /** `refId → app_record | app_case | app_thread | container` (when `embed` includes `'ref'`) */
+    /** `refId → app_record | app_case | app_thread | container` (when `expand` includes `'ref'`) */
     refs?: Record<string, any>;
 }
+```
+
+### TagExpand
+What a public tag read can bring along with the tags, in `embedded`: the `product`, the `proof`, the `container`, the `ref` (whatever the tag points at) and the `place` (where the tag's thing is; only an admin of the col
+
+```ts
+type TagExpand = 'product' | 'proof' | 'container' | 'ref' | 'place';
 ```
 
 ### TagIndexEntry

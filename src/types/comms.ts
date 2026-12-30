@@ -73,25 +73,6 @@ export interface CommsRecipientsWithInteractionOptions {
   cursor?: string
 }
 
-export interface LogCommunicationEventInput {
-  broadcastId?: string
-  journeyId?: string
-  userId?: string
-  contactId?: string
-  channel?: string
-  eventType: string
-  outcome?: string
-  templateId?: string
-  timestamp?: string
-  [k: string]: any
-}
-
-export interface LogBulkCommunicationEventsInput {
-  params: { broadcastId?: string; journeyId?: string; [k: string]: any }
-  ids: string[]
-  idField?: IdField
-}
-
 export interface AppendResult { success: true }
 export interface AppendBulkResult { success: true; count: number }
 

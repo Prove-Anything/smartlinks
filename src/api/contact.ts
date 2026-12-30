@@ -36,7 +36,11 @@ export namespace contacts {
   }
 
   // Public: Update "my" contact (requires auth bearer token)
-  /** Change the signed-in person's own contact: only the fields given (public). */
+  /**
+   * Change the signed-in person's own contact: only the fields given (public).
+   *
+   * **Merges:** `customFields` is merged into the stored one, key by key (one level).
+   */
   export async function updateMine(params: { collectionId: string } & ContactPatch
   ): Promise<PublicUpdateMyContactResult> {
     checkArgs("contacts.updateMine({ collectionId, … })", arguments, false)
@@ -237,7 +241,11 @@ export namespace contacts {
       return request<Contact>(path)
     }
 
-    /** Change a contact: only the fields given (admin only). */
+    /**
+     * Change a contact: only the fields given (admin only).
+     *
+     * **Merges:** `customFields` is merged into the stored one, key by key (one level). `tags` and `externalIds` are replaced whole.
+     */
     export async function update(contactId: string, params: { collectionId: string } & ContactInput
     ): Promise<Contact> {
       checkArgs("contacts.admin.update(contactId, { collectionId, … })", arguments, true)

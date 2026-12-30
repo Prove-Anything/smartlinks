@@ -95,6 +95,8 @@ export namespace proofs {
    * merge field-by-field), so you can change one field without wiping the rest.
    * Business-only zones (`data`/`admin`/`private`) are not writable here — use the
    * admin `update` for those.
+   *
+   * **Merges:** `owner` and `personal` inside `values` are merged into the stored ones, key by key (one level). Any other key in `values` replaces the stored value for that key, and keys you leave out are kept.
    */
   export async function updateValues(proofId: string, params: { collectionId: string; productId: string; values: ProofValuesUpdateInput }
   ): Promise<Proof> {
@@ -600,7 +602,7 @@ export namespace proofs {
     ): Promise<AdminProof> {
       checkArgs("proofs.admin.migrate(proofId, { collectionId, productId, … })", arguments, true)
       const { collectionId, productId, ...data } = params
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/proofs/${encodeURIComponent(proofId)}/migrate`
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/migrate`
       return post<AdminProof>(path, data)
     }
     }

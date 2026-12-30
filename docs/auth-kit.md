@@ -527,7 +527,6 @@ The step-up gate applies to **every login method that issues a session**:
 | `exchangeWhatsAppSession()` | ✅ — **this is the WhatsApp method that needs a trusted-device token, not `verifyWhatsApp()`** |
 | `verifyWhatsApp()` | ❌ — only confirms the code, never issues a session, so there's nothing to gate |
 | `register()` | ❌ — a brand-new user has no enrolled factors to challenge against |
-| `googleCodeLogin()` | ❌ — no `/auth/google-code` route exists server-side |
 
 All six gated methods accept an optional `trustedDeviceToken` param (the last positional
 argument, or `opts.trustedDeviceToken` for `appleLogin()`) — same purpose everywhere: skip
