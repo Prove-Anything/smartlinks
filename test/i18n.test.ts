@@ -156,3 +156,102 @@ test('forApp: two apps on one page keep their own words for the same key', async
   assert.equal(a.t('save'), 'Save exhibit')
   assert.equal(b.t('save'), 'Save booking')
 })
+
+// ---- A widget's UMD build: import.meta.url is compiled to undefined, so forApp finds its own script -------
+
+const appDe = { exhibit: { moreOfKind: 'Mehr davon' } }
+const WIDGET = `${CDN}widgets-80acc9fc.umd.js`
+
+/** Run `fn` the way a browser runs a classic script: `document.currentScript` is that script meanwhile. */
+function asScript<T>(script: unknown, fn: () => T): T {
+  const doc = (globalThis as any).document
+  doc.currentScript = script
+  try { return fn() } finally { doc.currentScript = null }
+}
+/** What the built bundle does as it runs. */
+const runBundle = (extra: Record<string, unknown> = {}, sdk = i18n) =>
+  sdk.forApp({ catalogs: { en: appEn }, moduleUrl: undefined, ...extra })
+
+test('forApp in a UMD bundle: no moduleUrl, so its own script tag says where its words are', async () => {
+  const asked = pretendWeb({ [`${CDN}i18n/de.json`]: appDe })
+  await i18n.init({ language: 'de', catalogs: { en: {}, de: {} } })
+  const words = asScript({ src: WIDGET }, () => runBundle())
+  await words.ready
+  assert.equal(words.t('exhibit.moreOfKind'), 'Mehr davon')
+  assert.deepEqual(asked, [`${CDN}i18n/de.json`])
+})
+
+test('forApp in a UMD bundle: a later language switch still reads from its own folder', async () => {
+  pretendWeb({ [`${CDN}i18n/fr.json`]: appFr })
+  await i18n.init({ language: 'en', catalogs: { en: {}, fr: {} } })
+  const words = asScript({ src: WIDGET }, () => runBundle())
+  await words.ready
+  await asScript({ src: 'https://other.example/x.js' }, () => i18n.setLanguage('fr'))
+  assert.equal(words.t('exhibit.moreOfKind'), "Voir d'autres du même genre")
+})
+
+test('forApp: a given moduleUrl or baseUrl wins over the running script', async () => {
+  const asked = pretendWeb({})
+  await i18n.init({ language: 'de', catalogs: { en: {}, de: {} } })
+  const other = { src: 'https://other.example/app/widgets.umd.js' }
+  await asScript(other, () => runBundle({ moduleUrl: `${CDN}containers.esm.js` })).ready
+  await asScript(other, () => runBundle({ baseUrl: 'https://words.example/mine' })).ready
+  assert.deepEqual(asked, [`${CDN}i18n/de.json`, 'https://smartlinks.app/p/c1/i18n/de.json', 'https://words.example/mine/de.json'])
+})
+
+test('forApp: a classic page chunk in assets/ looks one folder up', async () => {
+  const asked = pretendWeb({})
+  await i18n.init({ language: 'de', catalogs: { en: {}, de: {} } })
+  await asScript({ src: `${CDN}assets/index-abc123.js` }, () => runBundle()).ready
+  assert.equal(asked[0], `${CDN}i18n/de.json`)
+  assert.ok(!asked.some((u) => u.includes('/assets/')))
+})
+
+test('forApp: with no script of its own to go by, only the page folder is tried, as before', async () => {
+  const cases: Record<string, unknown> = {
+    'a module script': null,
+    'an inline script': { src: '' },
+    'an SVG script': { href: { baseVal: 'https://other.example/x.js' } },
+    'source run from a blob': { src: 'blob:https://smartlinks.app/5f1c9a' },
+    'source run from a data address': { src: 'data:text/javascript,1' },
+  }
+  for (const [name, script] of Object.entries(cases)) {
+    i18n._reset()
+    const asked = pretendWeb({})
+    await i18n.init({ language: 'de', catalogs: { en: {}, de: {} } })
+    const words = asScript(script, () => runBundle())
+    await words.ready
+    assert.deepEqual(asked, ['https://smartlinks.app/p/c1/i18n/de.json'], name)
+    assert.equal(words.t('exhibit.moreOfKind'), 'See more like this', name)
+  }
+})
+
+test("forApp: source the host runs from its own classic script is not taken for the host's", async () => {
+  // A host built as one classic script: the SDK loads in it, and it runs an app's source text itself.
+  const asked = pretendWeb({})
+  const host = { src: 'https://host.example/js/host.js' }
+  const file = require.resolve('../src/i18n')
+  const kept = require.cache[file]
+  delete require.cache[file]
+  try {
+    const sdk: typeof i18n = asScript(host, () => require('../src/i18n'))
+    await sdk.init({ language: 'de', catalogs: { en: {}, de: {} } })
+    await asScript(host, () => runBundle({}, sdk)).ready
+    assert.deepEqual(asked, ['https://smartlinks.app/p/c1/i18n/de.json'])
+    // An app that same host loads with a script tag still finds its own.
+    asked.length = 0
+    await asScript({ src: WIDGET }, () => runBundle({}, sdk)).ready
+    assert.equal(asked[0], `${CDN}i18n/de.json`)
+  } finally {
+    require.cache[file] = kept
+  }
+})
+
+test('forApp: no document at all (a server render) still answers in English', async () => {
+  pretendWeb({})
+  delete (globalThis as any).document
+  await i18n.init({ language: 'de', catalogs: { en: {}, de: {} } })
+  const words = runBundle()
+  await words.ready
+  assert.equal(words.t('exhibit.moreOfKind'), 'See more like this')
+})

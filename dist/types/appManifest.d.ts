@@ -515,7 +515,7 @@ export interface ServerFunctionBookings {
     /**
      * Hand a held / pending / confirmed booking to someone else in one step, never empty in between: a shift
      * swapped, an appointment moved to another stylist. `replace` swaps exclusive resources ("type:id" or
-     * `{ type, id }`); the new one must be free. docs/workforce.md.
+     * `{ type, id }`); the new one must be free. docs/server-functions.md.
      */
     reassign(bookingId: string, input: {
         contactId?: string | null;
@@ -537,7 +537,7 @@ export interface ServerFunctionBookings {
     freebusy(q: FreeBusyOptions): Promise<FreeBusyResult>;
     /**
      * How busy: slots, capacity and places booked per app and time bucket across the collection's apps, no
-     * names (covers in the restaurant, places at an event). At most 92 days. docs/workforce.md.
+     * names (covers in the restaurant, places at an event). At most 92 days. docs/server-functions.md.
      */
     demand(q: {
         from: string;
@@ -891,7 +891,7 @@ export interface ServerFunctionSl {
      * Attestations, scoped by caller authority + declared capability: `create(fields)` (a correction:
      * `correctsId` + `reason`), `list({ subjectType, subjectId } | { attestationType }, recordedAfter?,
      * recordedBefore?, withCorrected?, limit? })` → an array, and `summary({ subjects, attestationType,
-     * groupBy, bySubject? })`. docs/attestations.md, docs/workforce.md.
+     * groupBy, bySubject? })`. docs/attestations.md, docs/server-functions.md.
      */
     attestations: any;
     /**

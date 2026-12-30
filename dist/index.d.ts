@@ -27,6 +27,8 @@ export type { SharedDependency, HostSharedDependencies } from './shared-dependen
 export type { GuideSurface, GuideInfo, ScreenContent, GuideWhere, GuideNavigate, GuideCard, GuideConfirm, GuideHandOver, GuideCardResult, GuideStartOptions, GuideTurn, GuideTeamMessage, GuideTeamChat, GuideTeamChatOptions } from './api/aiGuide.js';
 export type { LiveState, LiveHandle, LiveOptions, LiveEndpoints, LiveEvent, LiveMintReply, LiveToolReply, LiveToolHandler, LiveUsageReport } from './live.js';
 export { each, all } from './list.js';
+export * as reports from './reports.js';
+export type { ReportPeriod, ReportDate, CsvColumn } from './reports.js';
 export { API_VERSION, SDK_VERSION, API_VERSION_HEADER, SDK_HEADER, APP_HEADER, CLIENT_HEADER_NAMES } from './apiVersion.js';
 export { AI_TOOL_NAMES, BUILTIN_AI_TOOLS, getBuiltinAiTool } from './ai-tools.js';
 export type { BuiltinAiToolDescriptor } from './ai-tools.js';

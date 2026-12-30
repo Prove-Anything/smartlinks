@@ -35,6 +35,8 @@ export { SHARED_DEPENDENCY_CONTRACT_VERSION, SHARED_DEPENDENCIES, SHARED_DEPENDE
 // API versions: the contract this SDK release is built for, and the headers that carry it (docs/api-versions.md)
 // Walking lists: every list returns { items, nextCursor, count? } (docs/lists.md)
 export { each, all } from './list.js';
+import * as reports_1 from './reports.js';
+export { reports_1 as reports };
 export { API_VERSION, SDK_VERSION, API_VERSION_HEADER, SDK_HEADER, APP_HEADER, CLIENT_HEADER_NAMES } from './apiVersion.js';
 export { AI_TOOL_NAMES, BUILTIN_AI_TOOLS, getBuiltinAiTool } from './ai-tools.js';
 export { HostCapabilityUnavailableError, HostPermissionDeniedError, HostTimeoutError, HostCancelledError, } from './mobile-admin/errors.js';
