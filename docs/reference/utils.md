@@ -40,7 +40,7 @@
 - `utils.freeTimes`: Bookable start times: open hours minus busy time, stepped at `step`, each long enough for `duration` (+ buffers against busy time), not sooner than `minNotice`.
   `freeTimes(opts: FreeTimesOptions): FreeTimeSlot[]`
   Uses [FreeBusyInterval](shared-types-2.md#freebusyinterval).
-- `utils.pageLocale`: The language the page is showing: `<html lang>` (Portal, Hub and Studio keep it set), else the browser's, else English.
+- `utils.pageLocale`: The language the page is showing: `<html lang>` (Portal, Hub and Studio keep it set), else the browser's, else English. A page language with no region takes the visitor's when it is the same language ("en" for a UK visitor gives "en-GB"), so use it to format. For the bare language, use `i18n.language()`.
   `pageLocale(): string`
 - `utils.currencyDecimals`: Decimal places a currency uses: 2 for GBP, EUR and USD; 0 for JPY and KRW. Minor units follow it.
   `currencyDecimals(currency: string): number`
