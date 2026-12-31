@@ -71,6 +71,18 @@ export declare function initializeApi(options: {
      */
     apiVersion?: string;
     /**
+     * For a HOST that has two copies of the SDK on one page (it runs on SDK 3, and serves SDK 2
+     * to the apps built for it): where this copy gets its sign-in. Called for every request; return
+     * the other copy's `getApiHeaders()`. This copy then sends exactly the sign-in the host has at that
+     * moment (API key, bearer token, grant token), and forgets cached answers when it changes.
+     *
+     * @example
+     * ```ts
+     * SL2.initializeApi({ baseURL: SL.getBaseURL()!, signInFrom: () => SL.getApiHeaders() })
+     * ```
+     */
+    signInFrom?: () => Record<string, string>;
+    /**
      * The release channel this build is running as ('dev' | 'alpha' | 'beta' | 'stable'). Normally
      * left unset — hosts that run a non-production build (Forge preview of a Test build) pass
      * `appChannel` in the app's context and the SDK picks it up. Preserved across re-initialization
