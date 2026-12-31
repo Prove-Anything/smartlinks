@@ -76,6 +76,11 @@ export interface Booking {
   owner?: Record<string, any>
   allocations: BookingAllocation[]
   /**
+   * How many people have been let in at the door. Staff reads only (get and list), and not on a course,
+   * whose dates count apart. See "At the door".
+   */
+  arrived?: number
+  /**
    * Anonymous public creates only, when the app enables `publicCreate.bookings.anonymous.edit.editToken`.
    * Returned ONCE — store it to let the guest view / cancel / move / confirm their booking.
    */
@@ -392,6 +397,194 @@ export type BookingErrorCode =
   // Paid bookings
   | 'PAYMENT_REQUIRED' | 'PAYMENTS_NOT_READY' | 'PRICE_MISMATCH' | 'NOT_PAID'
   | 'PRICE_NOT_FOUND' /* 400 */ | 'PAYMENT_REFUSED' /* 400 */ | 'PAYMENTS_NOT_CONFIGURED' /* 503 */
+  // At the door: the booker changing a booking someone has arrived on; tickets asked for before it is confirmed
+  | 'ALREADY_ARRIVED' | 'NOT_CONFIRMED'
+
+// ---------------------------------------------------------------------------
+// At the door: tickets and check-in (docs/bookings.md, "At the door")
+// ---------------------------------------------------------------------------
+
+/** One ticket's code. A booking for one has only number 0; a booking for four has 0 (the party) and 1 to 4. */
+export interface BookingTicket {
+  /** `<bookingId>:<number>`. Text to send back, not a UUID. */
+  id: string
+  /** 0 = the whole party; 1 and up = one place. A party of over 200 has places 1 to 200 only. */
+  number: number
+  /** What the QR holds: ten letters and digits, easy to read out and type. A pass made earlier keeps its longer code. */
+  code: string
+  /** The ticket type, when it was bought as one: "Adult". */
+  label?: string
+  /** The seat, on a slot with named seats: "A12". */
+  seat?: string
+  /** The booker's own read only: the page that shows this ticket. It needs no sign-in, so it can be sent to a friend. */
+  link?: string
+}
+
+export interface BookingTickets {
+  items: BookingTicket[]
+  nextCursor: null
+}
+
+/** Something recorded at the door, on one booking. Undone ones are not sent. */
+export interface BookingArrival {
+  id: string
+  /** The `id` the phone gave the item that made it. */
+  itemId: string
+  mark: 'in' | 'absent'
+  /** Count people from these only. `false` is there to be shown: a clash, or people beyond the places booked. */
+  counted: boolean
+  /** Which of the booking's places, from 1. Not on people beyond the places booked. */
+  place?: number
+  ticketId?: string
+  /** How many people, when more than one (only where `counted` is false). */
+  quantity?: number
+  /** On a course: the start of the date it was for. */
+  session?: string
+  at: string
+  device?: string
+  /** The user id of the member of staff. */
+  by?: string
+  /** What was wrong when they were let in anyway. */
+  problem?: BookingArrivalProblem
+}
+
+export type BookingArrivalProblem =
+  | 'already_in' | 'count_needed' | 'too_many' | 'wrong_slot' | 'not_confirmed' | 'session_needed'
+
+/** `bookings.admin.door`: give `slotIds`, or `from` and `to`. */
+export interface BookingDoorOptions {
+  /** At most 100. */
+  slotIds?: string[]
+  from?: string | Date
+  to?: string | Date
+  /** With `from` / `to`: one person's or room's bookings. Give both. */
+  resourceType?: string
+  resourceId?: string
+  /** Only what changed: the `since` of the last read. */
+  since?: string
+  /** The next page: the `nextCursor` of the page before. */
+  cursor?: string
+  /** Bookings a page. Default and most: 500. */
+  limit?: number
+  /**
+   * Which of the app's own `data` fields to send. Left out, none are: the list is kept on a phone, and
+   * people's answers can be health details. `dataFields` names what there is.
+   */
+  data?: string[]
+}
+
+/** A booking on the door list. */
+export interface BookingDoorItem extends Omit<Booking, 'owner' | 'admin' | 'idempotencyKey' | 'editToken' | 'arrived'> {
+  /** Only the fields asked for with `data`. */
+  data: Record<string, any>
+  /** The names of all the app's own fields on this booking. */
+  dataFields: string[]
+  /** Empty on a cancelled booking. */
+  tickets: BookingTicket[]
+  arrivals: BookingArrival[]
+  /** How many are in. Not on a course: count its counted `arrivals` by `session`. */
+  arrived?: number
+  /** A course: several dates, each with its own arrivals. */
+  course?: true
+}
+
+export interface BookingDoorList {
+  /** First page only: the slots as they are now, whatever `since` was. */
+  slots: BookingSlot[]
+  /** Oldest change first. With `since` a booking may come twice: keep the newest. */
+  items: BookingDoorItem[]
+  /** First page only: bookings that changed and are no longer on this list. Drop them. */
+  gone: string[]
+  /** Too many left the list to name them: download the whole list again, without `since`. */
+  reload?: true
+  nextCursor: string | null
+  /** Send this back as `since` next time, once every page has been read. */
+  since: string
+}
+
+/** Who an item is about: what was scanned or typed, a ticket, or a booking (its party). */
+export type BookingDoorWho =
+  | { code: string; ticketId?: undefined; bookingId?: undefined }
+  | { ticketId: string; code?: undefined; bookingId?: undefined }
+  | { bookingId: string; code?: undefined; ticketId?: undefined }
+
+interface BookingArrivalInputBase {
+  /** Made by the phone, its own for each tap (at most 100 characters). Sending the same item again changes nothing. */
+  id: string
+  /** How many people, for a party. */
+  count?: number
+  /** On a course: the start of the date. */
+  session?: string | Date
+  /** When it happened, by the phone. Default: now. */
+  at?: string | Date
+}
+
+/** One thing that happened at the door. */
+export type BookingArrivalInput =
+  | (BookingArrivalInputBase & BookingDoorWho & {
+      type: 'in'
+      /** The event this phone is at. A ticket for another one answers `wrong_slot`. */
+      slotId?: string
+      /** They have already gone in, decided with no signal: it is recorded with what was wrong, never refused. */
+      letIn?: boolean
+    })
+  | (BookingArrivalInputBase & BookingDoorWho & { type: 'absent' })
+  /** Take a tap back by its item, or the latest people in on a ticket or booking. */
+  | (BookingArrivalInputBase & (BookingDoorWho | { itemId: string }) & { type: 'undo' })
+
+/** `bookings.admin.arrivals`: one tap, or an evening's worth sent later. */
+export interface BookingArrivalsInput {
+  /** The phone's name, to show who let someone in: "Front door". */
+  device?: string
+  /** At most 200, taken in this order. */
+  items: BookingArrivalInput[]
+}
+
+/**
+ * What came of one item. `invalid`: the item itself is wrong, don't send it again. `try_again`: a fault on
+ * the platform's side, keep it and send it again. The rest are settled.
+ */
+export type BookingArrivalOutcome =
+  | 'in' | 'absent' | 'undone' | 'nothing_to_undo' | 'unknown' | BookingArrivalProblem | 'invalid' | 'try_again'
+
+export interface BookingArrivalResult {
+  /** The item's own id. */
+  id: string
+  result: BookingArrivalOutcome
+  /** How many people this item let in, marked absent or took back (the same when it is sent again). */
+  counted: number
+  bookingId?: string
+  /** The tickets it used. */
+  ticketIds?: string[]
+  /** How many of the booking are in now (on a course: for that date). */
+  arrived?: number
+  /** How many places the booking has. */
+  places?: number
+  /** `already_in`: who let them in, and when. */
+  first?: { at: string; device?: string; by?: string }
+  /** `not_confirmed`: the booking's status. */
+  status?: BookingStatus
+  /** `wrong_slot`: the event the ticket is for. */
+  slot?: { id: string; startsAt: string; endsAt: string; title: string | null } | null
+  /** `invalid`: what is wrong with it. */
+  message?: string
+}
+
+export interface BookingArrivalsResult {
+  /** One for each item sent, in the same order. */
+  items: BookingArrivalResult[]
+  /** The server's time, to put a phone's wrong clock right. */
+  now: string
+}
+
+/** The app's `bookingArrivals` config. */
+export interface BookingArrivalsConfig {
+  /**
+   * `false`: arriving is not the same as being seen (a waiting room), so arrivals never mark a booking
+   * attended. By default one is marked completed once it is over and someone came.
+   */
+  complete?: boolean
+}
 
 // ---------------------------------------------------------------------------
 // Standard schedule shape (used by utils.freeTimes, and by the platform for public free-form

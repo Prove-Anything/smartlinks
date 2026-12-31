@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.37  |  Generated: 2026-12-30T22:45:55.345Z
+Version: 3.0.0-alpha.37  |  Generated: 2026-12-31T09:37:50.260Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2539,6 +2539,10 @@ interface ServerFunctionBookings {
   extendHold(bookingId: string, holdMinutes: number): Promise<Booking>;
   complete(bookingId: string): Promise<Booking>;
   noShow(bookingId: string): Promise<Booking>;
+  reopen(bookingId: string): Promise<Booking>;
+  door(q: BookingDoorOptions): Promise<BookingDoorList>;
+  arrivals(input: BookingArrivalsInput): Promise<BookingArrivalsResult>;
+  tickets(bookingId: string): Promise<BookingTickets>;
   freebusy(q: FreeBusyOptions): Promise<FreeBusyResult>;
   demand(q: { from: string; to: string; bucket?: '15m' | '1h' | 'day'; apps?: string[]; timezone?: string }): Promise<{
   from: string; to: string; bucket: '15m' | '1h' | 'day'; timezone: string;
@@ -5502,6 +5506,7 @@ interface Booking {
   data: Record<string, any>
   owner?: Record<string, any>
   allocations: BookingAllocation[]
+  arrived?: number
   editToken?: string
   payment?: BookingPayment
 }
@@ -5773,6 +5778,111 @@ interface BookingAccessOptions {
 }
 ```
 
+**BookingTicket** (interface)
+```typescript
+interface BookingTicket {
+  id: string
+  number: number
+  code: string
+  label?: string
+  seat?: string
+  link?: string
+}
+```
+
+**BookingTickets** (interface)
+```typescript
+interface BookingTickets {
+  items: BookingTicket[]
+  nextCursor: null
+}
+```
+
+**BookingArrival** (interface)
+```typescript
+interface BookingArrival {
+  id: string
+  itemId: string
+  mark: 'in' | 'absent'
+  counted: boolean
+  place?: number
+  ticketId?: string
+  quantity?: number
+  session?: string
+  at: string
+  device?: string
+  by?: string
+  problem?: BookingArrivalProblem
+}
+```
+
+**BookingDoorOptions** (interface)
+```typescript
+interface BookingDoorOptions {
+  slotIds?: string[]
+  from?: string | Date
+  to?: string | Date
+  resourceType?: string
+  resourceId?: string
+  since?: string
+  cursor?: string
+  limit?: number
+  data?: string[]
+}
+```
+
+**BookingDoorList** (interface)
+```typescript
+interface BookingDoorList {
+  slots: BookingSlot[]
+  items: BookingDoorItem[]
+  gone: string[]
+  reload?: true
+  nextCursor: string | null
+  since: string
+}
+```
+
+**BookingArrivalsInput** (interface)
+```typescript
+interface BookingArrivalsInput {
+  device?: string
+  items: BookingArrivalInput[]
+}
+```
+
+**BookingArrivalResult** (interface)
+```typescript
+interface BookingArrivalResult {
+  id: string
+  result: BookingArrivalOutcome
+  counted: number
+  bookingId?: string
+  ticketIds?: string[]
+  arrived?: number
+  places?: number
+  first?: { at: string; device?: string; by?: string }
+  status?: BookingStatus
+  slot?: { id: string; startsAt: string; endsAt: string; title: string | null } | null
+  message?: string
+}
+```
+
+**BookingArrivalsResult** (interface)
+```typescript
+interface BookingArrivalsResult {
+  items: BookingArrivalResult[]
+  now: string
+}
+```
+
+**BookingArrivalsConfig** (interface)
+```typescript
+interface BookingArrivalsConfig {
+  complete?: boolean
+}
+```
+
 **ScheduleHours** (interface)
 ```typescript
 interface ScheduleHours {
@@ -5915,6 +6025,14 @@ type BookingResourceRef = { type: string; id: string }
 ```
 
 **BookingErrorCode** = ``
+
+**BookingArrivalProblem** = ``
+
+**BookingDoorWho** = ``
+
+**BookingArrivalInput** = ``
+
+**BookingArrivalOutcome** = ``
 
 **ScheduleDay** = `'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'`
 
@@ -15459,6 +15577,9 @@ An approved request's pay link, for an app with its own pay page (the link in th
 **move**(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput) → `Promise<Booking>`
 Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was). Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time. POST /bookings/:bookingId/move
 
+**tickets**(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions) → `Promise<BookingTickets>`
+A booking's tickets: the party's code and one for each place. Public: the signed-in booker, or a guest passing `{ editToken }`, each ticket with a `link` to send to a friend; NOT_CONFIRMED (409) until the place is theirs. GET /bookings/:bookingId/tickets
+
 **freebusy**(params: { collectionId: string; appId: string } & FreeBusyOptions) → `Promise<FreeBusyResult>`
 Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details. Public only when the app sets `publicRead.bookings.freebusy: true`. GET /bookings/freebusy
 
@@ -15511,6 +15632,18 @@ confirmed → completed (admin).
 
 **noShow**(bookingId: string, params: { collectionId: string; appId: string }) → `Promise<Booking>`
 confirmed → no_show (admin).
+
+**reopen**(bookingId: string, params: { collectionId: string; appId: string }) → `Promise<Booking>`
+Take a mistaken outcome back: completed / no_show → confirmed (admin). No confirmation goes again.
+
+**tickets**(bookingId: string, params: { collectionId: string; appId: string }) → `Promise<BookingTickets>`
+{@link bookings.tickets} through the admin route: any booking's codes, to print or send again. No links.
+
+**door**(params: { collectionId: string; appId: string } & BookingDoorOptions) → `Promise<BookingDoorList>`
+The door list a staff phone keeps (admin): the bookings on some slots, or in a time window, each with its ticket codes and who has arrived. Read it whole, then again with `since` for only what changed. Name the app's own fields it needs in `data`; without it none are sent. docs/bookings.md, "At the door". GET /bookings/door ```typescript const list = await bookings.admin.door({ collectionId, appId, slotIds: [slotId], data: ['notes'] }) const changes = await bookings.admin.door({ collectionId, appId, slotIds: [slotId], data: ['notes'], since: list.since }) ```
+
+**arrivals**(params: { collectionId: string; appId: string } & BookingArrivalsInput) → `Promise<BookingArrivalsResult>`
+What happened at the door (admin): people let in, marked absent, or a tap taken back. One item with signal, or up to 200 kept on the phone and sent later. Each has its own answer, and sending one again changes nothing. Keep and resend those that answer `try_again`; drop those that answer `invalid`. POST /bookings/arrivals ```typescript const { items: [r] } = await bookings.admin.arrivals({ collectionId, appId, device: 'Front door', items: [{ id: crypto.randomUUID(), type: 'in', code: scanned, slotId }], }) if (r.result === 'in') welcome(r.arrived, r.places) ```
 
 **message**(params: { collectionId: string; appId: string } & MessageBookersInput) → `Promise<MessageBookersResult>`
 Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date range (optionally with one person / room), each send hydrated with their booking ({{ booking }}). No segment to make. POST /bookings/message

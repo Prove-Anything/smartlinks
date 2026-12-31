@@ -8838,6 +8838,32 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AggregateInput"
+  /arrivals:
+    post:
+      tags:
+        - admin
+      summary: "What happened at the door (admin): people let in, marked absent, or a tap taken back."
+      operationId: admin_arrivals
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingArrivalsResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingArrivalsInput"
   /assign:
     post:
       tags:
@@ -10507,6 +10533,78 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /door:
+    get:
+      tags:
+        - admin
+      summary: "The door list a staff phone keeps (admin): the bookings on some slots, or in a time window, each with its ticket codes and who has arrived."
+      operationId: admin_door
+      security: []
+      parameters:
+        - name: slotIds
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: object
+            additionalProperties: true
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: object
+            additionalProperties: true
+        - name: resourceType
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: resourceId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: since
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: data
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingDoorList"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /export:
     get:
       tags:
@@ -14708,6 +14806,39 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BookingRefundResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /{bookingId}/reopen:
+    post:
+      tags:
+        - admin
+      summary: "Take a mistaken outcome back: completed / no_show → confirmed (admin)."
+      operationId: admin_reopen
+      security: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
         400:
           description: Bad request
         401:
@@ -24865,6 +24996,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BookingAllocation"
+        arrived:
+          type: number
         editToken:
           type: string
         payment:
@@ -25423,6 +25556,217 @@ components:
       properties:
         editToken:
           type: string
+    BookingTicket:
+      type: object
+      properties:
+        id:
+          type: string
+        number:
+          type: number
+        code:
+          type: string
+        label:
+          type: string
+        seat:
+          type: string
+        link:
+          type: string
+      required:
+        - id
+        - number
+        - code
+    BookingTickets:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingTicket"
+        nextCursor:
+          nullable: true
+      required:
+        - items
+        - nextCursor
+    BookingArrival:
+      type: object
+      properties:
+        id:
+          type: string
+        itemId:
+          type: string
+        mark:
+          type: string
+          enum:
+            - in
+            - absent
+        counted:
+          type: boolean
+        place:
+          type: number
+        ticketId:
+          type: string
+        quantity:
+          type: number
+        session:
+          type: string
+        at:
+          type: string
+        device:
+          type: string
+        by:
+          type: string
+        problem:
+          $ref: "#/components/schemas/BookingArrivalProblem"
+      required:
+        - id
+        - itemId
+        - mark
+        - counted
+        - at
+    BookingDoorOptions:
+      type: object
+      properties:
+        slotIds:
+          type: array
+          items:
+            type: string
+        from:
+          type: object
+          additionalProperties: true
+        to:
+          type: object
+          additionalProperties: true
+        resourceType:
+          type: string
+        resourceId:
+          type: string
+        since:
+          type: string
+        cursor:
+          type: string
+        limit:
+          type: number
+        data:
+          type: array
+          items:
+            type: string
+    BookingDoorItem:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: true
+        dataFields:
+          type: array
+          items:
+            type: string
+        tickets:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingTicket"
+        arrivals:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingArrival"
+        arrived:
+          type: number
+        course:
+          type: object
+          additionalProperties: true
+      required:
+        - data
+        - dataFields
+        - tickets
+        - arrivals
+    BookingDoorList:
+      type: object
+      properties:
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingSlot"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingDoorItem"
+        gone:
+          type: array
+          items:
+            type: string
+        reload:
+          type: object
+          additionalProperties: true
+        nextCursor:
+          type: string
+        since:
+          type: string
+      required:
+        - slots
+        - items
+        - gone
+        - nextCursor
+        - since
+    BookingArrivalsInput:
+      type: object
+      properties:
+        device:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingArrivalInput"
+      required:
+        - items
+    BookingArrivalResult:
+      type: object
+      properties:
+        id:
+          type: string
+        result:
+          $ref: "#/components/schemas/BookingArrivalOutcome"
+        counted:
+          type: number
+        bookingId:
+          type: string
+        ticketIds:
+          type: array
+          items:
+            type: string
+        arrived:
+          type: number
+        places:
+          type: number
+        first:
+          type: object
+          additionalProperties: true
+        status:
+          $ref: "#/components/schemas/BookingStatus"
+        slot:
+          type: object
+          additionalProperties: true
+        message:
+          type: string
+      required:
+        - id
+        - result
+        - counted
+    BookingArrivalsResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingArrivalResult"
+        now:
+          type: string
+      required:
+        - items
+        - now
+    BookingArrivalsConfig:
+      type: object
+      properties:
+        complete:
+          type: boolean
     ScheduleHours:
       type: object
       properties:
@@ -25695,6 +26039,30 @@ components:
         - FORBIDDEN
         - NOT_FOUND
         - BAD_REQUEST
+    BookingArrivalProblem:
+      type: string
+      enum:
+        - already_in
+        - count_needed
+        - too_many
+        - wrong_slot
+        - not_confirmed
+        - session_needed
+    BookingDoorWho:
+      type: object
+      additionalProperties: true
+    BookingArrivalInput:
+      $ref: "#/components/schemas/BookingDoorWho"
+    BookingArrivalOutcome:
+      type: string
+      enum:
+        - in
+        - absent
+        - undone
+        - nothing_to_undo
+        - unknown
+        - invalid
+        - try_again
     ScheduleDay:
       type: string
       enum:

@@ -193,6 +193,22 @@ export var bookings;
         return post(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/move`, input, tokenHeaders(opts));
     }
     /**
+     * A booking's tickets: the party's code and one for each place. Public: the signed-in booker, or a guest passing
+     * `{ editToken }`, each ticket with a `link` to send to a friend; NOT_CONFIRMED (409) until the place is theirs.
+     * GET /bookings/:bookingId/tickets
+     */
+    async function tickets(bookingId, params) {
+        checkArgs("bookings.tickets(bookingId, { collectionId, appId, … })", arguments, true);
+        const { collectionId, appId } = params, opts = __rest(params, ["collectionId", "appId"]);
+        return _tickets(false, collectionId, appId, bookingId, opts);
+    }
+    bookings.tickets = tickets;
+    async function _tickets(admin, collectionId, appId, bookingId, opts) {
+        const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/tickets`;
+        const headers = tokenHeaders(opts);
+        return headers ? requestWithOptions(path, { method: 'GET', headers }) : request(path);
+    }
+    /**
      * Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details.
      * Public only when the app sets `publicRead.bookings.freebusy: true`.
      * GET /bookings/freebusy
@@ -510,6 +526,59 @@ export var bookings;
             return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/no-show`, {});
         }
         admin.noShow = noShow;
+        /** Take a mistaken outcome back: completed / no_show → confirmed (admin). No confirmation goes again. */
+        async function reopen(bookingId, params) {
+            checkArgs("bookings.admin.reopen(bookingId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
+            return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/reopen`, {});
+        }
+        admin.reopen = reopen;
+        /** {@link bookings.tickets} through the admin route: any booking's codes, to print or send again. No links. */
+        async function tickets(bookingId, params) {
+            checkArgs("bookings.admin.tickets(bookingId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
+            return _tickets(true, collectionId, appId, bookingId);
+        }
+        admin.tickets = tickets;
+        /**
+         * The door list a staff phone keeps (admin): the bookings on some slots, or in a time window, each with its
+         * ticket codes and who has arrived. Read it whole, then again with `since` for only what changed.
+         * Name the app's own fields it needs in `data`; without it none are sent. docs/bookings.md, "At the door".
+         * GET /bookings/door
+         *
+         * @example
+         * ```typescript
+         * const list = await bookings.admin.door({ collectionId, appId, slotIds: [slotId], data: ['notes'] })
+         * const changes = await bookings.admin.door({ collectionId, appId, slotIds: [slotId], data: ['notes'], since: list.since })
+         * ```
+         */
+        async function door(params) {
+            checkArgs("bookings.admin.door({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, q = __rest(params, ["collectionId", "appId"]);
+            return request(`${basePath(collectionId, appId, true)}/door${queryString(q)}`);
+        }
+        admin.door = door;
+        /**
+         * What happened at the door (admin): people let in, marked absent, or a tap taken back. One item with signal, or
+         * up to 200 kept on the phone and sent later. Each has its own answer, and sending one again changes nothing.
+         * Keep and resend those that answer `try_again`; drop those that answer `invalid`.
+         * POST /bookings/arrivals
+         *
+         * @example
+         * ```typescript
+         * const { items: [r] } = await bookings.admin.arrivals({
+         *   collectionId, appId, device: 'Front door',
+         *   items: [{ id: crypto.randomUUID(), type: 'in', code: scanned, slotId }],
+         * })
+         * if (r.result === 'in') welcome(r.arrived, r.places)
+         * ```
+         */
+        async function arrivals(params) {
+            checkArgs("bookings.admin.arrivals({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return post(`${basePath(collectionId, appId, true)}/arrivals`, input);
+        }
+        admin.arrivals = arrivals;
         /**
          * Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date
          * range (optionally with one person / room), each send hydrated with their booking ({{ booking }}).

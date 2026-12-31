@@ -15,6 +15,7 @@ import type {
   Booking, BookingSlot, BookingAllocation, BookingInput, BookingCheckoutInput, BookingCheckoutResult, BookingUpdateInput, MoveBookingInput,
   BookingListFilters, SlotInput, SlotUpdateInput, SlotListFilters, BlockInput,
   BlockListFilters, FreeBusyOptions, FreeBusyResult, MessageBookersInput, MessageBookersResult,
+  BookingDoorOptions, BookingDoorList, BookingArrivalsInput, BookingArrivalsResult, BookingTickets,
 } from './bookings'
 // src/types/appManifest.ts
 
@@ -546,6 +547,14 @@ export interface ServerFunctionBookings {
   extendHold(bookingId: string, holdMinutes: number): Promise<Booking>;
   complete(bookingId: string): Promise<Booking>;
   noShow(bookingId: string): Promise<Booking>;
+  /** Take a mistaken outcome back: completed / no_show → confirmed. No confirmation goes again. */
+  reopen(bookingId: string): Promise<Booking>;
+  /** The door list: who is booked, their ticket codes and who has arrived (docs/bookings.md, "At the door"). */
+  door(q: BookingDoorOptions): Promise<BookingDoorList>;
+  /** What happened at the door: people let in, marked absent, or a tap taken back. Each item has its own answer. */
+  arrivals(input: BookingArrivalsInput): Promise<BookingArrivalsResult>;
+  /** One booking's ticket codes: the party's and one for each place. */
+  tickets(bookingId: string): Promise<BookingTickets>;
   /** Busy intervals per resource — feed them to `utils.freeTimes` with your schedule. */
   freebusy(q: FreeBusyOptions): Promise<FreeBusyResult>;
   /**

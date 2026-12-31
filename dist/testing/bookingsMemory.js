@@ -16,6 +16,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
+import { bookingsDoorMemory } from './bookingsDoorMemory.js';
 export function createBookingsMemory() {
     return { slots: [], bookings: [], allocations: [] };
 }
@@ -141,9 +142,9 @@ export function bookingsMemoryImpl(mem, caller = {}) {
             fail('NOT_FOUND', 'Booking not found', 404);
         return b;
     };
+    const _a = bookingsDoorMemory({ mem, copy, withAllocations, slotView, fail, callerUserId: caller.userId }), { clearForMove } = _a, atTheDoor = __rest(_a, ["clearForMove"]);
     const holdLapsed = (b) => b.status === 'held' && b.holdExpiresAt && ms(b.holdExpiresAt) < now();
-    return {
-        async create(input = {}) {
+    return Object.assign(Object.assign({ async create(input = {}) {
             var _a;
             const status = input.status || 'confirmed';
             if (!['held', 'pending', 'confirmed', 'waitlisted'].includes(status))
@@ -259,7 +260,7 @@ export function bookingsMemoryImpl(mem, caller = {}) {
             release(b);
             b.status = 'cancelled';
             b.cancelReason = opts.reason || 'admin';
-            b.cancelledAt = iso(now());
+            b.cancelledAt = b.updatedAt = iso(now());
             b.holdExpiresAt = null;
             // A paid booking is refunded: 'full' (default) | 'none' | an amount.
             const pay = b.admin && b.admin.payment;
@@ -275,6 +276,7 @@ export function bookingsMemoryImpl(mem, caller = {}) {
             if (holdLapsed(b))
                 fail('HOLD_EXPIRED', 'The hold on this booking has run out');
             const claims = claimsOf(Object.assign({ quantity: b.quantity }, input));
+            const was = { startsAt: b.startsAt, endsAt: b.endsAt };
             // Check against everything except this booking's own claims; only then release + claim.
             const own = mem.allocations.filter((a) => a.bookingId === b.id);
             const freedSeats = new Map();
@@ -295,6 +297,7 @@ export function bookingsMemoryImpl(mem, caller = {}) {
                 b.startsAt = input.startsAt ? iso(ms(input.startsAt)) : visible.startsAt;
                 b.endsAt = input.endsAt ? iso(ms(input.endsAt)) : visible.endsAt;
                 b.updatedAt = iso(now());
+                clearForMove(b, was);
             }
             catch (e) {
                 for (const [slotId, n] of freedSeats) {
@@ -394,7 +397,7 @@ export function bookingsMemoryImpl(mem, caller = {}) {
         },
         async complete(bookingId) { return outcome(find(bookingId), 'completed'); },
         async noShow(bookingId) { return outcome(find(bookingId), 'no_show'); },
-        async freebusy(q = {}) {
+        async reopen(bookingId) { return outcome(find(bookingId), 'confirmed'); } }, atTheDoor), { async freebusy(q = {}) {
             const refs = (q.resources || []).map((r) => (typeof r === 'string' ? { type: r.slice(0, r.indexOf(':')), id: r.slice(r.indexOf(':') + 1) } : r));
             return {
                 from: iso(ms(q.from)), to: iso(ms(q.to)),
@@ -414,8 +417,7 @@ export function bookingsMemoryImpl(mem, caller = {}) {
                     return { resourceType: r.type, resourceId: r.id, busy: merged.map((x) => ({ start: iso(x.start), end: iso(x.end) })) };
                 }),
             };
-        },
-        slots: {
+        }, slots: {
             async create(input = {}) {
                 var _a, _b, _c, _d, _e, _f, _g;
                 if (!input.startsAt || !input.endsAt || ms(input.endsAt) <= ms(input.startsAt))
@@ -484,8 +486,7 @@ export function bookingsMemoryImpl(mem, caller = {}) {
                 mem.allocations = mem.allocations.filter((a) => !(a.slotId === s.id && a.bookingId === null));
                 return { success: true };
             },
-        },
-        blocks: {
+        }, blocks: {
             async create(input = {}) {
                 if (!input.resourceType || !input.resourceId)
                     fail('BAD_REQUEST', 'resourceType and resourceId are required', 400);
@@ -512,14 +513,15 @@ export function bookingsMemoryImpl(mem, caller = {}) {
                     fail('NOT_FOUND', 'Block not found', 404);
                 return { success: true };
             },
-        },
-    };
+        } });
+    // confirmed, completed and no_show each go to either of the others: a wrong tap is taken back.
     function outcome(b, to) {
         if (b.status === to)
             return copy(withAllocations(b));
-        if (b.status !== 'confirmed')
-            fail('INVALID_STATE', `Only a confirmed booking can be marked ${to}`, 409, { status: b.status });
+        if (!['confirmed', 'completed', 'no_show'].includes(b.status))
+            fail('INVALID_STATE', to === 'confirmed' ? `A ${b.status} booking has no outcome to take back` : `Only a confirmed booking can be marked ${to}`, 409, { status: b.status });
         b.status = to;
+        b.updatedAt = iso(now());
         return copy(withAllocations(b));
     }
 }
