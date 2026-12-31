@@ -9,8 +9,6 @@ Platform sign-in for the people who run a collection, and the tokens the SDK car
 
 ### auth
 
-- `auth.login`: Login with email and password. Sets the bearerToken for subsequent API calls.
-  `login(params: { email: string; password: string }): Promise<LoginResult>`
 - `auth.logout`: Logout (clears bearerToken for future API calls).
   `logout(): void`
 - `auth.verifyToken`: Verifies the current bearerToken (or a provided token). Returns user/account info if valid.

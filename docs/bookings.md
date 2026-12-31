@@ -412,8 +412,8 @@ keeps the list, keeps what happened, and sends it later.
 
 ```ts
 // 1. The list a staff phone keeps: bookings, ticket codes, who is in. Name the app's own fields it needs.
-let list = await SL.bookings.admin.door({ collectionId, appId, slotIds: [slotId], data: ['notes'] })
-let cursor = list.nextCursor            // over 500 bookings: read the other pages too
+let list = await SL.bookings.admin.door({ collectionId, appId, slotIds: [slotId], data: ['notes'], limit: 500 })
+let cursor = list.nextCursor            // 50 a page unless you ask, 500 at most: read the other pages too
 // 2. Every so often, only what changed. Replace those bookings, and drop the ones in `gone`.
 const changes = await SL.bookings.admin.door({ collectionId, appId, slotIds: [slotId], data: ['notes'], since: list.since })
 

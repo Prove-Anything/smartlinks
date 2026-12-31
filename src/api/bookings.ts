@@ -591,7 +591,7 @@ export namespace bookings {
      *
      * @example
      * ```typescript
-     * const list = await bookings.admin.door({ collectionId, appId, slotIds: [slotId], data: ['notes'] })
+     * const list = await bookings.admin.door({ collectionId, appId, slotIds: [slotId], data: ['notes'], limit: 500 })
      * const changes = await bookings.admin.door({ collectionId, appId, slotIds: [slotId], data: ['notes'], since: list.since })
      * ```
      */

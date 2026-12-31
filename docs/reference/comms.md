@@ -64,12 +64,6 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `comms.admin.sendTransactional`: Send a single transactional message to one contact using a template. No broadcast record is created. The send is logged to the contact's communication history with sourceType: 'transactional'.
   `sendTransactional(params: { collectionId: string } & TransactionalSendInput): Promise<TransactionalSendResult>`
   Uses [AboutTarget](shared-types.md#abouttarget), [EmailAttachmentSpec](shared-types-2.md#emailattachmentspec).
-- `comms.admin.logCommunicationEvent`: Logging: Append a single communication event. POST /admin/collection/:collectionId/comm/log
-  `logCommunicationEvent(params: { collectionId: string } & LogCommunicationEventInput): Promise<AppendResult>`
-  Uses [AppendResult](shared-types.md#appendresult).
-- `comms.admin.logBulkCommunicationEvents`: Logging: Append many communication events for a list of IDs. POST /admin/collection/:collectionId/comm/log/bulk
-  `logBulkCommunicationEvents(params: { collectionId: string } & (LogBulkCommunicationEventsInput | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }))): Promise<AppendBulkResult>`
-  Uses [IdField](shared-types-2.md#idfield), [AppendBulkResult](shared-types.md#appendbulkresult).
 
 ## Types
 
@@ -321,37 +315,6 @@ interface CommunicationEvent {
 
 ```ts
 type ConsentChannels = Partial<Record<BroadcastChannel, boolean>>;
-```
-
-### LogBulkCommunicationEventsInput
-
-```ts
-interface LogBulkCommunicationEventsInput {
-    params: {
-        broadcastId?: string;
-        journeyId?: string;
-        [k: string]: any;
-    };
-    ids: string[];
-    idField?: IdField;
-}
-```
-
-### LogCommunicationEventInput
-
-```ts
-interface LogCommunicationEventInput {
-    broadcastId?: string;
-    journeyId?: string;
-    userId?: string;
-    contactId?: string;
-    channel?: string;
-    eventType: string;
-    outcome?: string;
-    templateId?: string;
-    timestamp?: string;
-    [k: string]: any;
-}
 ```
 
 ### PushSubscribeResult

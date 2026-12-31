@@ -97,8 +97,6 @@ export type {
   CommsRecipientsWithInteractionOptions,
   RecipientId,
   RecipientWithOutcome,
-  LogCommunicationEventInput,
-  LogBulkCommunicationEventsInput,
   AppendResult,
   AppendBulkResult,
   CommsSettings,
@@ -154,8 +152,6 @@ export type {
   JsonPrimitive,
   JsonValue,
   ProductInput,
-  ProductClaimInput,
-  ProductClaimDetails,
   ProductFacetMap,
   ProductImageUrlInput,
   ProductKey,
@@ -245,6 +241,7 @@ export type {
 // Tags — polymorphic ref additions
 export type {
   ByRefOptions,
+  TagExpand,
 } from "./types/tags"
 
 // Mobile Admin Container types & errors

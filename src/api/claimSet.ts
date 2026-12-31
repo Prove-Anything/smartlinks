@@ -433,6 +433,8 @@ export namespace claimSets {
      * null where there is no such code.
      * @param collectionId – The collection identifier
      * @param data – Claim data to update
+     *
+     * **Merges:** `data` is merged into the stored one, key by key (one level).
      */
     export async function updateClaimData(params: { collectionId: string } & ClaimDataUpdateInput): Promise<ClaimDataUpdateResult> {
       checkArgs("claimSets.admin.updateClaimData({ collectionId, … })", arguments, false)

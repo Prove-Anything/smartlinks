@@ -126,11 +126,11 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "product.createClaimWindow",
-      "to": "products.admin.createClaimWindow",
-      "mechanical": true,
-      "note": ""
+      "to": null,
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "renamed",
@@ -168,18 +168,18 @@
       "note": "A serial number reads one record: `getBySerial`."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "product.publicCreateClaim",
-      "to": "products.createClaim",
-      "mechanical": true,
-      "note": ""
+      "to": null,
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "product.publicLookupClaim",
-      "to": "products.getByClaim",
-      "mechanical": true,
-      "note": "It reads one thing by a code, like `getBySerial`."
+      "to": null,
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "renamed",
@@ -203,11 +203,11 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "product.updateClaimWindow",
-      "to": "products.admin.updateClaimWindow",
-      "mechanical": true,
-      "note": ""
+      "to": null,
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "renamed",
@@ -844,32 +844,32 @@
       "since": "3.0.0-alpha.37"
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "asset.get",
-      "to": "assets.get",
-      "mechanical": true,
-      "note": ""
+      "to": "assets.list",
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "asset.getForCollection",
-      "to": "assets.getForCollection",
-      "mechanical": true,
-      "note": ""
+      "to": "assets.listForCollection",
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "asset.getForProduct",
-      "to": "assets.getForProduct",
-      "mechanical": true,
-      "note": ""
+      "to": "assets.listForProduct",
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "asset.getForProof",
-      "to": "assets.getForProof",
-      "mechanical": true,
-      "note": ""
+      "to": "assets.listForProof",
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
       "kind": "renamed",
@@ -6802,39 +6802,6 @@
     },
     {
       "kind": "arguments",
-      "name": "products.admin.createClaimWindow",
-      "from": [
-        "collectionId",
-        "productId",
-        "body"
-      ],
-      "own": null,
-      "spread": null,
-      "as": {
-        "body": "data"
-      },
-      "usage": "products.admin.createClaimWindow({ collectionId, productId, data })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "products.admin.updateClaimWindow",
-      "from": [
-        "collectionId",
-        "productId",
-        "claimId",
-        "body"
-      ],
-      "own": "claimId",
-      "spread": null,
-      "as": {
-        "body": "data"
-      },
-      "usage": "products.admin.updateClaimWindow(claimId, { collectionId, productId, data })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
       "name": "products.admin.refresh",
       "from": [
         "collectionId",
@@ -6870,32 +6837,6 @@
       "own": "codeId",
       "spread": null,
       "usage": "products.admin.getBySerial(codeId, { collectionId, productId })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "products.getByClaim",
-      "from": [
-        "collectionId",
-        "productId",
-        "claimId"
-      ],
-      "own": "claimId",
-      "spread": null,
-      "usage": "products.getByClaim(claimId, { collectionId, productId })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "products.createClaim",
-      "from": [
-        "collectionId",
-        "productId",
-        "body"
-      ],
-      "own": null,
-      "spread": "body",
-      "usage": "products.createClaim({ collectionId, productId, … })",
       "mechanical": true
     },
     {
@@ -7830,18 +7771,6 @@
     },
     {
       "kind": "arguments",
-      "name": "assets.getForCollection",
-      "from": [
-        "collectionId",
-        "assetId"
-      ],
-      "own": "assetId",
-      "spread": null,
-      "usage": "assets.getForCollection(assetId, { collectionId })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
       "name": "assets.listForCollection",
       "from": [
         "collectionId",
@@ -7850,19 +7779,6 @@
       "own": null,
       "spread": "options",
       "usage": "assets.listForCollection({ collectionId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "assets.getForProduct",
-      "from": [
-        "collectionId",
-        "productId",
-        "assetId"
-      ],
-      "own": "assetId",
-      "spread": null,
-      "usage": "assets.getForProduct(assetId, { collectionId, productId })",
       "mechanical": true
     },
     {
@@ -7876,20 +7792,6 @@
       "own": null,
       "spread": "options",
       "usage": "assets.listForProduct({ collectionId, productId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "assets.getForProof",
-      "from": [
-        "collectionId",
-        "productId",
-        "proofId",
-        "assetId"
-      ],
-      "own": "assetId",
-      "spread": null,
-      "usage": "assets.getForProof(assetId, { collectionId, productId, proofId })",
       "mechanical": true
     },
     {
@@ -10046,19 +9948,6 @@
       "own": "clientId",
       "spread": null,
       "usage": "authKit.googleLogin(clientId, { idToken, trustedDeviceToken })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "authKit.googleCodeLogin",
-      "from": [
-        "clientId",
-        "code",
-        "redirectUri"
-      ],
-      "own": "clientId",
-      "spread": null,
-      "usage": "authKit.googleCodeLogin(clientId, { code, redirectUri })",
       "mechanical": true
     },
     {
@@ -12468,18 +12357,6 @@
     },
     {
       "kind": "arguments",
-      "name": "auth.login",
-      "from": [
-        "email",
-        "password"
-      ],
-      "own": null,
-      "spread": null,
-      "usage": "auth.login({ email, password })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
       "name": "auth.requestPublicJWT",
       "from": [
         "collectionId",
@@ -12792,18 +12669,6 @@
       "own": null,
       "spread": "body",
       "usage": "comms.admin.listRecipientsWithInteraction({ collectionId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "comms.admin.logBulkCommunicationEvents",
-      "from": [
-        "collectionId",
-        "body"
-      ],
-      "own": null,
-      "spread": "body",
-      "usage": "comms.admin.logBulkCommunicationEvents({ collectionId, … })",
       "mechanical": true
     },
     {
@@ -13790,8 +13655,11 @@
       ],
       "own": "tagId",
       "spread": null,
-      "usage": "tags.getByCollection(tagId, { collectionId, embed })",
-      "mechanical": true
+      "usage": "tags.getByCollection(tagId, { collectionId, expand })",
+      "mechanical": true,
+      "as": {
+        "embed": "expand"
+      }
     },
     {
       "kind": "arguments",
@@ -14588,18 +14456,6 @@
       "own": null,
       "spread": "body",
       "usage": "comms.admin.sendTransactional({ collectionId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "comms.admin.logCommunicationEvent",
-      "from": [
-        "collectionId",
-        "body"
-      ],
-      "own": null,
-      "spread": "body",
-      "usage": "comms.admin.logCommunicationEvent({ collectionId, … })",
       "mechanical": true
     },
     {
@@ -17328,42 +17184,6 @@
     },
     {
       "kind": "arguments",
-      "name": "ai.podcasts.admin.generate",
-      "from": [
-        "collectionId",
-        "request"
-      ],
-      "own": null,
-      "spread": "request",
-      "usage": "ai.podcasts.admin.generate({ collectionId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "ai.podcasts.admin.getStatus",
-      "from": [
-        "collectionId",
-        "podcastId"
-      ],
-      "own": "podcastId",
-      "spread": null,
-      "usage": "ai.podcasts.admin.getStatus(podcastId, { collectionId })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "ai.tts.admin.generate",
-      "from": [
-        "collectionId",
-        "request"
-      ],
-      "own": null,
-      "spread": "request",
-      "usage": "ai.tts.admin.generate({ collectionId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
       "name": "ai.agent.run",
       "from": [
         "collectionId",
@@ -17796,13 +17616,13 @@
       "mechanical": true
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "products.publicLookupClaim",
-      "to": "products.getByClaim",
-      "mechanical": true,
-      "note": "It reads one thing by a code, like `getBySerial`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.15",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "behaviour",
@@ -18202,22 +18022,22 @@
       "alpha": true
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "products.createClaimWindow",
-      "to": "products.admin.createClaimWindow",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "products.updateClaimWindow",
-      "to": "products.admin.updateClaimWindow",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "renamed",
@@ -18247,22 +18067,22 @@
       "alpha": true
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "products.publicGetByClaim",
-      "to": "products.getByClaim",
-      "mechanical": true,
-      "note": "The plain call is the public one; the admin one is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "products.publicCreateClaim",
-      "to": "products.createClaim",
-      "mechanical": true,
-      "note": "The plain call is the public one; the admin one is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "renamed",
@@ -19390,31 +19210,31 @@
       "alpha": true
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ai.podcast.generate",
-      "to": "ai.podcasts.admin.generate",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ai.podcast.getStatus",
-      "to": "ai.podcasts.admin.getStatus",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ai.tts.generate",
-      "to": "ai.tts.admin.generate",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": "ai.voice.speak",
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud."
     },
     {
       "kind": "renamed",
@@ -19570,22 +19390,22 @@
       "alpha": true
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "comms.logCommunicationEvent",
-      "to": "comms.admin.logCommunicationEvent",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": "broadcasts.admin.append",
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "comms.logBulkCommunicationEvents",
-      "to": "comms.admin.logBulkCommunicationEvents",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": "broadcasts.admin.appendBulk",
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`."
     },
     {
       "kind": "renamed",
@@ -23039,22 +22859,22 @@
       "note": "A second name for `send`."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ai.podcast.admin.generate",
-      "to": "ai.podcasts.admin.generate",
-      "mechanical": true,
-      "note": "The group is plural, as every group that holds stored things is.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.17",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ai.podcast.admin.getStatus",
-      "to": "ai.podcasts.admin.getStatus",
-      "mechanical": true,
-      "note": "The group is plural, as every group that holds stored things is.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.17",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "object",
@@ -23194,19 +23014,6 @@
       "mechanical": true,
       "since": "3.0.0-alpha.18",
       "note": "Where the assets belong is written flat, with no `scope`."
-    },
-    {
-      "kind": "object",
-      "name": "assets.get",
-      "lift": "assetId",
-      "flatten": "scope",
-      "drop": [
-        "type"
-      ],
-      "usage": "assets.get(assetId, { collectionId, productId?, proofId? })",
-      "mechanical": true,
-      "since": "3.0.0-alpha.18",
-      "note": "The asset's id comes first; where it belongs is written flat."
     },
     {
       "kind": "object",
@@ -23940,22 +23747,22 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "LogCommunicationEventBody",
-      "to": "LogCommunicationEventInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: `comms.admin.logCommunicationEvent` is gone."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "LogBulkCommunicationEventsBody",
-      "to": "LogBulkCommunicationEventsInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: `comms.admin.logBulkCommunicationEvents` is gone."
     },
     {
       "kind": "renamed",
@@ -24174,22 +23981,22 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ProductClaimCreateInput",
-      "to": "ProductClaimInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: the product claim calls are gone."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ProductClaimCreateRequestBody",
-      "to": "ProductClaimDetails",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: the product claim calls are gone."
     },
     {
       "kind": "renamed",
@@ -26496,31 +26303,31 @@
       "note": "No call returned it."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "TTSRequest",
-      "to": "TtsInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: `ai.tts.admin.generate` is gone."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "GeneratePodcastRequest",
-      "to": "GeneratePodcastInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: the podcast calls are gone."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "GeneratePodcastResponse",
-      "to": "GeneratePodcastResult",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call answers it: the podcast calls are gone."
     },
     {
       "kind": "removed",
@@ -27565,6 +27372,288 @@
       "what": "type",
       "since": "3.0.0-alpha.23",
       "note": "It was only another name for `string`."
+    },
+    {
+      "kind": "removed",
+      "name": "assets.get",
+      "to": "assets.list",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
+    },
+    {
+      "kind": "removed",
+      "name": "assets.getForCollection",
+      "to": "assets.listForCollection",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
+    },
+    {
+      "kind": "removed",
+      "name": "assets.getForProduct",
+      "to": "assets.listForProduct",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
+    },
+    {
+      "kind": "removed",
+      "name": "assets.getForProof",
+      "to": "assets.listForProof",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
+    },
+    {
+      "kind": "removed",
+      "name": "products.getByClaim",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "products.createClaim",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "products.admin.createClaimWindow",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "products.admin.updateClaimWindow",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "ai.podcasts.admin.generate",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "ai.podcasts.admin.getStatus",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "ai.tts.admin.generate",
+      "to": "ai.voice.speak",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud."
+    },
+    {
+      "kind": "removed",
+      "name": "auth.login",
+      "to": null,
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. A business's customers sign in with `authKit.login(clientId, { email, password })`."
+    },
+    {
+      "kind": "removed",
+      "name": "authKit.googleCodeLogin",
+      "to": "authKit.googleLogin",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Sign in with Google with `authKit.googleLogin(clientId, { idToken })`."
+    },
+    {
+      "kind": "removed",
+      "name": "comms.admin.logCommunicationEvent",
+      "to": "broadcasts.admin.append",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`."
+    },
+    {
+      "kind": "removed",
+      "name": "comms.admin.logBulkCommunicationEvents",
+      "to": "broadcasts.admin.appendBulk",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`."
+    },
+    {
+      "kind": "removed",
+      "name": "PodcastStatus",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call answers it: the podcast calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "PodcastScript",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call answers it: the podcast calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "GeneratePodcastInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: the podcast calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "GeneratePodcastResult",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call answers it: the podcast calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "TtsInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: `ai.tts.admin.generate` is gone."
+    },
+    {
+      "kind": "removed",
+      "name": "LogCommunicationEventInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: `comms.admin.logCommunicationEvent` is gone."
+    },
+    {
+      "kind": "removed",
+      "name": "LogBulkCommunicationEventsInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: `comms.admin.logBulkCommunicationEvents` is gone."
+    },
+    {
+      "kind": "option",
+      "name": "tags.resolve",
+      "option": "embed",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "option",
+      "name": "tags.byRef",
+      "option": "embed",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "option",
+      "name": "tags.byRefPost",
+      "option": "embed",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "option",
+      "name": "tags.getByCollection",
+      "option": "embed",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`."
+    },
+    {
+      "kind": "option",
+      "name": "memberships.admin.list",
+      "option": "endsAfter",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `endsAt: { gte: … }`, a date range like every other. A call that still sends `endsAfter` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "option",
+      "name": "memberships.admin.list",
+      "option": "endsBefore",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `endsAt: { lte: … }`, a date range like every other. A call that still sends `endsBefore` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "option",
+      "name": "shortLinks.admin.list",
+      "option": "sort",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `orderBy`, like every other list: `sort: 'opens'` is `orderBy: [{ opens: 'desc' }]`. `sort: 'newest'` is the order you get anyway: drop it. A call that still sends `sort` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "list",
+      "name": "shortLinks.admin.domains",
+      "before": "ShortDomain[]",
+      "after": "ListResult<ShortDomain>",
+      "was": "array",
+      "paged": false,
+      "optionsRemoved": [],
+      "optionsAdded": [],
+      "since": "3.0.0-alpha.40",
+      "note": "The domains are in `items`, as for every list. A fixed set: always returned whole, with no `limit` or `cursor`."
+    },
+    {
+      "kind": "removed",
+      "name": "ProductClaimInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: the product claim calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "ProductClaimDetails",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: the product claim calls are gone."
     }
   ]
 }

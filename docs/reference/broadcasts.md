@@ -38,12 +38,28 @@ One message sent to many contacts by email, SMS or push: write it, preview it, s
   `sendManual(id: string, params: { collectionId: string } & BroadcastSendManualInput): Promise<BroadcastSendManualResult>`
 - `broadcasts.admin.append`: Record one broadcast event (admin only).
   `append(params: { collectionId: string } & BroadcastAppendEventInput): Promise<AppendResult>`
-  Uses [BroadcastChannel](shared-types.md#broadcastchannel), [AppendResult](shared-types.md#appendresult).
+  Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `broadcasts.admin.appendBulk`: Record many broadcast events in one call (admin only).
   `appendBulk(params: { collectionId: string } & BroadcastAppendBulkInput): Promise<AppendBulkResult>`
-  Uses [AppendBulkResult](shared-types.md#appendbulkresult).
 
 ## Types
+
+### AppendBulkResult
+
+```ts
+interface AppendBulkResult {
+    success: true;
+    count: number;
+}
+```
+
+### AppendResult
+
+```ts
+interface AppendResult {
+    success: true;
+}
+```
 
 ### BroadcastAppendBulkInput
 

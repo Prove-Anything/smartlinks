@@ -665,26 +665,6 @@ const { items: did } = await comms.admin.listRecipientsWithInteraction({
 })
 ```
 
-### Log Events
-
-```typescript
-// Single event
-await comms.admin.logCommunicationEvent({
-  collectionId: 'collectionId',
-  eventType: 'opened',
-  channel:   'email',
-  contactId: 'contact_123'
-})
-
-// Bulk events (same params applied to all IDs)
-await comms.admin.logBulkCommunicationEvents({
-  collectionId: 'collectionId',
-  params: { broadcastId: 'br_456', channel: 'email', eventType: 'delivered' },
-  ids:    ['contact_1', 'contact_2', 'contact_3'],
-  idField: 'contactId'
-})
-```
-
 ---
 
 ## End-to-End Admin Workflow

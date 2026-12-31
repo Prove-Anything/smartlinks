@@ -3,7 +3,6 @@ import type { StandardQuery, QueryResult, QueryDescription } from "../types/quer
 import { del, post, put, request } from "../http"
 import {
   JsonValue,
-  ProductClaimDetails,
   ProductInput,
   ProductSearchMeta,
   ProductSearchOptions,
@@ -147,24 +146,6 @@ export namespace products {
     return request<ListResult<AdminAsset>>(path)
   }
 
-  /** Look up a claim on a product by the claim's id (public). */
-  export async function getByClaim(claimId: string, params: { collectionId: string; productId: string }
-  ): Promise<unknown> {
-    checkArgs("products.getByClaim(claimId, { collectionId, productId })", arguments, true)
-    const { collectionId, productId } = params
-    const path = `/public/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/lookupClaim/${encodeURIComponent(claimId)}`
-    return request<unknown>(path)
-  }
-
-  /** Create a claim on a product (public). */
-  export async function createClaim(params: { collectionId: string; productId: string } & ProductClaimDetails
-  ): Promise<unknown> {
-    checkArgs("products.createClaim({ collectionId, productId, … })", arguments, false)
-    const { collectionId, productId, ...body } = params
-    const path = `/public/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/createClaim`
-    return post<unknown>(path, body)
-  }
-
   /**
    * The same calls through the admin route: the business's own view and actions (Studio, an app's
    * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
@@ -207,7 +188,11 @@ export namespace products {
       return post<AdminProduct>(path, data)
     }
 
-    /** Change a product (admin only). */
+    /**
+     * Change a product (admin only).
+     *
+     * **Replaces:** `data` and `admin` are each replaced whole by the one you send. To change one key, send the whole object back: `data: { ...product.data, colour: 'red' }`.
+     */
     export async function update(productId: string, params: { collectionId: string } & ProductUpdateInput
     ): Promise<AdminProduct> {
       checkArgs("products.admin.update(productId, { collectionId, … })", arguments, true)
@@ -275,24 +260,6 @@ export namespace products {
       const { collectionId, data: body = {} } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/clone`
       return post<AdminProduct>(path, body)
-    }
-
-    /** Create a claim window on a product (admin only). */
-    export async function createClaimWindow(params: { collectionId: string; productId: string; data: Record<string, JsonValue> }
-    ): Promise<unknown> {
-      checkArgs("products.admin.createClaimWindow({ collectionId, productId, data })", arguments, false)
-      const { collectionId, productId, data: body } = params
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/claimWindow`
-      return post<unknown>(path, body)
-    }
-
-    /** Change a claim window on a product (admin only). */
-    export async function updateClaimWindow(claimId: string, params: { collectionId: string; productId: string; data: Record<string, JsonValue> }
-    ): Promise<unknown> {
-      checkArgs("products.admin.updateClaimWindow(claimId, { collectionId, productId, data })", arguments, true)
-      const { collectionId, productId, data: body } = params
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/claimWindow/${encodeURIComponent(claimId)}`
-      return put<unknown>(path, body)
     }
 
     /**

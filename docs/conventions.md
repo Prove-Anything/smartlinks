@@ -57,10 +57,15 @@ else is named, in one object.**
 await products.get(productId, { collectionId })
 await products.admin.update(productId, { collectionId, name: 'Rioja 2019', description })
 await products.list({ collectionId, limit: 20 })
-await app.records.update(recordId, { collectionId, appId, data: { stage: 'packed' } })
+await app.records.update(recordId, { collectionId, appId, data: { ...record.data, stage: 'packed' } })
 await proofs.admin.listForProduct({ collectionId, productId, limit: 50 })
 ```
 
+- **`update` changes the fields you send and leaves the rest, but it does not reach inside a field.** An
+  object you send replaces the stored one whole, unless the function's own description says it merges.
+  `data: { stage: 'packed' }` makes `data` exactly that and drops every other key in it. To change one
+  key, send the object back whole: `data: { ...record.data, stage: 'packed' }`. See
+  [what an update does to an object](#what-an-update-does-to-an-object).
 - **The thing's own id comes first, on its own:** `get`, `update`, `remove` and actions on one thing
   (`cancel`, `confirm`). It is the only argument whose meaning comes from its place.
 - **A call about no one stored thing takes no positional id:** `list`, `create`, `query`, `search`,
@@ -70,7 +75,7 @@ await proofs.admin.listForProduct({ collectionId, productId, limit: 50 })
   `analytics.admin.summary({ collectionId, from, to })`, `address.admin.setFront({ collectionId, … })`. One
   rule, with no judgment about when the collection counts as the thing.
 - **One object, flat:** the parents' ids (`collectionId`, `productId`, `appId`), the fields to write and
-  the read options (`limit`, `cursor`, `embed`) sit side by side. There is no separate body and
+  the read options (`limit`, `cursor`, `expand`) sit side by side. There is no separate body and
   options object, so there is nothing to put in the wrong one.
 - **Data whose keys you choose goes under its own name:** custom fields, a stored item or a config are
   `data`, `item` or `config`, never spread among the call's own names. The same goes for what an app's
@@ -144,8 +149,8 @@ await products.adminIf(isAdmin).get(productId, { collectionId })  // admin if is
 
 ## Answers
 
-- **A list** is `{ items, nextCursor, count? }`. Ask with `limit` (50 unless you say, at most 200) and
-  pass `nextCursor` back as `cursor`; `null` means that was the last page. See [lists](lists.md).
+- **A list** is `{ items, nextCursor, count? }`. Ask with `limit` (50 unless you say; each list's own
+  description gives its most) and pass `nextCursor` back as `cursor`; `null` means that was the last page. See [lists](lists.md).
 - **Sorting** is `orderBy: [{ field: 'asc' | 'desc' }]`; a search word is `q`; related things come with
   `expand`.
 - **A delete** answers `{ id, deleted: true }`.
@@ -182,6 +187,31 @@ The whole SDK is in [the reference](reference/index.md): one line per namespace,
 its functions and the types they use, each type written on one page. It is generated from the source
 (`npm run docs:reference`), and the index and every page have a size limit, so an agent can read the
 index whole and open only the branch it needs.
+
+## What an update does to an object
+
+The rule: **an object you send replaces the stored one, unless the function's description says it
+merges.** Most updates follow the rule (records, products, short links and about thirty more). These are
+the ones that merge, and each says so where it is described:
+
+| Function | What is merged | What is still replaced whole |
+|---|---|---|
+| `batches.admin.update`, `variants.admin.update` | `admin`, and any key with no field of its own | every other field |
+| `orders.admin.update`, `tags.admin.update` | `metadata` | every other field |
+| `companies.admin.update` | `customFields` (a key sent as `null` is removed) | `tags`, `externalIds` |
+| `contacts.admin.update`, `contacts.updateMine` | `customFields` | `tags`, `externalIds` |
+| `loyalty.admin.update` | `data`, `owner`, `admin` | a list inside them, such as `data.levels` |
+| `loyalty.admin.updateEarningRule` | `data` | `conditions` |
+| `proofs.updateValues` | `owner` and `personal` inside `values` | any other key in `values`, key by key |
+| `claimSets.admin.updateClaimData` | `data` | |
+| `authKit.updateProfile` | `accountData` | |
+| `dpp.passports.admin.update` | `public`, `restricted` (pass `replace: true` to replace them) | |
+| `collections.admin.updateSettings` | the whole group, at every depth | a list; each group inside `publicAccess` |
+| `shop.admin.updateSettings` | the settings, at every depth | `shipping` |
+
+A merge goes one level deep except for the two settings calls: a nested object inside a merged field is
+replaced. Neither way will change without a new API version, because either change loses data for
+someone.
 
 ## The API underneath
 

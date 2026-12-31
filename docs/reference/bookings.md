@@ -498,7 +498,7 @@ interface BookingDoorOptions {
     since?: string;
     /** The next page: the `nextCursor` of the page before. */
     cursor?: string;
-    /** Bookings a page. */
+    /** Bookings a page: 50 unless you ask, as on every list. */
     limit?: number;
     /** Which of the app's own `data` fields to send. */
     data?: string[];

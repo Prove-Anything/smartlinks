@@ -7,9 +7,9 @@ Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, g
 
 ## Functions
 
-- `shortLinks.admin.list`: The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time.
+- `shortLinks.admin.list`: The business's links, newest first (or most opened, `orderBy: [{ opens: 'desc' }]`), 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page.
   `list(params: { collectionId: string } & ShortLinkListOptions): Promise<ListResult<ShortLink>>`
-  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `shortLinks.admin.get`: One link.
   `get(linkId: string, params: { collectionId: string }): Promise<ShortLink>`
 - `shortLinks.admin.create`: Make a link. A web address is checked with Google Web Risk first.
@@ -25,8 +25,9 @@ Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, g
   `opens(linkId: string, params: { collectionId: string } & ShortLinkOpensOptions): Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>`
 - `shortLinks.admin.opensAll`: Opens of all the business's links together, the same way as `opens`.
   `opensAll(params: { collectionId: string } & ShortLinkOpensOptions): Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>`
-- `shortLinks.admin.domains`: The short domains the business can make links on. A small fixed set: it always comes back whole.
-  `domains(params: { collectionId: string }): Promise<ShortDomain[]>`
+- `shortLinks.admin.domains`: The short domains the business can make links on, in `items`. A small fixed set: it always comes back whole, so there is no `limit` or `cursor` and `nextCursor` is always `null`.
+  `domains(params: { collectionId: string }): Promise<ListResult<ShortDomain>>`
+  Uses [ListResult](shared-types-2.md#listresult).
 
 ## Types
 
@@ -127,8 +128,8 @@ interface ShortLinkListOptions extends ListOptions {
     host?: string;
     campaign?: string;
     status?: "active" | "paused" | "blocked";
-    /** `newest` (default) or `opens` (most opened first). */
-    sort?: "newest" | "opens";
+    /** Newest first unless you say: `orderBy: [{ opens: 'desc' }]` is most opened first. */
+    orderBy?: OrderBy<"createdAt" | "opens">;
 }
 ```
 
