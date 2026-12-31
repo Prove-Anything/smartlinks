@@ -319,6 +319,67 @@ export interface StockPosition {
         workOrders: string;
     };
 }
+/** One side of a movement in the history: the container it left or reached, and in which state. */
+export interface StockMovementSide {
+    containerId: string;
+    state: StockState;
+    allocatedTo?: StockTarget;
+}
+/** A movement as the history keeps it: what `stock.movements` lists. */
+export interface StockMovementRecord {
+    /** The `movementId` the movement returned when it was made. */
+    id: string;
+    at: string;
+    kind: StockMovement['kind'];
+    productId: string;
+    variantId: string | null;
+    batchId: string | null;
+    quantity: number;
+    unit: string | null;
+    /** The signed change of a correction (`adjust`): −3 or 12. null for every other kind. */
+    by: number | null;
+    /** Where it left. null = from nowhere (it arrived, was made, or a count found more). */
+    from: StockMovementSide | null;
+    /** Where it went. null = to nowhere (it was used up, or a count found fewer). */
+    to: StockMovementSide | null;
+    reason: string | null;
+    note: string | null;
+    /** The app that made the movement. */
+    byApp: string | null;
+    /** Who made it. */
+    actor: {
+        type: string | null;
+        id: string;
+    } | null;
+}
+/**
+ * How few of a product is too few. One minimum per product, for the whole collection; every app reads
+ * the same numbers.
+ */
+export interface StockMinimums {
+    /** `{ productId: minimum }`. A product with no minimum isn't in it. */
+    minimums: Record<string, number>;
+    /** Tell the team when a product drops to its minimum or under. false = the list only. */
+    notify: boolean;
+    /** The app whose event flows send the notice (the event `stock.low`). */
+    appId: string;
+}
+/** A product, or one option of it, that is at or under its minimum. */
+export interface StockLowItem {
+    productId: string;
+    /** The option, when the product is kept in options (each is compared with the product's minimum). */
+    variantId: string | null;
+    name: string | null;
+    /** The option's name. */
+    option: string | null;
+    /** What is available now, over every place. Stock held or set aside isn't counted. */
+    available: number;
+    minimum: number;
+    /** How many under: `minimum − available`. */
+    short: number;
+    soldOut: boolean;
+    unit: string | null;
+}
 export interface StockApi {
     lines(params?: {
         containerId?: string;
@@ -368,6 +429,37 @@ export interface StockApi {
             needed: number;
         }>;
         checked: number;
+        asOf: string;
+    }>;
+    /**
+     * What happened to stock, newest first, read from the history. The last 30 days unless `from` says
+     * otherwise; one ask covers at most 400 days. A movement shows here a few seconds after it is made.
+     * `limit`: 100 unless you say, 500 at most.
+     */
+    movements(params?: {
+        productId?: string;
+        variantId?: string;
+        containerId?: string;
+        kinds?: Array<StockMovement['kind']>;
+        from?: string;
+        to?: string;
+        limit?: number;
+    }): Promise<{
+        items: StockMovementRecord[];
+        limit: number;
+    }>;
+    /** The collection's minimums. */
+    minimums(): Promise<StockMinimums>;
+    /**
+     * Everything at or under its minimum now, lowest first. `minimums` in the answer is how many products
+     * have one. `limit`: 200 unless you say, 1000 at most.
+     */
+    low(params?: {
+        limit?: number;
+    }): Promise<{
+        items: StockLowItem[];
+        minimums: number;
+        notify: boolean;
         asOf: string;
     }>;
     /** Stock arrives. */
@@ -421,6 +513,16 @@ export interface StockApi {
         state?: 'available' | 'held' | 'quarantine';
         reason: string;
     }, opts?: StockMovementOptions): Promise<StockMovement>;
+    /**
+     * Change the minimums: a number sets that product's minimum, null takes it away, and products not
+     * named keep theirs. Up to 5,000 products can have one. Answers the minimums as they are after.
+     * A setting, not a movement: inside `operations.transaction` it isn't undone with the other steps.
+     */
+    setMinimums(input: {
+        minimums?: Record<string, number | null>;
+        notify?: boolean;
+        appId?: string;
+    }): Promise<StockMinimums>;
 }
 export interface BomLine {
     componentProductId: string;

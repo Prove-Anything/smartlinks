@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.40  |  Generated: 2026-12-31T14:29:38.527Z
+Version: 3.0.0-alpha.40  |  Generated: 2026-12-31T15:18:17.881Z
 
 This is a concise summary of all available API functions and types.
 
@@ -11160,6 +11160,58 @@ interface StockPosition {
 }
 ```
 
+**StockMovementSide** (interface)
+```typescript
+interface StockMovementSide {
+  containerId: string; state: StockState; allocatedTo?: StockTarget
+}
+```
+
+**StockMovementRecord** (interface)
+```typescript
+interface StockMovementRecord {
+  id: string
+  at: string
+  kind: StockMovement['kind']
+  productId: string
+  variantId: string | null
+  batchId: string | null
+  quantity: number
+  unit: string | null
+  by: number | null
+  from: StockMovementSide | null
+  to: StockMovementSide | null
+  reason: string | null
+  note: string | null
+  byApp: string | null
+  actor: { type: string | null; id: string } | null
+}
+```
+
+**StockMinimums** (interface)
+```typescript
+interface StockMinimums {
+  minimums: Record<string, number>
+  notify: boolean
+  appId: string
+}
+```
+
+**StockLowItem** (interface)
+```typescript
+interface StockLowItem {
+  productId: string
+  variantId: string | null
+  name: string | null
+  option: string | null
+  available: number
+  minimum: number
+  short: number
+  soldOut: boolean
+  unit: string | null
+}
+```
+
 **StockApi** (interface)
 ```typescript
 interface StockApi {
@@ -11168,6 +11220,9 @@ interface StockApi {
   where(params: { productId: string; variantId?: string; batchId?: string; state?: StockState }): Promise<StockWhereLine[]>
   position(params: { productId: string; variantId?: string; horizonDays?: number; includeWhere?: boolean }): Promise<StockPosition>
   short(params?: { horizonDays?: number; limit?: number }): Promise<{ horizonDays: number; items: Array<{ product: StockPosition['product']; shortfall: NonNullable<StockPosition['shortfall']>; onHand: StockTotals; onOrder: number; beingMade: number; needed: number }>; checked: number; asOf: string }>
+  movements(params?: { productId?: string; variantId?: string; containerId?: string; kinds?: Array<StockMovement['kind']>; from?: string; to?: string; limit?: number }): Promise<{ items: StockMovementRecord[]; limit: number }>
+  minimums(): Promise<StockMinimums>
+  low(params?: { limit?: number }): Promise<{ items: StockLowItem[]; minimums: number; notify: boolean; asOf: string }>
   receive(input: StockItem & StockMovementExtras & { containerId: string; state?: 'available' | 'held' | 'quarantine' }, opts?: StockMovementOptions): Promise<StockMovement>
   produce(input: StockItem & StockMovementExtras & { containerId: string; state?: 'available' | 'held' | 'quarantine' }, opts?: StockMovementOptions): Promise<StockMovement>
   consume(input: StockItem & StockMovementExtras & { containerId: string; allocatedTo?: StockTarget }, opts?: StockMovementOptions): Promise<StockMovement>
@@ -11177,6 +11232,7 @@ interface StockApi {
   hold(input: StockItem & StockMovementExtras & { containerId: string; state?: 'held' | 'quarantine'; reason: string }, opts?: StockMovementOptions): Promise<StockMovement>
   unhold(input: StockItem & StockMovementExtras & { containerId: string; state?: 'held' | 'quarantine'; reason: string }, opts?: StockMovementOptions): Promise<StockMovement>
   adjust(input: Omit<StockItem, 'quantity'> & StockMovementExtras & { containerId: string; by: number; state?: 'available' | 'held' | 'quarantine'; reason: string }, opts?: StockMovementOptions): Promise<StockMovement>
+  setMinimums(input: { minimums?: Record<string, number | null>; notify?: boolean; appId?: string }): Promise<StockMinimums>
 }
 ```
 
