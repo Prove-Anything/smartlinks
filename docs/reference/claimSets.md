@@ -13,47 +13,47 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `claimSets.ranges.admin.list`: The ranges in a set, lowest index first, a page at a time (50 unless you give a `limit`). Returns `{ items, nextCursor }`: the ranges are in `items`; pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one).
   `list(params: ClaimSetRangeScope & ListOptions): Promise<ListResult<ClaimSetRange>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `claimSets.ranges.admin.create`: Reserve the set's next indexes and mint a code (and, for NTAG 424, a key) for each.
   `create(params: ClaimSetRangeScope & ClaimSetRangeInput): Promise<ClaimSetRange>`
-  Uses [ClaimSetRangeKind](shared-types.md#claimsetrangekind), [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ClaimSetRangeKind](shared-types-2.md#claimsetrangekind), [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `claimSets.ranges.admin.get`: One range, with its counts refreshed.
   `get(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRange>`
-  Uses [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `claimSets.ranges.admin.update`: Name, notes, order details, or a stage move (sent to the printer, received).
   `update(rangeId: string, params: ClaimSetRangeScope & ClaimSetRangeUpdateInput): Promise<ClaimSetRange>`
-  Uses [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `claimSets.ranges.admin.resume`: Finish minting a range that was interrupted.
   `resume(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRange>`
-  Uses [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `claimSets.ranges.admin.close`: Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted).
   `close(rangeId: string, params: ClaimSetRangeScope): Promise<CloseClaimSetRangeResult>`
-  Uses [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `claimSets.ranges.admin.addMember`: Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given. `toCollectionId` is the collection the tag is assigned to; `collectionId` (or `partnerId`) says whose set it is.
   `addMember(params: ClaimSetRangeScope & { groupId: string; toCollectionId?: string } & Omit<AddClaimSetRangeMemberInput, 'collectionId'>): Promise<AddClaimSetRangeMemberResult>`
-  Uses [ClaimSetRangeTag](shared-types.md#claimsetrangetag), [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ClaimSetRangeTag](shared-types-2.md#claimsetrangetag), [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `claimSets.ranges.admin.removeMember`: Take a tag out of a group. Its assignment is left as it is.
   `removeMember(code: string, params: ClaimSetRangeScope & { groupId: string }): Promise<{ range: ClaimSetRange }>`
-  Uses [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `claimSets.ranges.admin.tags`: The range's tags in index order, a page at a time (200 unless you give a `limit`, at most 1000). Returns `{ items, nextCursor }`: pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `keys: true` includes each tag's key (owners and admins only).
   `tags(params: ClaimSetRangeScope & { rangeId: string; keys?: boolean } & ListOptions): Promise<ListResult<ClaimSetRangeTag>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ClaimSetRangeTag](shared-types.md#claimsetrangetag).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [ClaimSetRangeTag](shared-types-2.md#claimsetrangetag).
 - `claimSets.ranges.admin.next`: The next tag to program on a phone (lowest index without a chip), with its URL and key.
   `next(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRangeNextTag>`
-  Uses [ClaimSetRangeTag](shared-types.md#claimsetrangetag).
+  Uses [ClaimSetRangeTag](shared-types-2.md#claimsetrangetag).
 - `claimSets.ranges.admin.recordTag`: Record the chip a phone just programmed with this code.
   `recordTag(code: string, params: ClaimSetRangeScope & { rangeId: string; uid: string; data?: Record<string, unknown>; /** A plain (NTAG 21x) tag's write password, kept with the tag */ password?: string }): Promise<{ tag: ClaimSetRangeTag; range: ClaimSetRange }>`
-  Uses [ClaimSetRangeTag](shared-types.md#claimsetrangetag), [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ClaimSetRangeTag](shared-types-2.md#claimsetrangetag), [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `claimSets.ranges.admin.exportFile`: The printer file (CSV text in `csv`). Carries the tags' keys: don't keep it around. A computed set's run downloads in parts: `from` / `to` are indexes inside the range, up to 200,000 tags a file.
   `exportFile(rangeId: string, params: ClaimSetRangeScope & { from?: number; to?: number }): Promise<ClaimSetRangeFile>`
 - `claimSets.ranges.admin.instructions`: The manufacturer's instruction sheet: PDF (base64) or Markdown.
   `instructions(rangeId: string, params: ClaimSetRangeScope & { format?: 'pdf' | 'md' }): Promise<ClaimSetRangeFile>`
 - `claimSets.ranges.admin.importUids`: The manufacturer's file back: check it (commit false), then write the chip UIDs (commit true).
   `importUids(rangeId: string, params: ClaimSetRangeScope & ImportClaimSetRangeUidsInput): Promise<ImportClaimSetRangeUidsResult>`
-  Uses [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `claimSets.ranges.admin.assign`: Point the range (or from–to within it) at a collection / product / batch, or clear it. `toCollectionId` is the collection the tags go to; `collectionId` (or `partnerId`) says whose set it is.
   `assign(rangeId: string, params: ClaimSetRangeScope & { toCollectionId?: string } & Omit<AssignClaimSetRangeInput, 'collectionId'>): Promise<AssignClaimSetRangeResult>`
-  Uses [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ClaimSetRange](shared-types-2.md#claimsetrange).
 
 ### claimSets.admin
 
@@ -61,25 +61,25 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `claimSets.admin.list`: Get all claim sets, a page at a time. Returns `{ items, nextCursor }`: the claim sets are in `items`; pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). When collectionId is provided, returns claim sets for that collection. When omitted, returns all claim sets owned by the authenticated user.
   `list(params: { collectionId?: string } & ListOptions = {}): Promise<ListResult<any>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `claimSets.admin.get`: Get a specific claim set by ID. A removed set is still returned, with `deleted: true`.
   `get(claimSetId: string, params: { collectionId?: string } = {}): Promise<ClaimSet>`
-  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+  Uses [ClaimSetTagType](shared-types-2.md#claimsettagtype).
 - `claimSets.admin.create`: Create a new claim set. When collectionId is provided, creates it scoped to that collection. When omitted, creates a global user-owned claim set.
   `create(named: { collectionId?: string } & ClaimSetInput): Promise<ClaimSet>`
-  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+  Uses [ClaimSetTagType](shared-types-2.md#claimsettagtype).
 - `claimSets.admin.update`: Update a claim set. Send `written` back unchanged when you are not adding codes: the server works the new count out from the one you send.
   `update(claimSetId: string, named: { collectionId?: string } & ClaimSetUpdateInput = {}): Promise<ClaimSet>`
-  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+  Uses [ClaimSetTagType](shared-types-2.md#claimsettagtype).
 - `claimSets.admin.remove`: Delete (soft-delete) a claim set.
   `remove(claimSetId: string, params: { collectionId?: string } = {}): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `claimSets.admin.listTags`: A claim set's tags: the tags are in `items`, with the claim set's own fields beside them. 50 a page unless you say (at most 1000); follow `nextCursor`, or use `all()`, for the rest. Without a collectionId (your own claim set) each item is the tag's record; with one, each item is `{ code }`, with the tag's `key` too for a secure set.
   `listTags(params: { claimSetId: string; collectionId?: string } & ListOptions): Promise<ListResult<any> & Record<string, any>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `claimSets.admin.listAssignedTags`: Get assigned tags for a claim set — tags soft-assigned to a collection or product. Returns `{ items, nextCursor }` with the claim set's own fields (`id`, `name`, …) beside them: the tags are in `items`, a page at a time. Pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one).
   `listAssignedTags(params: { claimSetId: string; collectionId?: string } & ListOptions): Promise<ListResult<any> & Record<string, any>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `claimSets.admin.createTag`: Create a single tag inside a claim set.
   `createTag(params: { claimSetId: string; collectionId?: string } & ClaimSetTagInput): Promise<ClaimSetTagCreateResult>`
 - `claimSets.admin.importTags`: Bulk import tags into a claim set.

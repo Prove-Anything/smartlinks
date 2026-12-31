@@ -17,7 +17,7 @@ Collection/Product-scoped app configuration.
   `listWidgetInstances(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>`
 - `appConfiguration.listData`: Get all keyed data items for an app within a scope. Best for a small set of standalone documents such as FAQs, menus, lookup tables, or content fragments where the caller typically knows the item IDs.
   `listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `appConfiguration.getDataItem`: Get a single keyed data item by ID within a scope. This is ideal when you already know the exact ID of a simple scoped document.
   `getDataItem<T = any>(opts: AppConfigOptions): Promise<Public<T>>`
 - `appConfiguration.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `appConfiguration.adminIf(isAdmin).get(…)`. Always admin is `appConfiguration.admin.get(…)`; always public is `appConfiguration.get(…)`. Only functions both have can be called through it. It makes no request.
@@ -26,10 +26,10 @@ Collection/Product-scoped app configuration.
   `adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration`
 - `appConfiguration.listWidgets`: Fetches ALL widget data (manifests + bundle files) for a collection in one call. Returns everything needed to render widgets with zero additional requests.
   `listWidgets(params: { collectionId: string } & CollectionWidgetsGetOptions): Promise<CollectionWidgetsResult>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `appConfiguration.resolveFeature`: Resolve whether a feature flag is on, applying the `accountType` default: `enterprise` accounts default every flag to **on** unless `features[flag]` is explicitly `false`; `standard` accounts (or missing `accountType`) default every flag to **off** unless `features[flag]` is explicitly `true`. An explicit value always wins over the default either way.
   `resolveFeature(system: SystemBlock | undefined, flag: string): boolean`
-  Uses [SystemBlock](shared-types.md#systemblock).
+  Uses [SystemBlock](shared-types-2.md#systemblock).
 - `appConfiguration.getAppConfig`: Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings.
   `getAppConfig(params: { collectionId: string } & { force?: boolean }): Promise<AppsConfigResult>`
   Uses [AppsConfigResult](shared-types.md#appsconfigresult).
@@ -56,19 +56,19 @@ The business's reads of app configuration: the admin route, which also returns t
   `listWidgetInstances(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>`
 - `appConfiguration.admin.listData`: The app's data items as the business sees them. Takes what {@link listData} takes.
   `listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `appConfiguration.admin.getDataItem`: One data item as the business sees it. Takes what {@link getDataItem} takes.
   `getDataItem<T = any>(opts: AppConfigOptions): Promise<T>`
 - `appConfiguration.admin.setConfig`: Save an app's config for a collection or a narrower scope (admin only). It MERGES into what is saved: keys you leave out are kept, objects merge key by key, and arrays and plain values are replaced. So there is no need to read first, and sending one key changes one key. Returns the whole config. Only the top-level `admin` and `owner` blocks are kept from visitors: `getConfig` returns every other key.
   `setConfig<T = any>(opts: AppConfigOptions): Promise<T>`
 - `appConfiguration.admin.removeConfig`: Delete app configuration for a collection/product scope. Requires admin authentication.
   `removeConfig(opts: AppConfigOptions): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `appConfiguration.admin.setDataItem`: Set/create a keyed data item within a scope. Requires admin authentication.
   `setDataItem<T = any>(opts: AppConfigOptions): Promise<T>`
 - `appConfiguration.admin.removeDataItem`: Delete a keyed data item by ID within a scope. Requires admin authentication.
   `removeDataItem(opts: AppConfigOptions): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 

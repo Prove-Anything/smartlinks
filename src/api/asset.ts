@@ -30,7 +30,12 @@ import {
   AssetField,
   AssetRightsInput,
   AssetHistoryEntry,
+  DecideSuggestionsInput,
+  MediaLibrarySettings,
+  MediaLibraryStatus,
+  SizedUrlOptions,
 } from "../types/asset"
+import * as sized from "../utils/sizedImage"
 import type { Deleted } from "../types/common"
 import { pickAdmin } from "../adminIf"
 
@@ -630,6 +635,49 @@ export namespace assets {
     return new ResumableUpload(st.u, st.s, file, st.f, finalizeBody)
   }
 
+  /** The widths a library picture can be asked for, in pixels: 320, 640, 1280 and 1920. */
+  export const SIZED_WIDTHS: readonly number[] = sized.SIZED_WIDTHS
+
+  const apiBaseFor = (options?: SizedUrlOptions) => options?.apiBase || getBaseURL() || undefined
+
+  /**
+   * The address of a library picture at one width, as WebP, for anyone to load: `width` is 320, 640, 1280 or
+   * 1920 (anything else is rounded up to the next), and a picture is never enlarged. It makes no request and
+   * runs the same on a server and in a browser.
+   *
+   * `address` is the picture's file address (`url`) or its lasting one (`assetUrl`). Only a library picture has
+   * sizes (`https://…/sites/{collectionId}/…`; the business is read from the address). For any other address,
+   * and for a GIF or an SVG, it answers `undefined`: use the address as it is.
+   *
+   * @example
+   * ```typescript
+   * const small = assets.sizedUrl(picture.url, 640) ?? picture.url
+   * ```
+   *
+   * The address answers 404 for a picture that is not public now (private, withdrawn, deleted), so a page
+   * that uses it must fall back to the plain address when it fails to load.
+   */
+  export function sizedUrl(address: string | null | undefined, width: number, options?: SizedUrlOptions): string | undefined {
+    return sized.sizedUrl(address, width, apiBaseFor(options))
+  }
+
+  /**
+   * A `srcset` for a library picture: every width the API makes, so the browser loads the smallest that fits.
+   * `undefined` for an address that is not a library picture, so it can be handed straight to an image.
+   *
+   * @example
+   * ```tsx
+   * <img src={url} srcSet={assets.srcSet(url)} sizes="(max-width: 640px) 100vw, 50vw"
+   *      onError={(e) => { e.currentTarget.removeAttribute('srcset'); e.currentTarget.removeAttribute('sizes') }} />
+   * ```
+   *
+   * Keep the plain address as `src`, give `sizes` a true value for the place the picture is drawn, and take
+   * `srcset` off when the picture fails to load: a browser does not go back to `src` by itself.
+   */
+  export function srcSet(address: string | null | undefined, options?: SizedUrlOptions): string | undefined {
+    return sized.srcSet(address, apiBaseFor(options))
+  }
+
   /** The business's own asset calls: every asset, any scope, with the admin route's extra fields. */
   export namespace admin {
     /** Upload a file as the business (the admin route). Takes what {@link upload} takes. */
@@ -652,7 +700,8 @@ export namespace assets {
      * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`
      * back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in
      * all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`,
-     * `size` or `assetType`).
+     * `size` or `assetType`). `q` searches the whole library: every word must be in a file's name, a tag,
+     * its description, or a suggested tag or description.
      *
      * @example
      * ```typescript
@@ -670,6 +719,7 @@ export namespace assets {
         appId: options.appId,
         assetType: options.assetType,
         labels: options.labels,
+        q: typeof options.q === 'string' && options.q.trim() ? options.q.trim() : undefined,
         orderBy: options.orderBy,
         limit: options.limit,
         cursor: options.cursor,
@@ -693,7 +743,9 @@ export namespace assets {
     }
 
     /**
-     * Update asset metadata (admin). Use `replaceFile` to swap the file.
+     * Update asset metadata (admin): its name, tags (`labels`), `description` and `metadata`. Use `replaceFile`
+     * to swap the file. A `description` saved here is the person's own (a picture's default alt text) and
+     * deals with a suggested one.
      */
     export async function update(assetId: string, params: AssetUpdateOptions): Promise<AdminAsset> {
       checkArgs("assets.admin.update(assetId, { collectionId, … })", arguments, true)
@@ -823,6 +875,43 @@ export namespace assets {
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/asset-url`
       return post<AdminAsset>(path, {})
+    }
+
+    /**
+     * Have an AI model look at one library picture now and suggest tags and a one-line description, also when
+     * it was looked at before. The person's own tags and description are never changed: the answer is the
+     * asset with `suggested`. It costs a little of the business's AI allowance.
+     *
+     * @throws `SUGGESTIONS_OFF` (409: switched off in the Media library settings), `NOT_A_LIBRARY_PICTURE`
+     *   (409: private, on a proof, a customer's upload, an SVG), 402 when the AI allowance is used up,
+     *   `NO_ANSWER` (502)
+     */
+    export async function suggest(assetId: string, params: { collectionId: string }): Promise<AdminAsset> {
+      checkArgs("assets.admin.suggest(assetId, { collectionId })", arguments, true)
+      const { collectionId } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/suggest`
+      return post<AdminAsset>(path, {})
+    }
+
+    /**
+     * Accept or dismiss what was suggested for a file. Accepted tags join `labels`; an accepted description
+     * becomes `description`; a dismissed tag is not suggested for that file again. Answers the asset.
+     *
+     * @example
+     * ```typescript
+     * await assets.admin.decideSuggestions(assetId, { collectionId, accept: { tags: ['trainers'], description: true } })
+     * await assets.admin.decideSuggestions(assetId, { collectionId, dismiss: { tags: 'all' } })
+     * // A person's own words instead: assets.admin.update(assetId, { collectionId, description })
+     * ```
+     */
+    export async function decideSuggestions(assetId: string, params: { collectionId: string } & DecideSuggestionsInput): Promise<AdminAsset> {
+      checkArgs("assets.admin.decideSuggestions(assetId, { collectionId, accept?, dismiss? })", arguments, true)
+      const { collectionId, accept, dismiss } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/suggestions`
+      const body: DecideSuggestionsInput = {}
+      if (accept) body.accept = accept
+      if (dismiss) body.dismiss = dismiss
+      return post<AdminAsset>(path, body)
     }
 
     /**
@@ -956,6 +1045,65 @@ export namespace assets {
       }
     }
     }
+
+  /**
+   * The Media library's own settings: whether pictures get suggested tags and descriptions, how many wait,
+   * and a run over the pictures already there. For every business; not part of asset management.
+   */
+  export namespace library {
+    /** The calls that need an admin sign-in: Studio, an app's admin screens, server functions. */
+    export namespace admin {
+      /**
+       * The switch and the language, how many pictures wait (`counts`), the run under way or the last one
+       * (`run`), and what a run costs (`estimate`).
+       *
+       * @example
+       * ```typescript
+       * const { settings, counts, estimate } = await assets.library.admin.getSettings({ collectionId })
+       * const mostItCosts = Math.min(counts.waiting, estimate.maxPerRun) * estimate.usdPerPicture
+       * ```
+       */
+      export async function getSettings(params: { collectionId: string }): Promise<MediaLibraryStatus> {
+        checkArgs("assets.library.admin.getSettings({ collectionId })", arguments, false)
+        const { collectionId } = params
+        const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library`
+        return request<MediaLibraryStatus>(path)
+      }
+
+      /**
+       * Switch suggestions on or off, or set the language they are written in. Only what you give changes.
+       * Off: no picture of this business is shown to an AI model, on upload or in a run.
+       */
+      export async function updateSettings(params: { collectionId: string } & Partial<MediaLibrarySettings>): Promise<MediaLibraryStatus> {
+        checkArgs("assets.library.admin.updateSettings({ collectionId, suggestions?, language? })", arguments, false)
+        const { collectionId, ...body } = params
+        const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library`
+        return put<MediaLibraryStatus>(path, body)
+      }
+
+      /**
+       * Start a run over the pictures never looked at, newest first, in the background: at most `limit` of
+       * them (500 unless you say, at most 5,000). Read how far it is with `getSettings` (`run`). A run that
+       * meets the end of the AI allowance stops with `reason: 'allowance'`.
+       *
+       * @throws `SUGGESTIONS_OFF`, `ALREADY_RUNNING`, `NOTHING_WAITING` (each 409)
+       */
+      export async function suggest(params: { collectionId: string; limit?: number }): Promise<MediaLibraryStatus> {
+        checkArgs("assets.library.admin.suggest({ collectionId, limit? })", arguments, false)
+        const { collectionId, limit } = params
+        const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library/suggest`
+        return post<MediaLibraryStatus>(path, typeof limit === 'number' ? { limit } : {})
+      }
+
+      /** Stop the run under way. Pictures already looked at keep their suggestions. */
+      export async function stop(params: { collectionId: string }): Promise<MediaLibraryStatus> {
+        checkArgs("assets.library.admin.stop({ collectionId })", arguments, false)
+        const { collectionId } = params
+        const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library/suggest/stop`
+        return post<MediaLibraryStatus>(path, {})
+      }
+    }
+  }
 
   /**
    * The admin functions or the public ones, by the `isAdmin` the host passed in:

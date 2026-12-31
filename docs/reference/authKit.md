@@ -73,7 +73,7 @@ Namespace containing helper functions for the new AuthKit API.
   `updatePhone(clientId: string, params: { phoneNumber: string; verificationCode: string }): Promise<SuccessResult>`
 - `authKit.removeAccount`: Delete the signed-in person's own account, for good. Needs their password and the word "DELETE" as `confirmText`. Answers `{ id, deleted: true }`, where `id` is the account's user id.
   `removeAccount(clientId: string, params: { password: string; confirmText: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `authKit.mfaChallengeSend`: Send (or resend) an MFA challenge code to the given factor (public). For `totp` nothing is sent — it tells the server the code will come from their authenticator app; then {@link mfaChallengeVerify}.
   `mfaChallengeSend(clientId: string, params: { mfaSessionToken: string; factor: MfaFactor }): Promise<MfaChallengeSendResult>`
 - `authKit.mfaChallengeVerify`: Verify an MFA challenge code and finalize the login (public). On success this behaves like {@link login} — the bearer token is adopted and the cache invalidated.
@@ -98,13 +98,13 @@ Namespace containing helper functions for the new AuthKit API.
   `generateMfaRecoveryCodes(clientId: string, params: { password: string }): Promise<{ recoveryCodes: string[] }>`
 - `authKit.removeMfaFactor`: Remove an enrolled MFA factor (authenticated). Server route is DELETE with a body.
   `removeMfaFactor(clientId: string, params: { factor: MfaFactor; password: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `authKit.listTrustedDevices`: List devices trusted to skip MFA challenges for the current user (authenticated), a page at a time. Returns `{ items, nextCursor }`: the devices are in `items`. Page with `limit` (50 unless you say) and `cursor`.
   `listTrustedDevices(params: { clientId: string } & ListOptions): Promise<ListResult<TrustedDevice>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `authKit.revokeTrustedDevice`: Revoke a single trusted device by id (authenticated).
   `revokeTrustedDevice(id: string, params: { clientId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `authKit.get`: Load the **public** AuthKit config for a client (no auth). Returns branding + the public security subset (`security.passwordPolicy` + `security.session`); `security.lockout` is admin-only and never included here. Use this in the login UI to render password checklists and drive idle sign-out.
   `get(authKitId: string): Promise<AuthKitConfig>`
 - `authKit.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `authKit.adminIf(isAdmin).get(…)`. Always admin is `authKit.admin.get(…)`; always public is `authKit.get(…)`. Only functions both have can be called through it. It makes no request.
@@ -120,7 +120,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `get(authKitId: string, params: { collectionId: string }): Promise<AuthKitConfig>`
 - `authKit.admin.list`: List a collection's AuthKit configs (admin), a page at a time. Returns `{ items, nextCursor }`: the configs are in `items`. Page with `limit` (50 unless you say) and `cursor`. There is no public list.
   `list(params: { collectionId: string } & ListOptions): Promise<ListResult<AuthKitConfig>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `authKit.admin.create`: Create an AuthKit client config (admin). Accepts the account `security` policy — see {@link AuthKitConfigInput}.
   `create(params: { collectionId: string } & AuthKitConfigInput): Promise<AuthKitConfig>`
 - `authKit.admin.update`: Update an AuthKit client config (admin). This is how the account **security policy** is written — pass a `security` block ({@link AuthKitSecurityConfig }). The server validates it and enforces it; the login UI reads the public subset back via {@link publicGet }.
@@ -143,12 +143,12 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `setSecret(authKitId: string, params: { collectionId: string; name: string; value: string }): Promise<{ name: string; hint: string; setAt: string }>`
 - `authKit.admin.removeSecret`: Remove a secret (that provider then uses SmartLinks' own app).
   `removeSecret(authKitId: string, params: { collectionId: string; name: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `authKit.admin.previewEmail`: An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`, `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
   `previewEmail(authKitId: string, params: { collectionId: string; kind: AuthKitEmailKind; draft?: Pick<AuthKitConfigInput, 'emailTemplates' | 'emailBranding' | 'branding'> }): Promise<AuthKitEmailPreview>`
 - `authKit.admin.remove`: Delete a sign-in kit from a collection (admin only).
   `remove(authKitId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 

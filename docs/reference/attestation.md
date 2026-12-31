@@ -9,7 +9,7 @@ The older per-proof attestation records.
 
 - `attestation.list`: List the attestations for a proof: `{ items, nextCursor, count }`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `list(collectionId: string, productId: string, proofId: string, options: ListOptions = {}): Promise<ListResult<AttestationResponse>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `attestation.get`: Get a single attestation by ID.
   `get(collectionId: string, productId: string, proofId: string, attestationId: string): Promise<AttestationResponse>`
 - `attestation.create`: Create a new attestation for a proof.
@@ -18,5 +18,5 @@ The older per-proof attestation records.
   `update(collectionId: string, productId: string, proofId: string, attestationId: string, data: AttestationUpdateRequest): Promise<AttestationResponse>`
 - `attestation.remove`: Delete an attestation.
   `remove(collectionId: string, productId: string, proofId: string, attestationId: string): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 

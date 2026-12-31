@@ -57,6 +57,7 @@ interface Asset {
 
   // Organisation
   labels:       string[]          // your own labels, for filtering
+  description:  string | null     // one line a person wrote or accepted: a picture's default alt text
   metadata:     Record<string, any>
   versions:     AssetVersion[]    // earlier files, added by replace
 
@@ -73,6 +74,8 @@ interface AdminAsset extends Asset {
   uploaderContactId: string | null  // contact id, for a public or token upload
   uploadTokenId:     string | null  // the upload token used, for a public upload
   uploaderIp:        string | null  // address it was uploaded from
+  suggested:         AssetSuggestions | null  // tags and a description an AI model suggested, not yet accepted
+                                    // or dismissed: see "Media library" below
   // plus the asset management fields (reviewState, rightsUntil, review, rights, fields):
   // see asset-management.md
 }
@@ -289,6 +292,10 @@ These need an admin of the collection to be signed in. Routes are under `/admin/
 | `assets.admin.restore(assetId, { collectionId })` | `POST /asset/:assetId/restore` |
 | `assets.admin.bulkDelete(options)` | `POST /asset/bulk-delete` |
 | `assets.admin.ensureAssetUrl(assetId, { collectionId })` | `POST /asset/:assetId/asset-url` |
+| `assets.admin.suggest(assetId, { collectionId })` | `POST /asset/:assetId/suggest` |
+| `assets.admin.decideSuggestions(assetId, { collectionId, accept?, dismiss? })` | `POST /asset/:assetId/suggestions` |
+| `assets.library.admin.getSettings({ collectionId })`, `updateSettings(…)` | `GET`, `PUT /media-library` |
+| `assets.library.admin.suggest({ collectionId, limit? })`, `stop({ collectionId })` | `POST /media-library/suggest`, `POST /media-library/suggest/stop` |
 
 `assets.admin.replaceFile`, `assets.admin.bulkDelete` and `assets.admin.ensureAssetUrl` have no public twin. Like every admin
 call they sit under `assets.admin`.
@@ -315,6 +322,7 @@ page.nextCursor   // pass back as `cursor` for the next page; null on the last p
 | `appId` | string | Only this app's assets |
 | `assetType` | `'Image' \| 'Video' \| 'Audio' \| 'Document'` | Only this kind |
 | `labels` | string | Comma-separated labels: an asset with any of them matches |
+| `q` | string | Free text over the whole library: every word must be in the name, a label, the description, or a suggested tag or description |
 | `orderBy` | `[{ field: 'asc' \| 'desc' }]` | Sort by `createdAt`, `name`, `size` or `assetType`. Newest first unless you say |
 | `include` | `Array<'temporary' \| 'derived' \| 'private'>` | Also list files that are normally left out |
 | `reviewState` | one state or a list | Asset management: only files in these approval states |
@@ -360,7 +368,7 @@ try {
 }
 ```
 
-### Update name, labels or metadata
+### Update name, labels, description or metadata
 
 This changes the record only. To swap the file, use `assets.admin.replaceFile`.
 
@@ -369,11 +377,13 @@ await assets.admin.update('abc123', {
   collectionId: 'my-collection',
   name: 'New display name',
   labels: ['hero', 'featured'],
-  metadata: { altText: 'A product photo' },
+  description: 'Red trainers on a beach',
 })
 ```
 
 `metadata` replaces the asset's metadata with what you send. `labels` replaces the list of labels.
+`description` is the file's one-line description in a person's own words, and a picture's default alt text
+(at most 500 characters; `''` clears it).
 
 ### Replace the file
 
@@ -536,6 +546,121 @@ if (saved) {
 - The option and handle types are in the reference:
   [ResumableUploadCreateOptions](reference/assets.md#createresumableuploadoptions),
   [ResumableUploadHandle](reference/assets.md#resumableuploadhandle).
+
+---
+
+## Media library: search, descriptions and suggested tags
+
+The business's library of pictures can be searched on the server, each picture can carry a one-line
+description (its default alt text), and an AI model can suggest tags and a description for a person to accept
+or dismiss.
+
+### Search
+
+```typescript
+const page = await assets.admin.list({ collectionId, q: 'red shoe', limit: 50 })
+```
+
+Every word must be in the file's name, a label, its description, or a suggested tag or description, so a
+picture can be found before anyone has accepted its suggestions.
+
+### Descriptions and suggestions
+
+| On the asset | What it is |
+|---|---|
+| `description` | One line a person wrote or accepted. Public: use it as alt text |
+| `suggested` | `{ tags, description?, at }`: what an AI model suggested and nobody has dealt with yet, or `null`. On `AdminAsset` only: a public answer never has it |
+
+A person's work is never overwritten: the AI writes only to `suggested`. Suggested tags are not in `labels`
+until accepted, so label filters and share rules ignore them. A suggested description is never handed to a
+page as alt text until a person accepts it.
+
+```typescript
+// Accept some, dismiss the rest. Accepted tags join labels; an accepted description becomes description.
+const asset = await assets.admin.decideSuggestions(assetId, {
+  collectionId,
+  accept: { tags: ['trainers', 'beach'], description: true },
+  dismiss: { tags: ['sand'] },
+})
+await assets.admin.decideSuggestions(assetId, { collectionId, accept: { tags: 'all' } })
+
+// A person's own words instead of the suggested description
+await assets.admin.update(assetId, { collectionId, description: 'Red trainers on a beach' })
+
+// Look at this picture now (costs a little of the business's AI allowance)
+const looked = await assets.admin.suggest(assetId, { collectionId })
+looked.suggested   // { tags: [...], description: '...', at: '2026-12-29T…' }
+```
+
+Suggestions are made by themselves a few seconds after an upload, for the business's own public library
+pictures. A private file, a file on a proof or a customer's upload is never looked at.
+
+`assets.admin.suggest` fails with `SUGGESTIONS_OFF` or `NOT_A_LIBRARY_PICTURE` (409), 402 when the AI allowance
+is used up, and `NO_ANSWER` (502). Read the code from `error.errorCode` (see [errors](errors.md)).
+
+### The library's settings, and the pictures already there
+
+```typescript
+const { settings, counts, run, estimate } = await assets.library.admin.getSettings({ collectionId })
+// settings: { suggestions: boolean, language: string | null }
+// counts:   { pictures, waiting, toReview }     waiting = never looked at; toReview = suggestions not dealt with
+// run:      null | { state: 'running' | 'done' | 'stopped', asked, done, failed, startedAt, endedAt?, reason?, maxUsd }
+// estimate: { usdPerPicture, maxPerRun }
+
+await assets.library.admin.updateSettings({ collectionId, suggestions: false })   // the switch
+await assets.library.admin.updateSettings({ collectionId, language: 'de' })       // null = follow the labels in use
+
+await assets.library.admin.suggest({ collectionId, limit: 500 })   // look at the pictures never looked at
+await assets.library.admin.stop({ collectionId })                  // stop the run
+```
+
+Each answers the same shape as `getSettings`. A run works in the background: read `run` again to show how far
+it is (pictures looked at so far = `done + failed`). It ends with `reason` `finished`, `nothing_left`, `stopped`,
+`switched_off`, or `allowance` when the business's AI allowance ran out. `library.admin.suggest` fails with
+`SUGGESTIONS_OFF`, `ALREADY_RUNNING` or `NOTHING_WAITING` (409).
+
+---
+
+## Pictures at a width: `sizedUrl` and `srcSet`
+
+Any public library picture can be loaded at 320, 640, 1280 or 1920 pixels wide, as WebP, so a phone does not
+download the full-size file. Two helpers write the addresses. They make no request and run the same on a
+server and in a browser.
+
+```tsx
+import { assets } from '@proveanything/smartlinks'
+
+<img
+  src={url}
+  srcSet={assets.srcSet(url)}
+  sizes="(max-width: 640px) 100vw, 50vw"
+  onError={(e) => { e.currentTarget.removeAttribute('srcset'); e.currentTarget.removeAttribute('sizes') }}
+/>
+
+const small = assets.sizedUrl(url, 640) ?? url   // one width, for a CSS background or an email
+```
+
+| | |
+|---|---|
+| `assets.sizedUrl(address, width, { apiBase? })` | The picture at one width. Any other number is rounded up to the next width; a picture is never enlarged |
+| `assets.srcSet(address, { apiBase? })` | All four widths, as a `srcset` value |
+| `assets.SIZED_WIDTHS` | `[320, 640, 1280, 1920]` |
+
+- **`address`** is the picture's `url` or its `assetUrl`. Only a library picture has sizes: an `https` address
+  with `/sites/{collectionId}/` in its path (the business is read from the address). For any other address (an
+  outside picture, a data or blob address), and for a `.gif` or `.svg`, both answer `undefined`, so the image
+  is drawn exactly as before.
+- **Take `srcset` off when the picture fails.** A browser does not go back to `src` when a `srcset` address
+  fails, and the sized address answers 404 for a picture that is not public now (private, withdrawn, waiting
+  for approval, rights ended, deleted). The `onError` above covers it.
+- **Give `sizes` a true value** for the place the picture is drawn (full width, half width, a grid cell), or
+  the browser picks badly.
+- **`apiBase`** is the API root (ending `/api/v1`). Without it the helpers use the one the SDK was set up with
+  (`initializeApi`), or the standard one.
+
+The address they write is
+`GET {apiBase}/public/collection/{collectionId}/asset/sized?src={address}&w={width}`: a redirect to a copy on
+the CDN, made the first time it is asked for and kept. Anyone may call it.
 
 ---
 

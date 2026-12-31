@@ -11,12 +11,12 @@ The people a business knows: its customers and leads.
 
 - `contacts.upsert`: Create or find the visitor's own contact from what they typed (public).
   `upsert(params: { collectionId: string } & PublicContactUpsertInput): Promise<PublicContactUpsertResult>`
-  Uses [Contact](shared-types.md#contact), [ContactCustomFields](shared-types.md#contactcustomfields), [BotCheckOptions](shared-types.md#botcheckoptions).
+  Uses [Contact](shared-types-2.md#contact), [ContactCustomFields](shared-types-2.md#contactcustomfields), [BotCheckOptions](shared-types.md#botcheckoptions).
 - `contacts.getMine`: The signed-in person's own contact (public).
   `getMine(params: { collectionId: string }): Promise<PublicGetMyContactResult>`
 - `contacts.updateMine`: Change the signed-in person's own contact: only the fields given (public).
   `updateMine(params: { collectionId: string } & ContactPatch): Promise<PublicUpdateMyContactResult>`
-  Uses [Contact](shared-types.md#contact), [ContactCustomFields](shared-types.md#contactcustomfields).
+  Uses [Contact](shared-types-2.md#contact), [ContactCustomFields](shared-types-2.md#contactcustomfields).
 - `contacts.getSchema`: Public: Get the contact schema for a collection. GET /public/collection/:collectionId/contact/schema
   `getSchema(params: { collectionId: string }): Promise<ContactSchemaResult>`
 - `contacts.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `contacts.adminIf(isAdmin).upsert(…)`. Always admin is `contacts.admin.upsert(…)`; always public is `contacts.upsert(…)`. Only functions both have can be called through it. It makes no request.
@@ -30,57 +30,57 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `contacts.admin.query`: The standard query on contacts (admin only): filter, sort, page, count and total in one call. POST /admin/collection/:collectionId/contacts/query
   `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `contacts.admin.queryFields`: What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 - `contacts.admin.exportCsv`: Contacts as a spreadsheet (admin only). Say which contacts as a view (`where`, `q`), the ticked ones (`ids`) or a segment (`segmentId`); nothing means everyone. The answer holds the file as text. POST /admin/collection/:collectionId/contacts/export
   `exportCsv(params: { collectionId: string } & ContactExportOptions): Promise<ContactExportResult>`
-  Uses [StandardQuery](shared-types.md#standardquery).
+  Uses [StandardQuery](shared-types-2.md#standardquery).
 - `contacts.admin.bulk`: One action on many contacts (admin only): today, `delete` (a soft delete). For a view or a segment send `expected`, the number the person was told; a different number now changes nothing (409 CHANGED). POST /admin/collection/:collectionId/contacts/bulk
   `bulk(params: { collectionId: string } & ContactBulkInput): Promise<ContactBulkResult>`
 - `contacts.admin.create`: Create a contact (admin only). Every field is optional; a contact normally has an email or a phone. To avoid a duplicate when the person may already be there, use `contacts.admin.upsert`.
   `create(params: { collectionId: string } & ContactInput): Promise<Contact>`
-  Uses [Contact](shared-types.md#contact).
+  Uses [Contact](shared-types-2.md#contact).
 - `contacts.admin.list`: The collection's contacts, a page at a time (admin only). Pass `includeDeleted: true` to include deleted contacts. For filters, sorting and totals use `contacts.admin.query` or `contacts.admin.search`. GET /admin/collection/:collectionId/contacts
   `list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })): Promise<ListResult<Contact>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Contact](shared-types.md#contact).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Contact](shared-types-2.md#contact).
 - `contacts.admin.search`: Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search
   `search({ collectionId, tags, tagsAll, ...rest }: ContactSearchOptions): Promise<ListResult<Contact>>`
-  Uses [ListOptions](shared-types.md#listoptions), [DateRange](shared-types.md#daterange), [ListResult](shared-types.md#listresult), [Contact](shared-types.md#contact).
+  Uses [ListOptions](shared-types-2.md#listoptions), [DateRange](shared-types-2.md#daterange), [ListResult](shared-types-2.md#listresult), [Contact](shared-types-2.md#contact).
 - `contacts.admin.get`: One contact by id (admin only). `includeDeleted` also finds a deleted one.
   `get(contactId: string, named: { collectionId: string } & { includeDeleted?: boolean }): Promise<Contact>`
-  Uses [Contact](shared-types.md#contact).
+  Uses [Contact](shared-types-2.md#contact).
 - `contacts.admin.update`: Change a contact: only the fields given (admin only).
   `update(contactId: string, params: { collectionId: string } & ContactInput): Promise<Contact>`
-  Uses [Contact](shared-types.md#contact).
+  Uses [Contact](shared-types-2.md#contact).
 - `contacts.admin.remove`: Delete a contact (admin only).
   `remove(contactId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `contacts.admin.resolve`: The contact with exactly this email; or, when no email is given, with this phone (admin only). Throws a 404 `NOT_FOUND` when nobody has it, and a 400 when neither is given. A deleted contact is found too: check its `deletedAt`. For a partial match use `contacts.admin.search`.
   `resolve(named: { collectionId: string } & { email?: string; phone?: string }): Promise<Contact>`
-  Uses [Contact](shared-types.md#contact).
+  Uses [Contact](shared-types-2.md#contact).
 - `contacts.admin.upsert`: Find the contact with this email (or, failing that, this phone), or create one from what is given (admin only). A contact that is already there comes back unchanged: nothing given overwrites it.
   `upsert(params: { collectionId: string } & ContactInput): Promise<Contact>`
-  Uses [Contact](shared-types.md#contact).
+  Uses [Contact](shared-types-2.md#contact).
 - `contacts.admin.erase`: Erase a contact's personal details for good, as a data-protection request requires (admin only). Unlike `remove`, this can't be undone.
   `erase(contactId: string, params: { collectionId: string }): Promise<Contact>`
-  Uses [Contact](shared-types.md#contact).
+  Uses [Contact](shared-types-2.md#contact).
 - `contacts.admin.listDuplicates`: Admin: pairs of contacts that look like one person. GET /admin/collection/:collectionId/contacts/duplicates
   `listDuplicates(named: { collectionId: string } & ListOptions): Promise<ContactDuplicatesResult>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `contacts.admin.merge`: Admin: fold contact `fromContactId` INTO contact `keepContactId`. POST /admin/collection/:collectionId/contacts/:keepContactId/merge
   `merge(keepContactId: string, params: { collectionId: string; fromContactId: string }): Promise<ContactMergeResult>`
-  Uses [Contact](shared-types.md#contact).
+  Uses [Contact](shared-types-2.md#contact).
 - `contacts.admin.linkLogin`: Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone. POST /admin/collection/:collectionId/contacts/link-login
   `linkLogin(userId: string, params: { collectionId: string }): Promise<ContactLinkLoginResult>`
-  Uses [Contact](shared-types.md#contact).
+  Uses [Contact](shared-types-2.md#contact).
 - `contacts.admin.getUser`: The user account behind a user id, as far as the business may see it (admin only).
   `getUser(userId: string, params: { collectionId: string }): Promise<UserSearchResult>`
-  Uses [Contact](shared-types.md#contact).
+  Uses [Contact](shared-types-2.md#contact).
 - `contacts.admin.listCompanies`: The companies a person is at, their primary one first (admin only). All of them come in one page: `nextCursor` is always null. People's past companies are left out unless you pass `includeEnded: true`. The primary one is also on the contact itself, as `companyId`. GET /admin/collection/:collectionId/contacts/:contactId/companies
   `listCompanies(named: { collectionId: string; contactId: string; includeEnded?: boolean }): Promise<ListResult<ContactCompany>>`
-  Uses [ListResult](shared-types.md#listresult), [CompanyContact](shared-types.md#companycontact), [Company](shared-types.md#company).
+  Uses [ListResult](shared-types-2.md#listresult), [CompanyContact](shared-types-2.md#companycontact), [Company](shared-types-2.md#company).
 
 ## Types
 

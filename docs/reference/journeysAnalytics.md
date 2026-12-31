@@ -9,13 +9,13 @@ How a journey is doing: totals, who is at which step, and where people drop out.
 
 - `journeysAnalytics.admin.stats`: POST /admin/collection/:collectionId/journeys.analytics/:journeyId/stats Computes journey stats over a time window; outcome defaults to 'success'. If `finalStepId` is provided, includes `currentlyActive` and `completed` fields.
   `stats(journeyId: string, params: { collectionId: string } & JourneyStatsInput): Promise<JourneyStatsResult>`
-  Uses [IdField](shared-types.md#idfield).
+  Uses [IdField](shared-types-2.md#idfield).
 - `journeysAnalytics.admin.recipients`: POST /admin/collection/:collectionId/journeys.analytics/:journeyId/steps/:stepId/recipients Returns recipient IDs for a given journey step, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. For completed/pending, `interactionId` is required; outcome defaults to 'success'.
   `recipients(params: { collectionId: string; journeyId: string; stepId: string } & JourneyStepRecipientsInput): Promise<ListResult<string>>`
-  Uses [ListOptions](shared-types.md#listoptions), [IdField](shared-types.md#idfield), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [IdField](shared-types-2.md#idfield), [ListResult](shared-types-2.md#listresult).
 - `journeysAnalytics.admin.funnelReport`: POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report Computes conversion, counts, and avg time across mapped steps in a period.
   `funnelReport(journeyId: string, params: { collectionId: string } & JourneyFunnelReportInput): Promise<JourneyFunnelReportResult>`
-  Uses [IdField](shared-types.md#idfield).
+  Uses [IdField](shared-types-2.md#idfield).
 
 ## Types
 

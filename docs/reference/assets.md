@@ -20,16 +20,16 @@ Files: images, video and documents attached to a collection, product or proof.
   Uses [AssetLink](shared-types.md#assetlink).
 - `assets.listForCollection`: The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listForCollection(params: { collectionId: string } & ListOptions): Promise<ListResult<Asset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Asset](shared-types.md#asset).
 - `assets.listForProduct`: A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listForProduct(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<Asset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Asset](shared-types.md#asset).
 - `assets.listForProof`: A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listForProof(params: { collectionId: string; productId: string; proofId: string; appId?: string } & ListOptions): Promise<ListResult<Asset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Asset](shared-types.md#asset).
 - `assets.list`: List assets for a given scope (a collection, a product or a proof). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `list(options: AssetListOptions): Promise<ListResult<Asset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Asset](shared-types.md#asset).
 - `assets.requestUploadToken`: Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement).
   `requestUploadToken(options: RequestUploadTokenOptions): Promise<UploadTokenResult>`
 - `assets.uploadWithToken`: Upload a file using a single-use upload token (no admin auth required). Assets are created with `status: 'pending_review'` when the token policy has `reviewRequired: true`.
@@ -41,6 +41,10 @@ Files: images, video and documents attached to a collection, product or proof.
 - `assets.resumeUpload`: Resume a previously-created resumable upload after a reload/app restart. Pass the persisted `handle.id` and the same `File`; the transfer continues from the offset storage already holds rather than restarting.
   `resumeUpload(handleId: string, file: File): Promise<ResumableUploadHandle>`
   Uses [Asset](shared-types.md#asset).
+- `assets.sizedUrl`: The address of a library picture at one width, as WebP, for anyone to load: `width` is 320, 640, 1280 or 1920 (anything else is rounded up to the next), and a picture is never enlarged. It makes no request and runs the same on a server and in a browser.
+  `sizedUrl(address: string | null | undefined, width: number, options?: SizedUrlOptions): string | undefined`
+- `assets.srcSet`: A `srcset` for a library picture: every width the API makes, so the browser loads the smallest that fits. `undefined` for an address that is not a library picture, so it can be handed straight to an image.
+  `srcSet(address: string | null | undefined, options?: SizedUrlOptions): string | undefined`
 - `assets.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `assets.adminIf(isAdmin).list(…)`. Always admin is `assets.admin.list(…)`; always public is `assets.list(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof assets`
@@ -61,16 +65,16 @@ The business's own asset calls: every asset, any scope, with the admin route's e
   Uses [Asset](shared-types.md#asset).
 - `assets.admin.list`: List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`, `size` or `assetType`).
   `list(options: AdminListAssetsOptions): Promise<ListResult<AdminAsset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [AssetStatus](shared-types.md#assetstatus), [AssetReviewState](shared-types.md#assetreviewstate), [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [AssetStatus](shared-types.md#assetstatus), [AssetReviewState](shared-types.md#assetreviewstate), [ListResult](shared-types-2.md#listresult), [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.get`: Get a single asset by ID (admin).
   `get(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
-- `assets.admin.update`: Update asset metadata (admin). Use `replaceFile` to swap the file.
+- `assets.admin.update`: Update asset metadata (admin): its name, tags (`labels`), `description` and `metadata`. Use `replaceFile` to swap the file. A `description` saved here is the person's own (a picture's default alt text) and deals with a suggested one.
   `update(assetId: string, params: AssetUpdateOptions): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.remove`: Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30). Recoverable via `assets.admin.restore` until purge runs.
   `remove(assetId: string, options: AssetDeleteOptions): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `assets.admin.approve`: Approve a public upload that is waiting for review: it shows in public lists from now on, and its asset address works again. A decision can be changed later. An asset that was never under review answers 422 `NOT_UNDER_REVIEW`. Find what is waiting with `assets.admin.list({ collectionId, status: 'pending_review' })`.
   `approve(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
@@ -85,12 +89,18 @@ The business's own asset calls: every asset, any scope, with the admin route's e
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.removeScoped`: Remove an asset from where it belongs: a collection, a product or a proof (admin).
   `removeScoped(assetId: string, params: AssetPlace): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `assets.admin.replaceFile`: Replace the file of an existing asset. The previous file URL is snapshotted into `versions[]` on the asset.
   `replaceFile(assetId: string, options: ReplaceAssetFileOptions): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.ensureAssetUrl`: Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically; this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
   `ensureAssetUrl(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
+  Uses [AdminAsset](shared-types.md#adminasset).
+- `assets.admin.suggest`: Have an AI model look at one library picture now and suggest tags and a one-line description, also when it was looked at before. The person's own tags and description are never changed: the answer is the asset with `suggested`. It costs a little of the business's AI allowance.
+  `suggest(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
+  Uses [AdminAsset](shared-types.md#adminasset).
+- `assets.admin.decideSuggestions`: Accept or dismiss what was suggested for a file. Accepted tags join `labels`; an accepted description becomes `description`; a dismissed tag is not suggested for that file again. Answers the asset.
+  `decideSuggestions(assetId: string, params: { collectionId: string } & DecideSuggestionsInput): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.bulkDelete`: Soft-delete multiple assets in one request.
   `bulkDelete(options: BulkDeleteAssetsOptions): Promise<{ deleted: number }>`
@@ -123,7 +133,20 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.management.admin.history`: Everything that happened to a file, oldest first: submits, decisions, rights changes, withdraws. Pages like every list: pass `nextCursor` back as `cursor`.
   `history(assetId: string, params: { collectionId: string } & ListOptions): Promise<ListResult<AssetHistoryEntry>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
+
+### assets.library.admin
+
+The calls that need an admin sign-in: Studio, an app's admin screens, server functions.
+
+- `assets.library.admin.getSettings`: The switch and the language, how many pictures wait (`counts`), the run under way or the last one (`run`), and what a run costs (`estimate`).
+  `getSettings(params: { collectionId: string }): Promise<MediaLibraryStatus>`
+- `assets.library.admin.updateSettings`: Switch suggestions on or off, or set the language they are written in. Only what you give changes. Off: no picture of this business is shown to an AI model, on upload or in a run.
+  `updateSettings(params: { collectionId: string } & Partial<MediaLibrarySettings>): Promise<MediaLibraryStatus>`
+- `assets.library.admin.suggest`: Start a run over the pictures never looked at, newest first, in the background: at most `limit` of them (500 unless you say, at most 5,000). Read how far it is with `getSettings` (`run`). A run that meets the end of the AI allowance stops with `reason: 'allowance'`.
+  `suggest(params: { collectionId: string; limit?: number }): Promise<MediaLibraryStatus>`
+- `assets.library.admin.stop`: Stop the run under way. Pictures already looked at keep their suggestions.
+  `stop(params: { collectionId: string }): Promise<MediaLibraryStatus>`
 
 ## Types
 
@@ -150,6 +173,8 @@ interface AdminListAssetsOptions extends ListOptions {
     assetType?: 'Image' | 'Video' | 'Audio' | 'Document';
     /** Comma-separated label filter (any match) */
     labels?: string;
+    /** Free text, searched on the server over the whole library: every word must be in the file's name, a tag, its description, or a suggested tag or description. */
+    q?: string;
     /** What to sort by: `[{ name: 'asc' }]`. */
     orderBy?: OrderBy<'createdAt' | 'name' | 'size' | 'assetType'>;
     /** Also list files that are normally left out: `temporary` (not kept yet) and `derived` (text, Markdown or fields extracted from another file), and `private` (priv */
@@ -291,6 +316,16 @@ interface AssetRightsInput {
 }
 ```
 
+### AssetSuggestionChoice
+Which suggestions a decision is about: some tags by name or `'all'` of them, and the description.
+
+```ts
+interface AssetSuggestionChoice {
+    tags?: string[] | 'all';
+    description?: true;
+}
+```
+
 ### AssetUpdateOptions
 
 ```ts
@@ -299,6 +334,8 @@ interface AssetUpdateOptions {
     name?: string;
     appId?: string;
     labels?: string[];
+    /** The file's description (a picture's default alt text), in a person's own words: one line, at most 500 characters. */
+    description?: string;
     metadata?: Record<string, any>;
     /** Manually override the thumbnail URL */
     thumbnail?: string;
@@ -312,6 +349,73 @@ interface BulkDeleteAssetsOptions {
     collectionId: string;
     assetIds: string[];
     graceDays?: number;
+}
+```
+
+### DecideSuggestionsInput
+Accept or dismiss a file's suggestions ({@link assets.admin.decideSuggestions }).
+
+```ts
+interface DecideSuggestionsInput {
+    accept?: AssetSuggestionChoice;
+    dismiss?: AssetSuggestionChoice;
+}
+```
+
+### MediaLibraryRun
+A run over the pictures never looked at ({@link assets.library.admin.suggest }).
+
+```ts
+interface MediaLibraryRun {
+    state: 'running' | 'done' | 'stopped';
+    /** How many pictures the run was asked to look at. */
+    asked: number;
+    /** Pictures that got suggestions. */
+    done: number;
+    /** Pictures that could not be read. */
+    failed: number;
+    startedAt: string;
+    endedAt?: string;
+    /** Why it ended. */
+    reason?: 'finished' | 'nothing_left' | 'stopped' | 'switched_off' | 'allowance';
+    /** The most the run can cost, in US dollars. */
+    maxUsd: number;
+}
+```
+
+### MediaLibrarySettings
+The Media library's settings a business may change.
+
+```ts
+interface MediaLibrarySettings {
+    /** Whether new library pictures get suggested tags and a description. */
+    suggestions: boolean;
+    /** The language suggestions are written in (`'de'`, `'pt-BR'`); `null` = the language of the tags already used. */
+    language: string | null;
+}
+```
+
+### MediaLibraryStatus
+The Media library's suggestion settings, what waits, and the run under way or the last one.
+
+```ts
+interface MediaLibraryStatus {
+    settings: MediaLibrarySettings;
+    counts: {
+        /** Public library pictures. */
+        pictures: number;
+        /** Never looked at: what a run would cover. */
+        waiting: number;
+        /** Have suggestions nobody has dealt with. */
+        toReview: number;
+    };
+    run: MediaLibraryRun | null;
+    estimate: {
+        /** About what one picture costs, in US dollars, from the business's AI allowance. */
+        usdPerPicture: number;
+        /** The most pictures one run looks at. */
+        maxPerRun: number;
+    };
 }
 ```
 
@@ -395,6 +499,16 @@ interface ResumableUploadHandle {
     pause(): void;
     /** Resume a paused transfer. */
     resume(options?: ResumableStartOptions): Promise<Asset>;
+}
+```
+
+### SizedUrlOptions
+Where the sized addresses point.
+
+```ts
+interface SizedUrlOptions {
+    /** The API root, ending `/api/v1`. */
+    apiBase?: string | null;
 }
 ```
 

@@ -772,6 +772,78 @@
       "note": ""
     },
     {
+      "kind": "renamed",
+      "name": "asset.suggest",
+      "to": "assets.admin.suggest",
+      "mechanical": true,
+      "note": "The business's asset calls are in `assets.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.decideSuggestions",
+      "to": "assets.admin.decideSuggestions",
+      "mechanical": true,
+      "note": "The business's asset calls are in `assets.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.getSettings",
+      "to": "assets.library.admin.getSettings",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.updateSettings",
+      "to": "assets.library.admin.updateSettings",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.suggest",
+      "to": "assets.library.admin.suggest",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.stop",
+      "to": "assets.library.admin.stop",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.sizedUrl",
+      "to": "assets.sizedUrl",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.srcSet",
+      "to": "assets.srcSet",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.SIZED_WIDTHS",
+      "to": "assets.SIZED_WIDTHS",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.37"
+    },
+    {
       "kind": "removed",
       "name": "asset.get",
       "to": "assets.list",
@@ -2655,6 +2727,15 @@
       "argument": 3,
       "of": 4,
       "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "bookings.tickets",
+      "to": "bookings.admin.tickets",
+      "argument": 3,
+      "of": 5,
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
     },
     {
       "kind": "admin",
@@ -7742,6 +7823,83 @@
     },
     {
       "kind": "arguments",
+      "name": "assets.admin.suggest",
+      "from": [
+        "collectionId",
+        "assetId"
+      ],
+      "own": "assetId",
+      "spread": null,
+      "usage": "assets.admin.suggest(assetId, { collectionId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.admin.decideSuggestions",
+      "from": [
+        "collectionId",
+        "assetId",
+        "decision"
+      ],
+      "own": "assetId",
+      "spread": "decision",
+      "usage": "assets.admin.decideSuggestions(assetId, { collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.getSettings",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "assets.library.admin.getSettings({ collectionId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.updateSettings",
+      "from": [
+        "collectionId",
+        "settings"
+      ],
+      "own": null,
+      "spread": "settings",
+      "usage": "assets.library.admin.updateSettings({ collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.suggest",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "assets.library.admin.suggest({ collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.stop",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "assets.library.admin.stop({ collectionId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
       "name": "assets.admin.get",
       "from": [
         "collectionId",
@@ -9336,6 +9494,77 @@
       "spread": "q",
       "usage": "bookings.admin.freebusy({ collectionId, appId, … })",
       "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.tickets",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "opts",
+      "usage": "bookings.tickets(bookingId, { collectionId, appId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.tickets",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId"
+      ],
+      "own": "bookingId",
+      "spread": null,
+      "usage": "bookings.admin.tickets(bookingId, { collectionId, appId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.reopen",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId"
+      ],
+      "own": "bookingId",
+      "spread": null,
+      "usage": "bookings.admin.reopen(bookingId, { collectionId, appId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.door",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "bookings.admin.door({ collectionId, appId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.arrivals",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "bookings.admin.arrivals({ collectionId, appId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
     },
     {
       "kind": "arguments",
@@ -21124,6 +21353,30 @@
     },
     {
       "kind": "renamed",
+      "name": "bookings.reopen",
+      "to": "bookings.admin.reopen",
+      "mechanical": true,
+      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "renamed",
+      "name": "bookings.door",
+      "to": "bookings.admin.door",
+      "mechanical": true,
+      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "renamed",
+      "name": "bookings.arrivals",
+      "to": "bookings.admin.arrivals",
+      "mechanical": true,
+      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "renamed",
       "name": "bookings.message",
       "to": "bookings.admin.message",
       "mechanical": true,
@@ -27126,7 +27379,7 @@
       "to": "assets.list",
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
@@ -27135,7 +27388,7 @@
       "to": "assets.listForCollection",
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
@@ -27144,7 +27397,7 @@
       "to": "assets.listForProduct",
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
@@ -27153,7 +27406,7 @@
       "to": "assets.listForProof",
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
@@ -27162,7 +27415,7 @@
       "to": null,
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
@@ -27171,7 +27424,7 @@
       "to": null,
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
@@ -27180,7 +27433,7 @@
       "to": null,
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
@@ -27189,7 +27442,7 @@
       "to": null,
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
@@ -27198,7 +27451,7 @@
       "to": null,
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
@@ -27207,7 +27460,7 @@
       "to": null,
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
@@ -27216,7 +27469,7 @@
       "to": "ai.voice.speak",
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud."
     },
     {
@@ -27224,7 +27477,7 @@
       "name": "auth.login",
       "to": null,
       "mechanical": false,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. A business's customers sign in with `authKit.login(clientId, { email, password })`."
     },
     {
@@ -27232,7 +27485,7 @@
       "name": "authKit.googleCodeLogin",
       "to": "authKit.googleLogin",
       "mechanical": false,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. Sign in with Google with `authKit.googleLogin(clientId, { idToken })`."
     },
     {
@@ -27241,7 +27494,7 @@
       "to": "broadcasts.admin.append",
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`."
     },
     {
@@ -27250,7 +27503,7 @@
       "to": "broadcasts.admin.appendBulk",
       "mechanical": false,
       "alpha": true,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`."
     },
     {
@@ -27259,7 +27512,7 @@
       "to": "",
       "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "No call answers it: the podcast calls are gone."
     },
     {
@@ -27268,7 +27521,7 @@
       "to": "",
       "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "No call answers it: the podcast calls are gone."
     },
     {
@@ -27277,7 +27530,7 @@
       "to": "",
       "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "No call takes it: the podcast calls are gone."
     },
     {
@@ -27286,7 +27539,7 @@
       "to": "",
       "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "No call answers it: the podcast calls are gone."
     },
     {
@@ -27295,7 +27548,7 @@
       "to": "",
       "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "No call takes it: `ai.tts.admin.generate` is gone."
     },
     {
@@ -27304,7 +27557,7 @@
       "to": "",
       "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "No call takes it: `comms.admin.logCommunicationEvent` is gone."
     },
     {
@@ -27313,7 +27566,7 @@
       "to": "",
       "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "No call takes it: `comms.admin.logBulkCommunicationEvents` is gone."
     },
     {
@@ -27321,7 +27574,7 @@
       "name": "tags.resolve",
       "option": "embed",
       "mechanical": false,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER)."
     },
     {
@@ -27329,7 +27582,7 @@
       "name": "tags.byRef",
       "option": "embed",
       "mechanical": false,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER)."
     },
     {
@@ -27337,7 +27590,7 @@
       "name": "tags.byRefPost",
       "option": "embed",
       "mechanical": false,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER)."
     },
     {
@@ -27345,7 +27598,7 @@
       "name": "tags.getByCollection",
       "option": "embed",
       "mechanical": false,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`."
     },
     {
@@ -27353,7 +27606,7 @@
       "name": "memberships.admin.list",
       "option": "endsAfter",
       "mechanical": false,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "Now `endsAt: { gte: … }`, a date range like every other. A call that still sends `endsAfter` is refused (400 UNKNOWN_PARAMETER)."
     },
     {
@@ -27361,7 +27614,7 @@
       "name": "memberships.admin.list",
       "option": "endsBefore",
       "mechanical": false,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "Now `endsAt: { lte: … }`, a date range like every other. A call that still sends `endsBefore` is refused (400 UNKNOWN_PARAMETER)."
     },
     {
@@ -27369,7 +27622,7 @@
       "name": "shortLinks.admin.list",
       "option": "sort",
       "mechanical": false,
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "Now `orderBy`, like every other list: `sort: 'opens'` is `orderBy: [{ opens: 'desc' }]`. `sort: 'newest'` is the order you get anyway: drop it. A call that still sends `sort` is refused (400 UNKNOWN_PARAMETER)."
     },
     {
@@ -27381,7 +27634,7 @@
       "paged": false,
       "optionsRemoved": [],
       "optionsAdded": [],
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "The domains are in `items`, as for every list. A fixed set: always returned whole, with no `limit` or `cursor`."
     },
     {
@@ -27390,7 +27643,7 @@
       "to": "",
       "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "No call takes it: the product claim calls are gone."
     },
     {
@@ -27399,7 +27652,7 @@
       "to": "",
       "mechanical": false,
       "what": "type",
-      "since": "3.0.0-alpha.36",
+      "since": "3.0.0-alpha.39",
       "note": "No call takes it: the product claim calls are gone."
     }
   ]

@@ -34,4 +34,8 @@ export const ROWS_E: Row[] = [
   { name: 'signInHistory.mine', call: (o) => SL.signInHistory.mine({ clientId: 'ak1', outcome: 'success', ...o }) },
   { name: 'signInHistory.admin.listForContact', call: (o) => SL.signInHistory.admin.listForContact({ collectionId: C, contactId: 'k1', outcome: 'success', ...o }) },
   { name: 'signInHistory.admin.listStaff', call: (o) => SL.signInHistory.admin.listStaff({ collectionId: C, userId: 'u1', outcome: 'success', ...o }) },
+  // ── bookings.ts: at the door ────────────────────────────────────────────────────
+  { name: 'bookings.admin.door', call: (o) => SL.bookings.admin.door({ collectionId: C, appId: 'a1', slotIds: ['s1'], from: '2027-01-05T00:00:00Z', to: '2027-01-06T00:00:00Z', resourceType: 'record', resourceId: 'jo', data: ['notes'], since: '2027-01-05T09:00:00.000Z', ...o }) },
+  { name: 'bookings.tickets', call: () => SL.bookings.tickets('11111111-1111-4111-8111-111111111111', { collectionId: C, appId: 'a1' }), whole: true },
+  { name: 'bookings.admin.tickets', call: () => SL.bookings.admin.tickets('11111111-1111-4111-8111-111111111111', { collectionId: C, appId: 'a1' }), whole: true },
 ]

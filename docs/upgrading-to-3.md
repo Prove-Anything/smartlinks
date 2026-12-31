@@ -415,6 +415,15 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `asset.bulkDelete` | `assets.admin.bulkDelete` |  |
 | `asset.createResumableUpload` | `assets.createResumableUpload` |  |
 | `asset.ensureAssetUrl` | `assets.admin.ensureAssetUrl` |  |
+| `asset.suggest` | `assets.admin.suggest` | The business's asset calls are in `assets.admin`. |
+| `asset.decideSuggestions` | `assets.admin.decideSuggestions` | The business's asset calls are in `assets.admin`. |
+| `asset.library.getSettings` | `assets.library.admin.getSettings` | The Media library's calls need an admin sign-in, so they are in `assets.library.admin`. |
+| `asset.library.updateSettings` | `assets.library.admin.updateSettings` | The Media library's calls need an admin sign-in, so they are in `assets.library.admin`. |
+| `asset.library.suggest` | `assets.library.admin.suggest` | The Media library's calls need an admin sign-in, so they are in `assets.library.admin`. |
+| `asset.library.stop` | `assets.library.admin.stop` | The Media library's calls need an admin sign-in, so they are in `assets.library.admin`. |
+| `asset.sizedUrl` | `assets.sizedUrl` |  |
+| `asset.srcSet` | `assets.srcSet` |  |
+| `asset.SIZED_WIDTHS` | `assets.SIZED_WIDTHS` |  |
 | `asset.list` | `assets.list` |  |
 | `asset.listForCollection` | `assets.listForCollection` |  |
 | `asset.listForProduct` | `assets.listForProduct` |  |
@@ -672,6 +681,9 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `AdminInteractionsQueryRequest` | `InteractionEventListOptions` |  |
 | `FacetQueryRequest` | `FacetCountsInput` |  |
 | `FacetQueryResponse` | `FacetCountsResult` |  |
+| `bookings.reopen` | `bookings.admin.reopen` | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.door` | `bookings.admin.door` | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.arrivals` | `bookings.admin.arrivals` | It needs an admin sign-in, so it is in `.admin`. |
 | `broadcasts.sendBroadcast` | `broadcasts.admin.send` | A second name for `send`. |
 | `ProductCreateRequest` | `ProductInput` |  |
 | `FacetValueDefinition` | `FacetValue` |  |
@@ -1850,19 +1862,19 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `comms.logBulkCommunicationEvents` | `broadcasts.admin.appendBulk` (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`. |
 | `ai.podcast.admin.generate` |  (by hand) | 3.0.0-alpha.17 | The API has no such address, so the call always failed with a 404. Delete the call. |
 | `ai.podcast.admin.getStatus` |  (by hand) | 3.0.0-alpha.17 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `assets.get` | `assets.list` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
-| `assets.getForCollection` | `assets.listForCollection` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
-| `assets.getForProduct` | `assets.listForProduct` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
-| `assets.getForProof` | `assets.listForProof` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
-| `products.getByClaim` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `products.createClaim` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `products.admin.createClaimWindow` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `products.admin.updateClaimWindow` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `ai.podcasts.admin.generate` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `ai.podcasts.admin.getStatus` |  (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `ai.tts.admin.generate` | `ai.voice.speak` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud. |
-| `comms.admin.logCommunicationEvent` | `broadcasts.admin.append` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`. |
-| `comms.admin.logBulkCommunicationEvents` | `broadcasts.admin.appendBulk` (by hand) | 3.0.0-alpha.36 | The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`. |
+| `assets.get` | `assets.list` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `assets.getForCollection` | `assets.listForCollection` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `assets.getForProduct` | `assets.listForProduct` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `assets.getForProof` | `assets.listForProof` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `products.getByClaim` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.createClaim` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.admin.createClaimWindow` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.admin.updateClaimWindow` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.podcasts.admin.generate` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.podcasts.admin.getStatus` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.tts.admin.generate` | `ai.voice.speak` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud. |
+| `comms.admin.logCommunicationEvent` | `broadcasts.admin.append` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`. |
+| `comms.admin.logBulkCommunicationEvents` | `broadcasts.admin.appendBulk` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`. |
 
 <!-- upgrade-table:names:end -->
 
@@ -1936,7 +1948,7 @@ public type. `ProductResponse`, `CollectionResponse`, `ProofResponse`, `AssetRes
   `smartlinks-upgrade` names an older one under "Packages to update first".
 
 <!-- upgrade-table:admin:start -->
-47 functions. `smartlinks-upgrade --write` moves a call that passes `true`, as an argument or as `admin: true` in its options.
+48 functions. `smartlinks-upgrade --write` moves a call that passes `true`, as an argument or as `admin: true` in its options.
 
 | SDK 2, with `true` | SDK 3 |
 |---|---|
@@ -1972,6 +1984,7 @@ public type. `ProductResponse`, `CollectionResponse`, `ProofResponse`, `AssetRes
 | `bookings.cancel` | `bookings.admin.cancel` |
 | `bookings.move` | `bookings.admin.move` |
 | `bookings.freebusy` | `bookings.admin.freebusy` |
+| `bookings.tickets` | `bookings.admin.tickets` |
 | `bookings.slots.list` | `bookings.slots.admin.list` |
 | `bookings.slots.get` | `bookings.slots.admin.get` |
 | `appConfiguration.getConfig({ …, admin: true })` | `appConfiguration.admin.getConfig` |
@@ -2015,7 +2028,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-807 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+818 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2102,6 +2115,12 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `assets.listForProduct(collectionId, productId, options)` | `assets.listForProduct({ collectionId, productId, … })` |
 | `assets.listForProof(collectionId, productId, proofId, appId, options)` | `assets.listForProof({ collectionId, productId, proofId, appId, … })` |
 | `assets.admin.ensureAssetUrl(collectionId, assetId)` | `assets.admin.ensureAssetUrl(assetId, { collectionId })` |
+| `assets.admin.suggest(collectionId, assetId)` | `assets.admin.suggest(assetId, { collectionId })` |
+| `assets.admin.decideSuggestions(collectionId, assetId, decision)` | `assets.admin.decideSuggestions(assetId, { collectionId, … })` |
+| `assets.library.admin.getSettings(collectionId)` | `assets.library.admin.getSettings({ collectionId })` |
+| `assets.library.admin.updateSettings(collectionId, settings)` | `assets.library.admin.updateSettings({ collectionId, … })` |
+| `assets.library.admin.suggest(collectionId, options)` | `assets.library.admin.suggest({ collectionId, … })` |
+| `assets.library.admin.stop(collectionId)` | `assets.library.admin.stop({ collectionId })` |
 | `assets.admin.get(collectionId, assetId)` | `assets.admin.get(assetId, { collectionId })` |
 | `assets.admin.restore(collectionId, assetId)` | `assets.admin.restore(assetId, { collectionId })` |
 | `assets.admin.link(collectionId, assetId, options)` | `assets.admin.link(assetId, { collectionId, purpose })` |
@@ -2224,6 +2243,11 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `bookings.admin.confirm(collectionId, appId, bookingId, opts)` | `bookings.admin.confirm(bookingId, { collectionId, appId, … })` |
 | `bookings.admin.cancel(collectionId, appId, bookingId, opts)` | `bookings.admin.cancel(bookingId, { collectionId, appId, … })` |
 | `bookings.admin.freebusy(collectionId, appId, q)` | `bookings.admin.freebusy({ collectionId, appId, … })` |
+| `bookings.tickets(collectionId, appId, bookingId, opts)` | `bookings.tickets(bookingId, { collectionId, appId, … })` |
+| `bookings.admin.tickets(collectionId, appId, bookingId)` | `bookings.admin.tickets(bookingId, { collectionId, appId })` |
+| `bookings.admin.reopen(collectionId, appId, bookingId)` | `bookings.admin.reopen(bookingId, { collectionId, appId })` |
+| `bookings.admin.door(collectionId, appId, params)` | `bookings.admin.door({ collectionId, appId, … })` |
+| `bookings.admin.arrivals(collectionId, appId, input)` | `bookings.admin.arrivals({ collectionId, appId, … })` |
 | `memberships.plans(collectionId, options)` | `memberships.plans({ collectionId, … })` |
 | `memberships.start(collectionId, input)` | `memberships.start({ collectionId, … })` |
 | `memberships.mine(collectionId, options)` | `memberships.mine({ collectionId, … })` |

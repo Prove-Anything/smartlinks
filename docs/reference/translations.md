@@ -17,7 +17,7 @@ A business's translations of its own text: translate texts for a page, and manag
   `normalizeText(text: string, options?: TranslationHashOptions): string`
 - `translations.lookup`: Ask the server for the translations of these texts into `targetLanguage`: one item per text sent, in the order sent (public). From a page prefer `translations.resolve`, which asks only for what it hasn't already got.
   `lookup(params: { collectionId: string } & TranslationLookupInput): Promise<TranslationLookupResult>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `translations.onActivity`: Hear when content is being translated for the first time, in this window or in any app frame it embeds. Hosts use it to show a "translating this page" notice; apps never have to. Returns an unsubscribe function.
   `onActivity(cb: (activity: TranslationActivity) => void): () => void`
 - `translations.translatingMessage`: The "translating this page" line, in the language being translated into (for a host's banner).
@@ -35,7 +35,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `translations.admin.list`: Admin: the collection's stored translations, a page at a time. Filter by language, content type, where the text appears (`contextKey`), a search (`q`), whether a person edited it (`isOverride`), or whether it misses the site's required wording (`termIssues`). `count` is how many match in all.
   `list(named: { collectionId: string } & TranslationListOptions): Promise<ListResult<TranslationRecord>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `translations.admin.get`: One saved translation by id (admin only).
   `get(translationId: string, params: { collectionId: string }): Promise<TranslationRecord>`
 - `translations.admin.update`: Change a saved translation, for example to correct its wording (admin only).
@@ -44,7 +44,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `summary(params: { collectionId: string }): Promise<{ languages: Array<{ language: string; total: number; edited: number; issues?: number }> }>`
 - `translations.admin.places`: Admin: where translated text appears for one language (context keys), with counts. 50 a page unless you say.
   `places(params: { collectionId: string; targetLanguage: string } & ListOptions): Promise<ListResult<{ contextKey: string; total: number; edited: number }>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `translations.admin.reset`: Admin: undo a person's edit with a fresh machine translation.
   `reset(translationId: string, params: { collectionId: string }): Promise<TranslationRecord>`
 - `translations.admin.rules`: Admin: the site's translation rules (brief, notes per language, required terms).

@@ -9,24 +9,24 @@ Partners: organisations above collections (FanConnect, Zenith Coins, …) that o
 
 - `partners.admin.list`: The partners you belong to, with your role in each. Returns `{ items, nextCursor }`: the partners are in `items` (empty for everyone else). A page at a time (`limit` and `cursor`; 50 unless you say otherwise).
   `list(options: ListOptions = {}): Promise<ListResult<Partner>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `partners.admin.get`: One partner (owners also see its members).
   `get(partnerId: string): Promise<Partner>`
 - `partners.admin.claimSets`: The partner's claim sets. Returns `{ items, nextCursor }`: the sets are in `items`. A page at a time (`limit` and `cursor`; 50 unless you say otherwise).
   `claimSets(partnerId: string, options: ListOptions = {}): Promise<ListResult<PartnerClaimSet>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ClaimSetTagType](shared-types.md#claimsettagtype).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [ClaimSetTagType](shared-types-2.md#claimsettagtype).
 - `partners.admin.getClaimSet`: One of the partner's claim sets.
   `getClaimSet(claimSetId: string, params: { partnerId: string }): Promise<PartnerClaimSet>`
-  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+  Uses [ClaimSetTagType](shared-types-2.md#claimsettagtype).
 - `partners.admin.createClaimSet`: A new claim set for the partner, on one of its tap domains (owners and admins).
   `createClaimSet(named: { partnerId: string } & PartnerClaimSetInput): Promise<PartnerClaimSet>`
-  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+  Uses [ClaimSetTagType](shared-types-2.md#claimsettagtype).
 - `partners.admin.resolveTags`: Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (printed or bare). Returns `{ items, nextCursor }`: `items` has one hit for each of the partner's sets the tag is in (usually one; none if the tag isn't the partner's). Never returns keys. A look-up is never paged: every hit comes back in the one answer.
   `resolveTags(params: { partnerId: string } & { uid?: string; code?: string }): Promise<ListResult<PartnerTagHit>>`
-  Uses [ListResult](shared-types.md#listresult), [ClaimSetRangeTag](shared-types.md#claimsetrangetag), [ClaimSetRange](shared-types.md#claimsetrange).
+  Uses [ListResult](shared-types-2.md#listresult), [ClaimSetRangeTag](shared-types-2.md#claimsetrangetag), [ClaimSetRange](shared-types-2.md#claimsetrange).
 - `partners.admin.tagAttempts`: What phones reported about one chip (errors.admin.report with entityType 'tag'), newest first: a tag that failed to program or register, with the host's NFC log in context. For a chip in the partner's sets, or attempts that named one of them. Returns `{ items, nextCursor }`: the latest reports are in `items` (ten unless `limit` says otherwise); `cursor` is the previous page's `nextCursor`.
   `tagAttempts(params: { partnerId: string; uid: string } & ListOptions): Promise<ListResult<ClientErrorEvent>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 
 ## Types
 

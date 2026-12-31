@@ -14,7 +14,7 @@ Bookings: what can be booked and when it is free, making and changing a booking,
   Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `bookings.mine`: The signed-in caller's own bookings (public), a page at a time. Takes the same options as {@link list }, except `contactId` and `companyId`. GET /bookings/mine
   `mine(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId' | 'companyId'>): Promise<ListResult<Booking>>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `bookings.get`: Get one booking. Public: the signed-in booker, or a guest passing `{ editToken }`. GET /bookings/:bookingId
   `get(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions): Promise<Booking>`
 - `bookings.confirm`: held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows.
@@ -30,9 +30,11 @@ Bookings: what can be booked and when it is free, making and changing a booking,
   `pay(bookingId: string, params: { collectionId: string; appId: string; token: string }): Promise<BookingPayLinkResult>`
 - `bookings.move`: Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was). Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time. POST /bookings/:bookingId/move
   `move(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput): Promise<Booking>`
+- `bookings.tickets`: A booking's tickets: the party's code and one for each place. Public: the signed-in booker, or a guest passing `{ editToken }`, each ticket with a `link` to send to a friend; NOT_CONFIRMED (409) until the place is theirs. GET /bookings/:bookingId/tickets
+  `tickets(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions): Promise<BookingTickets>`
 - `bookings.freebusy`: Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details. Public only when the app sets `publicRead.bookings.freebusy: true`. GET /bookings/freebusy
   `freebusy(params: { collectionId: string; appId: string } & FreeBusyOptions): Promise<FreeBusyResult>`
-  Uses [FreeBusyInterval](shared-types.md#freebusyinterval).
+  Uses [FreeBusyInterval](shared-types-2.md#freebusyinterval).
 - `bookings.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `bookings.adminIf(isAdmin).get(…)`. Always admin is `bookings.admin.get(…)`; always public is `bookings.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof bookings`
@@ -44,7 +46,7 @@ The times that can be booked: create them (admin), list the open ones, and book 
 
 - `bookings.slots.list`: List slots, a page at a time. Public: open, public slots only, each with `remaining`. `from` / `to` pick the slots in that time; `orderBy` sorts them. GET /bookings/slots
   `list(named: { collectionId: string; appId: string } & SlotListOptions): Promise<ListResult<BookingSlot>>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `bookings.slots.get`: GET /bookings/slots/:slotId
   `get(slotId: string, params: { collectionId: string; appId: string }): Promise<BookingSlot>`
 - `bookings.slots.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `bookings.slots.adminIf(isAdmin).get(…)`. Always admin is `bookings.slots.admin.get(…)`; always public is `bookings.slots.get(…)`. Only functions both have can be called through it. It makes no request.
@@ -58,7 +60,7 @@ The same calls through the admin route: the business's own view and actions (Stu
 
 - `bookings.slots.admin.list`: {@link slots.list} through the admin route.
   `list(named: { collectionId: string; appId: string } & SlotListOptions): Promise<ListResult<BookingSlot>>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `bookings.slots.admin.get`: {@link slots.get} through the admin route.
   `get(slotId: string, params: { collectionId: string; appId: string }): Promise<BookingSlot>`
 - `bookings.slots.admin.create`: Create a slot (admin). POST /bookings/slots
@@ -71,7 +73,7 @@ The same calls through the admin route: the business's own view and actions (Stu
   `cancel(slotId: string, params: { collectionId: string; appId: string } & CancelSlotInput): Promise<CancelSlotResult>`
 - `bookings.slots.admin.remove`: Delete a slot (admin; refused while places are booked).
   `remove(slotId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ### bookings.blocks.admin
 
@@ -81,10 +83,10 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `create(params: { collectionId: string; appId: string } & BlockInput): Promise<BookingAllocation>`
 - `bookings.blocks.admin.list`: The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`, `cursor`). GET /bookings/blocks
   `list(named: { collectionId: string; appId: string } & BlockListOptions): Promise<ListResult<BookingAllocation>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `bookings.blocks.admin.remove`: Remove a block, making the time bookable again (admin only).
   `remove(blockId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ### bookings.admin
 
@@ -102,16 +104,16 @@ The same calls through the admin route: the business's own view and actions (Stu
   `move(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput): Promise<AdminBooking>`
 - `bookings.admin.freebusy`: {@link bookings.freebusy} through the admin route.
   `freebusy(params: { collectionId: string; appId: string } & FreeBusyOptions): Promise<FreeBusyResult>`
-  Uses [FreeBusyInterval](shared-types.md#freebusyinterval).
+  Uses [FreeBusyInterval](shared-types-2.md#freebusyinterval).
 - `bookings.admin.query`: The standard query on an app's bookings (admin only): filter, sort, page, count and total in one call, reaching into a booking's own fields by path (docs/standard-query.md). To page through bookings with their allocations, use `bookings.admin.list`. POST /admin/collection/:collectionId/app/:appId/bookings/query
   `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `bookings.admin.queryFields`: What a bookings query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/app/:appId/bookings/query
   `queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 - `bookings.admin.list`: List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There is no public list: a signed-in booker uses {@link mine}. GET /bookings
   `list(named: { collectionId: string; appId: string } & BookingListOptions): Promise<ListResult<Booking>>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `bookings.admin.update`: Update zones and descriptive fields (admin). PATCH /bookings/:bookingId
   `update(bookingId: string, params: { collectionId: string; appId: string } & BookingUpdateInput): Promise<Booking>`
 - `bookings.admin.refund`: Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A refund Stripe can't take now is retried by the platform (`refundPending: true`). POST /bookings/:bookingId/refund
@@ -122,9 +124,17 @@ The same calls through the admin route: the business's own view and actions (Stu
   `complete(bookingId: string, params: { collectionId: string; appId: string }): Promise<Booking>`
 - `bookings.admin.noShow`: confirmed → no_show (admin).
   `noShow(bookingId: string, params: { collectionId: string; appId: string }): Promise<Booking>`
+- `bookings.admin.reopen`: Take a mistaken outcome back: completed / no_show → confirmed (admin). No confirmation goes again.
+  `reopen(bookingId: string, params: { collectionId: string; appId: string }): Promise<Booking>`
+- `bookings.admin.tickets`: {@link bookings.tickets} through the admin route: any booking's codes, to print or send again. No links.
+  `tickets(bookingId: string, params: { collectionId: string; appId: string }): Promise<BookingTickets>`
+- `bookings.admin.door`: The door list a staff phone keeps (admin): the bookings on some slots, or in a time window, each with its ticket codes and who has arrived. Read it whole, then again with `since` for only what changed. Name the app's own fields it needs in `data`; without it none are sent. docs/bookings.md, "At the door". GET /bookings/door
+  `door(params: { collectionId: string; appId: string } & BookingDoorOptions): Promise<BookingDoorList>`
+- `bookings.admin.arrivals`: What happened at the door (admin): people let in, marked absent, or a tap taken back. One item with signal, or up to 200 kept on the phone and sent later. Each has its own answer, and sending one again changes nothing. Keep and resend those that answer `try_again`; drop those that answer `invalid`. POST /bookings/arrivals
+  `arrivals(params: { collectionId: string; appId: string } & BookingArrivalsInput): Promise<BookingArrivalsResult>`
 - `bookings.admin.message`: Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date range (optionally with one person / room), each send hydrated with their booking ({{ booking }}). No segment to make. POST /bookings/message
   `message(params: { collectionId: string; appId: string } & MessageBookersInput): Promise<MessageBookersResult>`
-  Uses [EmailAttachmentSpec](shared-types.md#emailattachmentspec).
+  Uses [EmailAttachmentSpec](shared-types-2.md#emailattachmentspec).
 
 ## Types
 
@@ -214,6 +224,8 @@ interface Booking {
     /** Owner + admin only. */
     owner?: Record<string, any>;
     allocations: BookingAllocation[];
+    /** How many people have been let in at the door. */
+    arrived?: number;
     /** Anonymous public creates only, when the app enables `publicCreate.bookings.anonymous.edit.editToken`. */
     editToken?: string;
     /** A paid booking's payment (read-only; absent when the booking has none). */
@@ -248,6 +260,126 @@ interface BookingAllocation {
     active: boolean;
     sourceSystem?: string | null;
     data: Record<string, any>;
+}
+```
+
+### BookingArrival
+Something recorded at the door, on one booking.
+
+```ts
+interface BookingArrival {
+    id: string;
+    /** The `id` the phone gave the item that made it. */
+    itemId: string;
+    mark: 'in' | 'absent';
+    /** Count people from these only. */
+    counted: boolean;
+    /** Which of the booking's places, from 1. */
+    place?: number;
+    ticketId?: string;
+    /** How many people, when more than one (only where `counted` is false). */
+    quantity?: number;
+    /** On a course: the start of the date it was for. */
+    session?: string;
+    at: string;
+    device?: string;
+    /** The user id of the member of staff. */
+    by?: string;
+    /** What was wrong when they were let in anyway. */
+    problem?: BookingArrivalProblem;
+}
+```
+
+### BookingArrivalInput
+One thing that happened at the door.
+
+```ts
+type BookingArrivalInput = (BookingArrivalInputBase & BookingDoorWho & {
+    type: 'in';
+    /** The event this phone is at. */
+    slotId?: string;
+    /** They have already gone in, decided with no signal: it is recorded with what was wrong, never refused. */
+    letIn?: boolean;
+}) | (BookingArrivalInputBase & BookingDoorWho & {
+    type: 'absent';
+})
+/** Take a tap back by its item, or the latest people in on a ticket or booking. */
+ | (BookingArrivalInputBase & (BookingDoorWho | {
+    itemId: string;
+}) & {
+    type: 'undo';
+});
+```
+
+### BookingArrivalOutcome
+What came of one item.
+
+```ts
+type BookingArrivalOutcome = 'in' | 'absent' | 'undone' | 'nothing_to_undo' | 'unknown' | BookingArrivalProblem | 'invalid' | 'try_again';
+```
+
+### BookingArrivalProblem
+
+```ts
+type BookingArrivalProblem = 'already_in' | 'count_needed' | 'too_many' | 'wrong_slot' | 'not_confirmed' | 'session_needed';
+```
+
+### BookingArrivalResult
+
+```ts
+interface BookingArrivalResult {
+    /** The item's own id. */
+    id: string;
+    result: BookingArrivalOutcome;
+    /** How many people this item let in, marked absent or took back (the same when it is sent again). */
+    counted: number;
+    bookingId?: string;
+    /** The tickets it used. */
+    ticketIds?: string[];
+    /** How many of the booking are in now (on a course: for that date). */
+    arrived?: number;
+    /** How many places the booking has. */
+    places?: number;
+    /** `already_in`: who let them in, and when. */
+    first?: {
+        at: string;
+        device?: string;
+        by?: string;
+    };
+    /** `not_confirmed`: the booking's status. */
+    status?: BookingStatus;
+    /** `wrong_slot`: the event the ticket is for. */
+    slot?: {
+        id: string;
+        startsAt: string;
+        endsAt: string;
+        title: string | null;
+    } | null;
+    /** `invalid`: what is wrong with it. */
+    message?: string;
+}
+```
+
+### BookingArrivalsInput
+`bookings.admin.arrivals`: one tap, or an evening's worth sent later.
+
+```ts
+interface BookingArrivalsInput {
+    /** The phone's name, to show who let someone in: "Front door". */
+    device?: string;
+    /** At most 200, taken in this order. */
+    items: BookingArrivalInput[];
+}
+```
+
+### BookingArrivalsResult
+
+```ts
+interface BookingArrivalsResult {
+    /** One for each item sent, in the same order. */
+    items: BookingArrivalResult[];
+    /** The server's time, to put a phone's wrong clock right. */
+    now: string;
 }
 ```
 
@@ -310,6 +442,85 @@ type BookingClaimInput = {
     /** Admin only (public bookings take buffers from the app's rules). */
     bufferBefore?: number;
     bufferAfter?: number;
+};
+```
+
+### BookingDoorItem
+A booking on the door list.
+
+```ts
+interface BookingDoorItem extends Omit<Booking, 'owner' | 'admin' | 'idempotencyKey' | 'editToken' | 'arrived'> {
+    /** Only the fields asked for with `data`. */
+    data: Record<string, any>;
+    /** The names of all the app's own fields on this booking. */
+    dataFields: string[];
+    /** Empty on a cancelled booking. */
+    tickets: BookingTicket[];
+    arrivals: BookingArrival[];
+    /** How many are in. */
+    arrived?: number;
+    /** A course: several dates, each with its own arrivals. */
+    course?: true;
+}
+```
+
+### BookingDoorList
+
+```ts
+interface BookingDoorList {
+    /** First page only: the slots as they are now, whatever `since` was. */
+    slots: BookingSlot[];
+    /** Oldest change first. */
+    items: BookingDoorItem[];
+    /** First page only: bookings that changed and are no longer on this list. */
+    gone: string[];
+    /** Too many left the list to name them: download the whole list again, without `since`. */
+    reload?: true;
+    nextCursor: string | null;
+    /** Send this back as `since` next time, once every page has been read. */
+    since: string;
+}
+```
+
+### BookingDoorOptions
+`bookings.admin.door`: give `slotIds`, or `from` and `to`.
+
+```ts
+interface BookingDoorOptions {
+    /** At most 100. */
+    slotIds?: string[];
+    from?: string | Date;
+    to?: string | Date;
+    /** With `from` / `to`: one person's or room's bookings. */
+    resourceType?: string;
+    resourceId?: string;
+    /** Only what changed: the `since` of the last read. */
+    since?: string;
+    /** The next page: the `nextCursor` of the page before. */
+    cursor?: string;
+    /** Bookings a page: 50 unless you ask, as on every list. */
+    limit?: number;
+    /** Which of the app's own `data` fields to send. */
+    data?: string[];
+}
+```
+
+### BookingDoorWho
+Who an item is about: what was scanned or typed, a ticket, or a booking (its party).
+
+```ts
+type BookingDoorWho = {
+    code: string;
+    ticketId?: undefined;
+    bookingId?: undefined;
+} | {
+    ticketId: string;
+    code?: undefined;
+    bookingId?: undefined;
+} | {
+    bookingId: string;
+    code?: undefined;
+    ticketId?: undefined;
 };
 ```
 
@@ -506,6 +717,35 @@ type BookingStatus = 'held' // claimed, waiting for payment / the booker's confi
  | 'pending' // claimed, waiting for the business to approve
  | 'confirmed' | 'completed' | 'cancelled' | 'no_show' | 'waitlisted'; // holds nothing until confirmed
 
+```
+
+### BookingTicket
+One ticket's code.
+
+```ts
+interface BookingTicket {
+    /** `<bookingId>:<number>`. */
+    id: string;
+    /** 0 = the whole party; 1 and up = one place. */
+    number: number;
+    /** What the QR holds: ten letters and digits, easy to read out and type. */
+    code: string;
+    /** The ticket type, when it was bought as one: "Adult". */
+    label?: string;
+    /** The seat, on a slot with named seats: "A12". */
+    seat?: string;
+    /** The booker's own read only: the page that shows this ticket. */
+    link?: string;
+}
+```
+
+### BookingTickets
+
+```ts
+interface BookingTickets {
+    items: BookingTicket[];
+    nextCursor: null;
+}
 ```
 
 ### BookingUpdateInput

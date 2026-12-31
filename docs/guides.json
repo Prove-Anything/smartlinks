@@ -530,10 +530,6 @@
       "title": "Business features",
       "guides": [
         {
-          "file": "business-tools.md",
-          "summary": "Which object to use for what: business tools built from a few standard objects."
-        },
-        {
           "file": "bookings.md",
           "summary": "Bookings: slots, bookings and allocations.",
           "namespaces": [
@@ -575,10 +571,6 @@
             "operations",
             "places"
           ]
-        },
-        {
-          "file": "workforce.md",
-          "summary": "Workforce: rotas, clock-in and timesheets."
         },
         {
           "file": "comms.md",

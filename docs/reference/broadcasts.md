@@ -12,7 +12,7 @@ One message sent to many contacts by email, SMS or push: write it, preview it, s
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `broadcasts.admin.list`: The collection's broadcasts, a page at a time. Filter by the app that owns them (`appId`).
   `list(params: { collectionId: string } & BroadcastListOptions): Promise<ListResult<BroadcastRecord>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [BroadcastChannel](shared-types.md#broadcastchannel).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [BroadcastChannel](shared-types.md#broadcastchannel).
 - `broadcasts.admin.get`: One broadcast by id (admin only).
   `get(id: string, params: { collectionId: string }): Promise<BroadcastRecord>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
@@ -21,10 +21,10 @@ One message sent to many contacts by email, SMS or push: write it, preview it, s
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `broadcasts.admin.remove`: Delete a broadcast (admin only).
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `broadcasts.admin.recipients`: The contacts a broadcast goes to (its segment), a page at a time. `count` is how many there are in all. A broadcast with no segment answers an empty page with a `note`.
   `recipients(params: { collectionId: string; id: string } & ListOptions): Promise<RecipientsResult>`
-  Uses [ListOptions](shared-types.md#listoptions), [RecipientsResult](shared-types.md#recipientsresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [RecipientsResult](shared-types-2.md#recipientsresult).
 - `broadcasts.admin.preview`: Render a broadcast as one recipient would get it, without sending (admin only).
   `preview(id: string, params: { collectionId: string } & BroadcastPreviewInput): Promise<BroadcastPreviewResult>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).

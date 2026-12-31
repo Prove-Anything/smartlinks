@@ -9,7 +9,7 @@ Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, g
 
 - `shortLinks.admin.list`: The business's links, newest first (or most opened, `orderBy: [{ opens: 'desc' }]`), 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page.
   `list(params: { collectionId: string } & ShortLinkListOptions): Promise<ListResult<ShortLink>>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `shortLinks.admin.get`: One link.
   `get(linkId: string, params: { collectionId: string }): Promise<ShortLink>`
 - `shortLinks.admin.create`: Make a link. A web address is checked with Google Web Risk first.
@@ -18,7 +18,7 @@ Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, g
   `update(linkId: string, params: { collectionId: string } & ShortLinkUpdateInput): Promise<ShortLink>`
 - `shortLinks.admin.remove`: Delete a link: it stops working, its opens stay in the totals, and its code is never given out again.
   `remove(linkId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `shortLinks.admin.checkCode`: Is a code of your own free on a domain? Codes are compared without case ("Summer" takes "summer").
   `checkCode(params: { collectionId: string; code: string; host?: string }): Promise<ShortLinkCodeCheck>`
 - `shortLinks.admin.opens`: Opens of one link: by day (with QR / NFC counts and unique visitors), or broken down by country, region, city, device, os, browser, channel, referrer or language. Only people: link previews and bots are left out.
@@ -27,7 +27,7 @@ Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, g
   `opensAll(params: { collectionId: string } & ShortLinkOpensOptions): Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>`
 - `shortLinks.admin.domains`: The short domains the business can make links on, in `items`. A small fixed set: it always comes back whole, so there is no `limit` or `cursor` and `nextCursor` is always `null`.
   `domains(params: { collectionId: string }): Promise<ListResult<ShortDomain>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 
 ## Types
 

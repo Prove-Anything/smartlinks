@@ -9,10 +9,10 @@ The platform's catalogue of fields and proof types, which a collection's proof t
 
 - `config.listFields`: Returns the full platform field catalog. Fields are used as building blocks for proof type templates — they define the input widgets shown when creating or editing products and proof items. All of them come back in one answer: `nextCursor` is always null.
   `listFields(): Promise<ListResult<FieldDefinition>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `config.listProofTypes`: Returns all proof type definitions. Proof types are templates that specify which fields to show, which apps are pre-installed, and how the portal behaves for a given product category. All of them come back in one answer: `nextCursor` is always null.
   `listProofTypes(): Promise<ListResult<ProofTypeDefinition>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 
 ## Types
 
