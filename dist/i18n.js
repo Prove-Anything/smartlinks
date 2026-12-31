@@ -34,6 +34,7 @@
 //   form for the language is picked (`_one`, `_other`, …; Chinese has only `_other`).
 import { readContext } from './context.js';
 import { formatMinor } from './utils/money.js';
+import { visitorLocale } from './utils/visitorLocale.js';
 let source = 'en';
 let current = 'en';
 let base = null;
@@ -278,7 +279,7 @@ export function t(key, values) {
         const v = values[name];
         if (v === undefined || v === null)
             return m;
-        return typeof v === 'number' ? v.toLocaleString(current) : String(v);
+        return typeof v === 'number' ? v.toLocaleString(visitorLocale(current)) : String(v);
     });
 }
 /** Is there a translation for `key` in the current language (not just the English fallback)? */
@@ -294,11 +295,11 @@ export function subscribe(fn) {
 export function snapshot() {
     return version;
 }
-/** Dates and numbers in the current language. */
+/** Dates and numbers in the current language, the way the visitor's region writes them (see visitorLocale). */
 export const format = {
     number: (n, opts) => {
         try {
-            return new Intl.NumberFormat(current, opts).format(n);
+            return new Intl.NumberFormat(visitorLocale(current), opts).format(n);
         }
         catch (_a) {
             return String(n);
@@ -306,7 +307,7 @@ export const format = {
     },
     date: (d, opts) => {
         try {
-            return new Intl.DateTimeFormat(current, opts !== null && opts !== void 0 ? opts : { dateStyle: 'medium' }).format(new Date(d));
+            return new Intl.DateTimeFormat(visitorLocale(current), opts !== null && opts !== void 0 ? opts : { dateStyle: 'medium' }).format(new Date(d));
         }
         catch (_a) {
             return String(d);
@@ -314,14 +315,14 @@ export const format = {
     },
     dateTime: (d, opts) => {
         try {
-            return new Intl.DateTimeFormat(current, opts !== null && opts !== void 0 ? opts : { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d));
+            return new Intl.DateTimeFormat(visitorLocale(current), opts !== null && opts !== void 0 ? opts : { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d));
         }
         catch (_a) {
             return String(d);
         }
     },
     /** Minor units as money in the current language: `money(129950, 'EUR')` → "1.299,50 €" in German. */
-    money: (minor, currency) => formatMinor(minor, currency, current),
+    money: (minor, currency) => formatMinor(minor, currency, visitorLocale(current)),
 };
 const appSets = new Set();
 const withSlash = (u) => (u.endsWith('/') ? u : `${u}/`);
@@ -427,7 +428,7 @@ function fill(text, values) {
         const v = values[name];
         if (v === undefined || v === null)
             return m;
-        return typeof v === 'number' ? v.toLocaleString(current) : String(v);
+        return typeof v === 'number' ? v.toLocaleString(visitorLocale(current)) : String(v);
     });
 }
 /**

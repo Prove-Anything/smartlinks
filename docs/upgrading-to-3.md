@@ -1862,19 +1862,19 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `comms.logBulkCommunicationEvents` | `broadcasts.admin.appendBulk` (by hand) | 3.0.0-alpha.16 | The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`. |
 | `ai.podcast.admin.generate` |  (by hand) | 3.0.0-alpha.17 | The API has no such address, so the call always failed with a 404. Delete the call. |
 | `ai.podcast.admin.getStatus` |  (by hand) | 3.0.0-alpha.17 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `assets.get` | `assets.list` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
-| `assets.getForCollection` | `assets.listForCollection` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
-| `assets.getForProduct` | `assets.listForProduct` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
-| `assets.getForProof` | `assets.listForProof` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
-| `products.getByClaim` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `products.createClaim` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `products.admin.createClaimWindow` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `products.admin.updateClaimWindow` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `ai.podcasts.admin.generate` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `ai.podcasts.admin.getStatus` |  (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. Delete the call. |
-| `ai.tts.admin.generate` | `ai.voice.speak` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud. |
-| `comms.admin.logCommunicationEvent` | `broadcasts.admin.append` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`. |
-| `comms.admin.logBulkCommunicationEvents` | `broadcasts.admin.appendBulk` (by hand) | 3.0.0-alpha.39 | The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`. |
+| `assets.get` | `assets.list` (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `assets.getForCollection` | `assets.listForCollection` (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `assets.getForProduct` | `assets.listForProduct` (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `assets.getForProof` | `assets.listForProof` (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one. |
+| `products.getByClaim` |  (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.createClaim` |  (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.admin.createClaimWindow` |  (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `products.admin.updateClaimWindow` |  (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.podcasts.admin.generate` |  (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.podcasts.admin.getStatus` |  (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. Delete the call. |
+| `ai.tts.admin.generate` | `ai.voice.speak` (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud. |
+| `comms.admin.logCommunicationEvent` | `broadcasts.admin.append` (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`. |
+| `comms.admin.logBulkCommunicationEvents` | `broadcasts.admin.appendBulk` (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`. |
 
 <!-- upgrade-table:names:end -->
 

@@ -1,12 +1,17 @@
 // Money and the person's language: amounts are kept in minor units (Stripe's rule: cents for GBP/EUR/USD,
 // whole units for zero-decimal currencies such as JPY and KRW) and shown in the language the page is in,
 // so a German visitor sees "12,99 €", an English one "€12.99".
-/** The language the page is showing: `<html lang>` (Portal, Hub and Studio keep it set), else the browser's, else English. */
+import { visitorLocale } from './visitorLocale.js';
+/**
+ * The language the page is showing: `<html lang>` (Portal, Hub and Studio keep it set), else the browser's,
+ * else English. A page language with no region takes the visitor's when it is the same language ("en" for a
+ * UK visitor gives "en-GB"), so use it to format. For the bare language, use `i18n.language()`.
+ */
 export function pageLocale() {
     try {
         const lang = typeof document !== 'undefined' ? document.documentElement.getAttribute('lang') : null;
         if (lang)
-            return lang;
+            return visitorLocale(lang);
     }
     catch (_a) {
         /* no DOM */

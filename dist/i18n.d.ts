@@ -55,7 +55,7 @@ export declare function has(key: string): boolean;
 export declare function subscribe(fn: () => void): () => void;
 /** Changes on every language or catalog change. (The snapshot for useSyncExternalStore.) */
 export declare function snapshot(): number;
-/** Dates and numbers in the current language. */
+/** Dates and numbers in the current language, the way the visitor's region writes them (see visitorLocale). */
 export declare const format: {
     number: (n: number, opts?: Intl.NumberFormatOptions) => string;
     date: (d: Date | string | number, opts?: Intl.DateTimeFormatOptions) => string;
