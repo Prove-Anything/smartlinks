@@ -689,6 +689,9 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `AdminInteractionsQueryRequest` | `InteractionEventListOptions` |  |
 | `FacetQueryRequest` | `FacetCountsInput` |  |
 | `FacetQueryResponse` | `FacetCountsResult` |  |
+| `bookings.reopen` | `bookings.admin.reopen` | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.door` | `bookings.admin.door` | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.arrivals` | `bookings.admin.arrivals` | It needs an admin sign-in, so it is in `.admin`. |
 | `broadcasts.sendBroadcast` | `broadcasts.admin.send` | A second name for `send`. |
 | `ProductCreateRequest` | `ProductInput` |  |
 | `FacetValueDefinition` | `FacetValue` |  |
@@ -1921,7 +1924,7 @@ public type. `ProductResponse`, `CollectionResponse`, `ProofResponse`, `AssetRes
   `smartlinks-upgrade` names an older one under "Packages to update first".
 
 <!-- upgrade-table:admin:start -->
-47 functions. `smartlinks-upgrade --write` moves a call that passes `true`, as an argument or as `admin: true` in its options.
+48 functions. `smartlinks-upgrade --write` moves a call that passes `true`, as an argument or as `admin: true` in its options.
 
 | SDK 2, with `true` | SDK 3 |
 |---|---|
@@ -1957,6 +1960,7 @@ public type. `ProductResponse`, `CollectionResponse`, `ProofResponse`, `AssetRes
 | `bookings.cancel` | `bookings.admin.cancel` |
 | `bookings.move` | `bookings.admin.move` |
 | `bookings.freebusy` | `bookings.admin.freebusy` |
+| `bookings.tickets` | `bookings.admin.tickets` |
 | `bookings.slots.list` | `bookings.slots.admin.list` |
 | `bookings.slots.get` | `bookings.slots.admin.get` |
 | `appConfiguration.getConfig({ …, admin: true })` | `appConfiguration.admin.getConfig` |
@@ -2000,7 +2004,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-827 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+832 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2222,6 +2226,11 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `bookings.admin.confirm(collectionId, appId, bookingId, opts)` | `bookings.admin.confirm(bookingId, { collectionId, appId, … })` |
 | `bookings.admin.cancel(collectionId, appId, bookingId, opts)` | `bookings.admin.cancel(bookingId, { collectionId, appId, … })` |
 | `bookings.admin.freebusy(collectionId, appId, q)` | `bookings.admin.freebusy({ collectionId, appId, … })` |
+| `bookings.tickets(collectionId, appId, bookingId, opts)` | `bookings.tickets(bookingId, { collectionId, appId, … })` |
+| `bookings.admin.tickets(collectionId, appId, bookingId)` | `bookings.admin.tickets(bookingId, { collectionId, appId })` |
+| `bookings.admin.reopen(collectionId, appId, bookingId)` | `bookings.admin.reopen(bookingId, { collectionId, appId })` |
+| `bookings.admin.door(collectionId, appId, params)` | `bookings.admin.door({ collectionId, appId, … })` |
+| `bookings.admin.arrivals(collectionId, appId, input)` | `bookings.admin.arrivals({ collectionId, appId, … })` |
 | `memberships.plans(collectionId, options)` | `memberships.plans({ collectionId, … })` |
 | `memberships.start(collectionId, input)` | `memberships.start({ collectionId, … })` |
 | `memberships.mine(collectionId, options)` | `memberships.mine({ collectionId, … })` |

@@ -2730,6 +2730,15 @@
     },
     {
       "kind": "admin",
+      "name": "bookings.tickets",
+      "to": "bookings.admin.tickets",
+      "argument": 3,
+      "of": 5,
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "admin",
       "name": "bookings.slots.list",
       "to": "bookings.slots.admin.list",
       "argument": 3,
@@ -9583,6 +9592,77 @@
       "spread": "q",
       "usage": "bookings.admin.freebusy({ collectionId, appId, … })",
       "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.tickets",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "opts",
+      "usage": "bookings.tickets(bookingId, { collectionId, appId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.tickets",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId"
+      ],
+      "own": "bookingId",
+      "spread": null,
+      "usage": "bookings.admin.tickets(bookingId, { collectionId, appId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.reopen",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId"
+      ],
+      "own": "bookingId",
+      "spread": null,
+      "usage": "bookings.admin.reopen(bookingId, { collectionId, appId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.door",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "bookings.admin.door({ collectionId, appId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.arrivals",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "bookings.admin.arrivals({ collectionId, appId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
     },
     {
       "kind": "arguments",
@@ -21450,6 +21530,30 @@
       "note": "It needs an admin sign-in, so it is in `.admin`.",
       "since": "3.0.0-alpha.16",
       "alpha": true
+    },
+    {
+      "kind": "renamed",
+      "name": "bookings.reopen",
+      "to": "bookings.admin.reopen",
+      "mechanical": true,
+      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "renamed",
+      "name": "bookings.door",
+      "to": "bookings.admin.door",
+      "mechanical": true,
+      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "renamed",
+      "name": "bookings.arrivals",
+      "to": "bookings.admin.arrivals",
+      "mechanical": true,
+      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "since": "3.0.0-alpha.38"
     },
     {
       "kind": "renamed",
