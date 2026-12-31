@@ -272,7 +272,7 @@ export async function book(ctx, req) {
 ```
 
 `create`, `get`, `query`, `mine` (the caller's own), `update`, `confirm`, `cancel`, `move`,
-`extendHold`, `complete`, `noShow`, `freebusy`, `checkout`, `refund`, `slots.*`, `blocks.*`. Errors carry `code`,
+`extendHold`, `complete`, `noShow`, `reopen`, `door`, `arrivals`, `tickets`, `freebusy`, `checkout`, `refund`, `slots.*`, `blocks.*`. Errors carry `code`,
 `status` and `details` exactly as over HTTP. The local test harness
 (`@proveanything/smartlinks/testing`) runs bookings in memory with the same rules.
 
@@ -389,6 +389,69 @@ your server function; it checks the queue token / per-person limit / throttle, t
 
 ---
 
+## At the door
+
+Every booking has ticket codes: one for the whole party, and one for each place, so friends can arrive apart.
+A place counts once, whichever phone scans it. The calls work the same with signal and without: a phone
+keeps the list, keeps what happened, and sends it later.
+
+```ts
+// 1. The list a staff phone keeps: bookings, ticket codes, who is in. Name the app's own fields it needs.
+let list = await SL.bookings.door(collectionId, appId, { slotIds: [slotId], data: ['notes'] })
+let cursor = list.nextCursor            // over 500 bookings: read the other pages too
+// 2. Every so often, only what changed. Replace those bookings, and drop the ones in `gone`.
+const changes = await SL.bookings.door(collectionId, appId, { slotIds: [slotId], data: ['notes'], since: list.since })
+
+// 3. Someone arrives. The phone makes each id: sending the same one again changes nothing.
+const tap = { id: crypto.randomUUID(), type: 'in', code: scanned, slotId, at: new Date() }
+const { items: [r] } = await SL.bookings.arrivals(collectionId, appId, { device: 'Front door', items: [tap] })
+if (r.result === 'in') show(`${r.arrived} of ${r.places} in`)
+
+// 4. A wrong tap.
+await SL.bookings.arrivals(collectionId, appId, { items: [{ id: crypto.randomUUID(), type: 'undo', itemId: tap.id }] })
+```
+
+Appointments ask for a day instead: `{ from, to }`, with `resourceType` and `resourceId` for one person's.
+
+**What came of it.** Without `letIn`, anything but `in` lets nobody in. With `letIn: true` (they have already
+gone in, decided with no signal) it is recorded with what was wrong, and uses up the ticket.
+
+| `result` | Means |
+|---|---|
+| `in` / `absent` | Done |
+| `already_in` | That place is in. `first` says when, and on which phone |
+| `count_needed` | A party's code with several still to come: ask how many, send `count` |
+| `too_many` | More people than places left |
+| `wrong_slot` | A ticket for something else: `slot` says what |
+| `not_confirmed` | Waiting, held or cancelled: `status` says which |
+| `session_needed` | A course: say which date, with `session` (its start) |
+| `undone` / `nothing_to_undo` | |
+| `unknown` | No such ticket in this app |
+| `invalid` | The item is wrong (`message`). Don't send it again |
+| `try_again` | A fault on the platform's side. Keep it and send it again |
+
+- **No signal:** find the code in the list, show the answer, keep the item, and send up to 200 at a time later. If
+  two phones let the same ticket in, the second hears `already_in`, and both show on the list.
+- **Count people from `counted` arrivals only.** The rest are there to be shown.
+- **The list goes on a phone**, so the app's own `data` is left out unless named. Don't ask for health answers you
+  don't need at a door.
+- **A course** (`data.sessions` on the slot) has arrivals for each date, and `course: true` in place of `arrived`.
+- **Attended:** a booking is marked `completed` once it is over and someone came, or `no_show` if everyone was
+  marked absent, so don't complete it at the door. An app where arriving isn't being seen (a waiting room) sets
+  `bookingArrivals: { complete: false }` in its config.
+- Once someone is in, the booker can't cancel or move it (`ALREADY_ARRIVED`). Staff can; moving it to a new
+  time clears its arrivals.
+
+**The guest's tickets.** `SL.bookings.tickets(collectionId, appId, bookingId, false, { editToken })` answers each ticket
+with a `link`: a page with its QR code that needs no sign-in, to open or send to a friend. Flow emails have
+`{{ booking.ticketsLink }}` and `{{ booking.qrImage }}`. Staff read any booking's codes with
+`bookings.tickets(collectionId, appId, bookingId, true)`. A ticket's `id` is text to send back, not a UUID.
+
+**Taking an outcome back.** `bookings.reopen` puts a `completed` or `no_show` booking back to `confirmed`, and either can be
+swapped straight for the other. No confirmation goes again; emails already sent stay sent.
+
+---
+
 ## Errors
 
 Booking calls fail with HTTP 409 and an `errorCode` you can show or act on:
@@ -409,6 +472,8 @@ Booking calls fail with HTTP 409 and an `errorCode` you can show or act on:
 | `PAYMENTS_NOT_READY` | The business hasn't connected Stripe yet (Studio → Payments) |
 | `PRICE_MISMATCH` | The price doesn't fit what's booked (length, staff), or a paid move to another price |
 | `NOT_PAID` | Refunding a booking with no payment |
+| `ALREADY_ARRIVED` | The booker cancelling or moving a booking someone has arrived on |
+| `NOT_CONFIRMED` | The booker's tickets, before the place is theirs (`details.status`) |
 | `PRICE_NOT_FOUND` (400) | Unknown `priceId`, or several ticket types and no `lines` |
 
 `403 FORBIDDEN` when the app's rules don't allow the call; `404` for unknown ids.
@@ -420,7 +485,7 @@ Booking calls fail with HTTP 409 and an `errorCode` you can show or act on:
 Recorded after each write commits, for flows and app functions (`trigger: { type: 'event', eventTypes: [...] }`):
 
 `booking.created`, `booking.confirmed`, `booking.cancelled`, `booking.moved`, `booking.completed`,
-`booking.no_show`, `booking.hold_expired`, `booking.waitlisted`, `booking.offered`, `booking.starts_in`,
+`booking.no_show`, `booking.reopened`, `booking.hold_expired`, `booking.waitlisted`, `booking.offered`, `booking.starts_in`,
 `booking.ended`, `slot.full`, `slot.place_freed`, `slot.cancelled`; paid bookings add `booking.paid`,
 `booking.refunded`, `booking.payment_requested`, `booking.payment_refunded`.
 Context: `{ appId, status, slotIds }` (bookings) / `{ appId, remaining }` (slots).
@@ -607,7 +672,9 @@ All take `(collectionId, appId, …)`; `admin` is the last parameter where both 
 | `bookings.get(id, admin?, { editToken }?)` | ✓ | booker / token |
 | `bookings.update(id, input)` | ✓ | — |
 | `bookings.confirm / cancel / move(…, admin?, { editToken }?)` | ✓ | per `ownerActions.bookings` |
-| `bookings.extendHold / complete / noShow` | ✓ | — |
+| `bookings.extendHold / complete / noShow / reopen` | ✓ | — |
+| `bookings.door(q) / arrivals(input)` | ✓ | — |
+| `bookings.tickets(id, admin?, { editToken }?)` | ✓ | booker / token |
 | `bookings.freebusy(q, admin?)` | ✓ | if `publicRead.bookings.freebusy` |
 | `bookings.message(input)` | ✓ | — |
 | `bookings.slots.create / createMany / update / remove / cancel` | ✓ | — |
@@ -615,4 +682,4 @@ All take `(collectionId, appId, …)`; `admin` is the last parameter where both 
 | `bookings.blocks.create / list / remove` | ✓ | — |
 | `utils.freeTimes / withinSchedule / openIntervals / subtractIntervals / validateSchedule` | pure helpers | |
 
-REST: `/{admin|public}/collection/:cId/app/:appId/bookings[/slots|/blocks|/slots/:id/cancel|/freebusy|/mine|/:id[/confirm|/cancel|/move|/extend-hold|/complete|/no-show]]`.
+REST: `/{admin|public}/collection/:cId/app/:appId/bookings[/slots|/blocks|/slots/:id/cancel|/freebusy|/mine|/:id[/confirm|/cancel|/move|/extend-hold|/complete|/no-show|/reopen|/tickets]|/door|/arrivals]`.

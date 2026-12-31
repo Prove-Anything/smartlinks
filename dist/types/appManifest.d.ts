@@ -7,7 +7,7 @@ import type { AppManifestConversations } from './conversationExtensions.js';
 import type { PaginatedResponse } from './appObjects.js';
 import type { TypedMessage, MessageAbout, EmailAttachmentSpec } from './comms.js';
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations.js';
-import type { Booking, BookingSlot, BookingAllocation, CreateBookingInput, BookingCheckoutInput, BookingCheckoutResult, UpdateBookingInput, MoveBookingInput, BookingListQueryParams, CreateSlotInput, UpdateSlotInput, SlotListQueryParams, CreateBlockInput, BlockListQueryParams, FreeBusyQuery, FreeBusyResponse, MessageBookersInput, MessageBookersResult } from './bookings.js';
+import type { Booking, BookingSlot, BookingAllocation, CreateBookingInput, BookingCheckoutInput, BookingCheckoutResult, UpdateBookingInput, MoveBookingInput, BookingListQueryParams, CreateSlotInput, UpdateSlotInput, SlotListQueryParams, CreateBlockInput, BlockListQueryParams, FreeBusyQuery, FreeBusyResponse, MessageBookersInput, MessageBookersResult, BookingDoorOptions, BookingDoorList, BookingArrivalsInput, BookingArrivalsResult, BookingTickets } from './bookings.js';
 /**
  * A bundle (widget or container) as returned by the collection widgets endpoint.
  *
@@ -503,6 +503,14 @@ export interface ServerFunctionBookings {
     extendHold(bookingId: string, holdMinutes: number): Promise<Booking>;
     complete(bookingId: string): Promise<Booking>;
     noShow(bookingId: string): Promise<Booking>;
+    /** Take a mistaken outcome back: completed / no_show → confirmed. No confirmation goes again. */
+    reopen(bookingId: string): Promise<Booking>;
+    /** The door list: who is booked, their ticket codes and who has arrived (docs/bookings.md, "At the door"). */
+    door(q: BookingDoorOptions): Promise<BookingDoorList>;
+    /** What happened at the door: people let in, marked absent, or a tap taken back. Each item has its own answer. */
+    arrivals(input: BookingArrivalsInput): Promise<BookingArrivalsResult>;
+    /** One booking's ticket codes: the party's and one for each place. */
+    tickets(bookingId: string): Promise<BookingTickets>;
     /** Busy intervals per resource — feed them to `utils.freeTimes` with your schedule. */
     freebusy(q: FreeBusyQuery): Promise<FreeBusyResponse>;
     /** A template to everyone booked on a slot / in a range, each hydrated with their booking. */

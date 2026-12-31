@@ -520,11 +520,11 @@ export function createFunctionTestContext(opts: CreateFunctionTestContextOptions
     }, 'messages.send'),
   }
 
-  const bk: any = impl.bookings || bookingsMemoryImpl(mem.bookings, { contactId: callerContactId })
+  const bk: any = impl.bookings || bookingsMemoryImpl(mem.bookings, { contactId: callerContactId, userId: opts.caller?.userId ?? null })
   const bkFn = (obj: any, name: string) => (obj && typeof obj[name] === 'function' ? obj[name].bind(obj) : undefined)
-  const BOOKING_READS = new Set(['get', 'query', 'mine', 'freebusy'])
+  const BOOKING_READS = new Set(['get', 'query', 'mine', 'freebusy', 'door', 'tickets'])
   sl.bookings = {}
-  for (const m of ['create', 'get', 'query', 'mine', 'update', 'confirm', 'cancel', 'move', 'extendHold', 'complete', 'noShow', 'freebusy', 'message', 'checkout', 'refund']) {
+  for (const m of ['create', 'get', 'query', 'mine', 'update', 'confirm', 'cancel', 'move', 'extendHold', 'complete', 'noShow', 'reopen', 'freebusy', 'message', 'checkout', 'refund', 'door', 'arrivals', 'tickets']) {
     sl.bookings[m] = gated('bookings', BOOKING_READS.has(m) ? 'read' : 'write', bkFn(bk, m), `bookings.${m}`)
   }
   // In memory only (no Stripe): the payment for a checkout arrives, as Stripe's webhook would make it.

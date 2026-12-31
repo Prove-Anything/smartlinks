@@ -90,7 +90,7 @@ const stub = (method, args) => ({ __stub: true, method, args });
  * CapabilityError — exactly as it would in production.
  */
 export function createFunctionTestContext(opts) {
-    var _a, _b, _c, _d, _e, _f, _g;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j;
     const def = opts.def || {};
     const parsed = parseCapabilities(def.capabilities || []);
     const impl = opts.sl || {};
@@ -463,11 +463,11 @@ export function createFunctionTestContext(opts) {
             return Object.assign({ ok: true, channel: sent, messageId }, (i.replies ? { repliesTo: sent === 'email' ? 'app' : null } : {}));
         }, 'messages.send'),
     };
-    const bk = impl.bookings || bookingsMemoryImpl(mem.bookings, { contactId: callerContactId });
+    const bk = impl.bookings || bookingsMemoryImpl(mem.bookings, { contactId: callerContactId, userId: (_e = (_d = opts.caller) === null || _d === void 0 ? void 0 : _d.userId) !== null && _e !== void 0 ? _e : null });
     const bkFn = (obj, name) => (obj && typeof obj[name] === 'function' ? obj[name].bind(obj) : undefined);
-    const BOOKING_READS = new Set(['get', 'query', 'mine', 'freebusy']);
+    const BOOKING_READS = new Set(['get', 'query', 'mine', 'freebusy', 'door', 'tickets']);
     sl.bookings = {};
-    for (const m of ['create', 'get', 'query', 'mine', 'update', 'confirm', 'cancel', 'move', 'extendHold', 'complete', 'noShow', 'freebusy', 'message', 'checkout', 'refund']) {
+    for (const m of ['create', 'get', 'query', 'mine', 'update', 'confirm', 'cancel', 'move', 'extendHold', 'complete', 'noShow', 'reopen', 'freebusy', 'message', 'checkout', 'refund', 'door', 'arrivals', 'tickets']) {
         sl.bookings[m] = gated('bookings', BOOKING_READS.has(m) ? 'read' : 'write', bkFn(bk, m), `bookings.${m}`);
     }
     // In memory only (no Stripe): the payment for a checkout arrives, as Stripe's webhook would make it.
@@ -557,10 +557,10 @@ export function createFunctionTestContext(opts) {
             },
         },
         caller: {
-            userId: (_d = caller.userId) !== null && _d !== void 0 ? _d : null,
-            anonymous: (_e = caller.anonymous) !== null && _e !== void 0 ? _e : !caller.userId,
-            origin: (_f = caller.origin) !== null && _f !== void 0 ? _f : null,
-            ip: (_g = caller.ip) !== null && _g !== void 0 ? _g : null,
+            userId: (_f = caller.userId) !== null && _f !== void 0 ? _f : null,
+            anonymous: (_g = caller.anonymous) !== null && _g !== void 0 ? _g : !caller.userId,
+            origin: (_h = caller.origin) !== null && _h !== void 0 ? _h : null,
+            ip: (_j = caller.ip) !== null && _j !== void 0 ? _j : null,
             via,
             userGroups: Object.freeze([...(caller.userGroups || [])]),
         },
