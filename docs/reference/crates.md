@@ -9,7 +9,7 @@ Crate Management API Manage crates (containers for tags/products) within collect
 
 - `crates.admin.list`: List crates for a collection, a page at a time. Soft-deleted crates are left out unless `includeDeleted` is set.
   `list(named: { collectionId: string } & CrateListOptions): Promise<ListResult<Crate>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `crates.admin.get`: Get a single crate by ID for a collection (admin only).
   `get(crateId: string, params: { collectionId: string }): Promise<Crate>`
 - `crates.admin.create`: Create a new crate for a collection (admin only).
@@ -18,7 +18,7 @@ Crate Management API Manage crates (containers for tags/products) within collect
   `update(crateId: string, params: { collectionId: string } & CrateUpdateInput): Promise<Crate>`
 - `crates.admin.remove`: Delete a crate for a collection (admin only). This performs a soft delete.
   `remove(crateId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 

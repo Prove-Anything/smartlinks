@@ -725,13 +725,21 @@ A tap hands your app the virtual-proof id `<claimSetId>-<code>`. `resolve` retur
 `{ id, claimSetId, code }` when that code exists in a claim set of **this** collection, else `null`.
 Key records to the returned canonical `id`, and refuse `null` — otherwise anyone can invent ids.
 
+`tags.verifyTap({ claimSetId, code, d, c, purpose })` answers "this phone touched that tag just now"
+(`sl:tags:read`): pass what the tap's address carried and a purpose such as `'clock'`. It returns
+`{ valid, fresh, reason?, secure, tag, counter }`. `fresh` means a secure tag, not replayed, and this
+tap not used for this purpose before: refuse the action unless it is both `valid` and `fresh`, and
+keep `tag.id` on what you record.
+
 ### `contacts.admin.upsert(details)` / `contacts.forCaller()`
 
 `upsert` finds the contact by `email` or `phone` (one is required) or creates it, and only **fills
 empty fields** — it never overwrites a name or field the contact already has, because a visitor's typed
 details are unverified. It's race-safe: two simultaneous entries with one email end on one contact.
 Returns `{ contactId, created }`. `forCaller()` is the signed-in caller's own contact (`null` when
-anonymous): `{ contactId, email, phone, firstName, lastName, displayName, tags, customFields }`. Use it
+anonymous): `{ id, email, phone, firstName, lastName, displayName, tags, customFields }`. It needs
+`sl:contacts:write` even when you only read with it, because it makes the caller a contact when they
+have none. Use it
 to check what a member is before returning member-only content — a level the staff set
 (`customFields.level`), a tag. It includes staff-only fields, so return only what the caller may see
 (see members.md). **Never return contact ids to public callers** — keep them on your records.
@@ -791,8 +799,39 @@ export async function remind(ctx) {
 }
 ```
 
+`ctx.sl.bookings.reassign(bookingId, { contactId?, replace? })` hands a held, pending or confirmed
+booking to someone else in one step, so it is never empty in between (a shift swapped, an appointment
+moved to another stylist). `replace: [{ from, to }]` swaps exclusive resources (`'type:id'` or
+`{ type, id }`); the new one must be free, or it throws `RESOURCE_TAKEN`.
+
+`ctx.sl.bookings.demand({ from, to, bucket?, apps?, timezone? })` says how busy the business will be:
+places booked on slots per app and time bucket (`'15m'`, `'1h'` or `'day'`) across the collection's
+apps, with no names. At most 92 days.
+
+Two things differ from the client SDK:
+
+- **Lists.** `bookings.query` and `slots.query` answer `{ data, pagination: { hasMore, … } }` and page
+  with `limit` + `offset`, not `{ items, nextCursor }`.
+- **`bookings.mine()`** is the caller's own bookings in a function with `authority: 'caller'`. With
+  `authority: 'collection'` there is no caller to ask for, and it answers an empty list: find the
+  person with `contacts.forCaller()` and `query` by their contact or resource.
+
 The local harness runs bookings in memory with the same rules (capacity, per-person limits, no
 overlaps, idempotency, holds): `ctx.memory.bookings`.
+
+### `attestations.*` — facts that can't be edited
+
+`ctx.sl.attestations` (`sl:attestations:read` / `write`) records and reads facts about a subject: a
+clock-in, a reading, a sign-off ([attestations.md](attestations.md)).
+
+- `create(fields)`: **`visibility` is `'public'` unless you set it.** Give anything about staff or
+  customers `visibility: 'admin'`. A correction is a new record with `correctsId` and a `reason`.
+- `list({ subjectType, subjectId } | { attestationType }, plus recordedAfter?, recordedBefore?,
+  withCorrected?, limit?, offset? })` answers a plain array, newest first, 1000 at most a call.
+  Corrected records are left out unless you ask.
+- `summary({ subjects, attestationType, valueField?, groupBy, bySubject? })` counts and totals a number
+  in `value` per period. Name the `valueField`: left out, it looks for a number called after the type.
+  Its weeks are UTC weeks and it answers 200 rows unless you ask for more.
 
 ---
 

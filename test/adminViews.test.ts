@@ -35,6 +35,23 @@ test('menu: areas in order, Settings apart, record views left out', () => {
   const m = av.menu(VIEWS)
   assert.deepEqual(m.main.map((v: any) => v.id), ['campaigns', 'log'])
   assert.deepEqual(m.settings.map((v: any) => v.id), ['settings'])
+  assert.deepEqual(m.reports, [], 'an app with no reports has an empty list')
+})
+
+test('menu: reports are their own list, in order, and never in the main menu', () => {
+  const views = [
+    ...VIEWS,
+    { id: 'report.sent', title: 'Messages sent', path: '/reports/sent', group: 'report', card: 'sentThisWeek', description: 'What was sent, by week.' },
+    { id: 'report.replies', title: 'Replies', path: '/reports/replies', group: 'report' },
+    // A report is opened from a list, so one that needs a param cannot be listed.
+    { id: 'report.one', title: 'One campaign', path: '/reports/campaign/{campaignId}', group: 'report' },
+  ]
+  const m = av.menu(views)
+  assert.deepEqual(m.reports.map((v: any) => v.id), ['report.sent', 'report.replies'])
+  assert.equal(m.reports[0].card, 'sentThisWeek')
+  assert.deepEqual(m.main.map((v: any) => v.id), ['campaigns', 'log'])
+  assert.deepEqual(m.settings.map((v: any) => v.id), ['settings'])
+  assert.equal(av.match(views, '/reports/sent').view.id, 'report.sent', 'a report is matched like any view')
 })
 
 test('trail and recordMenu: a record swaps the menu, headed back to its area', () => {

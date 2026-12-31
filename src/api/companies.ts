@@ -122,6 +122,8 @@ export namespace companies {
      * links the contacts at it, and one taken away leaves the people who were already linked.
      * `customFields` are merged with the ones it has: pass a field as `null` to take it off.
      * PATCH /admin/collection/:collectionId/companies/:companyId
+     *
+     * **Merges:** `customFields` is merged into the stored one, key by key (one level), and a key sent as `null` is removed. `tags` and `externalIds` are replaced whole.
      */
     export async function update(companyId: string, params: { collectionId: string } & Partial<CompanyInput>): Promise<CompanySaved> {
       checkArgs("companies.admin.update(companyId, { collectionId, … })", arguments, true)

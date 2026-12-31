@@ -11,20 +11,20 @@ Loyalty schemes: points, the rules that earn them, and members' balances.
 
 - `loyalty.list`: List active schemes for a collection, a page at a time. No authentication required. Page with `limit` (50 unless you say) and `cursor`.
   `list(params: { collectionId: string } & ListOptions): Promise<ListResult<LoyaltyScheme>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `loyalty.get`: Get a single active scheme. No authentication required.
   `get(schemeId: string, params: { collectionId: string }): Promise<LoyaltyScheme>`
 - `loyalty.listEarningRules`: List active earning rules for a scheme — useful for showing "how to earn" in a loyalty UI. No authentication required. A page at a time: page with `limit` (50 unless you say) and `cursor`.
   `listEarningRules(params: { collectionId: string; schemeId: string } & ListOptions): Promise<ListResult<LoyaltyEarningRule>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `loyalty.listMine`: Get all active schemes with the caller's membership embedded in each.
   `listMine(params: { collectionId: string } & ListOptions): Promise<ListResult<LoyaltySchemeWithMembership>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `loyalty.getMine`: Get the authenticated caller's membership (balance + lifetimePoints) on a specific scheme. Requires authentication.
   `getMine(schemeId: string, params: { collectionId: string }): Promise<LoyaltyMember>`
 - `loyalty.listMineHistory`: Get the authenticated caller's transaction history on a specific scheme. Ordered newest first, a page at a time. Requires authentication.
   `listMineHistory(named: { collectionId: string; schemeId: string } & ListOptions): Promise<ListResult<LoyaltyTransaction>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `loyalty.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `loyalty.adminIf(isAdmin).get(…)`. Always admin is `loyalty.admin.get(…)`; always public is `loyalty.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof loyalty`
@@ -36,7 +36,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `loyalty.admin.list`: The collection's loyalty schemes (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. Pass `includeDeleted: true` to include deleted schemes.
   `list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })): Promise<ListResult<AdminLoyaltyScheme>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `loyalty.admin.get`: One loyalty scheme by id (admin only).
   `get(schemeId: string, params: { collectionId: string }): Promise<AdminLoyaltyScheme>`
 - `loyalty.admin.create`: Create a loyalty scheme (admin only).
@@ -45,10 +45,10 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `update(schemeId: string, params: { collectionId: string } & LoyaltySchemeUpdateInput): Promise<AdminLoyaltyScheme>`
 - `loyalty.admin.remove`: Delete a loyalty scheme (admin only).
   `remove(schemeId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `loyalty.admin.listEarningRules`: A scheme's earning rules (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `listEarningRules(params: { collectionId: string; schemeId: string } & ListOptions): Promise<ListResult<AdminLoyaltyEarningRule>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `loyalty.admin.getEarningRule`: One of a scheme's earning rules (admin only).
   `getEarningRule(ruleId: string, params: { collectionId: string; schemeId: string }): Promise<AdminLoyaltyEarningRule>`
 - `loyalty.admin.createEarningRule`: Add an earning rule to a scheme (admin only).
@@ -57,17 +57,17 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `updateEarningRule(ruleId: string, params: { collectionId: string; schemeId: string } & LoyaltyEarningRuleUpdateInput): Promise<AdminLoyaltyEarningRule>`
 - `loyalty.admin.removeEarningRule`: Delete an earning rule (admin only).
   `removeEarningRule(ruleId: string, params: { collectionId: string; schemeId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `loyalty.admin.listMembers`: A scheme's members (admin), a page at a time (default 50, at most 200).
   `listMembers(named: { collectionId: string; schemeId: string } & ListOptions): Promise<ListResult<LoyaltyMember>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `loyalty.admin.getMember`: One contact's membership of a scheme, with their balance (admin only).
   `getMember(contactId: string, params: { collectionId: string; schemeId: string }): Promise<LoyaltyMember>`
 - `loyalty.admin.recordTransaction`: Manually award or deduct points for a contact.
   `recordTransaction(contactId: string, params: { collectionId: string; schemeId: string } & RecordLoyaltyTransactionInput): Promise<LoyaltyTransactionResult>`
 - `loyalty.admin.listMemberHistory`: One member's points transactions (admin), newest first, a page at a time.
   `listMemberHistory(named: { collectionId: string; schemeId: string; contactId: string } & ListOptions): Promise<ListResult<LoyaltyTransaction>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 
 ## Types
 

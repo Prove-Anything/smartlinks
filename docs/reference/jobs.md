@@ -9,7 +9,7 @@ Background jobs: start one, follow it, and list a collection's jobs.
 
 - `jobs.admin.list`: List visible jobs for a collection, newest first. GET /admin/collection/:collectionId/jobs
   `list(params: { collectionId: string } & JobListOptions): Promise<ListResult<Job>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `jobs.admin.get`: Get a single job GET /admin/collection/:collectionId/jobs/:jobId
   `get(jobId: string, params: { collectionId: string }): Promise<Job>`
 - `jobs.admin.enqueue`: Start a background job for a collection. POST /admin/collection/:collectionId/async/jobs (202)

@@ -110,6 +110,8 @@ export namespace variants {
      * @param data - Variant update data
      * @returns Promise resolving to a AdminVariant object
      * @throws ErrorResponse if the request fails
+     *
+     * **Merges:** `admin` is merged into the stored one, key by key (one level), and so is any key the variant has no field of its own for. Every other field you send replaces what was there.
      */
     export async function update(variantId: string, params: { collectionId: string; productId: string } & VariantUpdateInput
     ): Promise<AdminVariant> {

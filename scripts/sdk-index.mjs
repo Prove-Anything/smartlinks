@@ -65,7 +65,10 @@ export function buildPages(surface) {
     return `### ${name}\n${doc ? doc + '\n' : ''}\n\`\`\`ts\n${body}\n\`\`\`\n`
   }
   const typesFor = (page) => [...types.keys()].filter((n) => usedBy.has(n) && home(n) === page).sort()
-  const link = (n) => (home(n) === 'shared-types' ? `[${n}](shared-types.md#${n.toLowerCase()})` : n)
+  // The shared types fill two pages, split by first letter, so a new type never moves another one:
+  // A and B (the app manifest's types are most of them) on shared-types.md, C to Z on shared-types-2.md.
+  const sharedPage = (n) => (n.toUpperCase() < 'C' ? 'shared-types.md' : 'shared-types-2.md')
+  const link = (n) => (home(n) === 'shared-types' ? `[${n}](${sharedPage(n)}#${n.toLowerCase()})` : n)
 
   // The guides that explain each namespace (docs/guides.json), linked from its page.
   const guidesFor = new Map()
@@ -127,11 +130,13 @@ export function buildPages(surface) {
     }
     pages['_errors.md'] = out
   }
-  pages['shared-types.md'] = header('Shared types') + `Types used by more than one namespace. [All namespaces](index.md)\n\n` + typesFor('shared-types').map(typeBlock).join('\n')
+  const sharedOn = (page) => typesFor('shared-types').filter((n) => sharedPage(n) === page).map(typeBlock).join('\n')
+  pages['shared-types.md'] = header('Shared types, A to B') + `Types used by more than one namespace, names starting A or B. C to Z are on [shared-types-2.md](shared-types-2.md). [All namespaces](index.md)\n\n` + sharedOn('shared-types.md')
+  pages['shared-types-2.md'] = header('Shared types, C to Z') + `Types used by more than one namespace, names starting C to Z. A and B are on [shared-types.md](shared-types.md). [All namespaces](index.md)\n\n` + sharedOn('shared-types-2.md')
 
   let index = header('SmartLinks SDK reference') +
     `The whole SDK, one line per namespace. Open a namespace's page for its functions and the types they use; ` +
-    `types used by several namespaces are on [shared-types.md](shared-types.md), a big namespace keeps its own types on a second page its page links to (\`ai-types.md\`), set-up calls and the list helpers \`each\` and \`all\` on [_setup.md](_setup.md), ` +
+    `types used by several namespaces are on [shared-types.md](shared-types.md) (names A to B) and [shared-types-2.md](shared-types-2.md) (C to Z), a big namespace keeps its own types on a second page its page links to (\`ai-types.md\`), set-up calls and the list helpers \`each\` and \`all\` on [_setup.md](_setup.md), ` +
     `the errors a call throws on [_errors.md](_errors.md). ` +
     `How every call is shaped (names, verbs, arguments, admin and public): [conventions.md](../conventions.md). ` +
     `Guides by task: [guides.md](../guides.md).\n\n` +
@@ -193,7 +198,7 @@ export function unexportedTypes(surface) {
 /** Pages over their size limit: [{ page, bytes, limit }]. */
 export function overLimit(pages) {
   return Object.entries(pages).map(([page, text]) => {
-    const limit = page === 'index.md' ? LIMITS.index : page === 'shared-types.md' ? LIMITS.shared : LIMITS.page
+    const limit = page === 'index.md' ? LIMITS.index : page.startsWith('shared-types') ? LIMITS.shared : LIMITS.page
     return { page, bytes: Buffer.byteLength(text), limit }
   }).filter((x) => x.bytes > x.limit)
 }

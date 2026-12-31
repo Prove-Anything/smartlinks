@@ -9,8 +9,6 @@ Platform sign-in for the people who run a collection, and the tokens the SDK car
 
 ### auth
 
-- `auth.login`: Login with email and password. Sets the bearerToken for subsequent API calls.
-  `login(params: { email: string; password: string }): Promise<LoginResult>`
 - `auth.logout`: Logout (clears bearerToken for future API calls).
   `logout(): void`
 - `auth.verifyToken`: Verifies the current bearerToken (or a provided token). Returns user/account info if valid.
@@ -19,12 +17,12 @@ Platform sign-in for the people who run a collection, and the tokens the SDK car
   `registerUser(user: UserAccountRegistrationInput): Promise<LoginResult>`
 - `auth.getLocation`: Gets a best-effort coarse location for the current anonymous caller.
   `getLocation(options: AuthLocationCacheOptions = {}): Promise<GeoLocation>`
-  Uses [GeoLocation](shared-types.md#geolocation).
+  Uses [GeoLocation](shared-types-2.md#geolocation).
 - `auth.clearCachedLocation`: Clears the cached anonymous auth location, if present.
   `clearCachedLocation(storageKey: string = DEFAULT_AUTH_LOCATION_CACHE_KEY): void`
 - `auth.getAccount`: Gets current account information for the logged in user. Returns user, owner, account, and location objects.
   `getAccount(): Promise<AccountInfoResult>`
-  Uses [GeoLocation](shared-types.md#geolocation).
+  Uses [GeoLocation](shared-types-2.md#geolocation).
 
 ### auth.admin
 

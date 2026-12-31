@@ -18,7 +18,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `dpp.registry.admin.list`: Both environments, each with `nextStep` (what's left to connect). A fixed set: always all of them in one answer (`nextCursor` is always null), so it takes no `limit` or `cursor`. GET /dpp/registry
   `list(params: { collectionId: string }): Promise<ListResult<DppRegistry>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `dpp.registry.admin.get`: One environment. GET /dpp/registry/:env
   `get(env: DppEnvironment, params: { collectionId: string }): Promise<DppRegistry>`
 - `dpp.registry.admin.makeKey`: Make (or replace) the key the brand's Service Account trusts. The private key stays on SmartLinks' servers; show `publicPem` (or `publicJwk`) for the brand to add to its Service Account in the registry. Replacing the key clears `kid` — the registry gives the new key its own. POST /dpp/registry/:env/key
@@ -36,7 +36,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `dpp.passports.admin.list`: The collection's passports, a page at a time: all of them, or those of one product, batch or item, or with one status. GET /dpp/passports
   `list(params: { collectionId: string } & DppPassportListOptions): Promise<ListResult<DppPassport>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `dpp.passports.admin.get`: One passport, with `check` (what it's still missing) and its `url`. GET /dpp/passports/:id
   `get(passportId: string, params: { collectionId: string }): Promise<DppPassport>`
 - `dpp.passports.admin.create`: Make a passport. POST /dpp/passports
@@ -49,7 +49,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `upsertMany(params: { collectionId: string; items: DppPassportUpsertInput[] } & { merge?: boolean }): Promise<DppPassportBulkResult>`
 - `dpp.passports.admin.versions`: Its versions, newest first, a page at a time (`limit` and `cursor`; 50 unless you say otherwise). Read one with `dpp.read(passportId, { collectionId, version })`. GET /dpp/passports/:id/versions
   `versions(params: { collectionId: string; passportId: string } & ListOptions): Promise<ListResult<DppPassportVersion>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `dpp.passports.admin.withdraw`: No longer valid: stays at its address, marked invalid (the registry keeps its record). POST /dpp/passports/:id/withdraw
   `withdraw(passportId: string, params: { collectionId: string }): Promise<DppPassport>`
 - `dpp.passports.admin.restore`: Valid again. POST /dpp/passports/:id/restore
@@ -61,7 +61,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `dpp.tasks.admin.list`: Requests sent to one environment, newest first, a page at a time (`limit` and `cursor`; 50 unless you say otherwise). GET /dpp/registry/:env/tasks
   `list(params: { collectionId: string; env: DppEnvironment } & ListOptions): Promise<ListResult<DppTask>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `dpp.tasks.admin.refresh`: Ask the registry how a request went and record it on its passports. POST /dpp/registry/:env/tasks/:taskId/refresh
   `refresh(taskId: string, params: { collectionId: string; env: DppEnvironment }): Promise<DppTaskRefreshResult>`
 
@@ -71,7 +71,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `dpp.admin.groups`: What passports can be made: product groups, their kinds, and each view's fields and required fields. A fixed set: always all of them in one answer (`nextCursor` is always null), so it takes no `limit` or `cursor`. GET /dpp/groups
   `groups(params: { collectionId: string }): Promise<ListResult<DppGroup>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `dpp.admin.register`: Send passports to the EU registry. They're grouped by product group and sent up to 100 at a time; the registry reads each one at its address. Passports still missing required fields, withdrawn or already registered come back in `skipped`. With `wait: true` the call waits (up to ~45 s) and returns each passport's outcome; otherwise follow up with `dpp.tasks.admin.refresh`. POST /dpp/registry/:env/register
   `register(params: { collectionId: string; env: DppEnvironment; passportIds: string[] } & { wait?: boolean }): Promise<DppRegisterResult>`
 

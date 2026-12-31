@@ -111,19 +111,6 @@ function clearCachedLocationInternal(storageKey: string): void {
  */
 export namespace auth {
   /**
-   * Login with email and password.
-   * Sets the bearerToken for subsequent API calls.
-   */
-  export async function login(params: { email: string; password: string }): Promise<LoginResult> {
-    checkArgs("auth.login({ email, password })", arguments, false)
-    const { email, password } = params
-    const res = await post<LoginResult>("/public/auth/login", { email, password })
-    setBearerToken(res.bearerToken)
-    invalidateCache()
-    return res
-  }
-
-  /**
    * Logout (clears bearerToken for future API calls).
    */
   export function logout(): void {

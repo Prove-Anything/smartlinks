@@ -11,16 +11,16 @@ A collection is one business's space: its products, people and settings.
 
 - `collections.get`: Retrieves a single Collection by its ID.
   `get(collectionId: string): Promise<Collection>`
-  Uses [Collection](shared-types.md#collection).
+  Uses [Collection](shared-types-2.md#collection).
 - `collections.getShortId`: Retrieve a collection by its shortId (public endpoint).
   `getShortId(shortId: string): Promise<Collection>`
-  Uses [Collection](shared-types.md#collection).
+  Uses [Collection](shared-types-2.md#collection).
 - `collections.getByHub`: Resolve the collection for the current Hub domain (public endpoint).
   `getByHub(): Promise<Collection>`
-  Uses [Collection](shared-types.md#collection).
+  Uses [Collection](shared-types-2.md#collection).
 - `collections.getByDomain`: Resolve the collection for an explicit Hub domain (public endpoint).
   `getByDomain(domain: string): Promise<Collection>`
-  Uses [Collection](shared-types.md#collection).
+  Uses [Collection](shared-types-2.md#collection).
 - `collections.getSettings`: Retrieve a specific settings group for a collection. Public reads return the public view of the settings group. If the stored payload contains a top-level `admin` object, that block is omitted from public responses and included when `admin === true`.
   `getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<SettingsGroup<T> | null>`
 - `collections.getAppsConfig`: Retrieve all configured app module definitions for a collection (public endpoint), plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`, `entitledAppGroups`, `itemRecordMode`, etc.) in the same response. See docs/appConfig.md. Prefer `appConfiguration.getAppConfig()` / `isFeatureEnabled()` for entitlement reads — they call this endpoint under the hood and cache the result.
@@ -39,19 +39,19 @@ The same calls through the admin route: the business's own view and actions (Stu
 
 - `collections.admin.get`: {@link collections.get} through the admin route.
   `get(collectionId: string): Promise<AdminCollection>`
-  Uses [Collection](shared-types.md#collection).
+  Uses [Collection](shared-types-2.md#collection).
 - `collections.admin.getSettings`: {@link collections.getSettings} through the admin route. `null` where the group does not exist.
   `getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<AdminSettingsGroup<T> | null>`
 - `collections.admin.readiness`: What the collection's installed apps need and whether it's there (sign-in, customers, products, something to claim), in plain words, each with the screen that fixes it. Admin. Never fails on a part it can't read: that part is left out.
   `readiness(collectionId: string): Promise<CollectionReadiness>`
 - `collections.admin.list`: The collections the signed-in user can work on (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. There is no public list of collections: read one with `collections.get`.
   `list(options: ListOptions = {}): Promise<ListResult<AdminCollection>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Collection](shared-types.md#collection).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Collection](shared-types-2.md#collection).
 - `collections.admin.checkHubAvailability`: Check whether a Hub subdomain name is available to claim (admin only).
   `checkHubAvailability(collectionId: string, params: { name: string }): Promise<HubAvailabilityResult>`
 - `collections.admin.claimHub`: Claim or rename the Hub subdomain for a collection (admin only).
   `claimHub(collectionId: string, params: { hubName: string }): Promise<AdminCollection>`
-  Uses [Collection](shared-types.md#collection).
+  Uses [Collection](shared-types-2.md#collection).
 - `collections.admin.registerDomain`: Connect one of the collection's own domains and start its certificate (admin only).
   `registerDomain(collectionId: string, params: { domain: string; target?: DomainTarget }): Promise<RegisterDomainResult>`
 - `collections.admin.getDomainStatus`: Get the certificate status of the collection's own domain (admin only).
@@ -62,13 +62,13 @@ The same calls through the admin route: the business's own view and actions (Stu
   `updateSettings<T = any>(collectionId: string, params: { settingGroup: string; settings: Partial<T> }): Promise<AdminSettingsGroup<T>>`
 - `collections.admin.create`: Create a new collection (admin only).
   `create(data: CollectionInput): Promise<AdminCollection>`
-  Uses [Collection](shared-types.md#collection).
+  Uses [Collection](shared-types-2.md#collection).
 - `collections.admin.update`: Update a collection (admin only).
   `update(collectionId: string, data: CollectionUpdateInput): Promise<AdminCollection>`
-  Uses [Collection](shared-types.md#collection).
+  Uses [Collection](shared-types-2.md#collection).
 - `collections.admin.remove`: Delete a collection (admin only).
   `remove(collectionId: string): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `collections.admin.listSerials`: Hand out new serial codes for a collection (admin only). Every call gives codes never given before, carrying on from the collection's own counter: it is not a list to read twice.
   `listSerials(params: { collectionId: string; startIndex?: number; count?: number }): Promise<string[]>`
 - `collections.admin.getBySerial`: Look up a serial number by code for a collection (admin only).
@@ -77,7 +77,7 @@ The same calls through the admin route: the business's own view and actions (Stu
   `assignSN(codeId: string, params: { collectionId: string; value: SerialAssignment }): Promise<true | null>`
 - `collections.admin.listUsers`: List the users with access to a collection, each with their access level (admin only). Access is stored in the collection's `roles` map (userId → level); this resolves each to name/email. A page at a time: page with `limit` (50 unless you say) and `cursor`. GET /admin/collection/:collectionId/getUsers
   `listUsers(params: { collectionId: string } & ListOptions): Promise<ListResult<CollectionUser>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `collections.admin.setUserAccess`: Grant, change, or remove a user's access level on a collection (admin only). Pass `null` or `'None'` to remove access. The server enforces privilege-escalation rules — you cannot grant an access level above your own, nor change a user whose level is above yours. POST /admin/collection/:collectionId/updateUserAccess
   `setUserAccess(userId: string, params: { collectionId: string; access: CollectionAccessLevel | null }): Promise<void>`
 

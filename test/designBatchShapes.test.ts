@@ -76,9 +76,8 @@ describe('the last reshaped calls', () => {
     assert.equal(calls.length, 0)
   })
 
-  test('products.getByClaim reads the claim by its id', async () => {
-    await products.getByClaim('claim1', { collectionId: 'c1', productId: 'p1' })
-    assert.deepEqual(call(), ['GET', '/public/collection/c1/products/p1/lookupClaim/claim1', undefined])
+  test('the claim look-up is gone: the API never had its address', () => {
+    assert.equal((products as any).getByClaim, undefined)
     assert.equal((products as any).publicLookupClaim, undefined)
   })
 })

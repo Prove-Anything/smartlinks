@@ -35,9 +35,14 @@ export declare function match(views: AdminView[], path: string): {
     view: AdminView;
     params: Record<string, string>;
 } | null;
-/** The side menu: areas in declared order, and Settings for the bottom. Record views are left out. */
+/**
+ * The side menu: areas in declared order, the app's reports, and Settings for the bottom. Record
+ * views are left out. `reports` are the views Studio also lists in its own Reports place; a report
+ * needs a path with no `{name}` in it, since it is opened from a list.
+ */
 export declare function menu(views: AdminView[]): {
     main: AdminView[];
+    reports: AdminView[];
     settings: AdminView[];
 };
 /**

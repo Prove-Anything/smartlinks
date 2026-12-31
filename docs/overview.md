@@ -83,8 +83,6 @@ The SmartLinks SDK (`@proveanything/smartlinks`) includes comprehensive document
 | **Auth Kit** | `docs/auth-kit.md` | End-user sign-in: email/password, magic links, phone OTP, Google OAuth |
 | **EU Digital Product Passports** | `docs/dpp.md` | Passports hosted at their own address in the EU format (public + restricted views, versions), the brand's EU registry connection, and registering them (`dpp.*`) |
 | **Service accounts** | `docs/service-accounts.md` | Identities for other systems (an ERP, a warehouse system) to work with one collection: own key, own access level, made and removed by the collection's admins |
-| **Business tools** | `docs/business-tools.md` | **Which object for what** before modelling a business tool: the objects and the rule each keeps, common needs (rotas, checks, approvals, purchasing, companies, quotes, projects) mapped to them, and what to connect rather than build |
-| **Workforce** | `docs/workforce.md` | Rotas, clock-in and timesheets from bookings and attestations: shifts, swaps, leave, cover against demand, "hasn't clocked in", approval and the way out to payroll |
 | **Sign-in history** | `docs/sign-in-history.md` | A record of every sign-in, kept a year: your own (`signInHistory.mine`), a contact's on the business's sign-ins, the team's (owners and admins), with device, IP and country and whether they're new |
 | **Members** | `docs/members.md` | Signed-in members with a level (clubs, leagues, members' areas): the level field, members-only functions, joining rules |
 | **Portal Request Login** | `docs/portal-request-login.md` | How sub-apps ask the portal to authenticate the user; hook and iframe postMessage contracts |

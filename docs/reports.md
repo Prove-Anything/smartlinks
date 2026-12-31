@@ -173,6 +173,53 @@ const answer = await orders.items.admin.query({
 - A field with a fixed set of values (`status`, a declared `enum`) needs no link: use the value's
   label from `declared`.
 
+## Respond to what the reader chooses
+
+A report does not build its own period picker. It says in its manifest what it responds to
+([admin-views.md](admin-views.md), "What a report responds to"): a period, a comparison, a product,
+its own filters, an order. Studio draws those controls above the report and hands each choice over as
+a param on the report's path. `reports.conditions` reads them:
+
+```typescript
+import manifest from '../public/app.manifest.json'
+const view = manifest.adminViews.find((v) => v.id === 'report.claims')
+
+// `searchParams` from your router, so the report follows a new choice without a reload.
+const c = reports.conditions({ responds: view.responds, params: searchParams })
+// c.period 'this-month'   c.from '2026-12-01'   c.to '2026-12-30'   c.by 'day'   c.timeZone 'Europe/London'
+// c.range  { gte: '2026-11-30T…', lt: … }       c.before { from, to, range } or null
+// c.filters { productId: 'p_81', status: ['open'], sort: 'cost' }
+
+const where = (range) => ({
+  createdAt: range,
+  ...(c.filters.productId ? { productId: c.filters.productId } : {}),
+  ...(c.filters.status ? { 'data.status': { in: c.filters.status } } : {}),
+})
+const answer = await app.records.admin.query({
+  collectionId, appId, timeZone: c.timeZone, where: where(c.range),
+  groupBy: [{ field: 'createdAt', by: c.by }], aggregates: { claims: { count: true } },
+})
+const line = reports.fillPeriods(answer.groups, { field: 'createdAt', by: c.by, from: c.from, to: c.to, timeZone: c.timeZone })
+
+// The same question for the stretch before, when the reader asked to compare.
+const before = c.before && await app.records.admin.query({ collectionId, appId, where: where(c.before.range), aggregates: { claims: { count: true } } })
+```
+
+What it settles, so no two reports disagree:
+
+- **Every named period**, counted in the reader's time zone, with weeks starting on Monday. "Last 30
+  days" includes today. `reports.REPORT_PERIODS` lists the names.
+- **`range` for a `where`**, from the first midnight to the midnight after the last day, right on a
+  day the clocks change.
+- **`by`**: the reader's choice if the report offers it, else the cut that suits the length (days up
+  to a month, weeks up to six months, then months).
+- **`before`**: the same kind of stretch. Last month is set against the whole month before; this
+  month so far against the same days of last month; "the year before" is the same dates a year back.
+- **Filters**: only the ones declared, only the values offered. One the reader left empty is absent.
+
+With no `params` it reads the page's own address. Opened outside Reports, with no bar, the report
+gets its declared defaults, so it needs no second code path.
+
 ## The rows behind a number
 
 Every figure should lead to its rows. Use the same `where` with no totals:
@@ -266,6 +313,11 @@ totalled. The whole block is described in [headless-providers.md](headless-provi
 
 - **A page in your app's admin.** The usual place, and where everything in this guide runs: the
   query calls are admin calls, made as the signed-in member of staff.
+- **Studio's Reports place.** Declare the page as an admin view with `"group": "report"` and Studio
+  lists it in Reports beside every other app's, under your app's name. Give it a path with no
+  `{name}` in it and a title that reads well in that list. Name a home card as its `card` and Reports
+  shows that figure above the list. Say what it `responds` to and Reports draws its period, product
+  and filter controls. See [admin-views.md](admin-views.md), "A report".
 - **A card on the Studio home.** See [admin-cards.md](admin-cards.md). A card's function runs on the
   server and reads your app's own data with its usual calls; it cannot run the standard query yet.
 - **A regular email.** A timed [server function](server-functions.md) can run on a schedule. It
@@ -294,3 +346,6 @@ A report that needs more than 500 groups is a table of rows, not a chart: page i
 - The empty group, a deleted link and `more: true` are each shown honestly.
 - Each figure can show how it was worked out and lead to its rows.
 - The download uses `reports.toCsv`, with real headings and no personal data by default.
+- A report in Reports declares what it `responds` to and reads it with `reports.conditions`: no
+  picker of its own, and every declared control changes what is shown.
+- Declared as an admin view with `"group": "report"`, so Studio lists it in Reports.

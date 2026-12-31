@@ -15,7 +15,7 @@ Call an app's own server functions.
   `call<T = FunctionCallResult>(name: string, params: { collectionId: string; body?: Record<string, any> } & FunctionCallOptions): Promise<T>`
 - `functions.list`: List the public functions available for a collection (discovery). Scoped to one app when an appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`. Always whole: it takes no `limit` or `cursor`.
   `list(params: { collectionId: string } & FunctionCallOptions): Promise<FunctionListResult>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `functions.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `functions.adminIf(isAdmin).get(…)`. Always admin is `functions.admin.get(…)`; always public is `functions.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof functions`

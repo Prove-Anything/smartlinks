@@ -991,7 +991,6 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "  await ai.chat.responses.create(c, body)",
       "  await ai.tools.run(c, 'pdf.extract', { url: 'u' })",
       "  await ai.public.getRateLimit(c, 'u1')",
-      "  await ai.podcast.getStatus(c, id)",
       "}",
       "",
     ].join('\n')
@@ -1004,7 +1003,6 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "  await ai.chat.responses.admin.create(c, body)",
       "  await ai.tools.admin.run(c, 'pdf.extract', { url: 'u' })",
       "  await ai.rateLimit.get(c, 'u1')",
-      "  await ai.podcast.admin.getStatus(c, id)",
       "}",
       "",
     ].join('\n')
@@ -1017,7 +1015,6 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "  await ai.chat.responses.admin.create({ ...body, collectionId: c })",
       "  await ai.tools.admin.run('pdf.extract', { collectionId: c, args: { url: 'u' } })",
       "  await ai.rateLimit.get({ collectionId: c, userId: 'u1' })",
-      "  await ai.podcasts.admin.getStatus(id, { collectionId: c })",
       "}",
       "",
     ].join('\n')
@@ -1168,7 +1165,6 @@ describe('smartlinks-upgrade: a call whose one object changed', () => {
       "  await asset.upload({ file, scope: { type: 'product', collectionId, productId }, name: 'a.png', admin: true })",
       '  await assets.admin.upload({ file, scope })',
       "  await assets.list({ scope: { type: 'collection', collectionId }, limit: 20 })",
-      "  await assets.get({ assetId, scope: { type: 'collection', collectionId } })",
       '  await assets.admin.update({ collectionId, assetId, ...patch })',
       '  await assets.admin.remove({ collectionId, assetId: assetId })',
       '  await assets.admin.removeScoped({ assetId, scope })',
@@ -1184,7 +1180,6 @@ describe('smartlinks-upgrade: a call whose one object changed', () => {
       "  await assets.admin.upload({ file, collectionId, productId, name: 'a.png' })",
       '  await assets.admin.upload({ ...scope, file })',
       '  await assets.list({ collectionId, limit: 20 })',
-      '  await assets.get(assetId, { collectionId })',
       '  await assets.admin.update(assetId, { collectionId, ...patch })',
       '  await assets.admin.remove(assetId, { collectionId })',
       '  await assets.admin.removeScoped(assetId, { ...scope })',

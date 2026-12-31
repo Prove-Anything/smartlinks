@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { periods, fillPeriods, againstBefore, change, toCsv } from '../src/reports'
+import { periods, fillPeriods, againstBefore, change, toCsv, conditions, REPORT_PERIODS } from '../src/reports'
 
 // The report helpers are pure: they shape what a grouped standard query returned.
 
@@ -74,4 +74,109 @@ test('a spreadsheet file that is safe to open', () => {
   assert.equal(toCsv([{ a: '+44 7700 900123', b: '-12.50', c: '-SUM(A1)', d: '@handle', e: new Date('2026-12-30T10:00:00Z'), f: { x: 1 } }]),
     'a,b,c,d,e,f\r\n+44 7700 900123,-12.50,\'-SUM(A1),\'@handle,2026-12-30T10:00:00.000Z,"{""x"":1}"')
   assert.equal(toCsv([]), '')
+})
+
+// What the reader chose (docs/reports.md, "Respond to what the reader chooses"). 30 December 2026 is a Wednesday.
+const NOW = '2026-12-30T12:00:00Z'
+const LONDON = 'Europe/London'
+const at = (params: Record<string, string>, responds: any = { period: true, compare: true }) => conditions({ responds, params, timeZone: LONDON, now: NOW })
+
+test('a report opens on its own period, and every named period means one thing', () => {
+  const opened = at({})
+  assert.equal(opened.period, 'last-30-days')
+  assert.deepEqual([opened.from, opened.to, opened.by, opened.timeZone], ['2026-12-01', '2026-12-30', 'day', LONDON])
+  assert.deepEqual(opened.range, { gte: '2026-12-01T00:00:00.000Z', lt: '2026-12-31T00:00:00.000Z' })
+  assert.equal(opened.compare, 'none')
+  assert.equal(opened.before, null)
+  assert.equal(at({}, { period: { default: 'this-year' } }).period, 'this-year')
+
+  const span = (period: string) => { const c = at({ period }); return [c.from, c.to] }
+  assert.deepEqual(span('today'), ['2026-12-30', '2026-12-30'])
+  assert.deepEqual(span('yesterday'), ['2026-12-29', '2026-12-29'])
+  assert.deepEqual(span('last-7-days'), ['2026-12-24', '2026-12-30'])
+  assert.deepEqual(span('last-90-days'), ['2026-10-02', '2026-12-30'])
+  assert.deepEqual(span('this-week'), ['2026-12-28', '2026-12-30'])
+  assert.deepEqual(span('last-week'), ['2026-12-21', '2026-12-27'])
+  assert.deepEqual(span('this-month'), ['2026-12-01', '2026-12-30'])
+  assert.deepEqual(span('last-month'), ['2026-11-01', '2026-11-30'])
+  assert.deepEqual(span('this-quarter'), ['2026-10-01', '2026-12-30'])
+  assert.deepEqual(span('last-quarter'), ['2026-07-01', '2026-09-30'])
+  assert.deepEqual(span('this-year'), ['2026-01-01', '2026-12-30'])
+  assert.deepEqual(span('last-year'), ['2025-01-01', '2025-12-31'])
+  assert.deepEqual(span('last-12-months'), ['2026-01-01', '2026-12-30'])
+  assert.equal(REPORT_PERIODS.length, 14)
+  for (const p of REPORT_PERIODS) assert.equal(at({ period: p }).period, p)
+  // A name nobody offers opens the report as it would open anyway.
+  assert.equal(at({ period: 'next-century' }).period, 'last-30-days')
+})
+
+test("the reader's own dates, either way round", () => {
+  const c = at({ period: 'custom', from: '2026-03-10', to: '2026-03-01', compare: 'before' })
+  assert.deepEqual([c.period, c.from, c.to], ['custom', '2026-03-01', '2026-03-10'])
+  assert.deepEqual([c.before?.from, c.before?.to], ['2026-02-19', '2026-02-28'])
+  // A named period wins over stray dates; dates that are not dates are ignored.
+  assert.equal(at({ period: 'today', from: '2026-03-01', to: '2026-03-10' }).period, 'today')
+  assert.equal(at({ from: 'soon', to: '2026-03-10' }).period, 'last-30-days')
+})
+
+test('against the period before: the same kind of stretch, not just the same number of days', () => {
+  const before = (params: Record<string, string>) => { const c = at(params); return c.before && [c.before.from, c.before.to] }
+  assert.deepEqual(before({ period: 'last-30-days', compare: 'before' }), ['2026-11-01', '2026-11-30'])
+  assert.deepEqual(before({ period: 'this-month', compare: 'before' }), ['2026-11-01', '2026-11-30'], 'this month so far, against the same days of last month')
+  assert.deepEqual(before({ period: 'last-month', compare: 'before' }), ['2026-10-01', '2026-10-31'], 'a whole month against the whole month before')
+  assert.deepEqual(before({ period: 'last-quarter', compare: 'before' }), ['2026-04-01', '2026-06-30'])
+  assert.deepEqual(before({ period: 'this-week', compare: 'before' }), ['2026-12-21', '2026-12-23'])
+  assert.deepEqual(before({ period: 'this-year', compare: 'year-before' }), ['2025-01-01', '2025-12-30'])
+  assert.deepEqual(before({ period: 'custom', from: '2028-02-29', to: '2028-02-29', compare: 'year-before' }), ['2027-02-28', '2027-02-28'])
+  // 31 March so far, against February: held to the end of the shorter month.
+  const march = conditions({ responds: { period: true, compare: true }, params: { period: 'this-month', compare: 'before' }, timeZone: LONDON, now: '2026-03-31T12:00:00Z' })
+  assert.deepEqual([march.before?.from, march.before?.to], ['2026-02-01', '2026-02-28'])
+  // A report that does not say it compares is never asked to.
+  assert.equal(at({ compare: 'before' }, { period: true }).compare, 'none')
+})
+
+test('days start at midnight where the reader is, on a day the clocks change too', () => {
+  const ny = conditions({ responds: { period: true }, params: { period: 'today' }, timeZone: 'America/New_York', now: '2026-07-01T02:00:00Z' })
+  assert.deepEqual([ny.from, ny.range.gte, ny.range.lt], ['2026-06-30', '2026-06-30T04:00:00.000Z', '2026-07-01T04:00:00.000Z'])
+  const spring = conditions({ responds: { period: true }, params: { period: 'today' }, timeZone: LONDON, now: '2026-03-29T12:00:00Z' })
+  assert.deepEqual(spring.range, { gte: '2026-03-29T00:00:00.000Z', lt: '2026-03-29T23:00:00.000Z' }, 'a 23 hour day')
+  // The zone on the address wins (a night run passes the business's); one nobody knows falls back to UTC.
+  assert.equal(conditions({ responds: { period: true }, params: { timeZone: 'Asia/Tokyo' }, timeZone: LONDON, now: NOW }).timeZone, 'Asia/Tokyo')
+  assert.equal(conditions({ responds: { period: true }, params: { timeZone: 'Mars/Olympus' }, now: NOW }).timeZone, 'UTC')
+})
+
+test('the cut suits the length of the period, within what the report offers', () => {
+  assert.equal(at({ period: 'last-90-days' }).by, 'week')
+  assert.equal(at({ period: 'this-year' }).by, 'month')
+  assert.equal(at({ period: 'last-30-days', by: 'month' }).by, 'month', "no list declared: the reader's cut is taken")
+  const offers = { period: true, by: ['week', 'month'] }
+  assert.equal(at({ period: 'last-30-days' }, offers).by, 'week', 'days suit it, weeks are the nearest offered')
+  assert.equal(at({ period: 'last-30-days', by: 'month' }, offers).by, 'month')
+  assert.equal(at({ period: 'last-30-days', by: 'day' }, offers).by, 'week', 'a cut the report does not offer is not taken')
+  assert.equal(at({ by: 'fortnight' }).by, 'day')
+})
+
+test("the report's own filters: only what it declares, only what it offers", () => {
+  const responds = {
+    period: true,
+    filters: [
+      { key: 'productId', kind: 'product', label: 'Product' },
+      { key: 'status', kind: 'choice', label: 'Status', many: true, options: [{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }] },
+      { key: 'sort', kind: 'choice', label: 'Order by', default: 'newest', options: [{ value: 'newest', label: 'Newest' }, { value: 'cost', label: 'Highest cost' }] },
+      { key: 'overdue', kind: 'toggle', label: 'Overdue only' },
+      { key: 'q', kind: 'text', label: 'Search' },
+      { key: 'period', kind: 'text', label: 'A name the platform uses' },
+    ],
+  }
+  assert.deepEqual(at({}, responds).filters, { sort: 'newest' }, 'a default stands until the reader chooses')
+  assert.deepEqual(
+    at({ productId: 'kettle', status: 'open, lost ,closed', sort: 'cost', overdue: 'true', q: '  dualit  ', colour: 'red', period: 'today' }, responds).filters,
+    { productId: 'kettle', status: ['open', 'closed'], sort: 'cost', overdue: true, q: 'dualit' },
+  )
+  assert.deepEqual(at({ sort: '', overdue: 'no', status: 'lost' }, responds).filters, {}, 'sent empty, the reader chose nothing: no falling back to the default')
+  assert.deepEqual(at({ sort: 'sideways' }, responds).filters, {}, 'a value it does not offer is not taken')
+  // The same from a URLSearchParams, as a router gives it.
+  assert.deepEqual(conditions({ responds: responds as any, params: new URLSearchParams('productId=kettle&period=last-month'), timeZone: LONDON, now: NOW }).filters, { productId: 'kettle', sort: 'newest' })
+  // Nothing declared, nothing read: no address in a test run, so it opens as any report would.
+  assert.deepEqual(conditions({ now: NOW, timeZone: LONDON }).filters, {})
 })

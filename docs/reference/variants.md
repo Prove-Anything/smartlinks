@@ -24,14 +24,14 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `get(variantId: string, params: { collectionId: string; productId: string }): Promise<AdminVariant>`
 - `variants.admin.list`: List the variants for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `list(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AdminVariant>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `variants.admin.create`: Create a new variant for a collection and product (admin only).
   `create(params: { collectionId: string; productId: string } & VariantInput): Promise<AdminVariant>`
 - `variants.admin.update`: Update a variant for a collection and product (admin only).
   `update(variantId: string, params: { collectionId: string; productId: string } & VariantUpdateInput): Promise<AdminVariant>`
 - `variants.admin.remove`: Delete a variant for a collection and product (admin only).
   `remove(variantId: string, params: { collectionId: string; productId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `variants.admin.listSerials`: Get serial numbers for a variant (admin only).
   `listSerials(params: { collectionId: string; productId: string; variantId: string; startIndex?: number; count?: number }): Promise<string[]>`
 - `variants.admin.getBySerial`: Look up a serial number by code for a variant (admin only).

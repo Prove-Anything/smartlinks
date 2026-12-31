@@ -147,6 +147,12 @@
   },
   {
    "rule": "admin-same-type",
+   "name": "bookings.admin.tickets",
+   "status": "allowed",
+   "reason": "Admin gets no more than the booker: the booker alone also gets each ticket's link."
+  },
+  {
+   "rule": "admin-same-type",
    "name": "bookings.admin.freebusy",
    "status": "allowed",
    "reason": "Same answer both ways; public needs publicRead.bookings.freebusy."
@@ -510,6 +516,12 @@
    "name": "AuthKitErrorCode",
    "status": "allowed",
    "reason": "An error code list: no call returns it, but an app compares the code on a thrown error with it."
+  },
+  {
+   "rule": "unused",
+   "name": "BookingArrivalsConfig",
+   "status": "allowed",
+   "reason": "A settings shape an app saves in its config: the config calls take any settings, so only the app names it."
   },
   {
    "rule": "unused",

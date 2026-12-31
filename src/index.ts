@@ -59,7 +59,7 @@ export type { LiveState, LiveHandle, LiveOptions, LiveEndpoints, LiveEvent, Live
 export { each, all } from './list'
 // Building a report on the standard query: a line with no gaps, against the period before, a safe spreadsheet file (docs/reports.md)
 export * as reports from './reports'
-export type { ReportPeriod, ReportDate, CsvColumn } from './reports'
+export type { ReportPeriod, ReportDate, CsvColumn, ReportSpan, ReportConditions } from './reports'
 export { API_VERSION, SDK_VERSION, API_VERSION_HEADER, SDK_HEADER, APP_HEADER, CLIENT_HEADER_NAMES } from './apiVersion'
 export { AI_TOOL_NAMES, BUILTIN_AI_TOOLS, getBuiltinAiTool } from './ai-tools'
 export type { BuiltinAiToolDescriptor } from './ai-tools'
@@ -97,8 +97,6 @@ export type {
   CommsRecipientsWithInteractionOptions,
   RecipientId,
   RecipientWithOutcome,
-  LogCommunicationEventInput,
-  LogBulkCommunicationEventsInput,
   AppendResult,
   AppendBulkResult,
   CommsSettings,
@@ -154,8 +152,6 @@ export type {
   JsonPrimitive,
   JsonValue,
   ProductInput,
-  ProductClaimInput,
-  ProductClaimDetails,
   ProductFacetMap,
   ProductImageUrlInput,
   ProductKey,
@@ -245,6 +241,7 @@ export type {
 // Tags — polymorphic ref additions
 export type {
   ByRefOptions,
+  TagExpand,
 } from "./types/tags"
 
 // Mobile Admin Container types & errors

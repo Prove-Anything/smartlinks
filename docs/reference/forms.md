@@ -13,7 +13,7 @@ Forms a business defines for people to fill in: read one to show it (public), an
   `get<T = any>(formId: string, params: { collectionId: string }): Promise<Form<T>>`
 - `forms.list`: List the forms for a collection, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `list(params: { collectionId: string } & ListOptions): Promise<ListResult<any>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `forms.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `forms.adminIf(isAdmin).get(…)`. Always admin is `forms.admin.get(…)`; always public is `forms.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof forms`
@@ -27,14 +27,14 @@ The same calls through the admin route: the business's own view and actions (Stu
   `get<T = any>(formId: string, params: { collectionId: string }): Promise<Form<T>>`
 - `forms.admin.list`: {@link forms.list} through the admin route.
   `list(params: { collectionId: string } & ListOptions): Promise<ListResult<any>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `forms.admin.create`: Create a new form for a collection (admin only).
   `create<T = any>(params: { collectionId: string } & T): Promise<Form<T>>`
 - `forms.admin.update`: Update a form for a collection (admin only).
   `update<T = any>(formId: string, params: { collectionId: string } & Partial<T>): Promise<Form<T>>`
 - `forms.admin.remove`: Delete a form for a collection (admin only).
   `remove(formId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 

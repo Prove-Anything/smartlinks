@@ -7,13 +7,13 @@
 
 - `utils.buildPortalPath`: Builds a portal path/URL based on the provided parameters.
   `buildPortalPath(params: PortalPathOptions): string`
-  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [Batch](shared-types.md#batch), [Lot](shared-types.md#lot), [Proof](shared-types.md#proof).
+  Uses [Collection](shared-types-2.md#collection), [Product](shared-types-2.md#product), [Batch](shared-types.md#batch), [Lot](shared-types-2.md#lot), [Proof](shared-types-2.md#proof).
 - `utils.buildGs1DigitalLink`: Builds a GS1 Digital Link for a product, with full support for the standard Application Identifiers. Path qualifiers are emitted in the canonical GS1 order (`/01/{gtin}/22/{cpv}/10/{lot}/21/{serial}`); data attributes (expiry, production date, weights, …) become query params; `linkType` is appended for GS1 resolution.
   `buildGs1DigitalLink(params: Gs1DigitalLinkOptions): string`
-  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [Batch](shared-types.md#batch).
+  Uses [Collection](shared-types-2.md#collection), [Product](shared-types-2.md#product), [Batch](shared-types.md#batch).
 - `utils.validateCondition`: Validates if a condition set passes based on the provided parameters.
   `validateCondition(params: ConditionOptions): Promise<boolean>`
-  Uses [ConditionSet](shared-types.md#conditionset).
+  Uses [ConditionSet](shared-types-2.md#conditionset).
 - `utils.linkVersion`: The version on the visitor's link: the `v` in the address, or `null` for the default version (no `v`, or an empty one).
   `linkVersion(location?: { search?: string | null; hash?: string | null } | null): string | null`
 - `utils.withLinkVersion`: The same link for a version: sets `v` on a URL or path, or takes it off for the default version (`null`, `undefined` or `''`). Everything else on the link is left as it is.
@@ -22,7 +22,7 @@
   `collectionVersions(collection: { versions?: unknown } | null | undefined,): Array<{ title: string; code: string; description?: string }>`
 - `utils.versionRulePasses`: Whether a version rule passes for a version code (`null` = the default version). The same reading `validateCondition` uses; for hosts that check their own rules.
   `versionRulePasses(rule: { versions?: VersionCondition['versions'] | null; contains?: boolean | null }, version: string | null | undefined,): boolean`
-  Uses [VersionCondition](shared-types.md#versioncondition).
+  Uses [VersionCondition](shared-types-2.md#versioncondition).
 - `utils.clearConditionCache`: Clear the condition cache
   `clearConditionCache(): void`
 - `utils.getAnonId`: Returns a stable anonymous device ID stored in `localStorage`.
@@ -39,8 +39,8 @@
   `subtractIntervals(open: TimeInterval[], busy: TimeInterval[]): TimeInterval[]`
 - `utils.freeTimes`: Bookable start times: open hours minus busy time, stepped at `step`, each long enough for `duration` (+ buffers against busy time), not sooner than `minNotice`.
   `freeTimes(opts: FreeTimesOptions): FreeTimeSlot[]`
-  Uses [FreeBusyInterval](shared-types.md#freebusyinterval).
-- `utils.pageLocale`: The language the page is showing: `<html lang>` (Portal, Hub and Studio keep it set), else the browser's, else English.
+  Uses [FreeBusyInterval](shared-types-2.md#freebusyinterval).
+- `utils.pageLocale`: The language the page is showing: `<html lang>` (Portal, Hub and Studio keep it set), else the browser's, else English. A page language with no region takes the visitor's when it is the same language ("en" for a UK visitor gives "en-GB"), so use it to format. For the bare language, use `i18n.language()`.
   `pageLocale(): string`
 - `utils.currencyDecimals`: Decimal places a currency uses: 2 for GBP, EUR and USD; 0 for JPY and KRW. Minor units follow it.
   `currencyDecimals(currency: string): number`

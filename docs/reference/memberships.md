@@ -11,12 +11,12 @@ Paid memberships: the plans a business offers, joining and leaving one, and the 
 
 - `memberships.plans`: Plans open to new members, each with its prices (monthly, yearly, one-off), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `plans(params: { collectionId: string } & ListOptions): Promise<ListResult<PublicPlan>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `memberships.start`: Join a plan: Stripe's checkout page for the chosen price. Send them to `checkoutUrl`. Signed in only (a membership belongs to an account). The membership exists once Stripe confirms the payment.
   `start(params: { collectionId: string } & SubscriptionStartInput): Promise<SubscriptionStartResult>`
 - `memberships.mine`: The signed-in member's memberships, newest first (ended ones too: check `live`), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `mine(params: { collectionId: string } & ListOptions): Promise<ListResult<MySubscription>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `memberships.cancel`: Cancel: it ends at the end of the paid period, and access stays until then. A one-off plan or a staff grant ends now. Undo with `resume` before the period ends.
   `cancel(subscriptionId: string, params: { collectionId: string }): Promise<MySubscription>`
 - `memberships.resume`: Undo a cancel before the period ends. @throws `NOT_CANCELLING`
@@ -42,7 +42,7 @@ The business's side: plans, prices and members (collection admins).
 
 - `memberships.admin.listPlans`: The collection's plans with their prices, a page at a time. `active: true` for only the ones open to new members.
   `listPlans(named: { collectionId: string } & (ListOptions & { active?: boolean })): Promise<ListResult<PlanWithPrices>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `memberships.admin.getPlan`: A plan with its prices and how many live members it has.
   `getPlan(planId: string, params: { collectionId: string }): Promise<PlanWithPrices>`
 - `memberships.admin.createPlan`: Create a membership plan (admin only).
@@ -51,23 +51,23 @@ The business's side: plans, prices and members (collection admins).
   `updatePlan(planId: string, params: { collectionId: string } & PlanUpdate): Promise<Plan>`
 - `memberships.admin.removePlan`: Only a plan nobody has held; otherwise close it to new members (`active: false`). @throws `PLAN_HAS_MEMBERS`
   `removePlan(planId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `memberships.admin.setPrice`: Set a plan's price for a currency and billing period (one each): replaces it if there is one.
   `setPrice(planId: string, params: { collectionId: string } & PlanPriceInput): Promise<PlanPrice>`
 - `memberships.admin.updatePrice`: Change one of a plan's prices: only the fields given (admin only).
   `updatePrice(priceId: string, params: { collectionId: string } & Partial<PlanPriceInput>): Promise<PlanPrice>`
 - `memberships.admin.removePrice`: A price nobody pays. One that members pay is kept: close it with `active: false`. @throws `PRICE_IN_USE`
   `removePrice(priceId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `memberships.admin.list`: Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time. `count` is how many match in all.
   `list(named: { collectionId: string } & SubscriptionListOptions): Promise<ListResult<PlanSubscription>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [DateRange](shared-types-2.md#daterange), [ListResult](shared-types-2.md#listresult).
 - `memberships.admin.query`: The standard query on subscriptions: filter, sort, page, count and total in one call (docs/standard-query.md). POST /admin/collection/:collectionId/memberships/subscriptions/query
   `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `memberships.admin.queryFields`: What a subscriptions query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/memberships/subscriptions/query
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 - `memberships.admin.get`: One membership by its subscription id (admin only).
   `get(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription>`
 - `memberships.admin.grant`: Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once.
@@ -416,9 +416,8 @@ interface SubscriptionListOptions extends ListOptions {
     /** Only those a company holds (a company's id). */
     companyId?: string;
     userId?: string;
-    /** Ending on or after / on or before (ISO): "ending in the next 30 days". */
-    endsAfter?: string;
-    endsBefore?: string;
+    /** When it ends, as a range: `endsAt: { lte: inThirtyDays }` is "ending in the next 30 days". */
+    endsAt?: DateRange;
 }
 ```
 

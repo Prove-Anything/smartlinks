@@ -173,16 +173,6 @@ export interface ProductSearchMeta {
   supportedSortFields?: string[]
 }
 
-export interface ProductClaimInput extends ProductKey {
-  claimId: string
-  email?: string
-  name?: string
-  emailConfirmation?: boolean
-  data?: Record<string, JsonValue>
-  options?: Record<string, JsonValue>
-}
-
-export type ProductClaimDetails = Omit<ProductClaimInput, 'collectionId' | 'id'>
 export type ProductUpdateInput = Partial<Omit<ProductInput, 'id'>>
 
 // ─── Collection settings: `productFields` / `proofFields` field-config ────────

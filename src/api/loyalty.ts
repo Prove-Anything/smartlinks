@@ -1,7 +1,7 @@
 // src/api/loyalty.ts
 import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
-import { request, post, patch, del } from "../http"
+import { request, post, put, del } from "../http"
 import type {
   AdminLoyaltyScheme,
   LoyaltyScheme,
@@ -184,12 +184,16 @@ export namespace loyalty {
       )
     }
 
-    /** Change a loyalty scheme: only the fields given (admin only). */
+    /**
+     * Change a loyalty scheme: only the fields given (admin only).
+     *
+     * **Merges:** `data`, `owner` and `admin` are each merged into the stored one, key by key (one level); a list inside them, such as `data.levels`, is replaced whole.
+     */
     export async function update(schemeId: string, params: { collectionId: string } & LoyaltySchemeUpdateInput
     ): Promise<AdminLoyaltyScheme> {
       checkArgs("loyalty.admin.update(schemeId, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
-      return patch<AdminLoyaltyScheme>(
+      return put<AdminLoyaltyScheme>(
         `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}`,
         body
       )
@@ -247,12 +251,16 @@ export namespace loyalty {
       )
     }
 
-    /** Change an earning rule: only the fields given (admin only). */
+    /**
+     * Change an earning rule: only the fields given (admin only).
+     *
+     * **Merges:** `data` is merged into the stored one, key by key (one level). `conditions` is replaced whole.
+     */
     export async function updateEarningRule(ruleId: string, params: { collectionId: string; schemeId: string } & LoyaltyEarningRuleUpdateInput
     ): Promise<AdminLoyaltyEarningRule> {
       checkArgs("loyalty.admin.updateEarningRule(ruleId, { collectionId, schemeId, … })", arguments, true)
       const { collectionId, schemeId, ...body } = params
-      return patch<AdminLoyaltyEarningRule>(
+      return put<AdminLoyaltyEarningRule>(
         `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule/${encodeURIComponent(ruleId)}`,
         body
       )

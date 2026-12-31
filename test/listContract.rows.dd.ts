@@ -81,7 +81,7 @@ export const ROWS_D: Row[] = [
   // ── tags.ts ────────────────────────────────────────────────────────────────────────────────────
   { name: 'tags.admin.byRef', call: (o) => SL.tags.admin.byRef({ collectionId: C, refType: 'container', refId: 'k1', ...o }) },
   { name: 'tags.admin.list', call: (o) => SL.tags.admin.list({ collectionId: C, productId: 'p1', variantId: 'v1', batchId: 'b1', refType: 'container', refId: 'k1', ...o }) },
-  { name: 'tags.resolve', whole: true, call: () => SL.tags.resolve({ collectionId: C, tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }) },
-  { name: 'tags.byRef', call: (o) => SL.tags.byRef({ collectionId: C, refType: 'container', refId: 'k1', embed: 'container', ...o }) },
-  { name: 'tags.byRefPost', call: (o) => SL.tags.byRefPost({ collectionId: C, refType: 'container', refId: 'k1', embed: 'container', ...o }) },
+  { name: 'tags.resolve', whole: true, call: () => SL.tags.resolve({ collectionId: C, tagIds: ['NFC-001', 'NFC-002'], expand: ['product'] }) },
+  { name: 'tags.byRef', call: (o) => SL.tags.byRef({ collectionId: C, refType: 'container', refId: 'k1', ...o }), opts: { expand: ['container'] } },
+  { name: 'tags.byRefPost', call: (o) => SL.tags.byRefPost({ collectionId: C, refType: 'container', refId: 'k1', ...o }), opts: { expand: ['container'] } },
 ]

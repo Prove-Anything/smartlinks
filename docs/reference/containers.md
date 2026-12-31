@@ -11,13 +11,13 @@ Container Tracking API.
 
 - `containers.list`: List containers (public), a page at a time.
   `list(named: { collectionId: string } & PublicListContainersOptions): Promise<ListResult<Container>>`
-  Uses [ListResult](shared-types.md#listresult), [Container](shared-types.md#container).
+  Uses [ListResult](shared-types-2.md#listresult), [Container](shared-types-2.md#container).
 - `containers.get`: Get a single container (public).
   `get(containerId: string, named: { collectionId: string } & ContainerGetOptions): Promise<Container>`
-  Uses [Container](shared-types.md#container).
+  Uses [Container](shared-types-2.md#container).
 - `containers.listItems`: List current contents of a container (public), a page at a time.
   `listItems(params: { collectionId: string; containerId: string } & ListOptions): Promise<ListResult<ContainerItem>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ContainerItem](shared-types.md#containeritem).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [ContainerItem](shared-types-2.md#containeritem).
 - `containers.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `containers.adminIf(isAdmin).get(…)`. Always admin is `containers.admin.get(…)`; always public is `containers.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof containers`
@@ -29,28 +29,28 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `containers.admin.create`: Create a new container (admin).
   `create(params: { collectionId: string } & ContainerInput): Promise<AdminContainer>`
-  Uses [ContainerStatus](shared-types.md#containerstatus), [Container](shared-types.md#container).
+  Uses [ContainerStatus](shared-types-2.md#containerstatus), [Container](shared-types-2.md#container).
 - `containers.admin.list`: List containers (admin), a page at a time.
   `list(named: { collectionId: string } & ContainerListOptions): Promise<ListResult<AdminContainer>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ContainerStatus](shared-types.md#containerstatus), [ListResult](shared-types.md#listresult), [Container](shared-types.md#container).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ContainerStatus](shared-types-2.md#containerstatus), [ListResult](shared-types-2.md#listresult), [Container](shared-types-2.md#container).
 - `containers.admin.listForItem`: Reverse lookup — find all containers currently holding a specific item (admin).
   `listForItem(named: { collectionId: string } & FindContainersForItemOptions): Promise<FindContainersForItemResult>`
-  Uses [ListOptions](shared-types.md#listoptions), [ContainerItemType](shared-types.md#containeritemtype), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ContainerItemType](shared-types-2.md#containeritemtype), [ListResult](shared-types-2.md#listresult).
 - `containers.admin.get`: Get a single container by ID (admin).
   `get(containerId: string, named: { collectionId: string } & ContainerGetOptions): Promise<AdminContainer>`
-  Uses [Container](shared-types.md#container).
+  Uses [Container](shared-types-2.md#container).
 - `containers.admin.update`: Partially update a container (admin).
   `update(containerId: string, params: { collectionId: string } & ContainerUpdateInput): Promise<AdminContainer>`
-  Uses [ContainerStatus](shared-types.md#containerstatus), [Container](shared-types.md#container).
+  Uses [ContainerStatus](shared-types-2.md#containerstatus), [Container](shared-types-2.md#container).
 - `containers.admin.remove`: Soft-delete a container (admin).
   `remove(containerId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `containers.admin.listItems`: List items currently (or historically) inside a container (admin).
   `listItems(named: { collectionId: string; containerId: string } & ContainerItemListOptions): Promise<ListResult<AdminContainerItem>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ContainerItem](shared-types.md#containeritem).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [ContainerItem](shared-types-2.md#containeritem).
 - `containers.admin.addItems`: Add one or more items to a container (admin).
   `addItems(containerId: string, params: { collectionId: string } & AddContainerItemsInput): Promise<AddContainerItemsResult>`
-  Uses [ContainerItemType](shared-types.md#containeritemtype).
+  Uses [ContainerItemType](shared-types-2.md#containeritemtype).
 - `containers.admin.removeItems`: Soft-remove items from a container (admin).
   `removeItems(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput): Promise<RemoveContainerItemsResult>`
 

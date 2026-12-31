@@ -107,14 +107,12 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 
 ## Business features
 
-- [business-tools](business-tools.md): Which object to use for what: business tools built from a few standard objects.
 - [bookings](bookings.md): Bookings: slots, bookings and allocations. Reference: [bookings](reference/bookings.md).
 - [shop](shop.md): Shop: products for sale, checkout and orders. Reference: [shop](reference/shop.md).
 - [payments](payments.md): Payments: one Stripe account per business, for every app. Reference: [payments](reference/payments.md).
 - [wallet-passes](wallet-passes.md): Wallet passes for Apple and Google Wallet. Reference: [walletPasses](reference/walletPasses.md).
 - [loyalty](loyalty.md): Loyalty: points, members and earning rules. Reference: [loyalty](reference/loyalty.md).
 - [operations](operations.md): Operations: work orders, stock and what things are made of. Reference: [operations](reference/operations.md), [places](reference/places.md).
-- [workforce](workforce.md): Workforce: rotas, clock-in and timesheets.
 - [comms](comms.md): Messages and broadcasts: email, SMS and push to contacts. Reference: [comms](reference/comms.md), [broadcasts](reference/broadcasts.md), [segments](reference/segments.md), [journeys](reference/journeys.md).
 - [interactions](interactions.md): Interactions: recording what people do, and counting it. Reference: [interactions](reference/interactions.md).
 - [analytics](analytics.md): Analytics: page and scan tracking, and dashboard reports. Reference: [analytics](reference/analytics.md).

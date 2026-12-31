@@ -68,16 +68,16 @@ describe('lists: segments, service accounts, tags, templates, translations, user
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/tags/by-ref?refType=container&refId=box-1'])
 
     const found = answer({ items: [{ tagId: 'NFC-001', productId: 'p1' }], nextCursor: null, count: 1, embedded: { products: { p1: { name: 'Soap' } } } })
-    assert.deepEqual(await tags.resolve({ collectionId: 'c1', tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }), found)
+    assert.deepEqual(await tags.resolve({ collectionId: 'c1', tagIds: ['NFC-001', 'NFC-002'], expand: ['product'] }), found)
     assert.deepEqual(call(), ['POST', '/public/collection/c1/tags/lookup'])
-    assert.deepEqual(last().body, { tagIds: ['NFC-001', 'NFC-002'], embed: 'product' })
+    assert.deepEqual(last().body, { tagIds: ['NFC-001', 'NFC-002'], expand: ['product'] })
 
     const linked = answer({ items: [{ tagId: 'NFC-001' }], nextCursor: null, embedded: { containers: { 'box-1': { ref: 'Box 1' } } } })
-    assert.deepEqual(await tags.byRef({ collectionId: 'c1', refType: 'container', refId: 'box-1', embed: 'container' }), linked)
-    assert.deepEqual(call(), ['GET', '/public/collection/c1/tags/by-ref?refType=container&refId=box-1&embed=container'])
-    assert.deepEqual(await tags.byRefPost({ collectionId: 'c1', refType: 'container', refId: 'box-1', embed: 'container' }), linked)
+    assert.deepEqual(await tags.byRef({ collectionId: 'c1', refType: 'container', refId: 'box-1', expand: ['container'] }), linked)
+    assert.deepEqual(call(), ['GET', '/public/collection/c1/tags/by-ref?refType=container&refId=box-1&expand=container'])
+    assert.deepEqual(await tags.byRefPost({ collectionId: 'c1', refType: 'container', refId: 'box-1', expand: ['container'] }), linked)
     assert.deepEqual(call(), ['POST', '/public/collection/c1/tags/by-ref'])
-    assert.deepEqual(last().body, { refType: 'container', refId: 'box-1', embed: 'container' })
+    assert.deepEqual(last().body, { refType: 'container', refId: 'box-1', expand: ['container'] })
   })
 
   test('templates: all, allowed, and allowed global ones are lists', async () => {
