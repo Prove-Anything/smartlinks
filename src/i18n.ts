@@ -35,6 +35,7 @@
 
 import { readContext } from './context'
 import { formatMinor } from './utils/money'
+import { visitorLocale } from './utils/visitorLocale'
 
 export type Catalog = { [key: string]: string | Catalog }
 
@@ -281,7 +282,7 @@ export function t(key: string, values?: Record<string, unknown> & { count?: numb
   return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, name: string) => {
     const v = values[name]
     if (v === undefined || v === null) return m
-    return typeof v === 'number' ? v.toLocaleString(current) : String(v)
+    return typeof v === 'number' ? v.toLocaleString(visitorLocale(current)) : String(v)
   })
 }
 
@@ -301,19 +302,19 @@ export function snapshot(): number {
   return version
 }
 
-/** Dates and numbers in the current language. */
+/** Dates and numbers in the current language, the way the visitor's region writes them (see visitorLocale). */
 export const format = {
   number: (n: number, opts?: Intl.NumberFormatOptions): string => {
-    try { return new Intl.NumberFormat(current, opts).format(n) } catch { return String(n) }
+    try { return new Intl.NumberFormat(visitorLocale(current), opts).format(n) } catch { return String(n) }
   },
   date: (d: Date | string | number, opts?: Intl.DateTimeFormatOptions): string => {
-    try { return new Intl.DateTimeFormat(current, opts ?? { dateStyle: 'medium' } as Intl.DateTimeFormatOptions).format(new Date(d)) } catch { return String(d) }
+    try { return new Intl.DateTimeFormat(visitorLocale(current), opts ?? { dateStyle: 'medium' } as Intl.DateTimeFormatOptions).format(new Date(d)) } catch { return String(d) }
   },
   dateTime: (d: Date | string | number, opts?: Intl.DateTimeFormatOptions): string => {
-    try { return new Intl.DateTimeFormat(current, opts ?? { dateStyle: 'medium', timeStyle: 'short' } as Intl.DateTimeFormatOptions).format(new Date(d)) } catch { return String(d) }
+    try { return new Intl.DateTimeFormat(visitorLocale(current), opts ?? { dateStyle: 'medium', timeStyle: 'short' } as Intl.DateTimeFormatOptions).format(new Date(d)) } catch { return String(d) }
   },
   /** Minor units as money in the current language: `money(129950, 'EUR')` → "1.299,50 €" in German. */
-  money: (minor: number, currency: string): string => formatMinor(minor, currency, current),
+  money: (minor: number, currency: string): string => formatMinor(minor, currency, visitorLocale(current)),
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -458,7 +459,7 @@ function fill(text: string, values?: Record<string, unknown>): string {
   return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, name: string) => {
     const v = values[name]
     if (v === undefined || v === null) return m
-    return typeof v === 'number' ? v.toLocaleString(current) : String(v)
+    return typeof v === 'number' ? v.toLocaleString(visitorLocale(current)) : String(v)
   })
 }
 
