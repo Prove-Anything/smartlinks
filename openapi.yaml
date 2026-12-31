@@ -22398,6 +22398,8 @@ components:
           type: string
         eventType:
           type: string
+        about:
+          $ref: "#/components/schemas/MessageAbout"
       required:
         - interactionId
     ServerFunctionBookings:
@@ -23138,6 +23140,10 @@ components:
           $ref: "#/components/schemas/AppManifestAdminCards"
         conversations:
           $ref: "#/components/schemas/AppManifestConversations"
+        panels:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonPanelDeclaration"
         data:
           $ref: "#/components/schemas/AppDataDeclaration"
         headless:
@@ -32304,6 +32310,60 @@ components:
           type: boolean
       required:
         - text
+    PersonPanelDeclaration:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        on:
+          type: array
+          items:
+            type: string
+            enum:
+              - contact
+        function:
+          type: string
+      required:
+        - id
+        - title
+        - on
+        - function
+    PersonPanelRequest:
+      type: object
+      properties:
+        panel:
+          type: string
+        contact:
+          type: object
+          additionalProperties: true
+        conversation:
+          $ref: "#/components/schemas/ConversationForApp"
+      required:
+        - panel
+        - contact
+        - conversation
+    PersonPanel:
+      type: object
+      properties:
+        appId:
+          type: string
+        id:
+          type: string
+        title:
+          type: string
+        payload:
+          $ref: "#/components/schemas/AdminCardPayload"
+        problem:
+          type: string
+          enum:
+            - slow
+            - failed
+      required:
+        - appId
+        - id
+        - title
     ConversationExtensionChannel:
       type: string
       enum:
@@ -37957,6 +38017,111 @@ components:
         - horizonDays
         - asOf
         - sources
+    StockMovementSide:
+      type: object
+      properties:
+        containerId:
+          type: object
+          additionalProperties: true
+      required:
+        - containerId
+    StockMovementRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+        kind:
+          type: object
+          additionalProperties: true
+        productId:
+          type: string
+        variantId:
+          type: string
+        batchId:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        by:
+          type: number
+        from:
+          $ref: "#/components/schemas/StockMovementSide"
+        to:
+          $ref: "#/components/schemas/StockMovementSide"
+        reason:
+          type: string
+        note:
+          type: string
+        byApp:
+          type: string
+        actor:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - at
+        - kind
+        - productId
+        - variantId
+        - batchId
+        - quantity
+        - unit
+        - by
+        - from
+        - to
+        - reason
+        - note
+        - byApp
+        - actor
+    StockMinimums:
+      type: object
+      properties:
+        minimums:
+          type: object
+          additionalProperties:
+            type: number
+        notify:
+          type: boolean
+        appId:
+          type: string
+      required:
+        - minimums
+        - notify
+        - appId
+    StockLowItem:
+      type: object
+      properties:
+        productId:
+          type: string
+        variantId:
+          type: string
+        name:
+          type: string
+        option:
+          type: string
+        available:
+          type: number
+        minimum:
+          type: number
+        short:
+          type: number
+        soldOut:
+          type: boolean
+        unit:
+          type: string
+      required:
+        - productId
+        - variantId
+        - name
+        - option
+        - available
+        - minimum
+        - short
+        - soldOut
+        - unit
     StockApi:
       type: object
       properties: {}

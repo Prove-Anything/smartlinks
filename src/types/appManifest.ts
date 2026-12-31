@@ -1,7 +1,7 @@
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless'
 import type { RealtimeChannelDeclaration } from './realtime'
 import type { AppManifestAdminCards } from './adminCards'
-import type { AppManifestConversations } from './conversationExtensions'
+import type { AppManifestConversations, PersonPanelDeclaration } from './conversationExtensions'
 import type { PaginatedResponse } from './appObjects'
 import type { TypedMessage, MessageAbout, EmailAttachmentSpec } from './comms'
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations'
@@ -1388,6 +1388,16 @@ export interface AppManifest {
    * ```
    */
   conversations?: AppManifestConversations;
+
+  /**
+   * What this app shows about a PERSON, on the CRM's contact page and beside their emails in Messages: an
+   * ADMIN server function returning an `AdminCardPayload`. @see PersonPanelDeclaration · docs/person-panels.md
+   *
+   * ```json
+   * "panels": [{ "id": "bookings", "title": "Bookings", "on": "contact", "function": "panelBookings" }]
+   * ```
+   */
+  panels?: PersonPanelDeclaration[];
 
   /**
    * The app's public data model: its data types, how each is stored, fields, examples and read
