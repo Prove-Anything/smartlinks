@@ -40,6 +40,9 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
 
     await app.records.admin.list({ collectionId: 'c1', appId: 'faq', dataFilter: { zone: 'in:a,b' }, limit: 10 })
     assert.equal(path(), '/admin/collection/c1/app/faq/records?dataFilter%5Bzone%5D=in%3Aa%2Cb&limit=10')
+    // A case's three zones filter the same way, and its search names where to look.
+    await app.cases.admin.list({ collectionId: 'c1', appId: 'claims', adminFilter: { coverStatus: 'in' }, ownerFilter: { name: ['Ann', 'Bo'] }, q: 'kt-5', qFields: 'ref,data.serial' })
+    assert.equal(path(), '/admin/collection/c1/app/claims/cases?adminFilter%5BcoverStatus%5D=in&ownerFilter%5Bname%5D=Ann&ownerFilter%5Bname%5D=Bo&q=kt-5&qFields=ref%2Cdata.serial')
 
     const cases = await app.cases.admin.list({ collectionId: 'c1', appId: 'faq', status: 'open', cursor: 'cur-2' })
     assert.equal(path(), '/admin/collection/c1/app/faq/cases?status=open&cursor=cur-2')
@@ -53,6 +56,21 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
 
     await app.cases.list({ collectionId: 'c1', appId: 'faq' })
     assert.equal(path(), '/public/collection/c1/app/faq/cases')
+
+    // Every app's cases, and a case's timeline
+    await app.cases.admin.listAll({ collectionId: 'c1', overdue: true, appId: 'faq', orderBy: [{ dueAt: 'asc' }] })
+    assert.equal(path(), '/admin/collection/c1/cases?overdue=true&appId=faq&orderBy=dueAt%3Aasc')
+    await app.cases.admin.entries('k1', { collectionId: 'c1', appId: 'faq', limit: 20 })
+    assert.equal(path(), '/admin/collection/c1/app/faq/cases/k1/entries?limit=20')
+    await app.cases.entries('k1', { collectionId: 'c1', appId: 'faq' })
+    assert.equal(path(), '/public/collection/c1/app/faq/cases/k1/entries')
+    await app.cases.admin.addEntry('k1', { collectionId: 'c1', appId: 'faq', kind: 'update', text: 'On its way' })
+    assert.equal(path(), '/admin/collection/c1/app/faq/cases/k1/entries')
+    assert.deepEqual(last().body, { kind: 'update', text: 'On its way' })
+    // Erasing a customer from a case: what stays, and the rev it was read at
+    await app.cases.admin.erase('k1', { collectionId: 'c1', appId: 'faq', keep: { admin: { outcome: 'replaced' } }, ifRev: 4 })
+    assert.equal(path(), '/admin/collection/c1/app/faq/cases/k1/erase')
+    assert.deepEqual(last().body, { keep: { admin: { outcome: 'replaced' } }, ifRev: 4 })
   })
 
   test('match, resolve-all and pickers keep their other fields beside items', async () => {
