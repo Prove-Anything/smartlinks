@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.40  |  Generated: 2026-12-31T15:18:17.881Z
+Version: 3.0.0-alpha.40  |  Generated: 2026-12-31T16:34:52.174Z
 
 This is a concise summary of all available API functions and types.
 
@@ -3326,7 +3326,6 @@ interface AppObject {
 **AdminAppObject** (interface)
 ```typescript
 interface AdminAppObject {
-  orgId: string
   admin: Record<string, unknown>
 }
 ```
@@ -4192,7 +4191,6 @@ interface AttestationUpdateRequest {
 ```typescript
 interface Attestation {
   id: string
-  orgId: string
   collectionId: string
   subjectType: AttestationSubjectType
   subjectId: string
@@ -6791,7 +6789,6 @@ interface Deleted {
 **CommunicationEvent** (interface)
 ```typescript
 interface CommunicationEvent {
-  orgId: string
   broadcastId?: string
   journeyId?: string
   userId?: string
@@ -7157,7 +7154,6 @@ import type { ListResult, ListOptions } from './list'
 // Analytics & logging (communication events)
 
 export interface CommunicationEvent {
-  orgId: string
   broadcastId?: string
   journeyId?: string
   userId?: string
@@ -8112,7 +8108,7 @@ interface RemoveContainerItemsInput {
 **AddContainerItemsResult** (interface)
 ```typescript
 interface AddContainerItemsResult {
-  items: AdminContainerItem[]
+  items: ContainerItem[]
 }
 ```
 
@@ -8556,7 +8552,6 @@ interface ErrorResponse {
 ```typescript
 interface FacetDefinition {
   id?: string
-  orgId?: string
   collectionId?: string | null
   key: string
   name: string
@@ -8580,7 +8575,6 @@ interface FacetDefinition {
 ```typescript
 interface FacetValue {
   id?: string
-  orgId?: string
   collectionId?: string | null
   facetDefinitionId?: string
   facetKey: string
@@ -9184,7 +9178,6 @@ interface IntegrationFlowConfig {
 ```typescript
 interface IntegrationFlow {
   id: string
-  orgId: string
   collectionId: string
   appId: string
   direction: FlowDirection
@@ -9472,7 +9465,6 @@ interface EventEnvelope {
   entityId: string | null
   occurredAt: string
   collectionId: string
-  orgId: string
   appId: string | null
   identity: {
   contactId: string | null
@@ -9753,7 +9745,6 @@ interface PublicInteractionsCountsByOutcomeInput {
 **InteractionEventRow** (interface)
 ```typescript
 interface InteractionEventRow {
-  orgId: string
   collectionId: string
   timestamp: string
   appId?: string
@@ -9779,7 +9770,6 @@ interface OutcomeCount {
 ```typescript
 interface InteractionEventBase {
   collectionId: string,
-  orgId?: string,
   userId?: string
   contactId?: string
   interactionId: string
@@ -10436,7 +10426,6 @@ interface LotResolutionResult {
 ```typescript
 interface LoyaltyScheme {
   id: string
-  orgId: string
   collectionId: string
   name: string
   type: string
@@ -10452,7 +10441,6 @@ interface LoyaltyScheme {
 ```typescript
 interface LoyaltyMember {
   id: string
-  orgId: string
   collectionId: string
   schemeId: string
   contactId: string
@@ -10471,7 +10459,6 @@ interface LoyaltyMember {
 ```typescript
 interface LoyaltyTransaction {
   id: string
-  orgId: string
   collectionId: string
   schemeId: string
   memberId: string
@@ -10487,7 +10474,6 @@ interface LoyaltyTransaction {
 ```typescript
 interface LoyaltyEarningRule {
   id: string
-  orgId: string
   collectionId: string
   schemeId: string
   interactionId: string
@@ -11441,7 +11427,6 @@ interface OrderSummary {
 ```typescript
 interface Order {
   id: string                        // UUID
-  orgId: string                     // Organization ID
   collectionId: string              // Collection ID
   orderRef?: string                 // Customer's own order reference/ID (e.g., "ORD-12345")
   customerId?: string               // Customer's own customer ID (can map to CRM/contacts)
@@ -13440,7 +13425,6 @@ interface SignInPerson {
 ```typescript
 interface Tag {
   id:           string                // Internal UUID
-  orgId:        string                // Organisation ID
   tagId:        string                // Physical tag identifier (NFC UID, QR code, etc.)
   collectionId: string                // Owning collection
   productId:    string | null         // Linked product
@@ -14722,7 +14706,7 @@ Get a single record by ID GET /records/:recordId
 Change a record: only the top-level fields given. `data` is one field, so giving `data` REPLACES the whole document: to change one key, read the record and send all of `data` back. This is the route a record's owner uses, and they may change only `data` and `owner`; `app.records.admin.update` may change any field. PATCH /records/:recordId **Replaces:** `data` is replaced whole by the one you send: `data: { stage: 'packed' }` drops every other key in `data`. To change one key, send the whole object back: `data: { ...record.data, stage: 'packed' }`.
 
 **updateWithToken**(recordId: string, params: { collectionId: string; appId: string; data: Record<string, unknown>; editToken: string }) → `Promise<AppRecord>`
-Amend the `data` zone of a record using an anonymous edit token. PATCH /records/:recordId  (public endpoint, no auth) This is the follow-up call after an anonymous `create()` that returned an `editToken`.  Present the token via `X-Edit-Token` — the server validates it with a constant-time comparison and, if `windowMinutes` is configured in the policy, checks that the token has not expired. **Scope:** only the `data` zone may be modified via this path. `owner`, `admin`, `status`, `visibility`, and indexed fields are immutable to anonymous token holders. ```ts const record = await app.records.create({ collectionId, appId, recordType: 'payment', visibility: 'public', data: { amount: 9900, currency: 'USD' }, }) const { editToken } = record  // store this immediately! // Later, once the payment gateway confirms: const updated = await app.records.updateWithToken( record.id, { collectionId, appId, data: { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' }, editToken, }, ) ``` ### Error codes | HTTP | `errorCode`           | Meaning                                           | |------|-----------------------|---------------------------------------------------| | 401  | `UNAUTHORIZED`        | No auth token and no `X-Edit-Token` header        | | 403  | `FORBIDDEN`           | Policy not enabled, or token does not match       | | 403  | `EDIT_WINDOW_EXPIRED` | `windowMinutes` elapsed since record creation     | | 404  | `NOT_FOUND`           | Record does not exist                             |
+Amend the `data` zone of a record using an anonymous edit token. PATCH /records/:recordId  (public endpoint, no auth) This is the follow-up call after an anonymous `create()` that returned an `editToken`.  Present the token via `X-Edit-Token` — the server validates it with a constant-time comparison and, if `windowMinutes` is configured in the policy, checks that the token has not expired. **Scope:** only the `data` zone may be modified via this path. `owner`, `admin`, `status`, `visibility`, and indexed fields are immutable to anonymous token holders. ```ts const record = await app.records.create({ collectionId, appId, recordType: 'payment', visibility: 'public', data: { amount: 9900, currency: 'USD' }, }) const { editToken } = record  // store this immediately! // Later, once the payment gateway confirms: const updated = await app.records.updateWithToken( record.id, { collectionId, appId, data: { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' }, editToken, }, ) ``` ### Error codes | HTTP | `errorCode`           | Meaning                                           | |------|-----------------------|---------------------------------------------------| | 401  | `NOT_SIGNED_IN`       | No auth token and no `X-Edit-Token` header        | | 403  | `FORBIDDEN`           | Policy not enabled, or token does not match       | | 403  | `EDIT_WINDOW_EXPIRED` | `windowMinutes` elapsed since record creation     | | 404  | `NOT_FOUND`           | Record does not exist                             |
 
 **match**(params: { collectionId: string; appId: string } & MatchRecordsInput) → `Promise<MatchResult>`
 Match records against a runtime target scope. Returns `{ items, nextCursor, count, strategy }`: `items` are the records whose scope is satisfied by the target, most specific first, and `count` is how many matched. Without a `limit` it answers up to 100. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/match ```ts const { items } = await app.records.admin.match({ collectionId, appId, target: { productId: 'prod_abc', facets: { tier: ['gold'] } }, strategy: 'best', recordType: 'nutrition', }); const best = items[0] // the single highest-specificity nutrition record // 50 at a time const target = { productId: 'prod_abc' } let page = await app.records.match({ collectionId, appId, target, limit: 50 }) while (page.nextCursor) { page = await app.records.match({ collectionId, appId, target, limit: 50, cursor: page.nextCursor }) } ```
@@ -16111,14 +16095,14 @@ Partially update a container (admin). Only fields present in the request body ar
 **remove**(containerId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Soft-delete a container (admin). Sets `deletedAt`; the record and its full item history remain queryable by admins.  Public API responses automatically exclude deleted containers.
 
-**listItems**(named: { collectionId: string; containerId: string } & ContainerItemListOptions) → `Promise<ListResult<AdminContainerItem>>`
+**listItems**(named: { collectionId: string; containerId: string } & ContainerItemListOptions) → `Promise<ListResult<ContainerItem>>`
 List items currently (or historically) inside a container (admin). Pass `history: true` to include removed items and see the full membership log, a page at a time (`limit`, `cursor`). The current contents come back whole. ```typescript // Current contents const { items } = await containers.admin.listItems({ collectionId: 'coll_123', containerId: 'cask-uuid' }) // Full history including removed items const { items: history, nextCursor } = await containers.admin.listItems({ collectionId: 'coll_123', containerId: 'cask-uuid', history: true, limit: 200 }) ```
 
 **addItems**(containerId: string, params: { collectionId: string } & AddContainerItemsInput) → `Promise<AddContainerItemsResult>`
 Add one or more items to a container (admin). Each item requires `itemType` and `itemId`.  Pass `productId` / `proofId` for denormalisation convenience. ```typescript const { items } = await containers.admin.addItems('pallet-uuid', { collectionId: 'coll_123', items: [ { itemType: 'tag',   itemId: 'NFC-00AABBCC' }, { itemType: 'proof', itemId: 'proof-uuid', productId: 'product-id' }, ], }) ```
 
 **removeItems**(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput) → `Promise<RemoveContainerItemsResult>`
-Soft-remove items from a container (admin). Sets `removedAt` on the specified `AdminContainerItem` records.  The records are retained in the history log and can be queried with `history: true`. ```typescript const result = await containers.admin.removeItems('pallet-uuid', { collectionId: 'coll_123', ids: ['container-item-uuid-1', 'container-item-uuid-2'], }) console.log(`Removed ${result.removedCount} items`) ```
+Soft-remove items from a container (admin). Sets `removedAt` on the specified `ContainerItem` records.  The records are retained in the history log and can be queried with `history: true`. ```typescript const result = await containers.admin.removeItems('pallet-uuid', { collectionId: 'coll_123', ids: ['container-item-uuid-1', 'container-item-uuid-2'], }) console.log(`Removed ${result.removedCount} items`) ```
 
 ### content
 

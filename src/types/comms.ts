@@ -8,7 +8,6 @@ import type { ListResult, ListOptions } from './list'
 // Analytics & logging (communication events)
 
 export interface CommunicationEvent {
-  orgId: string
   broadcastId?: string
   journeyId?: string
   userId?: string

@@ -129,7 +129,7 @@ mapped with the flow's field mappings (or handed to a connector's `serialize`):
   "type": "interaction.submitted:quiz-1",
   "entityType": "interaction", "entityId": "0b2b…",
   "occurredAt": "2026-11-08T10:00:00.000Z",
-  "collectionId": "…", "orgId": "…", "appId": "quiz",
+  "collectionId": "…", "appId": "quiz",
   "identity": {
     "contactId": "…", "userId": "…",
     "externalIds": { "acme-loyalty": "M-9", "crm": "C-1" },     // ids other systems know this person by

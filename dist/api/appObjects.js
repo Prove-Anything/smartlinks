@@ -692,7 +692,7 @@ export var app;
          * ### Error codes
          * | HTTP | `errorCode`           | Meaning                                           |
          * |------|-----------------------|---------------------------------------------------|
-         * | 401  | `UNAUTHORIZED`        | No auth token and no `X-Edit-Token` header        |
+         * | 401  | `NOT_SIGNED_IN`       | No auth token and no `X-Edit-Token` header        |
          * | 403  | `FORBIDDEN`           | Policy not enabled, or token does not match       |
          * | 403  | `EDIT_WINDOW_EXPIRED` | `windowMinutes` elapsed since record creation     |
          * | 404  | `NOT_FOUND`           | Record does not exist                             |

@@ -7228,7 +7228,7 @@
     {
       "kind": "behaviour",
       "name": "public answer types",
-      "note": "A public call now answers a type without the business-only fields (`Product`, `Collection`, `Proof`, `Asset`, `AppCase`/`AppThread`/`AppRecord`, `Booking`, `SettingsGroup`, and `Public<T>` for app config). The admin call answers `AdminX extends X`. Code that reads an admin-only field (`.admin`, `roles`, `orgId`, `assignedTo`, the uploader fields) from a public call stops type-checking: read it through `.admin`, or after `adminIf(isAdmin)` check it is there (`'admin' in product`). Session-dependent fields (`owner`, `contactId`, `proofId`, `authorId`) are optional on the public type."
+      "note": "A public call now answers a type without the business-only fields (`Product`, `Collection`, `Proof`, `Asset`, `AppCase`/`AppThread`/`AppRecord`, `Booking`, `SettingsGroup`, and `Public<T>` for app config). The admin call answers `AdminX extends X`. Code that reads an admin-only field (`.admin`, `roles`, `assignedTo`, the uploader fields) from a public call stops type-checking: read it through `.admin`, or after `adminIf(isAdmin)` check it is there (`'admin' in product`). Session-dependent fields (`owner`, `contactId`, `proofId`, `authorId`) are optional on the public type."
     },
     {
       "kind": "option",
@@ -27159,11 +27159,11 @@
     {
       "kind": "removed",
       "name": "Container.orgId",
-      "to": "AdminContainer.orgId",
+      "to": "",
       "mechanical": false,
       "what": "field",
-      "since": "3.0.0-alpha.22",
-      "note": "Only `containers.admin` calls answer it."
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
     },
     {
       "kind": "removed",
@@ -27177,11 +27177,11 @@
     {
       "kind": "removed",
       "name": "ContainerItem.orgId",
-      "to": "AdminContainerItem.orgId",
+      "to": "",
       "mechanical": false,
       "what": "field",
-      "since": "3.0.0-alpha.22",
-      "note": "Only `containers.admin` calls answer it."
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
     },
     {
       "kind": "removed",
@@ -27652,6 +27652,194 @@
       "what": "type",
       "since": "3.0.0-alpha.40",
       "note": "No call takes it: the product claim calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "AppCase.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "AppThread.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "AppRecord.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "Attestation.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "CommunicationEvent.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "FacetDefinition.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "FacetValue.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "IntegrationFlow.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "EventEnvelope.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "InteractionEventRow.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyScheme.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyMember.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyTransaction.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyEarningRule.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "Order.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "Product.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "Tag.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "InteractionEventBase.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "Drop it from what you send: the server never read it."
+    },
+    {
+      "kind": "behaviour",
+      "name": "one code for each plain failure",
+      "since": "3.0.0-alpha.41",
+      "note": "`NOT_SIGNED_IN` (401), `FORBIDDEN` (403), `INVALID_REQUEST` and `INVALID_CURSOR` (400) replace the many names the server used: `UNAUTHORIZED`, `NOT_AUTHORIZED`, `NOT_AUTHENTICATED`, `AUTH_REQUIRED`, `UNAUTHORIZED_ACCESS`, `BAD_REQUEST`, `BAD_CURSOR`. Look for those names in comparisons with `errorCode`. `NOT_AUTHORIZED` had two meanings: nobody is signed in is now 401 `NOT_SIGNED_IN`, and signed in but not allowed (an item someone else has) is 403 `FORBIDDEN`. Errors from `ctx.sl` inside a server function keep their old names."
+    },
+    {
+      "kind": "removed",
+      "name": "AdminContainerItem",
+      "to": "ContainerItem",
+      "mechanical": false,
+      "alpha": true,
+      "what": "type",
+      "since": "3.0.0-alpha.41",
+      "note": "It added only `orgId`, which is gone."
+    },
+    {
+      "kind": "removed",
+      "name": "AdminContainer.orgId",
+      "to": "",
+      "mechanical": false,
+      "alpha": true,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "Use `collectionId`."
     }
   ]
 }

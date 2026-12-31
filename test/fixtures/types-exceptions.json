@@ -183,6 +183,12 @@
   },
   {
    "rule": "admin-same-type",
+   "name": "containers.admin.listItems",
+   "status": "allowed",
+   "reason": "Nothing admin-only is promised in this answer: the organisation id left it in alpha.41."
+  },
+  {
+   "rule": "admin-same-type",
    "name": "facets.admin.counts",
    "status": "allowed",
    "reason": "The API answers the same to both: there is nothing admin-only in this answer."

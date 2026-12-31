@@ -212,7 +212,6 @@ What the business gets on top, on an `.admin` read of any app object.
 
 ```ts
 interface AdminAppObject {
-    orgId: string;
     /** Business only. */
     admin: Record<string, unknown>;
 }

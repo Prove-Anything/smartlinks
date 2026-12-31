@@ -2,7 +2,6 @@ import type { IdField } from './common.js';
 import type { BroadcastChannel } from './broadcasts.js';
 import type { ListResult, ListOptions } from './list.js';
 export interface CommunicationEvent {
-    orgId: string;
     broadcastId?: string;
     journeyId?: string;
     userId?: string;

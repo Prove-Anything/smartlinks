@@ -84,7 +84,6 @@ A single Postgres-backed attestation record.
 interface Attestation {
     /** UUID primary key */
     id: string;
-    orgId: string;
     collectionId: string;
     /** Kind of entity this attestation describes */
     subjectType: AttestationSubjectType;

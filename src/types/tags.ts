@@ -18,7 +18,6 @@ import type { Container } from './containers'
  */
 export interface Tag {
   id:           string                // Internal UUID
-  orgId:        string                // Organisation ID
   tagId:        string                // Physical tag identifier (NFC UID, QR code, etc.)
   collectionId: string                // Owning collection
   productId:    string | null         // Linked product

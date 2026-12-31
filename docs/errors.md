@@ -62,6 +62,10 @@ Many routes name a more exact code (`UNKNOWN_PARAMETER`, `INVALID_QUERY`, `MFA_R
 each feature lists its own. So check the status helper when you mean "any 404", and `errorCode` when you
 mean one particular failure.
 
+The plain failures have one code each, on every route: `NOT_SIGNED_IN`, `FORBIDDEN`, `INVALID_REQUEST`, and
+`INVALID_CURSOR` for a cursor the list didn't give out. (An app's server functions are apart: see
+[server functions](server-functions.md).)
+
 Codes worth knowing everywhere:
 
 - **`UNKNOWN_PARAMETER`** (400): a list was given an option it doesn't read. `details` names the unknown

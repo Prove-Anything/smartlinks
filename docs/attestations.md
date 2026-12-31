@@ -86,7 +86,6 @@ type AttestationGroupBy     = 'hour' | 'day' | 'week' | 'month'
 
 interface Attestation {
   id:              string
-  orgId:           string
   collectionId:    string
   subjectType:     AttestationSubjectType
   subjectId:       string

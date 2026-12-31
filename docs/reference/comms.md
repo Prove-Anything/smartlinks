@@ -297,7 +297,6 @@ interface CommsSubscriptionCheckResult {
 
 ```ts
 interface CommunicationEvent {
-    orgId: string;
     broadcastId?: string;
     journeyId?: string;
     userId?: string;

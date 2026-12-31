@@ -53,7 +53,6 @@ type ContainerItemType = 'tag' | 'proof' | 'serial' | 'order_item' | 'container'
 
 interface Container {
   id:                 string
-  orgId:              string
   collectionId:       string
   containerType:      string           // 'pallet' | 'fridge' | 'cask' | …
   ref?:               string           // Human-readable identifier / barcode
@@ -71,7 +70,6 @@ interface Container {
 
 interface ContainerItem {
   id:           string
-  orgId:        string
   containerId:  string
   collectionId?: string
   itemType:     ContainerItemType

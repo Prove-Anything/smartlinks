@@ -101,7 +101,6 @@ type DataBlock = Record<string, unknown>;
 ```ts
 interface LoyaltyEarningRule {
     id: string;
-    orgId: string;
     collectionId: string;
     schemeId: string;
     /** ID of the Interaction definition that triggers this rule */
@@ -152,7 +151,6 @@ interface LoyaltyEarningRuleUpdateInput {
 ```ts
 interface LoyaltyMember {
     id: string;
-    orgId: string;
     collectionId: string;
     schemeId: string;
     contactId: string;
@@ -176,7 +174,6 @@ interface LoyaltyMember {
 ```ts
 interface LoyaltyScheme {
     id: string;
-    orgId: string;
     collectionId: string;
     name: string;
     /** Open string — e.g. "points" | "stamps" */
@@ -229,7 +226,6 @@ interface LoyaltySchemeWithMembership extends LoyaltyScheme {
 ```ts
 interface LoyaltyTransaction {
     id: string;
-    orgId: string;
     collectionId: string;
     schemeId: string;
     memberId: string;

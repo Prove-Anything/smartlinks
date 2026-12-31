@@ -128,7 +128,6 @@ interface FacetCountsResult extends ListResult<{
 ```ts
 interface FacetDefinition {
     id?: string;
-    orgId?: string;
     collectionId?: string | null;
     key: string;
     name: string;
@@ -205,7 +204,6 @@ type FacetNamespaceListResult = ListResult<string>;
 ```ts
 interface FacetValue {
     id?: string;
-    orgId?: string;
     collectionId?: string | null;
     facetDefinitionId?: string;
     facetKey: string;

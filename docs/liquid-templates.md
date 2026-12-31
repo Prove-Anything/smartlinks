@@ -195,7 +195,7 @@ A **Contact** represents a customer or user in the system. Contacts are associat
 | Field | Type | Description |
 |-------|------|-------------|
 | `contact.contactId` | string | Unique identifier |
-| `contact.orgId` | string | Organization/collection ID |
+| `contact.orgId` | string | The organisation that holds this customer (not always the collection) |
 | `contact.userId` | string | Linked user ID (if authenticated) |
 | `contact.email` | string | Primary email address |
 | `contact.phone` | string | Primary phone number |

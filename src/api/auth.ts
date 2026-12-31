@@ -212,7 +212,7 @@ export namespace auth {
       throw new SmartlinksApiError(
         'Not authenticated: no bearer token or API key is set.',
         401,
-        { code: 401, errorCode: 'NOT_AUTHENTICATED', message: 'Not authenticated: no bearer token or API key is set.', details: { local: true } },
+        { code: 401, errorCode: 'NOT_SIGNED_IN', message: 'Not authenticated: no bearer token or API key is set.', details: { local: true } },
       )
     }
     return request<AccountInfoResult>("/public/auth/account")

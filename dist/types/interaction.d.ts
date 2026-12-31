@@ -85,7 +85,6 @@ export interface PublicInteractionsByUserInput extends ListOptions {
     to?: string;
 }
 export interface InteractionEventRow {
-    orgId: string;
     collectionId: string;
     timestamp: string;
     appId?: string;
@@ -104,7 +103,6 @@ export interface OutcomeCount {
 }
 export interface InteractionEventBase {
     collectionId: string;
-    orgId?: string;
     userId?: string;
     contactId?: string;
     interactionId: string;

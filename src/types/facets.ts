@@ -3,7 +3,6 @@ import type { ListResult, ListOptions, DateRange } from "./list"
 
 export interface FacetDefinition {
   id?: string
-  orgId?: string
   collectionId?: string | null
   key: string
   name: string
@@ -24,7 +23,6 @@ export interface FacetDefinition {
 
 export interface FacetValue {
   id?: string
-  orgId?: string
   collectionId?: string | null
   facetDefinitionId?: string
   facetKey: string

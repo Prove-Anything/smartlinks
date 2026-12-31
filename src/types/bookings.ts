@@ -393,7 +393,8 @@ export type BookingErrorCode =
   | 'HOLD_EXPIRED' | 'INVALID_STATE' | 'SLOT_OVERBOOKED' | 'SLOT_HAS_BOOKINGS'
   | 'TOO_SOON' | 'TOO_FAR_AHEAD' | 'IN_THE_PAST' | 'DURATION_NOT_ALLOWED'
   | 'OUTSIDE_SCHEDULE' | 'NO_SCHEDULE' | 'SCHEDULE_INVALID' | 'CUTOFF_PASSED'
-  | 'FORBIDDEN' /* 403 */ | 'NOT_FOUND' /* 404 */ | 'BAD_REQUEST' /* 400 */
+  | 'FORBIDDEN' /* 403 */ | 'NOT_FOUND' /* 404 */ | 'INVALID_REQUEST' /* 400 */
+  | 'BAD_REQUEST' /* the same, from `ctx.sl.bookings` inside an app's server function */
   // Paid bookings
   | 'PAYMENT_REQUIRED' | 'PAYMENTS_NOT_READY' | 'PRICE_MISMATCH' | 'NOT_PAID'
   | 'PRICE_NOT_FOUND' /* 400 */ | 'PAYMENT_REFUSED' /* 400 */ | 'PAYMENTS_NOT_CONFIGURED' /* 503 */

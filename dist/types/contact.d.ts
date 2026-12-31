@@ -4,6 +4,10 @@ export type ContactCustomFields = Record<string, any>;
 export interface Contact {
     /** The contact's own id. Other records name it `contactId`. */
     id: string;
+    /**
+     * The organisation that holds this customer. The same as the collection's id unless the business is part of
+     * a group whose collections share their customers, so never use it as a collection id.
+     */
     orgId: string;
     /** The person's sign-in, when they have one; null for a contact who has never signed in. */
     userId: string | null;

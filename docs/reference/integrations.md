@@ -527,7 +527,6 @@ interface InstalledConnector {
 ```ts
 interface IntegrationFlow {
     id: string;
-    orgId: string;
     collectionId: string;
     appId: string;
     direction: FlowDirection;

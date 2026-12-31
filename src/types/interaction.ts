@@ -100,7 +100,6 @@ export interface PublicInteractionsByUserInput extends ListOptions {
 
 // BigQuery analytics rows (Interactions)
 export interface InteractionEventRow {
-  orgId: string
   collectionId: string
   timestamp: string
   appId?: string
@@ -121,7 +120,6 @@ export interface OutcomeCount { outcome: string | null; count: number }
 // Base for interaction event payloads to avoid duplication
 export interface InteractionEventBase {
   collectionId: string,
-  orgId?: string,
   userId?: string
   contactId?: string
   interactionId: string

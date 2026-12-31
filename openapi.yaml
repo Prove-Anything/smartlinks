@@ -20215,13 +20215,10 @@ components:
     AdminAppObject:
       type: object
       properties:
-        orgId:
-          type: string
         admin:
           type: object
           additionalProperties: true
       required:
-        - orgId
         - admin
     AppCase:
       type: object
@@ -22127,8 +22124,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         collectionId:
           type: string
         subjectType:
@@ -22171,7 +22166,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - collectionId
         - subjectType
         - subjectId
@@ -25377,6 +25371,7 @@ components:
         - CUTOFF_PASSED
         - FORBIDDEN
         - NOT_FOUND
+        - INVALID_REQUEST
         - BAD_REQUEST
     BookingArrivalProblem:
       type: string
@@ -26987,8 +26982,6 @@ components:
     CommunicationEvent:
       type: object
       properties:
-        orgId:
-          type: string
         broadcastId:
           type: string
         journeyId:
@@ -27008,7 +27001,6 @@ components:
         templateId:
           type: string
       required:
-        - orgId
         - timestamp
         - eventType
     CommsQueryByUser:
@@ -28594,8 +28586,6 @@ components:
     AdminContainer:
       type: object
       properties:
-        orgId:
-          type: string
         deletedAt:
           type: string
         children:
@@ -28605,9 +28595,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/AdminContainerItem"
-      required:
-        - orgId
+            $ref: "#/components/schemas/ContainerItem"
     ContainerItem:
       type: object
       properties:
@@ -28640,13 +28628,6 @@ components:
         - itemType
         - itemId
         - addedAt
-    AdminContainerItem:
-      type: object
-      properties:
-        orgId:
-          type: string
-      required:
-        - orgId
     ContainerInput:
       type: object
       properties:
@@ -28734,7 +28715,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/AdminContainerItem"
+            $ref: "#/components/schemas/ContainerItem"
       required:
         - items
     RemoveContainerItemsResult:
@@ -29543,8 +29524,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         collectionId:
           type: string
         key:
@@ -29590,8 +29569,6 @@ components:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         collectionId:
           type: string
@@ -30691,8 +30668,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         collectionId:
           type: string
         appId:
@@ -30747,7 +30722,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - collectionId
         - appId
         - direction
@@ -31304,8 +31278,6 @@ components:
           type: string
         collectionId:
           type: string
-        orgId:
-          type: string
         appId:
           type: string
         identity:
@@ -31363,7 +31335,6 @@ components:
         - entityId
         - occurredAt
         - collectionId
-        - orgId
         - appId
         - identity
         - contactId
@@ -31934,8 +31905,6 @@ components:
     InteractionEventRow:
       type: object
       properties:
-        orgId:
-          type: string
         collectionId:
           type: string
         timestamp:
@@ -31958,7 +31927,6 @@ components:
           type: object
           additionalProperties: true
       required:
-        - orgId
         - collectionId
         - timestamp
     OutcomeCount:
@@ -31973,8 +31941,6 @@ components:
       type: object
       properties:
         collectionId:
-          type: string
-        orgId:
           type: string
         userId:
           type: string
@@ -33228,8 +33194,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         collectionId:
           type: string
         name:
@@ -33248,7 +33212,6 @@ components:
           $ref: "#/components/schemas/DataBlock"
       required:
         - id
-        - orgId
         - collectionId
         - name
         - type
@@ -33268,8 +33231,6 @@ components:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         collectionId:
           type: string
@@ -33295,7 +33256,6 @@ components:
           $ref: "#/components/schemas/DataBlock"
       required:
         - id
-        - orgId
         - collectionId
         - schemeId
         - contactId
@@ -33309,8 +33269,6 @@ components:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         collectionId:
           type: string
@@ -33330,7 +33288,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - collectionId
         - schemeId
         - memberId
@@ -33343,8 +33300,6 @@ components:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         collectionId:
           type: string
@@ -33370,7 +33325,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - collectionId
         - schemeId
         - interactionId
@@ -35038,8 +34992,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         collectionId:
           type: string
         orderRef:
@@ -35095,7 +35047,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - collectionId
         - status
         - direction
@@ -36140,8 +36091,6 @@ components:
       type: object
       properties:
         uid:
-          type: string
-        orgId:
           type: string
         name:
           type: string
@@ -39230,8 +39179,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         tagId:
           type: string
         collectionId:
@@ -39261,7 +39208,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - tagId
         - collectionId
         - productId

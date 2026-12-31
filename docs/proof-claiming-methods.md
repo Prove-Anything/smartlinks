@@ -149,7 +149,7 @@ claimed.claimable          // false
 claimed.data?.seatNumber   // 'A-12'
 ```
 
-A proof that is not open to claim (someone else has it) answers 401 `NOT_AUTHORIZED`. See
+A proof that is not open to claim (someone else has it) answers 403 `FORBIDDEN`. See
 [Error handling](#error-handling).
 
 ---
@@ -369,8 +369,11 @@ try {
   if (!(error instanceof SmartlinksApiError)) throw error
 
   switch (error.errorCode) {
-    case 'NOT_AUTHORIZED':
-      // Nobody is signed in, or the proof already has an owner (see below)
+    case 'NOT_SIGNED_IN':
+      // Ask the person to sign in, then try again
+      break
+    case 'FORBIDDEN':
+      // Someone else has it
       break
     case 'NOT_FOUND':
       // Not a proof, a tag code or a serial code of this product
@@ -390,17 +393,15 @@ try {
 
 | `statusCode` | `errorCode` | Call | Meaning |
 |---|---|---|---|
-| 401 | `NOT_AUTHORIZED` | both | Nobody is signed in |
-| 401 | `NOT_AUTHORIZED` | `claim` | The proof is stored, is not open to claim, and the person is not its owner, one of its editors or an admin. In short: someone else has it |
+| 401 | `NOT_SIGNED_IN` | both | Nobody is signed in |
+| 403 | `FORBIDDEN` | `claim` | The proof is stored, is not open to claim, and the person is not its owner, one of its editors or an admin. In short: someone else has it |
 | 404 | `NOT_FOUND` | `claim` | The id is not a stored proof, a tag code assigned to this product, or a serial code of this product |
 | 404 | `NOT_FOUND` | `claimProduct` | No such collection or product |
 | 403 | `TRANSFER_RESERVED` | `claim` | The proof is set aside for another person by a transfer. See [proof-ownership-transfer.md](proof-ownership-transfer.md) |
 | 400 | `FEATURE_NOT_ENABLED` | `claimProduct` | Auto-generated claims are off for this product |
 | 500 | `CONFIGURATION_ERROR`, `INTERNAL_ERROR` | `claimProduct` | The code or the proof could not be made |
 
-`NOT_AUTHORIZED` has two meanings on `proofs.claim`. To tell them apart, check sign-in before you call: when
-someone is signed in and the claim still answers `NOT_AUTHORIZED`, the proof has an owner. There is no
-separate "already claimed" code.
+There is no separate "already claimed" code: `FORBIDDEN` on `proofs.claim` is that.
 
 `error.isNotFound()` is true for the 404s.
 

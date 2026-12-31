@@ -413,6 +413,7 @@ interface ConnectorPreset {
 interface Contact {
     /** The contact's own id. */
     id: string;
+    /** The organisation that holds this customer. */
     orgId: string;
     /** The person's sign-in, when they have one; null for a contact who has never signed in. */
     userId: string | null;
@@ -759,7 +760,6 @@ interface PreferenceEntry {
 interface Product extends ProductKey {
     /** The product's global id (`prd_` + 14 characters): never changes, unique everywhere. */
     uid?: string | null;
-    orgId?: string | null;
     name: string;
     description?: string | null;
     gtin?: string | null;

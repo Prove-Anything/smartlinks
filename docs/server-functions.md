@@ -254,10 +254,21 @@ interface ServerFunctionContext {
 }
 ```
 
-**Use `ctx.sl` for anything SmartLinks** — it is the same SDK surface you use client-side,
-already authenticated as your declared authority and scoped to the collection. Do **not** try
+**Use `ctx.sl` for anything SmartLinks.** It is already authenticated as your declared authority and scoped
+to the collection. Do **not** try
 to construct your own SDK client or carry your own key; that's what `ctx.sl` is for, and it's
 the only way authority stays correct.
+
+**`ctx.sl` is not SDK 3 under another name.** The calls have familiar names, but they are their own contract, and
+the API version your app's pages ask for (`2027-01`) does not reach them:
+
+- **Lists come in more than one shape.** Older calls answer `{ data, pagination }`, a few answer
+  `{ items, total, limit, offset }` or a plain array, and newer ones the standard `{ items, nextCursor }`. Go by the
+  type of the call you make.
+- **Errors keep the platform's own codes.** A bad request is `BAD_REQUEST` here and `INVALID_REQUEST` from the API.
+
+When these calls move to the standard, a function will ask for it in its own declaration, so one you have
+already released keeps the answers it was written for.
 
 ### Calling a function from your app (client side)
 

@@ -15,7 +15,6 @@ import type { Container } from './containers.js';
  */
 export interface Tag {
     id: string;
-    orgId: string;
     tagId: string;
     collectionId: string;
     productId: string | null;

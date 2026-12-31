@@ -138,7 +138,6 @@ Full tag record, stored on the per-org shard.
 ```ts
 interface Tag {
     id: string; // Internal UUID
-    orgId: string; // Organisation ID
     tagId: string; // Physical tag identifier (NFC UID, QR code, etc.)
     collectionId: string; // Owning collection
     productId: string | null; // Linked product

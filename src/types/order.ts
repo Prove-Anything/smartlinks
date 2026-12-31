@@ -75,7 +75,6 @@ export interface OrderSummary {
  */
 export interface Order {
   id: string                        // UUID
-  orgId: string                     // Organization ID
   collectionId: string              // Collection ID
   orderRef?: string                 // Customer's own order reference/ID (e.g., "ORD-12345")
   customerId?: string               // Customer's own customer ID (can map to CRM/contacts)

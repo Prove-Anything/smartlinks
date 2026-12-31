@@ -1239,9 +1239,9 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `Lot.createdBy` | Use `AdminLot.createdBy`. Only `lots.admin` calls answer it. |
 | `Lot.updatedBy` | Use `AdminLot.updatedBy`. Only `lots.admin` calls answer it. |
 | `Lot.deletedAt` | Use `AdminLot.deletedAt`. Only `lots.admin` calls answer it. |
-| `Container.orgId` | Use `AdminContainer.orgId`. Only `containers.admin` calls answer it. |
+| `Container.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
 | `Container.deletedAt` | Use `AdminContainer.deletedAt`. Only `containers.admin` calls answer it. |
-| `ContainerItem.orgId` | Use `AdminContainerItem.orgId`. Only `containers.admin` calls answer it. |
+| `ContainerItem.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
 | `AiGenerateContentInput` | Went with `ai.generateContent`: use the chat types (`ChatCompletionRequest`). |
 | `AiGenerateContentCandidate` | Went with `ai.generateContent`. |
 | `AiGenerateContentResult` | Went with `ai.generateContent`: use the chat types (`ChatCompletionResponse`). |
@@ -1274,6 +1274,24 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `LogBulkCommunicationEventsInput` | No call takes it: `comms.admin.logBulkCommunicationEvents` is gone. |
 | `ProductClaimInput` | No call takes it: the product claim calls are gone. |
 | `ProductClaimDetails` | No call takes it: the product claim calls are gone. |
+| `AppCase.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `AppThread.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `AppRecord.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `Attestation.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `CommunicationEvent.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `FacetDefinition.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `FacetValue.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `IntegrationFlow.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `EventEnvelope.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `InteractionEventRow.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `LoyaltyScheme.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `LoyaltyMember.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `LoyaltyTransaction.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `LoyaltyEarningRule.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `Order.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `Product.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `Tag.orgId` | The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`. |
+| `InteractionEventBase.orgId` | Drop it from what you send: the server never read it. |
 
 **Changed again during the SDK 3 alphas** (only an app already on an alpha has these names; `smartlinks-upgrade` makes each change once, going by the version it recorded in `.smartlinks-upgrade.json`):
 
@@ -1876,6 +1894,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ai.tts.admin.generate` | `ai.voice.speak` (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud. |
 | `comms.admin.logCommunicationEvent` | `broadcasts.admin.append` (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`. |
 | `comms.admin.logBulkCommunicationEvents` | `broadcasts.admin.appendBulk` (by hand) | 3.0.0-alpha.40 | The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`. |
+| `AdminContainerItem` | `ContainerItem` (by hand) | 3.0.0-alpha.41 | It added only `orgId`, which is gone. |
+| `AdminContainer.orgId` |  (by hand) | 3.0.0-alpha.41 | Use `collectionId`. |
 
 <!-- upgrade-table:names:end -->
 
@@ -1925,7 +1945,7 @@ only the business gets:
 | `Collection` (`roles` only for someone with a role) | `AdminCollection`: `roles`, `admin` |
 | `Proof` | `AdminProof`: `admin` |
 | `Asset` | `AdminAsset`: `uploadedBy`, `uploaderContactId`, `uploadTokenId`, `uploaderIp` |
-| `AppCase`, `AppThread`, `AppRecord` | `AdminAppCase` and the others: `orgId`, `admin` (cases: `assignedTo`) |
+| `AppCase`, `AppThread`, `AppRecord` | `AdminAppCase` and the others: `admin` (cases: `assignedTo`) |
 | `Booking` | `AdminBooking`: `admin` |
 | `SettingsGroup<T>` | `AdminSettingsGroup<T>`: `admin`, `owner`, `systemPrivate` |
 | `Public<T>` (app config, data items) | `T` |
@@ -3000,6 +3020,18 @@ try {
 - **Two statuses are corrected.** "Not signed in" used to arrive from some routes as `400`; it is `401`.
   "Signed in but not allowed" used to arrive from some routes as `401`; it is `403`. `isAuthError()`
   covers both.
+- **One code for each plain failure.** The same failure had many names. Look for the old ones in your app:
+
+  | Was | Now |
+  |---|---|
+  | `UNAUTHORIZED`, `NOT_AUTHENTICATED`, `AUTH_REQUIRED` | `NOT_SIGNED_IN` (401) |
+  | `NOT_AUTHORIZED`, when nobody was signed in | `NOT_SIGNED_IN` (401) |
+  | `NOT_AUTHORIZED`, for someone signed in but not allowed; `UNAUTHORIZED_ACCESS` | `FORBIDDEN` (403) |
+  | `BAD_REQUEST` | `INVALID_REQUEST` (400) |
+  | `BAD_CURSOR` | `INVALID_CURSOR` (400) |
+
+  A code that says more (`SIGN_IN_REQUIRED`, `INVALID_TOKEN`, `MFA_REQUIRED`, `SLOT_FULL`) is unchanged. Errors
+  from `ctx.sl` inside an app's server function keep their old names.
 - **Don't match on message text.** Messages are for people and are being rewritten. Use `errorCode`.
 - **An address that doesn't exist** answers `404 ROUTE_NOT_FOUND` with what was wrong and the nearest
   real addresses.

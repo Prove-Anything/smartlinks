@@ -246,7 +246,6 @@ export type JsonValue =
 ```ts
 export interface FacetDefinition {
   id: string
-  orgId: string
   collectionId: string
   key: string
   name: string
@@ -281,7 +280,6 @@ export interface FacetDefinitionWriteInput {
 ```ts
 export interface FacetValue {
   id: string
-  orgId: string
   collectionId: string
   facetDefinitionId: string
   facetKey?: string

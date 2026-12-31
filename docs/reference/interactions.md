@@ -217,7 +217,6 @@ interface InteractionEffect {
 ```ts
 interface InteractionEventBase {
     collectionId: string;
-    orgId?: string;
     userId?: string;
     contactId?: string;
     interactionId: string;
@@ -266,7 +265,6 @@ interface InteractionEventListOptions extends ListOptions {
 
 ```ts
 interface InteractionEventRow {
-    orgId: string;
     collectionId: string;
     timestamp: string;
     appId?: string;
