@@ -175,7 +175,7 @@ export var interactions;
             if (!body.userId && !body.contactId) {
                 throw new Error("InteractionEventBase must include one of userId or contactId");
             }
-            const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/events/update`;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/event/update`;
             return post(path, body);
         }
         admin.updateEvent = updateEvent;

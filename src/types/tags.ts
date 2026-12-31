@@ -82,6 +82,11 @@ export interface TagEmbedded {
    * (when `expand` includes `'ref'`)
    */
   refs?:       Record<string, any>
+  /**
+   * `tagId → containerId`: where each tag's thing is now (when `expand` includes `'place'`, and only for an
+   * admin of the collection). The containers themselves are in `containers`.
+   */
+  places?:     Record<string, string>
 }
 
 // ─── Admin request bodies ─────────────────────────────────────────────────────

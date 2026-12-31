@@ -176,6 +176,8 @@ export var orders;
          *   }
          * })
          * ```
+         *
+         * **Merges:** `metadata` is merged into the stored one, key by key (one level). Every other field you send replaces what was there.
          */
         async function update(orderId, params) {
             checkArgs("orders.admin.update(orderId, { collectionId, … })", arguments, true);

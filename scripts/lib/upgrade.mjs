@@ -520,8 +520,11 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   // An object written out that names one of the call's parents (`collectionId: …`) is SDK 3's named object:
   // SDK 2 passed those in a row, never as a key. So the call is in the new shape already, whatever else the
   // object holds (a field the function gained since the table was written).
+  // The options may be handed over through the app's own helper (`list(given({ collectionId, cursor }))`, one that
+  // leaves out what isn't set): then it is the object the helper is given that says so.
   const namesAParent = (shape, a) => {
     a = bare(a)
+    if (ts.isCallExpression(a) && a.arguments.length === 1 && objectArg(a) !== false) a = bare(a.arguments[0])
     if (!ts.isObjectLiteralExpression(a)) return false
     const parents = new Set(shape.from.filter((p) => p !== shape.own && p !== shape.spread && !(shape.merge || []).includes(p) && !(shape.tail || []).includes(p) && /Id$/.test(p)).map((p) => (shape.as && shape.as[p]) || p))
     return a.properties.some((pr) => !ts.isSpreadAssignment(pr) && pr.name && !ts.isComputedPropertyName(pr.name) && parents.has(pr.name.getText(sf).replace(/^['"]|['"]$/g, '')))
@@ -560,7 +563,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     }
     // A listener keeps the function it calls as its last argument (`tail` in the table).
     const tailCount = shape.tail ? shape.tail.length : 0
-    if (!shape.own && args.length === 1 + tailCount && objectArg(args[0]) === true) return
+    if (!shape.own && args.length === 1 + tailCount && (objectArg(args[0]) === true || namesAParent(shape, args[0]))) return
     if (held) return hand(held)
     // A change the script can't make safely (a field inside an object changes meaning): a person writes it.
     if (shape.mechanical === false) return hand(shape.note || 'The script can\'t move its arguments safely.')

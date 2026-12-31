@@ -434,7 +434,7 @@ export interface BookingDoorOptions {
     since?: string;
     /** The next page: the `nextCursor` of the page before. */
     cursor?: string;
-    /** Bookings a page. Default and most: 500. */
+    /** Bookings a page: 50 unless you ask, as on every list. At most 500: ask for that to keep a whole door. */
     limit?: number;
     /**
      * Which of the app's own `data` fields to send. Left out, none are: the list is kept on a phone, and

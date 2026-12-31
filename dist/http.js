@@ -632,7 +632,7 @@ export function initializeApi(options) {
     // caller is not forcing a reset, return immediately.  This prevents
     // any module – widget, component, or re-rendered page – from
     // accidentally wiping runtime state such as a bearerToken that was
-    // set by auth.login() after the first initialization.
+    // set by a sign-in after the first initialization.
     // ------------------------------------------------------------------
     if (initialized && !options.force && baseURL === normalizedBaseURL) {
         logDebug('[smartlinks] initializeApi: already initialized with this baseURL – skipping.', { baseURL });
@@ -651,7 +651,7 @@ export function initializeApi(options) {
     // Only overwrite bearerToken when the caller explicitly supplies one,
     // OR when this is the very first initialization (start with a clean slate).
     // Re-initialization calls that omit bearerToken must NOT clear a token that
-    // was acquired at runtime (e.g. from a successful auth.login()).
+    // was acquired at runtime (e.g. from a successful sign-in).
     if (options.bearerToken !== undefined) {
         bearerToken = options.bearerToken;
     }
@@ -839,7 +839,10 @@ export function isInitialized() {
  * ```
  */
 export function hasAuthCredentials() {
-    return !!(bearerToken || apiKey);
+    if (bearerToken || apiKey)
+        return true;
+    // Following a host: what the host holds is what this copy sends.
+    return Object.keys(hostSignIn()).some((k) => /^(authorization|x-api-key)$/i.test(k));
 }
 /**
  * Configure the SDK's built-in in-memory GET cache.

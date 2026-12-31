@@ -1,5 +1,5 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
-import { JsonValue, ProductClaimDetails, ProductInput, ProductSearchMeta, ProductSearchOptions, Product, AdminProduct, ProductUpdateInput } from "../types/product.js";
+import { JsonValue, ProductInput, ProductSearchMeta, ProductSearchOptions, Product, AdminProduct, ProductUpdateInput } from "../types/product.js";
 import type { Asset, AdminAsset } from "../types/asset.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
@@ -98,16 +98,6 @@ export declare namespace products {
         collectionId: string;
         productId: string;
     } & ListOptions): Promise<ListResult<Asset>>;
-    /** Look up a claim on a product by the claim's id (public). */
-    function getByClaim(claimId: string, params: {
-        collectionId: string;
-        productId: string;
-    }): Promise<unknown>;
-    /** Create a claim on a product (public). */
-    function createClaim(params: {
-        collectionId: string;
-        productId: string;
-    } & ProductClaimDetails): Promise<unknown>;
     /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
@@ -138,7 +128,11 @@ export declare namespace products {
         function create(params: {
             collectionId: string;
         } & ProductInput): Promise<AdminProduct>;
-        /** Change a product (admin only). */
+        /**
+         * Change a product (admin only).
+         *
+         * **Replaces:** `data` and `admin` are each replaced whole by the one you send. To change one key, send the whole object back: `data: { ...product.data, colour: 'red' }`.
+         */
         function update(productId: string, params: {
             collectionId: string;
         } & ProductUpdateInput): Promise<AdminProduct>;
@@ -184,18 +178,6 @@ export declare namespace products {
             collectionId: string;
             data?: Record<string, JsonValue>;
         }): Promise<AdminProduct>;
-        /** Create a claim window on a product (admin only). */
-        function createClaimWindow(params: {
-            collectionId: string;
-            productId: string;
-            data: Record<string, JsonValue>;
-        }): Promise<unknown>;
-        /** Change a claim window on a product (admin only). */
-        function updateClaimWindow(claimId: string, params: {
-            collectionId: string;
-            productId: string;
-            data: Record<string, JsonValue>;
-        }): Promise<unknown>;
         /**
          * Does nothing now (admin only). It used to re-read who owns the product's items from a blockchain, and that
          * look-up is switched off, so the route only answers `{ success: true }`. It never returned the product.

@@ -1,4 +1,4 @@
-import type { Attestation, AttestationInput, AttestationListOptions, AttestationListResult, AttestationSummaryOptions, AttestationSummaryResult, PublicAttestationSummaryResult, AttestationLatestOptions, AttestationLatestResult, PublicAttestationLatestResult, AttestationItemOptions, AttestationVerifyOptions, ChainVerifyResult, AttestationTreeSummaryOptions, AttestationTreeSummaryResult, PublicAttestationTreeSummaryResult, AttestationTreeLatestOptions, AttestationTreeLatestResult, PublicAttestationTreeLatestResult, PublicListAttestationsResult, OwnerAttestationInput, OwnerAttestationCreateResult, ModerateAttestationInput, ModerateAttestationResult } from "../types/attestations.js";
+import type { Attestation, AttestationInput, AttestationListOptions, AdminAttestationListOptions, AttestationListResult, AttestationSummaryOptions, AttestationSummaryResult, PublicAttestationSummaryResult, AttestationLatestOptions, AttestationLatestResult, PublicAttestationLatestResult, AttestationItemOptions, AttestationVerifyOptions, ChainVerifyResult, AttestationTreeSummaryOptions, AttestationTreeSummaryResult, PublicAttestationTreeSummaryResult, AttestationTreeLatestOptions, AttestationTreeLatestResult, PublicAttestationTreeLatestResult, PublicListAttestationsResult, OwnerAttestationInput, OwnerAttestationCreateResult, ModerateAttestationInput, ModerateAttestationResult } from "../types/attestations.js";
 /**
  * Postgres-backed Attestations API (v2).
  *
@@ -298,7 +298,7 @@ export declare namespace attestations {
          */
         function list(named: {
             collectionId: string;
-        } & AttestationListOptions): Promise<AttestationListResult>;
+        } & AdminAttestationListOptions): Promise<AttestationListResult>;
         /**
          * Time-series summary of attestations (admin).
          *

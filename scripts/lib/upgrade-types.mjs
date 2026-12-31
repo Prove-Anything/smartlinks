@@ -267,6 +267,18 @@ export function typedFixes({ ts, appDir, table, texts = new Map(), project = nul
         return false
       }
 
+      /**
+       * A list result copied with its rows changed (`{ ...old, cards: old.cards.map(…) }`): the key goes with the read
+       * beside it. Left behind, the copy keeps its old rows, and the type-check says nothing (one more key is allowed).
+       */
+      const fixCopy = (key) => {
+        for (let p = key.parent; p && !ts.isStatement(p); p = p.parent) {
+          if (!ts.isPropertyAssignment(p) || p.name.getText(sf) !== key.text) continue
+          if (p.parent.properties.some((x) => ts.isSpreadAssignment(x) && listShape(typeOf(x.expression)))) edit(p.name.getStart(sf), p.name.getEnd(), 'items', p.name, `\`${key.text}\` is \`items\``)
+          return
+        }
+      }
+
       for (const d of diags) {
         if (d.start == null) continue
         const n = nodeAt(d.start, d.start + (d.length || 0))
@@ -277,7 +289,7 @@ export function typedFixes({ ts, appDir, table, texts = new Map(), project = nul
           if (ts.isPropertyAccessExpression(p) && p.name === n) {
             const t = typeOf(p.expression)
             if (listShape(t)) {
-              if (listKeys.has(n.text)) edit(n.getStart(sf), n.getEnd(), 'items', n, `\`.${n.text}\` is \`.items\``)
+              if (listKeys.has(n.text)) { edit(n.getStart(sf), n.getEnd(), 'items', n, `\`.${n.text}\` is \`.items\``); fixCopy(n) }
               else if (ARRAY_MEMBERS.has(n.text)) toArray(p.expression, !!p.questionDotToken)
               continue
             }

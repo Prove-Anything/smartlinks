@@ -10,6 +10,7 @@ var __rest = (this && this.__rest) || function (s, e) {
     return t;
 };
 import { request, post, patch, del } from "../http.js";
+import { listQuery } from "../list.js";
 const enc = encodeURIComponent;
 function query(params) {
     const q = new URLSearchParams();
@@ -41,10 +42,13 @@ export var shortLinks;
      */
     let admin;
     (function (admin) {
-        /** The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time. */
+        /**
+         * The business's links, newest first (or most opened, `orderBy: [{ opens: 'desc' }]`), 50 at a time unless
+         * you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page.
+         */
         async function list(params) {
             const { collectionId } = params, opts = __rest(params, ["collectionId"]);
-            return request(`${adm(collectionId)}${query(opts)}`);
+            return request(`${adm(collectionId)}${listQuery(opts)}`);
         }
         admin.list = list;
         /** One link. */
@@ -64,6 +68,8 @@ export var shortLinks;
         admin.create = create;
         /**
          * Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
+         *
+         * **Replaces:** `target` and `utm` are each replaced whole by the one you send.
          * @throws `shortLinks.blocked` (403) for a link SmartLinks switched off
          */
         async function update(linkId, params) {
@@ -97,10 +103,12 @@ export var shortLinks;
             return request(`${adm(collectionId)}/opens${query(q)}`);
         }
         admin.opensAll = opensAll;
-        /** The short domains the business can make links on. A small fixed set: it always comes back whole. */
+        /**
+         * The short domains the business can make links on, in `items`. A small fixed set: it always comes back
+         * whole, so there is no `limit` or `cursor` and `nextCursor` is always `null`.
+         */
         async function domains(params) {
-            const r = await request(`${adm(params.collectionId)}/domains`);
-            return r.items;
+            return request(`${adm(params.collectionId)}/domains`);
         }
         admin.domains = domains;
     })(admin = shortLinks.admin || (shortLinks.admin = {}));

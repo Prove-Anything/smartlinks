@@ -165,14 +165,14 @@ export var payments;
          *
          * @example
          * ```typescript
-         * const r = await payments.admin.setMethods({ collectionId, google_pay: 'on' })
+         * const r = await payments.admin.setMethods({ collectionId, methods: { google_pay: 'on' } })
          * for (const m of r.notChanged) toast(`${m.name}: ${m.reason}`)
          * ```
          */
         async function setMethods(params) {
-            checkArgs("payments.admin.setMethods({ collectionId, … })", arguments, false);
-            const { collectionId } = params, choices = __rest(params, ["collectionId"]);
-            return post(`${adm(collectionId)}/methods`, { methods: choices });
+            checkArgs("payments.admin.setMethods({ collectionId, methods })", arguments, false);
+            const { collectionId, methods } = params;
+            return post(`${adm(collectionId)}/methods`, { methods });
         }
         admin.setMethods = setMethods;
         /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */

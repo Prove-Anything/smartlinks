@@ -139,22 +139,6 @@ export var products;
         const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/asset${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    /** Look up a claim on a product by the claim's id (public). */
-    async function getByClaim(claimId, params) {
-        checkArgs("products.getByClaim(claimId, { collectionId, productId })", arguments, true);
-        const { collectionId, productId } = params;
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/lookupClaim/${encodeURIComponent(claimId)}`;
-        return request(path);
-    }
-    products.getByClaim = getByClaim;
-    /** Create a claim on a product (public). */
-    async function createClaim(params) {
-        checkArgs("products.createClaim({ collectionId, productId, … })", arguments, false);
-        const { collectionId, productId } = params, body = __rest(params, ["collectionId", "productId"]);
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/createClaim`;
-        return post(path, body);
-    }
-    products.createClaim = createClaim;
     /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
@@ -197,7 +181,11 @@ export var products;
             return post(path, data);
         }
         admin.create = create;
-        /** Change a product (admin only). */
+        /**
+         * Change a product (admin only).
+         *
+         * **Replaces:** `data` and `admin` are each replaced whole by the one you send. To change one key, send the whole object back: `data: { ...product.data, colour: 'red' }`.
+         */
         async function update(productId, params) {
             checkArgs("products.admin.update(productId, { collectionId, … })", arguments, true);
             const { collectionId } = params, data = __rest(params, ["collectionId"]);
@@ -263,22 +251,6 @@ export var products;
             return post(path, body);
         }
         admin.clone = clone;
-        /** Create a claim window on a product (admin only). */
-        async function createClaimWindow(params) {
-            checkArgs("products.admin.createClaimWindow({ collectionId, productId, data })", arguments, false);
-            const { collectionId, productId, data: body } = params;
-            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/claimWindow`;
-            return post(path, body);
-        }
-        admin.createClaimWindow = createClaimWindow;
-        /** Change a claim window on a product (admin only). */
-        async function updateClaimWindow(claimId, params) {
-            checkArgs("products.admin.updateClaimWindow(claimId, { collectionId, productId, data })", arguments, true);
-            const { collectionId, productId, data: body } = params;
-            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/claimWindow/${encodeURIComponent(claimId)}`;
-            return put(path, body);
-        }
-        admin.updateClaimWindow = updateClaimWindow;
         /**
          * Does nothing now (admin only). It used to re-read who owns the product's items from a blockchain, and that
          * look-up is switched off, so the route only answers `{ success: true }`. It never returned the product.

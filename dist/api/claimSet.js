@@ -396,6 +396,8 @@ export var claimSets;
          * null where there is no such code.
          * @param collectionId – The collection identifier
          * @param data – Claim data to update
+         *
+         * **Merges:** `data` is merged into the stored one, key by key (one level).
          */
         async function updateClaimData(params) {
             checkArgs("claimSets.admin.updateClaimData({ collectionId, … })", arguments, false);

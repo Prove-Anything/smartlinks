@@ -7,6 +7,7 @@ import type {
   Attestation,
   AttestationInput,
   AttestationListOptions,
+  AdminAttestationListOptions,
   AttestationListResult,
   AttestationSummaryOptions,
   AttestationSummaryResult,
@@ -428,7 +429,7 @@ export namespace attestations {
      * if (page.nextCursor) page = await attestations.admin.list({ collectionId: 'coll_123', ...filters, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    export async function list(named: { collectionId: string } & AttestationListOptions
+    export async function list(named: { collectionId: string } & AdminAttestationListOptions
     ): Promise<AttestationListResult> {
       checkArgs("attestations.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named

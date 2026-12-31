@@ -61,18 +61,13 @@ export declare namespace authKit {
         idToken: string;
         trustedDeviceToken?: string;
     }): Promise<AuthLoginResult>;
-    /** Google OAuth login via server-side authorization code (public). */
-    function googleCodeLogin(clientId: string, params: {
-        code: string;
-        redirectUri: string;
-    }): Promise<AuthLoginResult>;
     /**
      * Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public).
      *
      * LinkedIn has no client-side ID-token SDK, so this is always the authorization-code flow:
      * redirect the browser to LinkedIn's authorize endpoint, then pass the returned one-time
      * `code` (and the exact `redirectUri` used) here — the server exchanges it (with the app's
-     * client secret) and verifies the id_token. Mirrors {@link googleCodeLogin}: on success the
+     * client secret) and verifies the id_token. On success the
      * bearer token is stored and the cache invalidated.
      *
      * Notable error codes (thrown as `SmartlinksApiError`, read via `err.errorCode`):
@@ -276,7 +271,11 @@ export declare namespace authKit {
     }): Promise<AuthKitActionResult>;
     /** The signed-in person's own profile on this kit. */
     function getProfile(clientId: string): Promise<AuthKitUser>;
-    /** Update the authenticated user's profile and replace the bearer token when refreshed claims are returned. */
+    /**
+     * Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
+     *
+     * **Merges:** `accountData` is merged into the stored one, key by key (one level).
+     */
     function updateProfile(clientId: string, data: ProfileUpdateData): Promise<ProfileUpdateResult>;
     /** Change the signed-in person's password; they give the current one. */
     function changePassword(clientId: string, params: {

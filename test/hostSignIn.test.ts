@@ -1,6 +1,6 @@
 import { describe, test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { initializeApi, configureSdkCache, request, post, getApiHeaders, getBearerToken, setBearerToken } from '../src/http'
+import { initializeApi, configureSdkCache, request, post, getApiHeaders, getBearerToken, setBearerToken, hasAuthCredentials } from '../src/http'
 import { SHARED_DEPENDENCIES, SHARED_DEPENDENCY_CONTRACT_VERSION } from '../src/shared-dependencies'
 
 // A host that serves SDK 3 beside SDK 2 has two copies of the SDK on one page. The second copy holds no
@@ -64,6 +64,17 @@ describe('a second copy of the SDK follows the host sign-in', () => {
     host = { AUTHORIZATION: 'Bearer abc.def' }
     assert.equal(getBearerToken(), 'abc.def')
     assert.equal(getApiHeaders()['AUTHORIZATION'], 'Bearer abc.def')
+  })
+
+  test('it knows whether anyone is signed in (auth.getAccount asks this before it asks the API)', () => {
+    initializeApi({ baseURL: 'https://api.test/api/v1', signInFrom: () => host, force: true })
+    assert.equal(hasAuthCredentials(), false)
+    host = { AUTHORIZATION: 'Bearer one' }
+    assert.equal(hasAuthCredentials(), true)
+    host = { 'X-API-Key': 'k' }
+    assert.equal(hasAuthCredentials(), true)
+    host = { 'X-Client-Platform': 'native' } // says what the host is, not who is signed in
+    assert.equal(hasAuthCredentials(), false)
   })
 
   test('answers cached for one person are not served to the next', async () => {

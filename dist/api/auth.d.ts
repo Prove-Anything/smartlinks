@@ -20,14 +20,6 @@ export type VerifyTokenResult = {
  */
 export declare namespace auth {
     /**
-     * Login with email and password.
-     * Sets the bearerToken for subsequent API calls.
-     */
-    function login(params: {
-        email: string;
-        password: string;
-    }): Promise<LoginResult>;
-    /**
      * Logout (clears bearerToken for future API calls).
      */
     function logout(): void;

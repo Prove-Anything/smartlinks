@@ -266,6 +266,11 @@ export interface AttestationListOptions extends ListOptions {
     /** Recorded on or after `gte`, on or before `lte` (both inclusive). */
     recordedAt?: DateRange;
 }
+/**
+ * What `attestations.admin.list` takes: a subject (`subjectType` with `subjectId`), or an `attestationType` alone
+ * for that kind of record across every subject, newest first.
+ */
+export type AdminAttestationListOptions = Omit<AttestationListOptions, 'subjectType' | 'subjectId'> & Partial<Pick<AttestationListOptions, 'subjectType' | 'subjectId'>>;
 export interface AttestationSummaryOptions {
     /** Required */
     subjectType: AttestationSubjectType;

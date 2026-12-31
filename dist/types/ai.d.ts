@@ -349,63 +349,6 @@ export interface AiUsageTotals {
     requests: number;
     images: number;
 }
-/** TTS request */
-export interface TtsInput {
-    text: string;
-    voice?: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
-    speed?: number;
-    format?: 'mp3' | 'opus' | 'aac' | 'flac';
-}
-/** Podcast generation request */
-export interface GeneratePodcastInput {
-    productId: string;
-    documentText?: string;
-    duration?: number;
-    style?: 'casual' | 'professional' | 'educational' | 'entertaining';
-    voices?: {
-        host1?: string;
-        host2?: string;
-    };
-    includeAudio?: boolean;
-    language?: string;
-    customInstructions?: string;
-}
-/** Podcast script */
-export interface PodcastScript {
-    title: string;
-    description: string;
-    segments: Array<{
-        speaker: 'host1' | 'host2';
-        text: string;
-        timestamp?: number;
-        duration?: number;
-    }>;
-}
-/** Podcast generation response */
-export interface GeneratePodcastResult {
-    success: boolean;
-    podcastId: string;
-    script: PodcastScript;
-    audio?: {
-        host1Url?: string;
-        host2Url?: string;
-        mixedUrl?: string;
-    };
-    metadata: {
-        duration: number;
-        wordCount: number;
-        generatedAt: string;
-    };
-}
-/** Podcast status */
-export interface PodcastStatus {
-    podcastId: string;
-    status: 'generating_script' | 'generating_audio' | 'mixing' | 'completed' | 'failed';
-    progress: number;
-    estimatedTimeRemaining?: number;
-    error?: string;
-    result?: GeneratePodcastResult;
-}
 /** Request shape for AI generateImage calls (admin) */
 export interface AiGenerateImageInput {
     /** Text prompt describing the desired image */

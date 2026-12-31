@@ -181,6 +181,8 @@ interface TagEmbedded {
     containers?: Record<string, Container>;
     /** `refId → app_record | app_case | app_thread | container` (when `expand` includes `'ref'`) */
     refs?: Record<string, any>;
+    /** `tagId → containerId`: where each tag's thing is now (when `expand` includes `'place'`, and only for an admin of the collection). */
+    places?: Record<string, string>;
 }
 ```
 

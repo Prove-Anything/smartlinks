@@ -26,10 +26,6 @@ tags:
     description: Available AI models and their metadata.
   - name: sessions
     description: Conversation session management.
-  - name: podcast
-    description: Podcast generation.
-  - name: tts
-    description: Text-to-speech synthesis.
   - name: publicClient
     description: Public client-side helpers.
   - name: voice
@@ -80,8 +76,6 @@ tags:
     description: Loyalty programs and points.
   - name: nfc
     description: NFC tag encoding and lookup.
-  - name: products
-    description: Product collections and bulk operations.
   - name: proofs
     description: proofs API
   - name: publicAccess
@@ -908,39 +902,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AiGenerateImageInput"
-  /admin/collection/{collectionId}/ai/generatePodcast:
-    post:
-      tags:
-        - podcast
-      summary: Generate a NotebookLM-style conversational podcast from product documents
-      operationId: podcast_generate
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GeneratePodcastResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/GeneratePodcastInput"
   /admin/collection/{collectionId}/ai/models:
     get:
       tags:
@@ -994,38 +955,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AiModel"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /admin/collection/{collectionId}/ai/podcast/{podcastId}:
-    get:
-      tags:
-        - podcast
-      summary: Get podcast generation status
-      operationId: podcast_getStatus
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: podcastId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PodcastStatus"
         400:
           description: Bad request
         401:
@@ -1292,40 +1221,6 @@ paths:
             schema:
               type: object
               additionalProperties: true
-  /admin/collection/{collectionId}/ai/tts:
-    post:
-      tags:
-        - tts
-      summary: Generate text-to-speech audio
-      operationId: tts_generate
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: string
-                format: binary
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/TtsInput"
   /admin/collection/{collectionId}/ai/uploadFile:
     post:
       tags:
@@ -3081,72 +2976,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/CommsSettings"
-  /admin/collection/{collectionId}/comm/log:
-    post:
-      tags:
-        - admin
-      summary: "Logging: Append a single communication event."
-      operationId: admin_logCommunicationEvent
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppendResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LogCommunicationEventInput"
-  /admin/collection/{collectionId}/comm/log/bulk:
-    post:
-      tags:
-        - admin
-      summary: "Logging: Append many communication events for a list of IDs."
-      operationId: admin_logBulkCommunicationEvents
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppendBulkResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LogBulkCommunicationEventsInput"
   /admin/collection/{collectionId}/comm/query/by-user:
     post:
       tags:
@@ -5764,7 +5593,7 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-    patch:
+    put:
       tags:
         - admin
       summary: "Change a loyalty scheme: only the fields given (admin only)."
@@ -5907,7 +5736,7 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-    patch:
+    put:
       tags:
         - admin
       summary: "Change an earning rule: only the fields given (admin only)."
@@ -7364,87 +7193,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /admin/collection/{collectionId}/products/{productId}/claimWindow:
-    post:
-      tags:
-        - admin
-      summary: Create a claim window on a product (admin only).
-      operationId: admin_createClaimWindow
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-  /admin/collection/{collectionId}/products/{productId}/claimWindow/{claimId}:
-    put:
-      tags:
-        - admin
-      summary: Change a claim window on a product (admin only).
-      operationId: admin_updateClaimWindow
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: claimId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
   /admin/collection/{collectionId}/products/{productId}/clone:
     post:
       tags:
@@ -7555,7 +7303,7 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /admin/collection/{collectionId}/products/{productId}/proofs/{proofId}/migrate:
+  /admin/collection/{collectionId}/products/{productId}/proof/{proofId}/migrate:
     post:
       tags:
         - admin
@@ -9203,39 +8951,6 @@ paths:
         - authKit
       summary: Google OAuth login via ID token (public).
       operationId: authKit_googleLogin
-      security: []
-      parameters:
-        - name: clientId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuthLoginResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-  /authkit/{clientId}/auth/google-code:
-    post:
-      tags:
-        - authKit
-      summary: Google OAuth login via server-side authorization code (public).
-      operationId: authKit_googleCodeLogin
       security: []
       parameters:
         - name: clientId
@@ -10982,34 +10697,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /public/auth/login:
-    post:
-      tags:
-        - auth
-      summary: Login with email and password.
-      operationId: auth_login
-      security:
-        - bearerAuth: []
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/LoginResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
   /public/auth/register:
     post:
       tags:
@@ -11613,37 +11300,6 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /public/collection/{collectionId}/asset/{assetId}:
-    get:
-      tags:
-        - assets
-      summary: "One of a collection's own assets, as a visitor sees it (public)."
-      operationId: assets_getForCollection
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: assetId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Asset"
         400:
           description: Bad request
         401:
@@ -13170,42 +12826,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /public/collection/{collectionId}/product/{productId}/asset/{assetId}:
-    get:
-      tags:
-        - assets
-      summary: "One of a product's assets, as a visitor sees it (public)."
-      operationId: assets_getForProduct
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: assetId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Asset"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
   /public/collection/{collectionId}/product/{productId}/proof/claim:
     put:
       tags:
@@ -13274,47 +12894,6 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /public/collection/{collectionId}/product/{productId}/proof/{proofId}/asset/{assetId}:
-    get:
-      tags:
-        - assets
-      summary: "One of a proof's assets, as a visitor sees it (public)."
-      operationId: assets_getForProof
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: proofId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: assetId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Asset"
         400:
           description: Bad request
         401:
@@ -13604,77 +13183,6 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /public/collection/{collectionId}/products/{productId}/createClaim:
-    post:
-      tags:
-        - products
-      summary: Create a claim on a product (public).
-      operationId: products_createClaim
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ProductClaimDetails"
-  /public/collection/{collectionId}/products/{productId}/lookupClaim/{claimId}:
-    get:
-      tags:
-        - products
-      summary: "Look up a claim on a product by the claim's id (public)."
-      operationId: products_getByClaim
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: claimId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
         400:
           description: Bad request
         401:
@@ -16311,149 +15819,6 @@ components:
         - totalTokens
         - requests
         - images
-    TtsInput:
-      type: object
-      properties:
-        text:
-          type: string
-        voice:
-          type: string
-          enum:
-            - alloy
-            - echo
-            - fable
-            - onyx
-            - nova
-            - shimmer
-        speed:
-          type: number
-        format:
-          type: string
-          enum:
-            - mp3
-            - opus
-            - aac
-            - flac
-      required:
-        - text
-    GeneratePodcastInput:
-      type: object
-      properties:
-        productId:
-          type: string
-        documentText:
-          type: string
-        duration:
-          type: number
-        style:
-          type: string
-          enum:
-            - casual
-            - professional
-            - educational
-            - entertaining
-        voices:
-          type: object
-          additionalProperties: true
-        host1:
-          type: string
-        host2:
-          type: string
-        includeAudio:
-          type: boolean
-        language:
-          type: string
-        customInstructions:
-          type: string
-      required:
-        - productId
-    PodcastScript:
-      type: object
-      properties:
-        title:
-          type: string
-        description:
-          type: string
-        segments:
-          type: object
-          additionalProperties: true
-        speaker:
-          type: string
-          enum:
-            - host1
-            - host2
-        text:
-          type: string
-        timestamp:
-          type: number
-        duration:
-          type: number
-      required:
-        - title
-        - description
-        - segments
-        - speaker
-        - text
-    GeneratePodcastResult:
-      type: object
-      properties:
-        success:
-          type: boolean
-        podcastId:
-          type: string
-        script:
-          $ref: "#/components/schemas/PodcastScript"
-        audio:
-          type: object
-          additionalProperties: true
-        host1Url:
-          type: string
-        host2Url:
-          type: string
-        mixedUrl:
-          type: string
-        metadata:
-          type: object
-          additionalProperties: true
-        duration:
-          type: number
-        wordCount:
-          type: number
-        generatedAt:
-          type: string
-      required:
-        - success
-        - podcastId
-        - script
-        - metadata
-        - duration
-        - wordCount
-        - generatedAt
-    PodcastStatus:
-      type: object
-      properties:
-        podcastId:
-          type: string
-        status:
-          type: string
-          enum:
-            - generating_script
-            - generating_audio
-            - mixing
-            - completed
-            - failed
-        progress:
-          type: number
-        estimatedTimeRemaining:
-          type: number
-        error:
-          type: string
-        result:
-          $ref: "#/components/schemas/GeneratePodcastResult"
-      required:
-        - podcastId
-        - status
-        - progress
     AiGenerateImageInput:
       type: object
       properties:
@@ -23190,6 +22555,8 @@ components:
         - month
     AttestationListResult:
       $ref: "#/components/schemas/ListResult"
+    AdminAttestationListOptions:
+      $ref: "#/components/schemas/AttestationListOptions"
     UserAccountRegistrationInput:
       type: object
       properties:
@@ -27315,6 +26682,8 @@ components:
             $ref: "#/components/schemas/CollectionVersion"
         allowAutoGenerateClaims:
           type: boolean
+        homepageApp:
+          type: string
         defaultAuthKitId:
           type: string
       required:
@@ -27720,44 +27089,6 @@ components:
           type: number
         cursor:
           type: string
-    LogCommunicationEventInput:
-      type: object
-      properties:
-        broadcastId:
-          type: string
-        journeyId:
-          type: string
-        userId:
-          type: string
-        contactId:
-          type: string
-        channel:
-          type: string
-        eventType:
-          type: string
-        outcome:
-          type: string
-        templateId:
-          type: string
-        timestamp:
-          type: string
-      required:
-        - eventType
-    LogBulkCommunicationEventsInput:
-      type: object
-      properties:
-        params:
-          type: object
-          additionalProperties: true
-        ids:
-          type: array
-          items:
-            type: string
-        idField:
-          $ref: "#/components/schemas/IdField"
-      required:
-        - params
-        - ids
     AppendResult:
       type: object
       properties:
@@ -34636,10 +33967,8 @@ components:
           type: string
         userId:
           type: string
-        endsAfter:
-          type: string
-        endsBefore:
-          type: string
+        endsAt:
+          $ref: "#/components/schemas/DateRange"
     SubscriptionUpdate:
       type: object
       properties:
@@ -36871,27 +36200,6 @@ components:
           type: array
           items:
             type: string
-    ProductClaimInput:
-      type: object
-      properties:
-        claimId:
-          type: string
-        email:
-          type: string
-        name:
-          type: string
-        emailConfirmation:
-          type: boolean
-        data:
-          type: object
-          additionalProperties:
-            $ref: "#/components/schemas/JsonValue"
-        options:
-          type: object
-          additionalProperties:
-            $ref: "#/components/schemas/JsonValue"
-      required:
-        - claimId
     ScopedFieldDef:
       type: object
       properties:
@@ -36944,8 +36252,6 @@ components:
         type: array
         items:
           type: string
-    ProductClaimDetails:
-      $ref: "#/components/schemas/ProductClaimInput"
     ProductUpdateInput:
       $ref: "#/components/schemas/ProductInput"
     ScopedFieldType:
@@ -39607,7 +38913,7 @@ components:
         status:
           type: object
           additionalProperties: true
-        sort:
+        orderBy:
           type: object
           additionalProperties: true
     ShortDomain:
@@ -39624,12 +38930,15 @@ components:
           type: boolean
         takesLinks:
           type: boolean
+        choosesNames:
+          type: boolean
       required:
         - host
         - kind
         - isDefault
         - active
         - takesLinks
+        - choosesNames
     ShortLinkCodeCheck:
       type: object
       properties:
@@ -39890,6 +39199,10 @@ components:
         refs:
           type: object
           additionalProperties: true
+        places:
+          type: object
+          additionalProperties:
+            type: string
     TagInput:
       type: object
       properties:
@@ -40015,8 +39328,10 @@ components:
           type: array
           items:
             type: string
-        embed:
-          type: string
+        expand:
+          type: array
+          items:
+            $ref: "#/components/schemas/TagExpand"
       required:
         - tagIds
     ByRefOptions:
@@ -40026,8 +39341,10 @@ components:
           type: string
         refId:
           type: string
-        embed:
-          type: string
+        expand:
+          type: array
+          items:
+            $ref: "#/components/schemas/TagExpand"
       required:
         - refType
         - refId
@@ -40058,6 +39375,14 @@ components:
           $ref: "#/components/schemas/TagEmbedded"
       required:
         - embedded
+    TagExpand:
+      type: string
+      enum:
+        - product
+        - proof
+        - container
+        - ref
+        - place
     TemplateBase:
       type: object
       properties:

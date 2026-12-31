@@ -475,6 +475,8 @@ export declare namespace app {
          * whole document: to change one key, read the record and send all of `data` back. This is the route a
          * record's owner uses, and they may change only `data` and `owner`; `app.records.admin.update` may
          * change any field. PATCH /records/:recordId
+         *
+         * **Replaces:** `data` is replaced whole by the one you send: `data: { stage: 'packed' }` drops every other key in `data`. To change one key, send the whole object back: `data: { ...record.data, stage: 'packed' }`.
          */
         function update(recordId: string, params: {
             collectionId: string;
@@ -621,7 +623,11 @@ export declare namespace app {
                 collectionId: string;
                 appId: string;
             }): Promise<AdminAppRecord>;
-            /** `records.update` through the admin route: any field may change. `data`, if given, replaces the whole document. */
+            /**
+             * `records.update` through the admin route: any field may change. `data`, if given, replaces the whole document.
+             *
+             * **Replaces:** `data`, `owner` and `admin` are each replaced whole by the one you send: `data: { stage: 'packed' }` drops every other key in `data`. To change one key, send the whole object back: `data: { ...record.data, stage: 'packed' }`.
+             */
             function update(recordId: string, params: {
                 collectionId: string;
                 appId: string;

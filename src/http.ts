@@ -905,7 +905,9 @@ export function isInitialized(): boolean {
  * ```
  */
 export function hasAuthCredentials(): boolean {
-  return !!(bearerToken || apiKey)
+  if (bearerToken || apiKey) return true
+  // Following a host: what the host holds is what this copy sends.
+  return Object.keys(hostSignIn()).some((k) => /^(authorization|x-api-key)$/i.test(k))
 }
 
 /**

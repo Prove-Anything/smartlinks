@@ -91,25 +91,13 @@ export var authKit;
         return res;
     }
     authKit.googleLogin = googleLogin;
-    /** Google OAuth login via server-side authorization code (public). */
-    async function googleCodeLogin(clientId, params) {
-        checkArgs("authKit.googleCodeLogin(clientId, { code, redirectUri })", arguments, true);
-        const { code, redirectUri } = params;
-        const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/google-code`, { code, redirectUri });
-        if (res.token) {
-            setBearerToken(res.token);
-            invalidateCache();
-        }
-        return res;
-    }
-    authKit.googleCodeLogin = googleCodeLogin;
     /**
      * Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public).
      *
      * LinkedIn has no client-side ID-token SDK, so this is always the authorization-code flow:
      * redirect the browser to LinkedIn's authorize endpoint, then pass the returned one-time
      * `code` (and the exact `redirectUri` used) here — the server exchanges it (with the app's
-     * client secret) and verifies the id_token. Mirrors {@link googleCodeLogin}: on success the
+     * client secret) and verifies the id_token. On success the
      * bearer token is stored and the cache invalidated.
      *
      * Notable error codes (thrown as `SmartlinksApiError`, read via `err.errorCode`):
@@ -415,7 +403,11 @@ export var authKit;
         return request(`/authkit/${encodeURIComponent(clientId)}/account/profile`);
     }
     authKit.getProfile = getProfile;
-    /** Update the authenticated user's profile and replace the bearer token when refreshed claims are returned. */
+    /**
+     * Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
+     *
+     * **Merges:** `accountData` is merged into the stored one, key by key (one level).
+     */
     async function updateProfile(clientId, data) {
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/account/update-profile`, data);
         if (res.token) {

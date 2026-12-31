@@ -104,6 +104,18 @@ is SDK 2.
   its provider and hooks share a React context, so the page has one, on the host's own SDK.
 - **SDK 2 stays** until no released app still declares v7 (see *Version retention* below).
 
+**A host that itself runs on SDK 3** does the same the other way round: its own copy is SDK 3, and SDK 2
+(2.2.63 or later) is the second copy that follows it. What an app gets does not change: v7 apps still find
+SDK 2 at `window.SL`, v8 apps SDK 3 at `window.SL3`.
+
+```ts
+import * as SL3 from '@proveanything/smartlinks'            // the host's own: SDK 3
+import * as SL from '@proveanything/smartlinks-v2'          // SDK 2, installed under a second name
+SL.initializeApi({ baseURL: SL3.getBaseURL()!, signInFrom: () => SL3.getApiHeaders() })
+window.SL = SL
+window.SL3 = SL3
+```
+
 ## Host-provided globals (build against versions ≤ these)
 
 > **The SmartLinks packages on the host are always the latest published.** `@proveanything/smartlinks`

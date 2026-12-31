@@ -14101,9 +14101,12 @@
         "choices"
       ],
       "own": null,
-      "spread": "choices",
-      "usage": "payments.admin.setMethods({ collectionId, … })",
-      "mechanical": true
+      "spread": null,
+      "usage": "payments.admin.setMethods({ collectionId, methods })",
+      "mechanical": true,
+      "as": {
+        "choices": "methods"
+      }
     },
     {
       "kind": "arguments",

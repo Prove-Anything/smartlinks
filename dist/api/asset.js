@@ -266,14 +266,6 @@ export var assets;
     }
     assets.link = link;
     // Collection-level
-    /** One of a collection's own assets, as a visitor sees it (public). */
-    async function getForCollection(assetId, params) {
-        checkArgs("assets.getForCollection(assetId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`;
-        return request(path);
-    }
-    assets.getForCollection = getForCollection;
     /**
      * The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in
      * `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor`
@@ -293,14 +285,6 @@ export var assets;
     }
     assets.listForCollection = listForCollection;
     // Product-level
-    /** One of a product's assets, as a visitor sees it (public). */
-    async function getForProduct(assetId, params) {
-        checkArgs("assets.getForProduct(assetId, { collectionId, productId })", arguments, true);
-        const { collectionId, productId } = params;
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/asset/${encodeURIComponent(assetId)}`;
-        return request(path);
-    }
-    assets.getForProduct = getForProduct;
     /**
      * A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`,
      * 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the
@@ -319,14 +303,6 @@ export var assets;
     }
     assets.listForProduct = listForProduct;
     // Proof-level
-    /** One of a proof's assets, as a visitor sees it (public). */
-    async function getForProof(assetId, params) {
-        checkArgs("assets.getForProof(assetId, { collectionId, productId, proofId })", arguments, true);
-        const { collectionId, productId, proofId } = params;
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/asset/${encodeURIComponent(assetId)}`;
-        return request(path);
-    }
-    assets.getForProof = getForProof;
     /**
      * A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the
      * assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor`
@@ -364,16 +340,6 @@ export var assets;
         return request(path);
     }
     assets.list = list;
-    /**
-     * One asset of a collection, a product or a proof (public).
-     */
-    async function get(assetId, params) {
-        checkArgs("assets.get(assetId, { collectionId, productId?, proofId? })", arguments, true);
-        const base = buildScopeBase(placeOf("assets.get(assetId, { collectionId, productId?, proofId? })", params));
-        const path = `${base}/asset/${encodeURIComponent(assetId)}`;
-        return request(path);
-    }
-    assets.get = get;
     // ---------------------------------------------------------------------------
     // Public (token-based) uploads
     // ---------------------------------------------------------------------------

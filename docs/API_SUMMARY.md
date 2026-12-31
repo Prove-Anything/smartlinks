@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.39  |  Generated: 2026-12-31T11:40:34.469Z
+Version: 3.0.0-alpha.40  |  Generated: 2026-12-31T14:29:38.527Z
 
 This is a concise summary of all available API functions and types.
 
@@ -4433,6 +4433,8 @@ interface AttestationTreeLatestOptions {
 
 **AttestationListResult** = `ListResult<Attestation>`
 
+**AdminAttestationListOptions** = `Omit<AttestationListOptions, 'subjectType' | 'subjectId'>`
+
 ### auth
 
 **UserAccountRegistrationInput** (interface)
@@ -6633,6 +6635,7 @@ interface Collection {
   shortCodeUrl?: string
   versions?: CollectionVersion[]
   allowAutoGenerateClaims?: boolean
+  homepageApp?: string
   defaultAuthKitId?: string | null
 }
 ```
@@ -13277,6 +13280,7 @@ interface ShortDomain {
   isDefault: boolean
   active: boolean
   takesLinks: boolean
+  choosesNames: boolean
 }
 ```
 
@@ -13413,6 +13417,7 @@ interface TagEmbedded {
   proofs?:     Record<string, Proof>
   containers?: Record<string, Container>
   refs?:       Record<string, any>
+  places?:     Record<string, string>
 }
 ```
 
@@ -15085,7 +15090,7 @@ Create a single attestation (admin). `attestationType` are required ```typescrip
 **createBatch**(params: { collectionId: string; items: AttestationInput[] }) → `Promise<Attestation[]>`
 Batch-create attestations (admin). Sends an array of `AttestationInput` objects in a single request. The server processes them atomically and returns the created records. ```typescript const records = await attestations.admin.createBatch({ collectionId: 'coll_123', items: [ { subjectType: 'container', subjectId: 'uuid1', attestationType: 'temperature', value: { celsius: 12.4 } }, { subjectType: 'container', subjectId: 'uuid1', attestationType: 'humidity',    value: { rh: 68 } }, ], }) ```
 
-**list**(named: { collectionId: string } & AttestationListOptions) → `Promise<AttestationListResult>`
+**list**(named: { collectionId: string } & AdminAttestationListOptions) → `Promise<AttestationListResult>`
 List attestations for a subject (admin). Returns all three data zones. Supports filtering by type and by when it was recorded (`recordedAt: { gte, lte }`). `limit` and `cursor` ```typescript const filters = { subjectType: 'container', subjectId:   'uuid-of-cask', attestationType: 'temperature', recordedAt:  { gte: '2025-01-01T00:00:00Z' }, } as const let page = await attestations.admin.list({ collectionId: 'coll_123', ...filters, limit: 50 }) const records = page.items // next page: pass the cursor back with the same filters if (page.nextCursor) page = await attestations.admin.list({ collectionId: 'coll_123', ...filters, limit: 50, cursor: page.nextCursor }) ```
 
 **summary**(named: { collectionId: string } & AttestationSummaryOptions) → `Promise<AttestationSummaryResult>`
@@ -17042,8 +17047,8 @@ Bring the app's payment records up to date from Stripe (payments made before pay
 **methods**(params: { collectionId: string }) → `Promise<PaymentMethodsResult>`
 Every way to pay in the business's own Stripe settings: on, off or still switching on, and whether the business may change it. Also on `status().methods`.
 
-**setMethods**(params: { collectionId: string } & PaymentMethodChoices) → `Promise<PaymentMethodsChangeResult>`
-Switch ways to pay on the business's Stripe account, from SmartLinks (nobody needs the business's Stripe login). Use it when an app's admin offers a method: switch it on in Stripe too. Turning Apple Pay or Google Pay on turns cards on as well. Check `notChanged`: Stripe can keep a method off (one SmartLinks' settings decide, or one the account can't use yet), with the reason to show. ```typescript const r = await payments.admin.setMethods({ collectionId, google_pay: 'on' }) for (const m of r.notChanged) toast(`${m.name}: ${m.reason}`) ```
+**setMethods**(params: { collectionId: string; methods: PaymentMethodChoices }) → `Promise<PaymentMethodsChangeResult>`
+Switch ways to pay on the business's Stripe account, from SmartLinks (nobody needs the business's Stripe login). Use it when an app's admin offers a method: switch it on in Stripe too. Turning Apple Pay or Google Pay on turns cards on as well. Check `notChanged`: Stripe can keep a method off (one SmartLinks' settings decide, or one the account can't use yet), with the reason to show. ```typescript const r = await payments.admin.setMethods({ collectionId, methods: { google_pay: 'on' } }) for (const m of r.notChanged) toast(`${m.name}: ${m.reason}`) ```
 
 **registerDomain**(params: { collectionId: string; domain: string }) → `Promise<PaymentDomainResult>`
 Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing).

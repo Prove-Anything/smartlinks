@@ -53,8 +53,8 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `attestations.admin.createBatch`: Batch-create attestations (admin).
   `createBatch(params: { collectionId: string; items: AttestationInput[] }): Promise<Attestation[]>`
 - `attestations.admin.list`: List attestations for a subject (admin).
-  `list(named: { collectionId: string } & AttestationListOptions): Promise<AttestationListResult>`
-  Uses [ListOptions](shared-types-2.md#listoptions), [DateRange](shared-types-2.md#daterange), [ListResult](shared-types-2.md#listresult).
+  `list(named: { collectionId: string } & AdminAttestationListOptions): Promise<AttestationListResult>`
+  Uses [ListResult](shared-types-2.md#listresult).
 - `attestations.admin.summary`: Time-series summary of attestations (admin).
   `summary(named: { collectionId: string } & AttestationSummaryOptions): Promise<AttestationSummaryResult>`
   Uses [DateRange](shared-types-2.md#daterange).
@@ -69,6 +69,13 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `treeLatest(named: { collectionId: string } & AttestationTreeLatestOptions): Promise<AttestationTreeLatestResult>`
 
 ## Types
+
+### AdminAttestationListOptions
+What `attestations.admin.list` takes: a subject (`subjectType` with `subjectId`), or an `attestationType` alone for that kind of record across every subject, newest first.
+
+```ts
+type AdminAttestationListOptions = Omit<AttestationListOptions, 'subjectType' | 'subjectId'> & Partial<Pick<AttestationListOptions, 'subjectType' | 'subjectId'>>;
+```
 
 ### Attestation
 A single Postgres-backed attestation record.

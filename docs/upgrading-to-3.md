@@ -2611,7 +2611,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `address.admin.setFront(collectionId, front)` | `address.admin.setFront({ collectionId, … })` |
 | `address.admin.setPage(collectionId, appId, change)` | `address.admin.setPage(appId, { collectionId, … })` |
 | `payments.createIntent(collectionId, input)` | `payments.createIntent({ collectionId, … })` |
-| `payments.admin.setMethods(collectionId, choices)` | `payments.admin.setMethods({ collectionId, … })` |
+| `payments.admin.setMethods(collectionId, choices)` | `payments.admin.setMethods({ collectionId, methods })` |
 | `payments.admin.registerDomain(collectionId, domain)` | `payments.admin.registerDomain({ collectionId, domain })` |
 | `serviceAccounts.admin.removeFrom(collectionId, id, otherCollectionId)` | `serviceAccounts.admin.removeFrom(id, { collectionId, otherCollectionId })` |
 | `serviceAccounts.admin.addTo(collectionId, id, input)` | `serviceAccounts.admin.addTo(id, { collectionId, otherCollectionId, access })` |

@@ -36,7 +36,7 @@ The business's payments account: its status, connecting and disconnecting it, an
 - `payments.admin.methods`: Every way to pay in the business's own Stripe settings: on, off or still switching on, and whether the business may change it. Also on `status().methods`.
   `methods(params: { collectionId: string }): Promise<PaymentMethodsResult>`
 - `payments.admin.setMethods`: Switch ways to pay on the business's Stripe account, from SmartLinks (nobody needs the business's Stripe login). Use it when an app's admin offers a method: switch it on in Stripe too. Turning Apple Pay or Google Pay on turns cards on as well. Check `notChanged`: Stripe can keep a method off (one SmartLinks' settings decide, or one the account can't use yet), with the reason to show.
-  `setMethods(params: { collectionId: string } & PaymentMethodChoices): Promise<PaymentMethodsChangeResult>`
+  `setMethods(params: { collectionId: string; methods: PaymentMethodChoices }): Promise<PaymentMethodsChangeResult>`
 - `payments.admin.registerDomain`: Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing).
   `registerDomain(params: { collectionId: string; domain: string }): Promise<PaymentDomainResult>`
 

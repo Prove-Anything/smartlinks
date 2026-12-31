@@ -74,10 +74,6 @@ export declare namespace assets {
      * ```
      */
     function link(assetId: string, params: AssetLinkOptions): Promise<AssetLink>;
-    /** One of a collection's own assets, as a visitor sees it (public). */
-    function getForCollection(assetId: string, params: {
-        collectionId: string;
-    }): Promise<Asset>;
     /**
      * The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in
      * `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor`
@@ -92,11 +88,6 @@ export declare namespace assets {
     function listForCollection(params: {
         collectionId: string;
     } & ListOptions): Promise<ListResult<Asset>>;
-    /** One of a product's assets, as a visitor sees it (public). */
-    function getForProduct(assetId: string, params: {
-        collectionId: string;
-        productId: string;
-    }): Promise<Asset>;
     /**
      * A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`,
      * 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the
@@ -111,12 +102,6 @@ export declare namespace assets {
         collectionId: string;
         productId: string;
     } & ListOptions): Promise<ListResult<Asset>>;
-    /** One of a proof's assets, as a visitor sees it (public). */
-    function getForProof(assetId: string, params: {
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    }): Promise<Asset>;
     /**
      * A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the
      * assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor`
@@ -147,10 +132,6 @@ export declare namespace assets {
      * ```
      */
     function list(options: AssetListOptions): Promise<ListResult<Asset>>;
-    /**
-     * One asset of a collection, a product or a proof (public).
-     */
-    function get(assetId: string, params: AssetPlace): Promise<Asset>;
     /**
      * Request a single-use upload token for a public (unauthenticated) upload.
      * The token encodes the upload policy (allowed types, max size, review requirement).
@@ -508,8 +489,8 @@ export declare namespace assets {
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:
-     * `assets.adminIf(isAdmin).get(…)`. Always admin is `assets.admin.get(…)`; always public is
-     * `assets.get(…)`. Only functions both have can be called through it. It makes no request.
+     * `assets.adminIf(isAdmin).list(…)`. Always admin is `assets.admin.list(…)`; always public is
+     * `assets.list(…)`. Only functions both have can be called through it. It makes no request.
      */
     function adminIf(isAdmin: true): typeof admin;
     function adminIf(isAdmin: false): typeof assets;

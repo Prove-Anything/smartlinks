@@ -109,6 +109,8 @@ export interface ShortDomain {
   active: boolean
   /** Takes new links (some domains only carry moved ones). */
   takesLinks: boolean
+  /** Whether a link on it can have a code you choose: only on the business's own domains. On the others the code is random. */
+  choosesNames: boolean
 }
 
 export interface ShortLinkCodeCheck {

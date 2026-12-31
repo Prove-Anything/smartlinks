@@ -1,4 +1,4 @@
-import type { ListOptions } from './list.js';
+import type { ListOptions, DateRange } from './list.js';
 /** `recurring` renews until cancelled; `fixed` is one payment that lasts `length`, then ends. */
 export type PlanTerm = 'recurring' | 'fixed';
 export interface PlanLength {
@@ -272,9 +272,8 @@ export interface SubscriptionListOptions extends ListOptions {
     /** Only those a company holds (a company's id). */
     companyId?: string;
     userId?: string;
-    /** Ending on or after / on or before (ISO): "ending in the next 30 days". */
-    endsAfter?: string;
-    endsBefore?: string;
+    /** When it ends, as a range: `endsAt: { lte: inThirtyDays }` is "ending in the next 30 days". */
+    endsAt?: DateRange;
 }
 /** `memberships.admin.update`: the one thing staff change on a subscription here is the company that holds it. */
 export interface SubscriptionUpdate {

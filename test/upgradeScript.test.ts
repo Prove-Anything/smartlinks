@@ -1418,6 +1418,22 @@ describe('smartlinks-upgrade: the type-led step', () => {
     assert.match(result.typed.why, /the app has SDK 2\.2\.49 installed, not SDK 3/)
   })
 
+  test('a list result copied with its rows changed keeps them in `items`: the key is renamed with the read', async () => {
+    const { result } = await run({ 'tsconfig.json': tsconfig(), 'src/copy.ts': [
+      "import { app } from '@proveanything/smartlinks'",
+      'export async function marked(c: string, appId: string) {',
+      '  const old = await app.records.list(c, appId, { limit: 5 }, true)',
+      '  const next = { ...old, data: old.data.map((r) => ({ ...r, seen: true })) }',
+      '  return { next, mine: { data: old.data.length } }',
+      '}',
+      '',
+    ].join('\n') })
+    const src = read('src/copy.ts')
+    assert.match(src, /\{ \.\.\.old, items: old\.items\.map/)
+    assert.match(src, /mine: \{ data: old\.items\.length \}/) // the app's own object keeps its own key
+    assert.equal(result.typed.errorsLeft, 0)
+  })
+
   test('types: false leaves the step out', async () => {
     fs.rmSync(dir, { recursive: true, force: true })
     write('tsconfig.json', tsconfig())
@@ -1605,6 +1621,30 @@ describe('smartlinks-upgrade: what the first app moved in full turned up', () =>
   const again = async () => { const { upgradeApp, leftToDo } = await load; const result = upgradeApp({ dir, major: '3', types: false }); return { result, left: leftToDo(result), work: result.work as any[] } }
   const places = (work: any[], kind: string) => work.filter((w) => w.kind === kind).map((w) => [w.file, w.line, w.name])
   const manifest = (reads: string[]) => JSON.stringify({ meta: { sharedDependencies: 'v8' }, data: reads.map((list) => ({ list })) }, null, 1)
+
+  test('a call already moved, with its options passed through the app\'s own helper, is left as it is', async () => {
+    const src = [
+      "import { all, products, userGroups, translations } from '@proveanything/smartlinks'",
+      "import { given } from './given'",
+      'const only = <T extends object>(o: T): T => o',
+      'export const every = (collectionId: string) => all((cursor) => products.admin.list(given({ collectionId, limit: 1000, cursor })))',
+      'export const people = (collectionId: string, userGroupId: string) => userGroups.admin.members(only({ collectionId, userGroupId, limit: 200 }))',
+      'export const edit = (collectionId: string, id: string, translatedText: string) => translations.admin.update(id, given({ collectionId, translatedText }))',
+      '',
+    ].join('\n')
+    const { result } = await run({ 'src/moved.ts': src, 'src/given.ts': 'export const given = (o: any) => o\n' })
+    assert.equal(read('src/moved.ts'), src)
+    assert.deepEqual(result.files, [])
+
+    // A helper that gives back an id is still the old call's first argument.
+    await run({ 'src/old.ts': [
+      "import { product } from '@proveanything/smartlinks'",
+      'const idOf = (o: { collectionId: string }): string => o.collectionId',
+      'export const list = (collectionId: string) => product.list(idOf({ collectionId }))',
+      '',
+    ].join('\n') })
+    assert.match(read('src/old.ts'), /products\.list\(\{ collectionId: idOf\(\{ collectionId \}\) \}\)/)
+  })
 
   test('calls written as text in the manifest are listed while they are in the SDK 2 form, and not after', async () => {
     const old = [

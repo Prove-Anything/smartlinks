@@ -157,6 +157,8 @@ interface Collection {
     versions?: CollectionVersion[];
     /** Allow users to claim products without providing a proof ID (auto-generates serial on-demand) */
     allowAutoGenerateClaims?: boolean;
+    /** The app that opens as the collection's front page on the older customer pages, by app id. */
+    homepageApp?: string;
     /** The sign-in (Auth Kit) this collection uses by default. */
     defaultAuthKitId?: string | null;
 }

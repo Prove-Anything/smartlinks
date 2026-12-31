@@ -156,15 +156,6 @@ export interface ProductSearchMeta {
     unsupportedFilters?: string[];
     supportedSortFields?: string[];
 }
-export interface ProductClaimInput extends ProductKey {
-    claimId: string;
-    email?: string;
-    name?: string;
-    emailConfirmation?: boolean;
-    data?: Record<string, JsonValue>;
-    options?: Record<string, JsonValue>;
-}
-export type ProductClaimDetails = Omit<ProductClaimInput, 'collectionId' | 'id'>;
 export type ProductUpdateInput = Partial<Omit<ProductInput, 'id'>>;
 export type ScopedFieldType = 'text' | 'textarea' | 'number' | 'date' | 'select' | 'switch' | 'url';
 export interface ScopedFieldDef {

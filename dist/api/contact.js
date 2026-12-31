@@ -38,7 +38,11 @@ export var contacts;
     }
     contacts.getMine = getMine;
     // Public: Update "my" contact (requires auth bearer token)
-    /** Change the signed-in person's own contact: only the fields given (public). */
+    /**
+     * Change the signed-in person's own contact: only the fields given (public).
+     *
+     * **Merges:** `customFields` is merged into the stored one, key by key (one level).
+     */
     async function updateMine(params) {
         checkArgs("contacts.updateMine({ collectionId, … })", arguments, false);
         const { collectionId } = params, data = __rest(params, ["collectionId"]);
@@ -229,7 +233,11 @@ export var contacts;
             return request(path);
         }
         admin.get = get;
-        /** Change a contact: only the fields given (admin only). */
+        /**
+         * Change a contact: only the fields given (admin only).
+         *
+         * **Merges:** `customFields` is merged into the stored one, key by key (one level). `tags` and `externalIds` are replaced whole.
+         */
         async function update(contactId, params) {
             checkArgs("contacts.admin.update(contactId, { collectionId, … })", arguments, true);
             const { collectionId } = params, data = __rest(params, ["collectionId"]);

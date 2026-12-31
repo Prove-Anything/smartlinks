@@ -19,7 +19,8 @@ var __rest = (this && this.__rest) || function (s, e) {
 const OPEN = ['confirmed', 'completed'];
 const MAX_ITEMS = 200;
 const MAX_CODES = 200;
-const PAGE = 500;
+const PAGE = 500; // the most a page
+const PAGE_DEFAULT = 50; // a page when none is asked for, as on every list
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
 const ms = (v) => (v instanceof Date ? v.getTime() : new Date(v).getTime());
 const iso = (v) => new Date(ms(v)).toISOString();
@@ -284,7 +285,7 @@ export function bookingsDoorMemory({ mem, copy, withAllocations, slotView, fail,
             const offset = q.cursor ? Number(q.cursor) || 0 : 0;
             const changed = (b) => !q.since || ms(b.updatedAt) >= ms(q.since);
             const all = mem.bookings.filter((b) => onList(b) && changed(b));
-            const limit = Math.min(Math.max(Number(q.limit) || PAGE, 1), PAGE);
+            const limit = Math.min(Math.max(Number(q.limit) || PAGE_DEFAULT, 1), PAGE);
             const fields = listOf(q.data);
             const slots = offset ? [] : mem.slots.filter((s) => !s.deletedAt && (slotIds.length ? slotIds.includes(s.id) : during(s) && (!resource || (s.resourceType === q.resourceType && s.resourceId === q.resourceId))));
             return copy({

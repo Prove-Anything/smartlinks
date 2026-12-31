@@ -16,7 +16,11 @@ export declare namespace contacts {
     function getMine(params: {
         collectionId: string;
     }): Promise<PublicGetMyContactResult>;
-    /** Change the signed-in person's own contact: only the fields given (public). */
+    /**
+     * Change the signed-in person's own contact: only the fields given (public).
+     *
+     * **Merges:** `customFields` is merged into the stored one, key by key (one level).
+     */
     function updateMine(params: {
         collectionId: string;
     } & ContactPatch): Promise<PublicUpdateMyContactResult>;
@@ -162,7 +166,11 @@ export declare namespace contacts {
         } & {
             includeDeleted?: boolean;
         }): Promise<Contact>;
-        /** Change a contact: only the fields given (admin only). */
+        /**
+         * Change a contact: only the fields given (admin only).
+         *
+         * **Merges:** `customFields` is merged into the stored one, key by key (one level). `tags` and `externalIds` are replaced whole.
+         */
         function update(contactId: string, params: {
             collectionId: string;
         } & ContactInput): Promise<Contact>;

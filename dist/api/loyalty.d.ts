@@ -109,7 +109,11 @@ export declare namespace loyalty {
         function create(params: {
             collectionId: string;
         } & LoyaltySchemeInput): Promise<AdminLoyaltyScheme>;
-        /** Change a loyalty scheme: only the fields given (admin only). */
+        /**
+         * Change a loyalty scheme: only the fields given (admin only).
+         *
+         * **Merges:** `data`, `owner` and `admin` are each merged into the stored one, key by key (one level); a list inside them, such as `data.levels`, is replaced whole.
+         */
         function update(schemeId: string, params: {
             collectionId: string;
         } & LoyaltySchemeUpdateInput): Promise<AdminLoyaltyScheme>;
@@ -141,7 +145,11 @@ export declare namespace loyalty {
             collectionId: string;
             schemeId: string;
         } & LoyaltyEarningRuleInput): Promise<AdminLoyaltyEarningRule>;
-        /** Change an earning rule: only the fields given (admin only). */
+        /**
+         * Change an earning rule: only the fields given (admin only).
+         *
+         * **Merges:** `data` is merged into the stored one, key by key (one level). `conditions` is replaced whole.
+         */
         function updateEarningRule(ruleId: string, params: {
             collectionId: string;
             schemeId: string;
