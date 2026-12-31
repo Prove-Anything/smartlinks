@@ -316,6 +316,30 @@ interface StockApi {
         checked: number;
         asOf: string;
     }>;
+    /** What happened to stock, newest first, read from the history. */
+    movements(params?: {
+        productId?: string;
+        variantId?: string;
+        containerId?: string;
+        kinds?: Array<StockMovement['kind']>;
+        from?: string;
+        to?: string;
+        limit?: number;
+    }): Promise<{
+        items: StockMovementRecord[];
+        limit: number;
+    }>;
+    /** The collection's minimums. */
+    minimums(): Promise<StockMinimums>;
+    /** Everything at or under its minimum now, lowest first. */
+    low(params?: {
+        limit?: number;
+    }): Promise<{
+        items: StockLowItem[];
+        minimums: number;
+        notify: boolean;
+        asOf: string;
+    }>;
     /** Stock arrives. */
     receive(input: StockItem & StockMovementExtras & {
         containerId: string;
@@ -367,6 +391,12 @@ interface StockApi {
         state?: 'available' | 'held' | 'quarantine';
         reason: string;
     }, opts?: StockMovementOptions): Promise<StockMovement>;
+    /** Change the minimums: a number sets that product's minimum, null takes it away, and products not named keep theirs. */
+    setMinimums(input: {
+        minimums?: Record<string, number | null>;
+        notify?: boolean;
+        appId?: string;
+    }): Promise<StockMinimums>;
 }
 ```
 
@@ -398,6 +428,41 @@ interface StockLine {
     quantity: number;
     unit: string;
     updatedAt: string;
+}
+```
+
+### StockLowItem
+A product, or one option of it, that is at or under its minimum.
+
+```ts
+interface StockLowItem {
+    productId: string;
+    /** The option, when the product is kept in options (each is compared with the product's minimum). */
+    variantId: string | null;
+    name: string | null;
+    /** The option's name. */
+    option: string | null;
+    /** What is available now, over every place. */
+    available: number;
+    minimum: number;
+    /** How many under: `minimum − available`. */
+    short: number;
+    soldOut: boolean;
+    unit: string | null;
+}
+```
+
+### StockMinimums
+How few of a product is too few.
+
+```ts
+interface StockMinimums {
+    /** `{ productId: minimum }`. */
+    minimums: Record<string, number>;
+    /** Tell the team when a product drops to its minimum or under. */
+    notify: boolean;
+    /** The app whose event flows send the notice (the event `stock.low`). */
+    appId: string;
 }
 ```
 
@@ -438,6 +503,49 @@ interface StockMovementExtras {
 ```ts
 interface StockMovementOptions {
     idempotencyKey?: string;
+}
+```
+
+### StockMovementRecord
+A movement as the history keeps it: what `stock.movements` lists.
+
+```ts
+interface StockMovementRecord {
+    /** The `movementId` the movement returned when it was made. */
+    id: string;
+    at: string;
+    kind: StockMovement['kind'];
+    productId: string;
+    variantId: string | null;
+    batchId: string | null;
+    quantity: number;
+    unit: string | null;
+    /** The signed change of a correction (`adjust`): −3 or 12. */
+    by: number | null;
+    /** Where it left. */
+    from: StockMovementSide | null;
+    /** Where it went. */
+    to: StockMovementSide | null;
+    reason: string | null;
+    note: string | null;
+    /** The app that made the movement. */
+    byApp: string | null;
+    /** Who made it. */
+    actor: {
+        type: string | null;
+        id: string;
+    } | null;
+}
+```
+
+### StockMovementSide
+One side of a movement in the history: the container it left or reached, and in which state.
+
+```ts
+interface StockMovementSide {
+    containerId: string;
+    state: StockState;
+    allocatedTo?: StockTarget;
 }
 ```
 
