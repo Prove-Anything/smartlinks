@@ -69,6 +69,9 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `contacts.admin.listDuplicates`: Admin: pairs of contacts that look like one person. GET /admin/collection/:collectionId/contacts/duplicates
   `listDuplicates(named: { collectionId: string } & ListOptions): Promise<ContactDuplicatesResult>`
   Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
+- `contacts.admin.listPanels`: Admin: what the business's apps show about one person (their person panels), filled now. A panel that was slow or failed has a `problem` and no `payload`. docs/person-panels.md GET /admin/collection/:collectionId/contacts/:contactId/panels
+  `listPanels(params: { collectionId: string; contactId: string }): Promise<ListResult<PersonPanel>>`
+  Uses [ListResult](shared-types-2.md#listresult), [AdminCardPayload](shared-types.md#admincardpayload).
 - `contacts.admin.merge`: Admin: fold contact `fromContactId` INTO contact `keepContactId`. POST /admin/collection/:collectionId/contacts/:keepContactId/merge
   `merge(keepContactId: string, params: { collectionId: string; fromContactId: string }): Promise<ContactMergeResult>`
   Uses [Contact](shared-types-2.md#contact).
@@ -366,6 +369,19 @@ interface ContactUiSchemaEntry {
         [key: string]: unknown;
     };
     [key: string]: unknown;
+}
+```
+
+### PersonPanel
+One panel as a screen receives it: `payload`, or the `problem` that stopped it.
+
+```ts
+interface PersonPanel {
+    appId: string;
+    id: string;
+    title: string;
+    payload?: AdminCardPayload;
+    problem?: 'slow' | 'failed';
 }
 ```
 

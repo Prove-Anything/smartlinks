@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.40  |  Generated: 2026-12-31T15:18:17.881Z
+Version: 3.0.0-alpha.40  |  Generated: 2026-12-31T17:22:48.892Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2447,6 +2447,7 @@ interface ServerFunctionInteractionEvent {
   variantId?: string;
   batchId?: string;
   eventType?: string;
+  about?: AboutTarget;
 }
 ```
 
@@ -2927,6 +2928,7 @@ interface AppManifest {
   };
   adminCards?: AppManifestAdminCards;
   conversations?: AppManifestConversations;
+  panels?: PersonPanelDeclaration[];
   data?: AppDataDeclaration;
   headless?: AppHeadlessDeclaration;
   connector?: AppConnectorDeclaration;
@@ -8250,6 +8252,36 @@ interface ConversationSuggestion {
   sources?: Array<{ title: string; url?: string }>
   why?: string
   needsPerson?: boolean
+}
+```
+
+**PersonPanelDeclaration** (interface)
+```typescript
+interface PersonPanelDeclaration {
+  id: string
+  title: string
+  on: 'contact' | 'contact'[]
+  function: string
+}
+```
+
+**PersonPanelInput** (interface)
+```typescript
+interface PersonPanelInput {
+  panel: string
+  contact: { id: string; userId: string | null }
+  conversation: ConversationForApp | null
+}
+```
+
+**PersonPanel** (interface)
+```typescript
+interface PersonPanel {
+  appId: string
+  id: string
+  title: string
+  payload?: AdminCardPayload
+  problem?: 'slow' | 'failed'
 }
 ```
 
@@ -16061,6 +16093,9 @@ Erase a contact's personal details for good, as a data-protection request requir
 
 **listDuplicates**(named: { collectionId: string } & ListOptions) → `Promise<ContactDuplicatesResult>`
 Admin: pairs of contacts that look like one person. GET /admin/collection/:collectionId/contacts/duplicates The pattern it finds: someone the collection knew by email first (an import, a list, a form) who later signed in. Their sign-in got a second contact, which could not take the email the first one already held — so one contact has the email and no sign-in, the other the sign-in (and everything they did) and no email. The match is made on the server, on verified addresses only. Checks a window of contacts per call and returns the pairs found in it (`items`); `scanned` is how many contacts it checked. While `nextCursor` is not null, call again with it as `cursor` to check the next window. ```typescript const { items: pairs } = await contacts.admin.listDuplicates({ collectionId }) for (const pair of pairs) { await contacts.admin.merge(pair.keep.id, { collectionId, fromContactId: pair.merge.id }) } ```
+
+**listPanels**(params: { collectionId: string; contactId: string }) → `Promise<ListResult<PersonPanel>>`
+Admin: what the business's apps show about one person (their person panels), filled now. A panel that was slow or failed has a `problem` and no `payload`. docs/person-panels.md GET /admin/collection/:collectionId/contacts/:contactId/panels
 
 **merge**(keepContactId: string, params: { collectionId: string; fromContactId: string }) → `Promise<ContactMergeResult>`
 Admin: fold contact `fromContactId` INTO contact `keepContactId`. POST /admin/collection/:collectionId/contacts/:keepContactId/merge The kept contact gains the other's sign-in, emails and phones, and anything it had no value for; its own values win. Everything recorded against the other contact moves to the kept one. Consent is never loosened: an opt-out on either contact stays an opt-out. The other contact is soft-deleted and marked with `customFields.mergedInto`. Refused (HTTP 409, `error` = a `ContactMergeErrorCode`) when the two have different sign-ins (`LOGIN_CONFLICT`) or are both members of the same loyalty scheme (`LOYALTY_CONFLICT`).

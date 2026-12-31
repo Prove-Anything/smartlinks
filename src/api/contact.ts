@@ -2,6 +2,7 @@ import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, del, patch } from "../http"
 import type { ContactCompany } from "../types/companies"
+import type { PersonPanel } from "../types/conversationExtensions"
 import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPublic, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult, ContactExportOptions, ContactExportResult, ContactBulkInput, ContactBulkResult } from "../types"
 
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
@@ -328,6 +329,17 @@ export namespace contacts {
       const { collectionId, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/duplicates${listQuery(params)}`
       return request<ContactDuplicatesResult>(path)
+    }
+
+    /**
+     * Admin: what the business's apps show about one person (their person panels), filled now. A panel that
+     * was slow or failed has a `problem` and no `payload`. docs/person-panels.md
+     * GET /admin/collection/:collectionId/contacts/:contactId/panels
+     */
+    export async function listPanels(params: { collectionId: string; contactId: string }): Promise<ListResult<PersonPanel>> {
+      checkArgs("contacts.admin.listPanels({ collectionId, contactId })", arguments, false)
+      const { collectionId, contactId } = params
+      return request<ListResult<PersonPanel>>(`/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/panels`)
     }
 
     /**

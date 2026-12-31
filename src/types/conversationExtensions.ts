@@ -122,3 +122,36 @@ export interface ConversationSuggestion {
   /** True when a person must look at it before anything is promised. */
   needsPerson?: boolean
 }
+
+/**
+ * `app.manifest.json` → `panels`: what this app shows about a person, wherever they are shown. Declared once;
+ * the CRM's contact page and Messages (beside their emails) both draw it. At most 2 per app. docs/person-panels.md
+ */
+export interface PersonPanelDeclaration {
+  /** Unique within the app: letters, digits, `-` and `_`, up to 40. */
+  id: string
+  /** The panel's heading ("Bookings"). The payload's `title` may override it. */
+  title: string
+  /** What it is about. `contact` is the only one today. */
+  on: 'contact' | 'contact'[]
+  /** The ADMIN http server function that returns the panel's {@link AdminCardPayload}. */
+  function: string
+}
+
+/** The body a person panel's function is called with (POST). It returns an {@link AdminCardPayload}. */
+export interface PersonPanelInput {
+  panel: string
+  /** The person. `userId` is their sign-in, when they have one. */
+  contact: { id: string; userId: string | null }
+  /** The conversation open beside the panel in Messages; null on the contact page. */
+  conversation: ConversationForApp | null
+}
+
+/** One panel as a screen receives it: `payload`, or the `problem` that stopped it. */
+export interface PersonPanel {
+  appId: string
+  id: string
+  title: string
+  payload?: AdminCardPayload
+  problem?: 'slow' | 'failed'
+}
