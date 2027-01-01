@@ -771,8 +771,15 @@ await ctx.sl.interactions.record({
   contactId,                         // optional
   outcome: 'entered',
   metadata: { number, consent: true },
+  about: { type: 'entry', id: entryId, view: 'entry', params: { entryId }, label: `Entry ${number}` }, // optional
 })
 ```
+
+`about` is the record it concerns, one of your own. An email the type's flow sends then carries it: a reply
+opens in Messages with a link to that record, and a function listening for `message.replied:entry` hears it.
+The platform's own events (a booking, an order, a membership, a case) carry theirs already: types `booking`,
+`order`, `subscription` and `case`, opening your admin views `booking` (`bookingId`), `order` (`orderId`),
+`member` (`subscriptionId`) and `case` (`caseId`) where you declare them.
 
 ### `bookings.*` — places and time that can't be oversold
 

@@ -463,6 +463,11 @@ export interface ServerFunctionInteractionEvent {
     variantId?: string;
     batchId?: string;
     eventType?: string;
+    /**
+     * The record this is about: `{ type: 'booking', id, view, params, label }`. Emails the type's flow sends
+     * carry it, so a reply opens in Messages against that record, and your `message.replied:<type>` function hears it.
+     */
+    about?: AboutTarget;
 }
 /**
  * `ctx.sl.bookings` — THIS app's own bookings, slots and blocks (docs/bookings.md, "In a server

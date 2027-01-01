@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.40  |  Generated: 2026-12-31T16:34:52.174Z
+Version: 3.0.0-alpha.40  |  Generated: 2027-01-01T09:46:26.164Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2447,6 +2447,7 @@ interface ServerFunctionInteractionEvent {
   variantId?: string;
   batchId?: string;
   eventType?: string;
+  about?: AboutTarget;
 }
 ```
 

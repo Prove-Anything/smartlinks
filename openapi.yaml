@@ -18642,6 +18642,8 @@ components:
           type: string
         eventType:
           type: string
+        about:
+          $ref: "#/components/schemas/AboutTarget"
       required:
         - interactionId
     ServerFunctionBookings:
