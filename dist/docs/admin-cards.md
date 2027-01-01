@@ -23,7 +23,7 @@ Dashboards that load 20 widgets × 50 calls on every visit are the thing to avoi
    recomputed **in the background** the next time someone looks. The new payload arrives over
    SmartLinks Realtime as a `cards` change. Your FAQ count is recounted when an FAQ changes, not on
    every login.
-4. **Budgets.** A card function gets about **2 seconds** and **8KB** of output. A slow or failing card
+4. **Budgets.** A card function gets about **2 seconds** and **16KB** of output. A slow or failing card
    shows its last payload marked as updating / couldn't refresh — it never holds up the page.
 
 Keep card functions to one cheap query. If a number is expensive (a big aggregate), keep it up to date
@@ -116,12 +116,79 @@ export async function cardUnanswered(ctx): Promise<AdminCardPayload> {
 | `trend` | `{ direction: 'up'\|'down'\|'flat', label?, good? }` — `good` picks the colour |
 | `status` | `{ tone: 'ok'\|'attention'\|'neutral'\|'error', text }` — `attention`/`error` also go to the To do strip |
 | `progress` | `{ done, total, label? }` — a progress bar |
-| `items` | Up to 5 rows `{ title, subtitle?, meta?, path?, image? }` — `image` is an https picture shown small beside the row (a product photo); an ISO-timestamp `meta` reads as a short date |
+| `chart` | `{ type?: 'bar'\|'line', points: [{ label, value }], unit? }` — one thing, up to 31 points, oldest first; labels like `2027-01` or `2027-01-31` read as dates |
+| `details` | Up to 8 facts `{ label, value }`, one to a line ("Level: Gold"); an ISO-date value reads as a date |
+| `items`, `layout` | Up to 12 rows, drawn as a `list` (default), as `pictures` or as `dates`: see [Rows](#rows) |
+| `more` | `{ label, path \| url }` — the link under the rows, "See all" |
 | `todo` | `[{ text, action? }]` — collected into the dashboard's To do strip |
-| `actions` | Up to 2 buttons `{ label, path? \| url? }` — `path` opens your app's admin at that path |
+| `actions` | Up to 2 buttons `{ label, path \| url \| run }` — `path` opens your app's admin there; `run` does something here: see [Actions](#actions) |
 | `empty` | `{ text, action? }` — shown instead of the body when there's nothing yet |
 
-No HTML, no styling: Studio draws every card the same way, in the collection's theme.
+No HTML, no styling: every card is drawn the same way, in the collection's theme. The same payload is drawn on
+Studio's home, on the CRM's contact page and in Messages ([person-panels.md](person-panels.md)).
+
+### Rows
+
+Six layouts cover most cards: a number (`value`), a list, pictures, dates, details and a chart. Pick by what the
+person needs to see first:
+
+| Showing | Use |
+|---|---|
+| Orders, entries, cases | `items` (the default `list`): 3 rows on a medium card, 5 on a wide one |
+| Things with a photo: products, assets | `layout: 'pictures'`: 6 tiles on a medium card, 12 on a wide one |
+| Bookings, events, appointments | `layout: 'dates'` with a `date` on each row, soonest first |
+| Facts about one thing: a membership | `details` |
+| A figure over time | `chart` |
+
+Every row has the same parts, whichever the layout. Give the ones you have:
+
+```ts
+{
+  title: 'Pottery for beginners', subtitle: 'Studio 2',
+  date: '2027-01-31T10:00:00Z',                        // or a whole day, '2027-01-31'
+  amount: '£25.00', status: { tone: 'attention', text: 'Unpaid' },
+  image: 'https://…', path: '/bookings/b1',             // the row opens this (or an https `url`)
+  menu: [                                               // the row's "…", up to 4
+    { label: 'Change booking', path: '/bookings/b1/change' },
+    { label: 'Resend ticket', run: 'resend', input: { bookingId: 'b1' } },
+  ],
+}
+```
+
+`amount` is text: you format the money. Order the rows yourself; the first ones are shown.
+
+### Actions
+
+A button or menu entry opens something (`path`, `url`) or does something on the spot (`run`). Keep `run` for
+small things with one obvious result: resend, mark as paid, check in. Anything with choices to make belongs on your
+own screen: use `path`.
+
+- The person is always asked first, in the card. `confirm` is the question; without it, the label. `danger: true` draws
+  it in red: use it for what can't be undone or costs money.
+- On yes, **the card's own function is called again** with `action: { id, input }` in the body. Do it, then return the card
+  as it now stands, plus `message`: one line for the person who pressed it.
+
+```ts
+import type { AdminCardActionInput, AdminCardAnswer } from '@proveanything/smartlinks'
+
+export async function cardTickets(ctx, event): Promise<AdminCardAnswer | Response> {
+  const action = event.body.action as AdminCardActionInput | undefined
+  let message: string | undefined
+  if (action?.id === 'resend') {
+    const booking = await findBooking(ctx, String(action.input.bookingId)) // look it up: never trust the input
+    if (!booking) return Response.json({ message: 'That booking is no longer there.' }, { status: 404 })
+    await resendTicket(ctx, booking)
+    message = `Sent to ${booking.email}`
+  }
+  return { ...(await drawTickets(ctx)), message }
+}
+```
+
+- **Check `id` and `input` like any request.** They come from a browser.
+- **To say no, answer with a 4xx and a `message`.** It is shown as you wrote it. Any other fault is shown as "couldn't do that
+  just now", and nothing is tried twice.
+- An action has about 10 seconds. The function needs the write capabilities for what it does.
+- On the dashboard the card is then worked out again for everyone, without `action`.
 
 Use **`authority: "collection"`** with read capabilities: a card's payload is cached and shown to every
 admin of the collection, so it shouldn't depend on who happened to load it.
@@ -161,6 +228,11 @@ const { AdminCardView, AdminCardGrid, AdminCardTodo } = createAdminCardViews(Rea
   {cards.map((c) => <AdminCardView key={c.key} card={c} onAction={open} onRefresh={refresh} />)}
 </AdminCardGrid>
 ```
+
+`onRun(action, card)` runs an action and answers `{ payload, message }`. Leave it out and the card draws no button that has
+`run`. The call is `POST /admin/collection/:collectionId/cards/:appId/:cardId/action` with `{ action, input }`.
+
+`words` translates the few words the card says itself.
 
 `onAction(action, card)`: `action.path` opens the card's app admin at that path; `action.url` opens a
 link. Colours follow the SDK theme tokens (`--sl-color-*`); override with `--slc-bg`, `--slc-fg`,

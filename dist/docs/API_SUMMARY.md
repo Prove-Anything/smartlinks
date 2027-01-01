@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.63  |  Generated: 2026-12-31T13:28:43.842Z
+Version: 2.2.64  |  Generated: 2027-01-01T11:33:58.636Z
 
 This is a concise summary of all available API functions and types.
 
@@ -607,6 +607,50 @@ interface AdminCardAction {
   label: string
   path?: string
   url?: string
+  run?: string
+  input?: Record<string, unknown>
+  confirm?: string
+  danger?: boolean
+}
+```
+
+**AdminCardActionInput** (interface)
+```typescript
+interface AdminCardActionInput {
+  id: string
+  input: Record<string, unknown>
+}
+```
+
+**AdminCardActionResult** (interface)
+```typescript
+interface AdminCardActionResult {
+  payload: AdminCardPayload | null
+  message: string | null
+}
+```
+
+**AdminCardStatus** (interface)
+```typescript
+interface AdminCardStatus {
+  tone: 'ok' | 'attention' | 'neutral' | 'error'
+  text: string
+}
+```
+
+**AdminCardItem** (interface)
+```typescript
+interface AdminCardItem {
+  title: string
+  subtitle?: string
+  meta?: string
+  date?: string
+  amount?: string
+  status?: AdminCardStatus
+  image?: string
+  path?: string
+  url?: string
+  menu?: AdminCardAction[]
 }
 ```
 
@@ -618,9 +662,13 @@ interface AdminCardPayload {
   label?: string
   unit?: string
   trend?: { direction: 'up' | 'down' | 'flat'; label?: string; good?: boolean }
-  status?: { tone: 'ok' | 'attention' | 'neutral' | 'error'; text: string }
+  status?: AdminCardStatus
   progress?: { done: number; total: number; label?: string }
-  items?: Array<{ title: string; subtitle?: string; meta?: string; path?: string; image?: string }>
+  chart?: { type?: 'bar' | 'line'; points: Array<{ label: string; value: number }>; unit?: string }
+  details?: Array<{ label: string; value: string }>
+  layout?: 'list' | 'pictures' | 'dates'
+  items?: AdminCardItem[]
+  more?: AdminCardAction
   todo?: Array<{ text: string; action?: AdminCardAction }>
   actions?: AdminCardAction[]
   empty?: { text: string; action?: AdminCardAction }
@@ -667,6 +715,8 @@ interface AdminCardsResponse {
 **AdminCardSize** = `'small' | 'medium' | 'wide' | 'full'`
 
 **AdminCardRefreshOn** = ``
+
+**AdminCardAnswer** = `AdminCardPayload & { message?: string }`
 
 **AdminCardState** = ``
 
@@ -2789,6 +2839,7 @@ interface ServerFunctionInteractionEvent {
   variantId?: string;
   batchId?: string;
   eventType?: string;
+  about?: MessageAbout;
 }
 ```
 
@@ -3237,6 +3288,7 @@ interface AppManifest {
   };
   adminCards?: AppManifestAdminCards;
   conversations?: AppManifestConversations;
+  panels?: PersonPanelDeclaration[];
   data?: AppDataDeclaration;
   headless?: AppHeadlessDeclaration;
   connector?: AppConnectorDeclaration;
@@ -8734,6 +8786,7 @@ interface ConversationForApp {
 interface ConversationPanelRequest {
   panel: string
   conversation: ConversationForApp
+  action?: AdminCardActionInput
 }
 ```
 
@@ -8764,6 +8817,37 @@ interface ConversationSuggestion {
   sources?: Array<{ title: string; url?: string }>
   why?: string
   needsPerson?: boolean
+}
+```
+
+**PersonPanelDeclaration** (interface)
+```typescript
+interface PersonPanelDeclaration {
+  id: string
+  title: string
+  on: 'contact' | 'contact'[]
+  function: string
+}
+```
+
+**PersonPanelRequest** (interface)
+```typescript
+interface PersonPanelRequest {
+  panel: string
+  contact: { id: string; userId: string | null }
+  conversation: ConversationForApp | null
+  action?: AdminCardActionInput
+}
+```
+
+**PersonPanel** (interface)
+```typescript
+interface PersonPanel {
+  appId: string
+  id: string
+  title: string
+  payload?: AdminCardPayload
+  problem?: 'slow' | 'failed'
 }
 ```
 
@@ -11920,6 +12004,58 @@ interface StockPosition {
 }
 ```
 
+**StockMovementSide** (interface)
+```typescript
+interface StockMovementSide {
+  containerId: string; state: StockState; allocatedTo?: StockTarget
+}
+```
+
+**StockMovementRecord** (interface)
+```typescript
+interface StockMovementRecord {
+  id: string
+  at: string
+  kind: StockMovement['kind']
+  productId: string
+  variantId: string | null
+  batchId: string | null
+  quantity: number
+  unit: string | null
+  by: number | null
+  from: StockMovementSide | null
+  to: StockMovementSide | null
+  reason: string | null
+  note: string | null
+  byApp: string | null
+  actor: { type: string | null; id: string } | null
+}
+```
+
+**StockMinimums** (interface)
+```typescript
+interface StockMinimums {
+  minimums: Record<string, number>
+  notify: boolean
+  appId: string
+}
+```
+
+**StockLowItem** (interface)
+```typescript
+interface StockLowItem {
+  productId: string
+  variantId: string | null
+  name: string | null
+  option: string | null
+  available: number
+  minimum: number
+  short: number
+  soldOut: boolean
+  unit: string | null
+}
+```
+
 **StockApi** (interface)
 ```typescript
 interface StockApi {
@@ -11928,6 +12064,9 @@ interface StockApi {
   where(params: { productId: string; variantId?: string; batchId?: string; state?: StockState }): Promise<StockWhereLine[]>
   position(params: { productId: string; variantId?: string; horizonDays?: number; includeWhere?: boolean }): Promise<StockPosition>
   short(params?: { horizonDays?: number; limit?: number }): Promise<{ horizonDays: number; items: Array<{ product: StockPosition['product']; shortfall: NonNullable<StockPosition['shortfall']>; onHand: StockTotals; onOrder: number; beingMade: number; needed: number }>; checked: number; asOf: string }>
+  movements(params?: { productId?: string; variantId?: string; containerId?: string; kinds?: Array<StockMovement['kind']>; from?: string; to?: string; limit?: number }): Promise<{ items: StockMovementRecord[]; limit: number }>
+  minimums(): Promise<StockMinimums>
+  low(params?: { limit?: number }): Promise<{ items: StockLowItem[]; minimums: number; notify: boolean; asOf: string }>
   receive(input: StockItem & StockMovementExtras & { containerId: string; state?: 'available' | 'held' | 'quarantine' }, opts?: StockMovementOptions): Promise<StockMovement>
   produce(input: StockItem & StockMovementExtras & { containerId: string; state?: 'available' | 'held' | 'quarantine' }, opts?: StockMovementOptions): Promise<StockMovement>
   consume(input: StockItem & StockMovementExtras & { containerId: string; allocatedTo?: StockTarget }, opts?: StockMovementOptions): Promise<StockMovement>
@@ -11937,6 +12076,7 @@ interface StockApi {
   hold(input: StockItem & StockMovementExtras & { containerId: string; state?: 'held' | 'quarantine'; reason: string }, opts?: StockMovementOptions): Promise<StockMovement>
   unhold(input: StockItem & StockMovementExtras & { containerId: string; state?: 'held' | 'quarantine'; reason: string }, opts?: StockMovementOptions): Promise<StockMovement>
   adjust(input: Omit<StockItem, 'quantity'> & StockMovementExtras & { containerId: string; by: number; state?: 'available' | 'held' | 'quarantine'; reason: string }, opts?: StockMovementOptions): Promise<StockMovement>
+  setMinimums(input: { minimums?: Record<string, number | null>; notify?: boolean; appId?: string }): Promise<StockMinimums>
 }
 ```
 
