@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.63  |  Generated: 2026-12-31T17:11:59.201Z
+Version: 2.2.63  |  Generated: 2027-01-01T11:04:28.908Z
 
 This is a concise summary of all available API functions and types.
 
@@ -7421,6 +7421,7 @@ interface TransactionalSendRequest {
   contactId: string
   templateId?: string
   message?: TypedMessage
+  language?: string
   channel?: 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet' | 'preferred'
   props?: Record<string, unknown>
   include?: {
@@ -7456,6 +7457,8 @@ interface TypedMessage {
   subject?: string
   body: string
   sms?: string
+  languages?: Record<string, { subject?: string; body?: string; sms?: string }>
+  language?: string
 }
 ```
 
@@ -7789,6 +7792,11 @@ export interface TransactionalSendRequest {
    */
   message?: TypedMessage
   /**
+   * Send the words written in this language, whatever the contact's own. For a test, or when the person has
+   * just told you. Leave it out otherwise: the platform picks (docs/comms.md, "More than one language").
+   */
+  language?: string
+  /**
    * Channel to send on. Defaults to 'preferred', which auto-selects the
    * contact's best available channel respecting consent, suppression, and
     * template availability.
@@ -7866,6 +7874,13 @@ export interface TypedMessage {
   body: string
   /** The shorter text for SMS and WhatsApp (defaults to `body`). */
   sms?: string
+  /**
+   * The same words in other languages, by code (`de`, `fr-CA`, `zh-Hans`): `{ de: { subject, body } }`. Each
+   * person gets the one they read; anyone else gets the main words. See "More than one language" in docs/comms.md.
+   */
+  languages?: Record<string, { subject?: string; body?: string; sms?: string }>
+  /** What `subject` and `body` are written in. Default: the business's main language. */
+  language?: string
 }
 
 /**
@@ -14657,6 +14672,14 @@ interface ByRefResponse {
 
 ### template
 
+**TemplateLanguages<Words>** (interface)
+```typescript
+interface TemplateLanguages<Words> {
+  language?: string
+  languages?: Record<string, Partial<Words>>
+}
+```
+
 **TemplateBase** (interface)
 ```typescript
 interface TemplateBase {
@@ -14671,9 +14694,9 @@ interface TemplateBase {
   orientation: 'portrait' | 'landscape'
   }
   channels?: {
-  email?: {subject: string; body: string},
-  sms?: { body: string },
-  push: { title: string; body: string, url?: string, iconUrl?: string },
+  email?: {subject: string; body: string} & TemplateLanguages<{ subject: string; body: string }>,
+  sms?: { body: string } & TemplateLanguages<{ body: string }>,
+  push: { title: string; body: string, url?: string, iconUrl?: string } & TemplateLanguages<{ title: string; body: string; url: string }>,
   wallet?: { header: string; body: string; imageUri?: string }
   }
   parameters: TemplateParameterSchema[]
@@ -14693,6 +14716,9 @@ interface TemplateBase {
 ```typescript
 interface TemplateRenderRequest {
   props: Record<string, any>
+  channel?: 'email' | 'sms' | 'push' | 'whatsapp'
+  language?: string
+  contactId?: string
 }
 ```
 
