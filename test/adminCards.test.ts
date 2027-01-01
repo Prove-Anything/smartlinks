@@ -15,9 +15,31 @@ describe('normaliseAdminCardPayload', () => {
       status: { tone: 'shouting', text: 'nope' },
     })
     assert.equal((p as any).extra, undefined)
-    assert.equal(p.items!.length, 5)
+    assert.equal(p.items!.length, 9)
     assert.deepEqual(p.actions, [{ label: 'a', path: '/a' }, { label: 'b', url: 'https://x.test' }])
     assert.equal(p.status, undefined)
+  })
+  test('the same answer as the server for rows, menus, details and charts', () => {
+    const p = normaliseAdminCardPayload({
+      layout: 'pictures',
+      items: [{ title: 'Kettle', image: 'https://x.test/k.jpg', date: new Date('2027-01-31T10:00:00Z'), amount: 25, status: { tone: 'attention', text: 'Unpaid' }, menu: [
+        { label: 'Open', path: '/k' }, { label: 'Resend', run: 'resend', input: { id: 1 }, confirm: 'Again?' }, { label: 'Bad', run: 'a b' }, { label: 'Nothing' },
+      ] }, ...Array(14).fill({ title: 'x' })],
+      more: { label: 'See all', path: '/all' },
+      details: [{ label: 'Level', value: 'Gold' }, { label: 'None', value: '' }],
+      chart: { type: 'pie', points: [{ label: '2027-01', value: 3 }, { label: 'x', value: 'NaN' }] },
+      todo: [{ text: 'Pay', action: { label: 'Pay', run: 'pay' } }],
+    })
+    assert.equal(p.items!.length, 12)
+    assert.deepEqual(p.items![0], {
+      title: 'Kettle', image: 'https://x.test/k.jpg', date: '2027-01-31T10:00:00.000Z', amount: '25', status: { tone: 'attention', text: 'Unpaid' },
+      menu: [{ label: 'Open', path: '/k' }, { label: 'Resend', run: 'resend', input: { id: 1 }, confirm: 'Again?' }],
+    })
+    assert.equal(p.layout, 'pictures')
+    assert.deepEqual(p.more, { label: 'See all', path: '/all' })
+    assert.deepEqual(p.details, [{ label: 'Level', value: 'Gold' }])
+    assert.deepEqual(p.chart, { type: 'bar', points: [{ label: '2027-01', value: 3 }] })
+    assert.deepEqual(p.todo, [{ text: 'Pay' }])
   })
   test('rejects anything but an object', () => {
     assert.throws(() => normaliseAdminCardPayload([1]))
@@ -49,6 +71,7 @@ describe('createAdminCardViews', () => {
   const React = {
     Fragment: 'fragment',
     useEffect: () => {},
+    useState: (initial: any) => [initial, () => {}] as [any, (next: any) => void],
     createElement(type: any, props: any, ...children: any[]): any {
       if (typeof type === 'function') return type({ ...(props || {}), children })
       return { type, props: props || {}, children: children.flat().filter((c) => c != null && c !== false) }
@@ -92,6 +115,67 @@ describe('createAdminCardViews', () => {
     const empty = AdminCardView({ card: { title: 'Products', size: 'small', state: 'fresh', computedAt: 1, payload: { value: 0, empty: { text: 'No products yet' } } } as any }) as any
     assert.match(text(empty), /No products yet/)
     assert.equal(find(empty, 'slc-value').length, 0)
+  })
+
+  // State kept between renders, so a press can be followed through to what the card then shows.
+  const stateful = () => {
+    const slots: any[] = []
+    let n = 0
+    const R = { ...React, useState: (initial: any) => { const i = n++; if (!(i in slots)) slots[i] = initial; return [slots[i], (v: any) => { slots[i] = v }] as [any, any] } }
+    const views = createAdminCardViews(R)
+    return (props: any) => { n = 0; return views.AdminCardView(props) as any }
+  }
+  const press = (tree: any, label: string) => find(tree, 'slc-btn').find((b) => text(b) === label).props.onClick()
+
+  test('pictures, dates, details, a chart and "See all" each draw their own way', () => {
+    const draw = (payload: any, size = 'wide') => AdminCardView({ card: { title: 'T', size, state: 'fresh', computedAt: 1, payload } as any, onAction: () => {}, lang: 'en-GB' }) as any
+    const pics = draw({ layout: 'pictures', items: Array.from({ length: 9 }, (_, i) => ({ title: `Item ${i}`, path: '/i' })), more: { label: 'See all', path: '/all' } })
+    assert.equal(find(pics, 'slc-pic').length, 9)
+    assert.match(text(pics), /See all/)
+    assert.equal(find(draw({ layout: 'pictures', items: Array(9).fill({ title: 'x' }) }, 'medium'), 'slc-pic').length, 6)
+    const dates = draw({ layout: 'dates', items: [{ title: 'Pottery', subtitle: 'Studio 2', date: '2027-01-31', amount: '£25', status: { tone: 'attention', text: 'Unpaid' } }] })
+    assert.match(text(find(dates, 'slc-day')[0]), /31 Jan/)
+    assert.match(text(dates), /Studio 2.*£25.*Unpaid/)
+    assert.match(text(draw({ details: [{ label: 'Renews', value: '2027-03-01' }] })), /Renews 1 Mar 2027/)
+    const chart = draw({ chart: { points: [{ label: '2026-12', value: 4 }, { label: '2027-01', value: 9 }], unit: 'visits' } })
+    assert.equal(find(chart, 'slc-col').length, 2)
+    assert.match(text(find(chart, 'slc-chart-read')[0]), /9 visits Jan 2027/)
+  })
+
+  test('an action asks first, runs once, then shows the new card and what the app said', async () => {
+    const draw = stateful()
+    const ran: any[] = []
+    const payload = { value: 2, label: 'bookings', actions: [{ label: 'Resend ticket', run: 'resend', input: { id: 'b1' }, confirm: 'Send it again?' }] }
+    const card = { title: 'Bookings', size: 'wide', state: 'fresh', computedAt: 1, payload }
+    const props = { card, lang: 'en-GB', onRun: async (a: any) => { ran.push(a); return { payload: { value: 1 }, message: 'Sent' } } }
+    press(draw(props), 'Resend ticket')
+    assert.match(text(draw(props)), /Send it again\?/)
+    assert.equal(ran.length, 0)
+    press(draw(props), 'Cancel')
+    assert.doesNotMatch(text(draw(props)), /Send it again\?/)
+    press(draw(props), 'Resend ticket')
+    press(draw(props), 'Resend ticket') // the button in the question
+    await new Promise((r) => setTimeout(r, 0))
+    assert.deepEqual(ran, [payload.actions[0]])
+    assert.match(text(draw(props)), /Sent/)
+    assert.equal(text(find(draw(props), 'slc-value')[0]), '1')
+    assert.equal(text(find(draw({ ...props, card: { ...card, payload: { value: 5 } } }), 'slc-value')[0]), '5') // newer from the host
+  })
+
+  test('an app that says no is quoted and the card stays; without onRun there is no such button', async () => {
+    const draw = stateful()
+    const payload = { value: 2, actions: [{ label: 'Cancel it', run: 'cancel', danger: true }], items: [{ title: 'x', menu: [{ label: 'Go', run: 'go' }] }] }
+    const props: any = { card: { title: 'B', size: 'wide', state: 'fresh', computedAt: 1, payload }, onRun: async () => { throw Object.assign(new Error('Error 422: The class has started.'), { name: 'SmartlinksApiError', errorResponse: { code: 422, message: 'The class has started.' } }) } }
+    press(draw(props), 'Cancel it')
+    assert.match(text(draw(props)), /Cancel it\?/)
+    press(draw(props), 'Cancel it')
+    await new Promise((r) => setTimeout(r, 0))
+    assert.match(text(draw(props)), /The class has started\./)
+    assert.doesNotMatch(text(draw(props)), /Error 422/)
+    assert.equal(text(find(draw(props), 'slc-value')[0]), '2')
+    const plain = AdminCardView({ card: props.card, onAction: () => {} }) as any
+    assert.equal(find(plain, 'slc-btn').length, 0)
+    assert.equal(find(plain, 'slc-dots').length, 0)
   })
 
   test('the To do strip renders nothing when there is nothing to do', () => {
