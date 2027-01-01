@@ -332,6 +332,16 @@ export var contacts;
         }
         admin.listPanels = listPanels;
         /**
+         * Admin: the whole list behind one person panel that has a `tab`, a page at a time. docs/person-panels.md
+         * GET /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/items
+         */
+        async function listPanelItems(named) {
+            checkArgs("contacts.admin.listPanelItems({ collectionId, contactId, appId, panelId, … })", arguments, false);
+            const { collectionId, contactId, appId, panelId } = named, params = __rest(named, ["collectionId", "contactId", "appId", "panelId"]);
+            return request(`/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/panels/${encodeURIComponent(appId)}/${encodeURIComponent(panelId)}/items${listQuery(params)}`);
+        }
+        admin.listPanelItems = listPanelItems;
+        /**
          * Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the
          * panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md
          * POST /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/action

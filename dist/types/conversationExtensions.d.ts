@@ -8,7 +8,7 @@
  * - **Actions** open one of the app's admin views with the conversation as params.
  * - **suggestReply** asks the app's function for a reply; a person always reads and sends it.
  */
-import type { AdminCardActionInput, AdminCardPayload } from './adminCards.js';
+import type { AdminCardActionInput, AdminCardItem, AdminCardPayload } from './adminCards.js';
 /** The channels a conversation can be on. `chat` is a website chat handed to the team. */
 export type ConversationExtensionChannel = 'email' | 'sms' | 'whatsapp' | 'chat';
 /** Keeps an extension to the conversations it is for. Every condition given must hold. */
@@ -135,6 +135,12 @@ export interface PersonPanelDeclaration {
     on: 'contact' | 'contact'[];
     /** The ADMIN http server function that returns the panel's {@link AdminCardPayload}. */
     function: string;
+    /**
+     * Also give the panel a tab of its own on the customer's page, with the whole list: `true`, or a short title for the
+     * tab ("Classes"). The function is then called with
+     * `list` too, and answers a {@link PersonPanelListPage}.
+     */
+    tab?: boolean | string;
 }
 /** The body a person panel's function is called with (POST). It returns an {@link AdminCardPayload}. */
 export interface PersonPanelInput {
@@ -148,12 +154,24 @@ export interface PersonPanelInput {
     conversation: ConversationForApp | null;
     /** Somebody pressed a button that has `run`. Do it, then return the panel as it now stands. */
     action?: AdminCardActionInput;
+    /** The panel's tab is open: return this page of the whole list, a {@link PersonPanelListPage}. */
+    list?: {
+        limit: number;
+        cursor: string | null;
+    };
+}
+/** One page of a panel's whole list: rows as a card has them. `nextCursor` comes back as `list.cursor`; null or left out at the end. */
+export interface PersonPanelListPage {
+    items: AdminCardItem[];
+    nextCursor?: string | null;
 }
 /** One panel as a screen receives it: `payload`, or the `problem` that stopped it. */
 export interface PersonPanel {
     appId: string;
     id: string;
     title: string;
+    /** The title of its tab, when it has one: read the whole list with `contacts.admin.listPanelItems`. */
+    tab?: string;
     payload?: AdminCardPayload;
     problem?: 'slow' | 'failed';
 }

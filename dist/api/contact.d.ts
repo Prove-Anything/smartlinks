@@ -1,5 +1,5 @@
 import type { ContactCompany } from "../types/companies.js";
-import type { AdminCardActionResult } from "../types/adminCards.js";
+import type { AdminCardActionResult, AdminCardItem } from "../types/adminCards.js";
 import type { PersonPanel } from "../types/conversationExtensions.js";
 import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult, ContactExportOptions, ContactExportResult, ContactBulkInput, ContactBulkResult } from "../types/index.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
@@ -238,6 +238,16 @@ export declare namespace contacts {
             collectionId: string;
             contactId: string;
         }): Promise<ListResult<PersonPanel>>;
+        /**
+         * Admin: the whole list behind one person panel that has a `tab`, a page at a time. docs/person-panels.md
+         * GET /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/items
+         */
+        function listPanelItems(named: {
+            collectionId: string;
+            contactId: string;
+            appId: string;
+            panelId: string;
+        } & ListOptions): Promise<ListResult<AdminCardItem>>;
         /**
          * Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the
          * panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md
