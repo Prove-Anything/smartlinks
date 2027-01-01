@@ -213,5 +213,6 @@ test("messages.send with replies: 'app': needs sl:replies:read and this app's ow
   await assert.rejects(ctx.sl.messages.send({ contactId: 'c1', ...hello, about: { ...about, appId: 'shop' }, replies: 'app' }), { code: 'BAD_REQUEST' })
   const email: any = await ctx.sl.messages.send({ contactId: 'c1', ...hello, about, replies: 'app' })
   const sms: any = await ctx.sl.messages.send({ contactId: 'c1', ...hello, about, replies: 'app', channel: 'sms' })
-  assert.deepEqual([email.repliesTo, sms.repliesTo], ['app', null])
+  const push: any = await ctx.sl.messages.send({ contactId: 'c1', ...hello, about, replies: 'app', channel: 'push' })
+  assert.deepEqual([email.repliesTo, sms.repliesTo, push.repliesTo], ['app', 'app', null])
 })

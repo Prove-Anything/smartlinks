@@ -461,20 +461,26 @@ The {{ collection.title }} Team
 {% endif %}
 ```
 
-### Multilingual Content
+### More than one language
 
-```liquid
-{% case contact.locale %}
-  {% when "de" %}
-    Vielen Dank für Ihre Registrierung!
-  {% when "fr" %}
-    Merci pour votre inscription!
-  {% when "es" %}
-    ¡Gracias por registrarte!
-  {% else %}
-    Thank you for registering!
-{% endcase %}
+Don't put several languages in one body. Write each beside the main words, in `languages`, and every person
+gets theirs, subject included:
+
+```json
+{
+  "channels": {
+    "email": {
+      "subject": "Thank you for registering",
+      "body": "<p>Welcome, {{ contact.firstName }}</p>",
+      "languages": {
+        "de": { "subject": "Vielen Dank für Ihre Registrierung", "body": "<p>Willkommen, {{ contact.firstName }}</p>" }
+      }
+    }
+  }
+}
 ```
+
+The rules are in [comms.md](comms.md#more-than-one-language).
 
 ---
 

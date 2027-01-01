@@ -22,6 +22,10 @@
 
 import type { AppFunctionDef, ServerFunctionContext, ServerFunctionInputs, ServerFunctionMessage, ServerFunctionMessageResult } from '../types/appManifest'
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from '../types/operations'
+import type {
+  ServerFunctionAllContacts, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations,
+  ServerFunctionReplies, ServerFunctionTeam, ServerFunctionThreads, ServerFunctionUserGroups,
+} from '../types/functionCalls'
 import { bookingsMemoryImpl, createBookingsMemory, type BookingsMemory } from './bookingsMemory'
 
 export class CapabilityError extends Error {
@@ -53,11 +57,14 @@ function parseCapabilities(list: string[] = []): ParsedCaps {
   return { sl, secrets, networkAll, networkHosts }
 }
 
-function allowsSl(p: ParsedCaps, resource: string, op: 'read' | 'write'): boolean {
+function allowsSl(p: ParsedCaps, resource: string, op: 'read' | 'write' | 'erase'): boolean {
   if (p.sl.has(`${resource}:${op}`)) return true
   if (op === 'read' && p.sl.has(`${resource}:write`)) return true // write implies read
   return false
 }
+
+/** Your own versions of some of these calls. */
+type StandIns<T> = { [M in keyof T]?: (...args: any[]) => any }
 
 /** The surface `ctx.sl` exposes — mirrors the server facade. Provide the methods your test needs. */
 export interface TestSlImpl {
@@ -66,8 +73,8 @@ export interface TestSlImpl {
     delete?(id: string): any; get?(id: string): any; query?(params: any): any; listTypes?(): any
     adjust?(id: string, by: Record<string, number>, opts?: any): any; aggregate?(params?: any): any; all?(recordType: string): any
   }
-  /** ctx.sl.userGroups.members(keys) — defaults to the `people` option. */
-  userGroups?: { members?(keys?: string[]): any }
+  /** ctx.sl.userGroups: `members(keys)` defaults to the `people` option; any other call you don't give returns a stub echo. */
+  userGroups?: StandIns<ServerFunctionUserGroups>
   /** ctx.sl.appOptions.get(source, opts) — defaults to the in-memory one (records by convention, `valueLists`). */
   appOptions?: { get?(source: string, opts?: any): any }
   /** ctx.sl.transaction(ops, { idempotencyKey }) — defaults to the in-memory one (all or none, replay by key). */
@@ -75,7 +82,22 @@ export interface TestSlImpl {
   counters?: { next?(name: string, opts?: any): any; get?(name: string): any }
   /** Tag lookup. Default: any `<claimSetId>-<code>` resolves (pass `knownTags` to restrict). */
   tags?: { resolve?(id: string): any }
-  contacts?: { upsert?(details: any): any; forCaller?(): any }
+  contacts?: { upsert?(details: any): any; forCaller?(): any } & StandIns<ServerFunctionAllContacts>
+  /**
+   * People and conversations (docs/server-functions.md). No in-memory engine: give the calls your function
+   * makes, and any other returns a stub echo (`team.notify` answers that it was sent). Permissions and
+   * collection authority are enforced. What `threads` shows a function running as its caller is the
+   * platform's to decide, so a stand-in returns whatever you give it.
+   */
+  comms?: StandIns<ServerFunctionComms>
+  team?: StandIns<ServerFunctionTeam>
+  cases?: StandIns<ServerFunctionCases>
+  threads?: StandIns<ServerFunctionThreads>
+  conversations?: StandIns<ServerFunctionConversations>
+  replies?: StandIns<ServerFunctionReplies>
+  files?: Record<string, (...args: any[]) => any>
+  /** Only these three of `ctx.sl.companies` are in this harness. */
+  companies?: StandIns<ServerFunctionCompanyReads>
   interactions?: { record?(event: any): any }
   /**
    * ctx.sl.messages.send(input), called once the platform's own checks have passed. Default: every message
@@ -516,7 +538,7 @@ export function createFunctionTestContext(opts: CreateFunctionTestContextOptions
       const sent = channel === 'preferred' ? 'email' : channel
       const messageId = `message-${mem.messages.length + 1}`
       mem.messages.push({ ...i, messageId, contactId, channel: sent })
-      return { ok: true, channel: sent, messageId, ...(i.replies ? { repliesTo: sent === 'email' ? 'app' as const : null } : {}) }
+      return { ok: true, channel: sent, messageId, ...(i.replies ? { repliesTo: ['email', 'sms', 'whatsapp'].includes(sent) ? 'app' as const : null } : {}) }
     }, 'messages.send'),
   }
 
@@ -581,6 +603,46 @@ export function createFunctionTestContext(opts: CreateFunctionTestContextOptions
       for (const st of steps) { const [group, m] = st.op.split('.'); results.push(await sl[group][m](...(st.args || []))) }
       return { results }
     },
+  }
+
+  // People and conversations: the permission each call asks for, as the platform's own table has it. Every
+  // call needs collection authority but those of the groups and names listed under `anyAuthority`.
+  const PEOPLE: Record<string, Record<string, string>> = {
+    contacts: { get: 'allcontacts:read', list: 'allcontacts:read', search: 'allcontacts:read', lookup: 'allcontacts:read', query: 'allcontacts:read', queryFields: 'allcontacts:read', create: 'allcontacts:write', update: 'allcontacts:write', remove: 'allcontacts:write' },
+    companies: { query: 'companies:read', queryFields: 'companies:read', suggestions: 'allcontacts:read' },
+    userGroups: { list: 'usergroups:read', get: 'usergroups:read', ofUser: 'usergroups:read', history: 'usergroups:read', addMember: 'usergroups:write', removeMember: 'usergroups:write' },
+    comms: { preferences: 'consent:read', channels: 'consent:read' },
+    team: { notify: 'team:write' },
+    cases: { get: 'cases:read', query: 'cases:read', entries: 'cases:read', aggregate: 'cases:read', summary: 'cases:read', create: 'cases:write', update: 'cases:write', addEntry: 'cases:write', erase: 'cases:erase' },
+    threads: { get: 'threads:read', list: 'threads:read', query: 'threads:read', queryFields: 'threads:read', aggregate: 'threads:read', create: 'threads:write', update: 'threads:write', reply: 'threads:write', removeReply: 'threads:write', remove: 'threads:write' },
+    conversations: { query: 'conversations:read', queryFields: 'conversations:read', about: 'conversations:read' },
+    replies: { get: 'replies:read', list: 'replies:read', file: 'replies:read' },
+    files: { get: 'files:read', read: 'files:read', link: 'files:read', list: 'files:read', create: 'files:write', fetch: 'files:write', extract: 'files:write', keep: 'files:write', remove: 'files:write' },
+  }
+  const anyAuthority = (group: string, m: string) =>
+    group === 'team' || group === 'files' || (group === 'threads' && ['get', 'list', 'create', 'update', 'reply', 'removeReply'].includes(m))
+  const mayUse = (capability: string) => {
+    const [resource, op] = capability.split(':')
+    if (!allowsSl(parsed, resource, op as 'read' | 'write' | 'erase')) throw new CapabilityError(`sl:${capability}`)
+  }
+  // A query that brings in a linked thing (`expand`) needs the permission to read that thing.
+  const EXPANDS: Record<string, string> = { contact: 'allcontacts:read', company: 'companies:read', product: 'products:read' }
+  for (const [group, calls] of Object.entries(PEOPLE)) {
+    const given: any = (impl as any)[group] || {}
+    sl[group] = sl[group] || {}
+    for (const [m, capability] of Object.entries(calls)) {
+      sl[group][m] = async (...args: any[]) => {
+        mayUse(capability)
+        if (group === 'replies' && m === 'file') mayUse('files:write')
+        if (!anyAuthority(group, m)) needAuthority()
+        if (m === 'query' && args[0] && args[0].expand) {
+          const names: string[] = Array.isArray(args[0].expand) ? args[0].expand : Object.keys(args[0].expand)
+          for (const name of names) if (EXPANDS[name]) mayUse(EXPANDS[name])
+        }
+        if (typeof given[m] === 'function') return given[m](...args)
+        return group === 'team' ? { ok: true, sent: 1 } : stub(`${group}.${m}`, args)
+      }
+    }
   }
 
   const secretsMap = opts.secrets || {}
