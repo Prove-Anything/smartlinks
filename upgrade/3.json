@@ -27845,6 +27845,15 @@
       "what": "field",
       "since": "3.0.0-alpha.41",
       "note": "Use `collectionId`."
+    },
+    {
+      "kind": "renamed",
+      "name": "PersonPanelRequest",
+      "to": "PersonPanelInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.41",
+      "note": "The same type under SDK 3's naming rule."
     }
   ]
 }

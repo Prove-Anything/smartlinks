@@ -477,6 +477,8 @@ interface TransactionalSendInput {
     templateId?: string;
     /** A typed message instead of a template: plain text, Liquid allowed (`{{ contact.firstName }}`). */
     message?: TypedMessage;
+    /** Send the words written in this language, whatever the contact's own. */
+    language?: string;
     /** Channel to send on. */
     channel?: 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet' | 'preferred';
     /** Extra Liquid variables merged into the top-level render context */
@@ -540,6 +542,14 @@ interface TypedMessage {
     body: string;
     /** The shorter text for SMS and WhatsApp (defaults to `body`). */
     sms?: string;
+    /** The same words in other languages, by code (`de`, `fr-CA`, `zh-Hans`): `{ de: { subject, body } }`. */
+    languages?: Record<string, {
+        subject?: string;
+        body?: string;
+        sms?: string;
+    }>;
+    /** What `subject` and `body` are written in. */
+    language?: string;
 }
 ```
 

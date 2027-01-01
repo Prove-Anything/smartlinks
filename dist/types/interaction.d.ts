@@ -240,9 +240,13 @@ export interface SubmitInteractionResult {
     success: true;
     eventId: string;
 }
+/**
+ * Why an event was refused: the `details` of the error `interactions.submitPublicEvent` throws (a
+ * `SmartlinksApiError` with `errorCode` `FORBIDDEN`). `duplicate` is a signed-in person who has already
+ * done it, `duplicate_anon` the same browser.
+ */
 export interface SubmitInteractionError {
-    error: 'FORBIDDEN';
-    reason: 'not_public' | 'auth_required' | 'duplicate' | 'duplicate_anon' | 'disabled' | 'before_start' | 'after_end' | 'origin_forbidden';
+    reason: 'not_public' | 'auth_required' | 'duplicate' | 'duplicate_anon' | 'disabled' | 'before_start' | 'after_end' | 'origin_forbidden' | 'entitlement_denied' | 'entitlement_misconfigured';
 }
 export type EffectType = 'loyalty' | 'transactional' | 'webhook' | 'tag' | 'appRecord' | 'segment';
 export interface InteractionEffect {
