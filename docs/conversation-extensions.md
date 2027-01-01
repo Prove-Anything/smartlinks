@@ -90,7 +90,7 @@ export async function panelWarranties(ctx, event): Promise<AdminCardPayload> {
 
 - **Paths are paths in your own admin.** Messages opens your app there.
 - **It is called each time someone opens the conversation**, so keep it to one cheap query.
-- **Budgets:** about 2 seconds and 8KB. A slow or failing panel shows "couldn't load" and never holds up the rest.
+- **Budgets:** about 2 seconds and 16KB. A slow or failing panel shows "couldn't load" and never holds up the rest.
 - **It runs as the admin looking at the conversation.**
 - **A website can have panels too.** Its admin and event functions run on SmartLinks, not in the site's own worker.
 

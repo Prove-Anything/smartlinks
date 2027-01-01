@@ -3633,6 +3633,55 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /admin/collection/{collectionId}/contacts/{contactId}/panels/{appId}/{panelId}/action:
+    post:
+      tags:
+        - admin
+      summary: "Admin: run one of a person panel's actions (a button that has `run`)."
+      operationId: admin_runPanelAction
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: contactId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: appId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: panelId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCardActionResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/contacts/{keepContactId}/merge:
     post:
       tags:
@@ -14958,8 +15007,80 @@ components:
           type: string
         url:
           type: string
+        run:
+          type: string
+        input:
+          type: object
+          additionalProperties: true
+        confirm:
+          type: string
+        danger:
+          type: boolean
       required:
         - label
+    AdminCardActionInput:
+      type: object
+      properties:
+        id:
+          type: string
+        input:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - input
+    AdminCardActionResult:
+      type: object
+      properties:
+        payload:
+          $ref: "#/components/schemas/AdminCardPayload"
+        message:
+          type: string
+      required:
+        - payload
+        - message
+    AdminCardStatus:
+      type: object
+      properties:
+        tone:
+          type: string
+          enum:
+            - ok
+            - attention
+            - neutral
+            - error
+        text:
+          type: string
+      required:
+        - tone
+        - text
+    AdminCardItem:
+      type: object
+      properties:
+        title:
+          type: string
+        subtitle:
+          type: string
+        meta:
+          type: string
+        date:
+          type: string
+        amount:
+          type: string
+        status:
+          $ref: "#/components/schemas/AdminCardStatus"
+        image:
+          type: string
+        path:
+          type: string
+        url:
+          type: string
+        menu:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCardAction"
+      required:
+        - title
     AdminCardPayload:
       type: object
       properties:
@@ -14976,16 +15097,30 @@ components:
           type: object
           additionalProperties: true
         status:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/AdminCardStatus"
         progress:
           type: object
           additionalProperties: true
-        items:
+        chart:
+          type: object
+          additionalProperties: true
+        details:
           type: array
           items:
             type: object
             additionalProperties: true
+        layout:
+          type: string
+          enum:
+            - list
+            - pictures
+            - dates
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCardItem"
+        more:
+          $ref: "#/components/schemas/AdminCardAction"
         todo:
           type: array
           items:
@@ -15083,6 +15218,8 @@ components:
     AdminCardRefreshOn:
       type: object
       additionalProperties: true
+    AdminCardAnswer:
+      $ref: "#/components/schemas/AdminCardPayload"
     AdminCardState:
       type: string
       enum:
@@ -28925,6 +29062,8 @@ components:
           type: string
         conversation:
           $ref: "#/components/schemas/ConversationForApp"
+        action:
+          $ref: "#/components/schemas/AdminCardActionInput"
       required:
         - panel
         - conversation
@@ -29014,6 +29153,8 @@ components:
           additionalProperties: true
         conversation:
           $ref: "#/components/schemas/ConversationForApp"
+        action:
+          $ref: "#/components/schemas/AdminCardActionInput"
       required:
         - panel
         - contact

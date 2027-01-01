@@ -72,6 +72,9 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `contacts.admin.listPanels`: Admin: what the business's apps show about one person (their person panels), filled now. A panel that was slow or failed has a `problem` and no `payload`. docs/person-panels.md GET /admin/collection/:collectionId/contacts/:contactId/panels
   `listPanels(params: { collectionId: string; contactId: string }): Promise<ListResult<PersonPanel>>`
   Uses [ListResult](shared-types-2.md#listresult), [AdminCardPayload](shared-types.md#admincardpayload).
+- `contacts.admin.runPanelAction`: Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md POST /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/action
+  `runPanelAction(panelId: string, params: { collectionId: string; contactId: string; appId: string; action: string; input?: Record<string, unknown> }): Promise<AdminCardActionResult>`
+  Uses [AdminCardActionResult](shared-types.md#admincardactionresult).
 - `contacts.admin.merge`: Admin: fold contact `fromContactId` INTO contact `keepContactId`. POST /admin/collection/:collectionId/contacts/:keepContactId/merge
   `merge(keepContactId: string, params: { collectionId: string; fromContactId: string }): Promise<ContactMergeResult>`
   Uses [Contact](shared-types-2.md#contact).

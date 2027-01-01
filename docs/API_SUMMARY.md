@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.40  |  Generated: 2027-01-01T11:06:31.406Z
+Version: 3.0.0-alpha.41  |  Generated: 2027-01-01T12:40:22.748Z
 
 This is a concise summary of all available API functions and types.
 
@@ -435,6 +435,50 @@ interface AdminCardAction {
   label: string
   path?: string
   url?: string
+  run?: string
+  input?: Record<string, unknown>
+  confirm?: string
+  danger?: boolean
+}
+```
+
+**AdminCardActionInput** (interface)
+```typescript
+interface AdminCardActionInput {
+  id: string
+  input: Record<string, unknown>
+}
+```
+
+**AdminCardActionResult** (interface)
+```typescript
+interface AdminCardActionResult {
+  payload: AdminCardPayload | null
+  message: string | null
+}
+```
+
+**AdminCardStatus** (interface)
+```typescript
+interface AdminCardStatus {
+  tone: 'ok' | 'attention' | 'neutral' | 'error'
+  text: string
+}
+```
+
+**AdminCardItem** (interface)
+```typescript
+interface AdminCardItem {
+  title: string
+  subtitle?: string
+  meta?: string
+  date?: string
+  amount?: string
+  status?: AdminCardStatus
+  image?: string
+  path?: string
+  url?: string
+  menu?: AdminCardAction[]
 }
 ```
 
@@ -446,9 +490,13 @@ interface AdminCardPayload {
   label?: string
   unit?: string
   trend?: { direction: 'up' | 'down' | 'flat'; label?: string; good?: boolean }
-  status?: { tone: 'ok' | 'attention' | 'neutral' | 'error'; text: string }
+  status?: AdminCardStatus
   progress?: { done: number; total: number; label?: string }
-  items?: Array<{ title: string; subtitle?: string; meta?: string; path?: string; image?: string }>
+  chart?: { type?: 'bar' | 'line'; points: Array<{ label: string; value: number }>; unit?: string }
+  details?: Array<{ label: string; value: string }>
+  layout?: 'list' | 'pictures' | 'dates'
+  items?: AdminCardItem[]
+  more?: AdminCardAction
   todo?: Array<{ text: string; action?: AdminCardAction }>
   actions?: AdminCardAction[]
   empty?: { text: string; action?: AdminCardAction }
@@ -486,6 +534,8 @@ interface StudioHomeLayout {
 **AdminCardSize** = `'small' | 'medium' | 'wide' | 'full'`
 
 **AdminCardRefreshOn** = ``
+
+**AdminCardAnswer** = `AdminCardPayload & { message?: string }`
 
 **AdminCardState** = ``
 
@@ -8233,6 +8283,7 @@ interface ConversationForApp {
 interface ConversationPanelInput {
   panel: string
   conversation: ConversationForApp
+  action?: AdminCardActionInput
 }
 ```
 
@@ -8282,6 +8333,7 @@ interface PersonPanelInput {
   panel: string
   contact: { id: string; userId: string | null }
   conversation: ConversationForApp | null
+  action?: AdminCardActionInput
 }
 ```
 
@@ -14540,6 +14592,9 @@ The collection's dashboard: every card, in display order, with its cached payloa
 **refresh**(cardId: string, params: { collectionId: string; appId: string }) → `Promise<AdminCard>`
 Recompute one card now (the card's "refresh" button). Rate-limited per card.
 
+**runAction**(cardId: string, params: { collectionId: string; appId: string; action: string; input?: Record<string, unknown> }) → `Promise<AdminCardActionResult>`
+Run one of a card's actions (a button that has `run`): the app does it, and answers with the card as it now stands. Ask the person first; the SDK's card view does. An app that says no throws with its own words. POST /admin/collection/:collectionId/cards/:appId/:cardId/action
+
 **setLayout**(params: { collectionId: string } & StudioHomeLayout) → `Promise<StudioHomeLayout>`
 Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it.
 
@@ -16106,6 +16161,9 @@ Admin: pairs of contacts that look like one person. GET /admin/collection/:colle
 
 **listPanels**(params: { collectionId: string; contactId: string }) → `Promise<ListResult<PersonPanel>>`
 Admin: what the business's apps show about one person (their person panels), filled now. A panel that was slow or failed has a `problem` and no `payload`. docs/person-panels.md GET /admin/collection/:collectionId/contacts/:contactId/panels
+
+**runPanelAction**(panelId: string, params: { collectionId: string; contactId: string; appId: string; action: string; input?: Record<string, unknown> }) → `Promise<AdminCardActionResult>`
+Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md POST /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/action
 
 **merge**(keepContactId: string, params: { collectionId: string; fromContactId: string }) → `Promise<ContactMergeResult>`
 Admin: fold contact `fromContactId` INTO contact `keepContactId`. POST /admin/collection/:collectionId/contacts/:keepContactId/merge The kept contact gains the other's sign-in, emails and phones, and anything it had no value for; its own values win. Everything recorded against the other contact moves to the kept one. Consent is never loosened: an opt-out on either contact stays an opt-out. The other contact is soft-deleted and marked with `customFields.mergedInto`. Refused (HTTP 409, `error` = a `ContactMergeErrorCode`) when the two have different sign-ins (`LOGIN_CONFLICT`) or are both members of the same loyalty scheme (`LOYALTY_CONFLICT`).

@@ -13,7 +13,7 @@
 
 import { checkArgs } from "../args"
 import { request, post, put } from "../http"
-import type { AdminCard, AdminCardsResult, StudioHomeLayout } from "../types/adminCards"
+import type { AdminCard, AdminCardActionResult, AdminCardsResult, StudioHomeLayout } from "../types/adminCards"
 
 const base = (collectionId: string) => `/admin/collection/${encodeURIComponent(collectionId)}/cards`
 
@@ -52,6 +52,17 @@ export namespace adminCards {
       checkArgs("adminCards.admin.refresh(cardId, { collectionId, appId })", arguments, true)
       const { collectionId, appId } = params
       return post<AdminCard>(`${base(collectionId)}/${encodeURIComponent(appId)}/${encodeURIComponent(cardId)}/refresh`, {})
+    }
+
+    /**
+     * Run one of a card's actions (a button that has `run`): the app does it, and answers with the card as it now
+     * stands. Ask the person first; the SDK's card view does. An app that says no throws with its own words.
+     * POST /admin/collection/:collectionId/cards/:appId/:cardId/action
+     */
+    export async function runAction(cardId: string, params: { collectionId: string; appId: string; action: string; input?: Record<string, unknown> }): Promise<AdminCardActionResult> {
+      checkArgs("adminCards.admin.runAction(cardId, { collectionId, appId, action, … })", arguments, true)
+      const { collectionId, appId, ...body } = params
+      return post<AdminCardActionResult>(`${base(collectionId)}/${encodeURIComponent(appId)}/${encodeURIComponent(cardId)}/action`, body)
     }
 
     /** Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it. */

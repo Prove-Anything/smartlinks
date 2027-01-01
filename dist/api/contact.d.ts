@@ -1,4 +1,5 @@
 import type { ContactCompany } from "../types/companies.js";
+import type { AdminCardActionResult } from "../types/adminCards.js";
 import type { PersonPanel } from "../types/conversationExtensions.js";
 import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult, ContactExportOptions, ContactExportResult, ContactBulkInput, ContactBulkResult } from "../types/index.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
@@ -237,6 +238,18 @@ export declare namespace contacts {
             collectionId: string;
             contactId: string;
         }): Promise<ListResult<PersonPanel>>;
+        /**
+         * Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the
+         * panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md
+         * POST /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/action
+         */
+        function runPanelAction(panelId: string, params: {
+            collectionId: string;
+            contactId: string;
+            appId: string;
+            action: string;
+            input?: Record<string, unknown>;
+        }): Promise<AdminCardActionResult>;
         /**
          * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
          * POST /admin/collection/:collectionId/contacts/:keepContactId/merge
