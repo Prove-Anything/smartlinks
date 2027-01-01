@@ -12,7 +12,7 @@
 // See docs/host-dependency-contract.md.
 
 /** Current contract revision. Bumped when the entry list or host versions change. */
-export const SHARED_DEPENDENCY_CONTRACT_VERSION = 'v8' as const;
+export const SHARED_DEPENDENCY_CONTRACT_VERSION = 'v9' as const;
 
 export interface SharedDependency {
   /** Bare import specifier the app writes, e.g. `react-dom/client`. */
@@ -28,8 +28,8 @@ export interface SharedDependency {
 /**
  * Canonical import-map path for a specifier: drop the leading `@` scope marker and
  * turn every `/` into `-`.
- *   'react-dom/client'      -> '/sl-shared/v8/react-dom-client.js'
- *   '@radix-ui/react-slot'  -> '/sl-shared/v8/radix-ui-react-slot.js'
+ *   'react-dom/client'      -> '/sl-shared/v9/react-dom-client.js'
+ *   '@radix-ui/react-slot'  -> '/sl-shared/v9/radix-ui-react-slot.js'
  * Hosts MUST serve shims at these paths so the map the SDK advertises resolves.
  */
 export function importMapPathFor(
@@ -42,6 +42,13 @@ export function importMapPathFor(
 
 type ContractEntry = Omit<SharedDependency, 'importMapPath'>;
 
+// v9 is the v8 set plus the customer toolset, `@proveanything/smartlinks-ui`: the app shell (start-up,
+// theme, language, toasts), the link resolver and the add to wallet buttons. It is one copy for the page,
+// like the sign-in UI: its toasts and its shell hold state a second copy would not see. Each entry an app
+// can import is its own line, because a bundler leaves out exactly the specifiers named here. The package
+// is for SDK 3 apps only: SDK 2's list stays v7 and an SDK 2 app bundles nothing of it. The copy a host
+// serves runs on the host's own SDK, and hands back only its own shapes, never an SDK answer.
+//
 // v8 is the v7 set with SDK 3 in place of SDK 2. SDK 3 changes what the SDK's functions return (every
 // list is { items, nextCursor, count? }) and drops the deprecated calls, so a host cannot swap it in under
 // apps built for SDK 2. Instead a host serves BOTH: a v7 app keeps resolving SDK 2 (window.SL) and a v8
@@ -89,6 +96,12 @@ const CONTRACT: ContractEntry[] = [
   { specifier: '@radix-ui/react-toast', globalName: 'RadixToast', minVersion: '1.2.0' },
   { specifier: '@radix-ui/react-progress', globalName: 'RadixProgress', minVersion: '1.1.0' },
   { specifier: '@radix-ui/react-avatar', globalName: 'RadixAvatar', minVersion: '1.1.0' },
+  // v9: the customer toolset. One line per entry of the package.
+  { specifier: '@proveanything/smartlinks-ui', globalName: 'SmartlinksUI', minVersion: '0.1.0' },
+  { specifier: '@proveanything/smartlinks-ui/app', globalName: 'SmartlinksUIApp', minVersion: '0.1.0' },
+  { specifier: '@proveanything/smartlinks-ui/app-router', globalName: 'SmartlinksUIAppRouter', minVersion: '0.1.0' },
+  { specifier: '@proveanything/smartlinks-ui/links', globalName: 'SmartlinksUILinks', minVersion: '0.1.0' },
+  { specifier: '@proveanything/smartlinks-ui/add-to-wallet', globalName: 'SmartlinksUIAddToWallet', minVersion: '0.1.0' },
 ];
 
 /** The full shared-dependency contract for {@link SHARED_DEPENDENCY_CONTRACT_VERSION}. */

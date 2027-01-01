@@ -109,7 +109,7 @@ name taken from one of those). A variable of your own called `product` is never 
 | Renamed types, with their imports | Every call to a list whose result changed, and any option it passes that is gone |
 | The admin flag: `products.get(id, pid, true)` → `products.admin.get(id, pid)`, and a `false` dropped | Every call to a list that used to return everything, until it is decided |
 | The argument that went from `collection.list`, `authKit.list` and the one-route calls | An admin flag passed as a variable, to choose by hand |
-| `sharedDependencies` in the manifest, to `v8` | Error codes compared with a dotted or camel-case string |
+| `sharedDependencies` in the manifest, to `v9` | Error codes compared with a dotted or camel-case string |
 | A list answer read the old way: `page.data` → `page.items`, and `rows.map(…)` → the list's `.items` (type-led, below) | Old `attestation` writes, to leave alone |
 | A field that only changed name: `contact.contactId` → `contact.id` (type-led) | Every delete whose answer is read where it is made |
 | An option the API never read, taken out: `userId`, `source` and the like on `contacts.upsert`, `status` on the public `app.records.list` | Paging by `offset` or `pagination.hasMore`, and sorting: the type-check names each |
@@ -3060,11 +3060,11 @@ is ignored: SDK 3's functions return `2027-01` shapes. To stay on `2026-11`, sta
 ## Apps that run inside the Portal or Hub
 
 A component doesn't bundle the SDK: it uses the host's copy. So that SDK 2 apps and SDK 3 apps can run
-side by side, the shared-dependency contract goes to **v8** with SDK 3
+side by side, the shared-dependency contract goes to **v8** with SDK 3, and to **v9** with the customer toolset on it
 ([host-dependency-contract.md](host-dependency-contract.md)):
 
 - Build with `SHARED_DEPENDENCY_SPECIFIERS` from SDK 3 as your externals, as before. Your manifest then
-  says `sharedDependencies: "v8"` and the host gives you SDK 3.
+  says `sharedDependencies: "v9"` and the host gives you SDK 3 (`v8` or later means SDK 3).
 - An older build of your app, and other apps still on SDK 2, keep getting SDK 2. Nothing changes for them.
 - The `SL` prop the host hands your component is SDK 3 too. If you read the SDK from the window
   global rather than an import, it is `window.SL3` (`window.SL` stays SDK 2).

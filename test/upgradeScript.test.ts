@@ -372,8 +372,8 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       'public/app.manifest.json': '{\n  "meta": { "name": "x", "sharedDependencies": "v7" }\n}\n',
       'src/l.ts': "export function h(e: any) {\n  if (e.errorCode === 'segments.list.failed') return 1\n  if (e.errorCode === 'NOT_FOUND') return 2\n  return e.details?.errorCode\n}\n",
     })
-    assert.match(read('public/app.manifest.json'), /"sharedDependencies": "v8"/)
-    assert.deepEqual(result.manifest, { file: 'public/app.manifest.json', from: 'v7', to: 'v8' })
+    assert.match(read('public/app.manifest.json'), /"sharedDependencies": "v9"/)
+    assert.deepEqual(result.manifest, { file: 'public/app.manifest.json', from: 'v7', to: 'v9' })
     assert.deepEqual(work.filter((w) => w.kind === 'check').map((w) => w.line), [2, 4])
   })
 

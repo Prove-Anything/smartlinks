@@ -321,7 +321,7 @@ interface AppManifest {
         appId: string;
         /** How this app's bundles are packaged, so the host knows how to load them: - `"umd"` (default when absent) — host loads the UMD bundle (`files.js.umd`) via the Co */
         moduleFormat?: 'umd' | 'esm' | 'dual';
-        /** Shared-dependency contract version this bundle was built against, e.g. `"v8"` (SDK 3) or `"v7"` (SDK 2) (see `SHARED_DEPENDENCY_CONTRACT_VERSION`). */
+        /** Shared-dependency contract version this bundle was built against, e.g. `"v9"` (SDK 3) or `"v7"` (SDK 2) (see `SHARED_DEPENDENCY_CONTRACT_VERSION`). */
         sharedDependencies?: string;
         /** The SmartLinks CSS baseline this bundle relies on, e.g. `"v1"`. */
         cssBaseline?: string;

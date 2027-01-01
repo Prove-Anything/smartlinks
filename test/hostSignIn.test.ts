@@ -101,14 +101,30 @@ describe('a second copy of the SDK follows the host sign-in', () => {
   })
 })
 
-describe('shared-dependency contract v8', () => {
+describe('shared-dependency contract v9', () => {
   test('SDK 3 is window.SL3; the sign-in UI is still the page\'s one copy', () => {
-    assert.equal(SHARED_DEPENDENCY_CONTRACT_VERSION, 'v8')
+    assert.equal(SHARED_DEPENDENCY_CONTRACT_VERSION, 'v9')
     const sdk = SHARED_DEPENDENCIES.find((d) => d.specifier === '@proveanything/smartlinks')!
     const authUi = SHARED_DEPENDENCIES.find((d) => d.specifier === '@proveanything/smartlinks-auth-ui')!
     assert.equal(sdk.globalName, 'SL3')
     assert.equal(authUi.globalName, 'SmartlinksAuthUI')
     // Every other entry keeps the global it has always had: one copy for every app.
     assert.equal(SHARED_DEPENDENCIES.find((d) => d.specifier === 'react')!.globalName, 'React')
+  })
+
+  test('the customer toolset is on the list, one line per entry an app can import', () => {
+    const ui = SHARED_DEPENDENCIES.filter((d) => d.specifier.startsWith('@proveanything/smartlinks-ui'))
+    assert.deepEqual(ui.map((d) => [d.specifier, d.globalName]), [
+      ['@proveanything/smartlinks-ui', 'SmartlinksUI'],
+      ['@proveanything/smartlinks-ui/app', 'SmartlinksUIApp'],
+      ['@proveanything/smartlinks-ui/app-router', 'SmartlinksUIAppRouter'],
+      ['@proveanything/smartlinks-ui/links', 'SmartlinksUILinks'],
+      ['@proveanything/smartlinks-ui/add-to-wallet', 'SmartlinksUIAddToWallet'],
+    ])
+    assert.equal(ui[1].importMapPath, '/sl-shared/v9/proveanything-smartlinks-ui-app.js')
+    // No window name is used twice: a second use would hand one library to another's importer.
+    const names = SHARED_DEPENDENCIES.map((d) => d.globalName)
+    assert.equal(new Set(names).size, names.length)
+    assert.equal(SHARED_DEPENDENCIES.length, 34)
   })
 })

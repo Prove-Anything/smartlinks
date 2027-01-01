@@ -9,7 +9,7 @@
   },
   "sharedDependencies": {
     "from": "v7",
-    "to": "v8"
+    "to": "v9"
   },
   "guide": "docs/upgrading-to-3.md",
   "adminIf": {

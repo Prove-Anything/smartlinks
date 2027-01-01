@@ -62,6 +62,35 @@ export default defineConfig({
 })
 ```
 
+## Contract v9: the customer toolset
+
+v9 is v8 plus `@proveanything/smartlinks-ui`, the light pieces for the screens a customer sees: the app
+shell (start-up, theme, language, toasts, the page error catcher), the link resolver and the add to wallet
+buttons. It is for SDK 3 apps only. SDK 2's list stays v7.
+
+| An app imports | Window global |
+|---|---|
+| `@proveanything/smartlinks-ui` | `window.SmartlinksUI` |
+| `@proveanything/smartlinks-ui/app` | `window.SmartlinksUIApp` |
+| `@proveanything/smartlinks-ui/app-router` | `window.SmartlinksUIAppRouter` |
+| `@proveanything/smartlinks-ui/links` | `window.SmartlinksUILinks` |
+| `@proveanything/smartlinks-ui/add-to-wallet` | `window.SmartlinksUIAddToWallet` |
+
+**For an app:** nothing new to do. Your card and panel builds already take their externals from
+`SHARED_DEPENDENCY_SPECIFIERS`, so they leave the package to the host. Your own pages (an iframe, a
+public page) still bundle the parts they import. Import by entry (`…/app`, `…/links`), not the root.
+
+**For a host:**
+
+- **One copy for the page**, like the sign-in UI. The toasts and the shell hold state that a second copy
+  would not see.
+- **It runs on the host's own SDK.** A host on SDK 2 installs the package's SDK 2 line (`0.x`); a host
+  on SDK 3 installs the SDK 3 line (`1.x`). Both lines have the same names and hand back only the
+  package's own shapes, never an SDK answer, so an app cannot tell which it got.
+- **Put each entry on its window global before an app's bundle runs**, and answer a bundle's `require`
+  of the same specifiers.
+- **A v8 app is unaffected.** It was built before the package was on the list and imports none of it.
+
 ## Contract v8: SDK 3, beside SDK 2
 
 SDK 3 changes what the SDK's functions return and drops the deprecated calls
@@ -71,10 +100,10 @@ contract version is what keeps both working:
 | The app's manifest says | `@proveanything/smartlinks` is | Window global | The `SL` prop |
 |---|---|---|---|
 | `sharedDependencies: "v7"` (or older, or nothing) | SDK 2 | `window.SL` | SDK 2 |
-| `sharedDependencies: "v8"` | SDK 3 | `window.SL3` | SDK 3 |
+| `sharedDependencies: "v8"` or later | SDK 3 | `window.SL3` | SDK 3 |
 
 **For an app:** build on SDK 3 and take your externals and globals from `SHARED_DEPENDENCY_SPECIFIERS` /
-`SHARED_DEPENDENCIES` as before, and say `"sharedDependencies": "v8"` in the manifest
+`SHARED_DEPENDENCIES` as before, and say `"sharedDependencies": "v9"` in the manifest
 (`smartlinks-upgrade` sets it). The host then gives you SDK 3 wherever you get the SDK from: the import,
 the window global, the `SL` prop. Keep building both formats (`moduleFormat: "dual"`): for now a host
 loads a v8 app's UMD build, because a page has one import map and it says `@proveanything/smartlinks`
@@ -224,8 +253,8 @@ never drift:
 
 ```ts
 import {
-  SHARED_DEPENDENCY_CONTRACT_VERSION, // 'v8' in SDK 3 ('v7' in SDK 2)
-  SHARED_DEPENDENCIES,                // [{ specifier, globalName, minVersion, importMapPath }, …] (29)
+  SHARED_DEPENDENCY_CONTRACT_VERSION, // 'v9' in SDK 3 ('v7' in SDK 2)
+  SHARED_DEPENDENCIES,                // [{ specifier, globalName, minVersion, importMapPath }, …] (34 in SDK 3, 29 in SDK 2)
   SHARED_DEPENDENCY_SPECIFIERS,       // bare specifiers — drop straight into a bundler `external` list
   getHostSharedDependencies,          // what the live host advertises at runtime, or null
 } from '@proveanything/smartlinks'
