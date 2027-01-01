@@ -376,6 +376,8 @@ interface AppManifest {
     adminCards?: AppManifestAdminCards;
     /** What this app adds beside a conversation in Messages' Inbox: panels (an ADMIN server function returning an `AdminCardPayload`, drawn by Messages), actions (open */
     conversations?: AppManifestConversations;
+    /** What this app shows about a PERSON, on the CRM's contact page and beside their emails in Messages: an ADMIN server function returning an `AdminCardPayload`. */
+    panels?: PersonPanelDeclaration[];
     /** The app's public data model: its data types, how each is stored, fields, examples and read recipes. */
     data?: AppDataDeclaration;
     /** Opt-in: other sites and apps may install this app and use its content (a headless content provider). */
@@ -648,6 +650,22 @@ interface DeepLinkEntry {
     accepts?: PublicViewOptions;
     /** When `true`, this entry is also available as a dynamic data context for widgets (in addition to being a navigable page / container route). */
     widget?: true;
+}
+```
+
+### PersonPanelDeclaration
+`app.manifest.json` → `panels`: what this app shows about a person, wherever they are shown.
+
+```ts
+interface PersonPanelDeclaration {
+    /** Unique within the app: letters, digits, `-` and `_`, up to 40. */
+    id: string;
+    /** The panel's heading ("Bookings"). */
+    title: string;
+    /** What it is about. */
+    on: 'contact' | 'contact'[];
+    /** The ADMIN http server function that returns the panel's {@link AdminCardPayload}. */
+    function: string;
 }
 ```
 

@@ -1,4 +1,5 @@
 import type { ContactCompany } from "../types/companies.js";
+import type { PersonPanel } from "../types/conversationExtensions.js";
 import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult, ContactExportOptions, ContactExportResult, ContactBulkInput, ContactBulkResult } from "../types/index.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
@@ -227,6 +228,15 @@ export declare namespace contacts {
         function listDuplicates(named: {
             collectionId: string;
         } & ListOptions): Promise<ContactDuplicatesResult>;
+        /**
+         * Admin: what the business's apps show about one person (their person panels), filled now. A panel that
+         * was slow or failed has a `problem` and no `payload`. docs/person-panels.md
+         * GET /admin/collection/:collectionId/contacts/:contactId/panels
+         */
+        function listPanels(params: {
+            collectionId: string;
+            contactId: string;
+        }): Promise<ListResult<PersonPanel>>;
         /**
          * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
          * POST /admin/collection/:collectionId/contacts/:keepContactId/merge

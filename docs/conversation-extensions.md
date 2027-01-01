@@ -4,7 +4,8 @@
 
 Add your app's own way of working beside a conversation in **Messages' Inbox**:
 
-- **A panel:** "This customer's warranties", "Open cases", "Their last order".
+- **A panel:** "This customer's warranties", "Open cases", "Their last order". **If it is about the person, declare a
+  [person panel](person-panels.md) instead**: it shows here and on the CRM's contact page.
 - **An action:** a button such as "Make a case", which opens one of your admin screens with the conversation.
 - **A suggested reply:** staff ask your app for a reply, and your function writes it.
 

@@ -187,6 +187,10 @@
           ]
         },
         {
+          "file": "person-panels.md",
+          "summary": "What your app knows about a person, on the CRM's contact page and beside their emails in Messages."
+        },
+        {
           "file": "conversation-extensions.md",
           "summary": "Panels, actions and suggested replies an app adds beside a conversation in Messages."
         },

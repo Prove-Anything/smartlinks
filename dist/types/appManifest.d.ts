@@ -8,7 +8,7 @@ import type { AssetAccess, AdminAssetLink } from './asset.js';
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless.js';
 import type { RealtimeChannelDeclaration } from './realtime.js';
 import type { AppManifestAdminCards } from './adminCards.js';
-import type { AppManifestConversations } from './conversationExtensions.js';
+import type { AppManifestConversations, PersonPanelDeclaration } from './conversationExtensions.js';
 import type { PaginatedResult } from './appObjects.js';
 import type { TypedMessage, AboutTarget, EmailAttachmentSpec } from './comms.js';
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations.js';
@@ -1648,6 +1648,15 @@ export interface AppManifest {
      * ```
      */
     conversations?: AppManifestConversations;
+    /**
+     * What this app shows about a PERSON, on the CRM's contact page and beside their emails in Messages: an
+     * ADMIN server function returning an `AdminCardPayload`. @see PersonPanelDeclaration · docs/person-panels.md
+     *
+     * ```json
+     * "panels": [{ "id": "bookings", "title": "Bookings", "on": "contact", "function": "panelBookings" }]
+     * ```
+     */
+    panels?: PersonPanelDeclaration[];
     /**
      * The app's public data model: its data types, how each is stored, fields, examples and read
      * recipes. Required for `headless`. @see AppDataDeclaration · docs/headless-providers.md

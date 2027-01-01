@@ -735,6 +735,12 @@
   },
   {
    "rule": "unused",
+   "name": "PersonPanelInput",
+   "status": "allowed",
+   "reason": "The person panels contract (docs/person-panels.md): the body the contact page and Messages call a panel function with. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
    "name": "DestinationInfo",
    "status": "allowed",
    "reason": "The type of the exported DESTINATIONS list."

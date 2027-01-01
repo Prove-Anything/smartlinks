@@ -321,6 +321,17 @@ export var contacts;
         }
         admin.listDuplicates = listDuplicates;
         /**
+         * Admin: what the business's apps show about one person (their person panels), filled now. A panel that
+         * was slow or failed has a `problem` and no `payload`. docs/person-panels.md
+         * GET /admin/collection/:collectionId/contacts/:contactId/panels
+         */
+        async function listPanels(params) {
+            checkArgs("contacts.admin.listPanels({ collectionId, contactId })", arguments, false);
+            const { collectionId, contactId } = params;
+            return request(`/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/panels`);
+        }
+        admin.listPanels = listPanels;
+        /**
          * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
          * POST /admin/collection/:collectionId/contacts/:keepContactId/merge
          *

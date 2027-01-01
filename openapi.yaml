@@ -19449,6 +19449,10 @@ components:
           $ref: "#/components/schemas/AppManifestAdminCards"
         conversations:
           $ref: "#/components/schemas/AppManifestConversations"
+        panels:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonPanelDeclaration"
         data:
           $ref: "#/components/schemas/AppDataDeclaration"
         headless:
@@ -28971,6 +28975,60 @@ components:
           type: boolean
       required:
         - text
+    PersonPanelDeclaration:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        on:
+          type: array
+          items:
+            type: string
+            enum:
+              - contact
+        function:
+          type: string
+      required:
+        - id
+        - title
+        - on
+        - function
+    PersonPanelInput:
+      type: object
+      properties:
+        panel:
+          type: string
+        contact:
+          type: object
+          additionalProperties: true
+        conversation:
+          $ref: "#/components/schemas/ConversationForApp"
+      required:
+        - panel
+        - contact
+        - conversation
+    PersonPanel:
+      type: object
+      properties:
+        appId:
+          type: string
+        id:
+          type: string
+        title:
+          type: string
+        payload:
+          $ref: "#/components/schemas/AdminCardPayload"
+        problem:
+          type: string
+          enum:
+            - slow
+            - failed
+      required:
+        - appId
+        - id
+        - title
     ConversationExtensionChannel:
       type: string
       enum:
