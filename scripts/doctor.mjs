@@ -412,6 +412,43 @@ if (manifest.adminCards) {
   else console.log(`${YELLOW}⚠${RESET} admin cards — see below`);
 }
 
+// ---- the admin UI kit stays out of what customers load --------------------------------------
+// @proveanything/smartlinks-utils-ui is an admin toolset. A widget, container or executor bundle, or the
+// public page's start-up code, must not carry it. How it is told, and its limits: scripts/lib/admin-kit.mjs.
+//
+// >>> THE SWITCH: false = a warning, true = the build fails. Turn it on once the light pieces customer
+// >>> screens borrow from the kit have a home of their own.
+const ADMIN_KIT_FAILS_THE_BUILD = false;
+try {
+  const { ADMIN_KIT, adminKitInCustomerCode } = await import('./lib/admin-kit.mjs');
+  const { checked, unbuilt, found } = adminKitInCustomerCode(appDir, manifest);
+  // The light customer package is for SDK 3 apps, so an SDK 2 app is not sent to it.
+  const sdkMajor = parseInt(JSON.parse(readFileSync(resolve(here, '../package.json'), 'utf8')).version, 10);
+  const instead = sdkMajor >= 3
+    ? 'For links and add to wallet import them from @proveanything/smartlinks-ui; move anything else to the admin screens or use a plain component of your own.'
+    : 'For links call SL.navigation.resolveLink; move anything else to the admin screens or use a plain component of your own.';
+  for (const surface of new Set(found.map((f) => f.surface))) {
+    const hits = found.filter((f) => f.surface === surface);
+    const where = surface === 'public page' ? 'the public page' : `the ${surface} bundle`;
+    const files = hits.slice(0, 5).map((f) => {
+      if (!f.file) return 'a file this check could not name';
+      const via = f.way.length > 2 ? `, reached through ${f.way.slice(0, -1).slice(-3).join(' → ')}` : '';
+      return `${f.file}${f.brings.length ? ` (${f.brings.join(', ')}${via})` : ''}`;
+    });
+    if (hits.length > files.length) files.push(`${hits.length - files.length} more`);
+    const msg = `${where} contains the admin UI kit (${ADMIN_KIT}), which customers should never download. Brought in by ${files.join('; ')}. ${instead}`;
+    const colour = ADMIN_KIT_FAILS_THE_BUILD ? RED : YELLOW;
+    console.log(`${colour}${ADMIN_KIT_FAILS_THE_BUILD ? '✗' : '⚠'}${RESET} admin UI kit — in ${where}, from ${hits[0].file ?? 'an unknown file'}${hits.length > 1 ? ` and ${hits.length - 1} more` : ''}`);
+    if (ADMIN_KIT_FAILS_THE_BUILD) problems.push({ surface: 'adminKit', spec: null, msg });
+    else warnings.push(msg);
+  }
+  if (!found.length && checked.length) console.log(`${GREEN}✓${RESET} admin UI kit ${DIM}— not in ${checked.join(', ')}${RESET}`);
+  if (unbuilt.length) console.log(`${DIM}admin UI kit — ${unbuilt.join(', ')} not checked: build the app and install its packages first.${RESET}`);
+} catch (e) {
+  // A fault in this check must never stop an app's build.
+  console.log(`${DIM}admin UI kit — not checked (${e.message}).${RESET}`);
+}
+
 // ---- package.json scripts point at files that exist ------------------------------------------
 // An upgrade that copies a script LINE but not the script FILE breaks every build at that step
 // (e.g. `postbuild: node scripts/smartlinks-deploy.mjs` with no scripts/smartlinks-deploy.mjs).
@@ -440,13 +477,15 @@ console.log('');
 for (const w of warnings) console.log(`${YELLOW}⚠ ${w}${RESET}`);
 
 if (problems.length) {
-  const contractProblems = problems.filter((p) => p.surface !== 'adminCards').length;
-  const cardCount = problems.length - contractProblems;
+  const contractProblems = problems.filter((p) => p.surface !== 'adminCards' && p.surface !== 'adminKit').length;
+  const cardCount = problems.filter((p) => p.surface === 'adminCards').length;
+  const kitProblems = problems.filter((p) => p.surface === 'adminKit');
   if (contractProblems) {
     console.log(`\n${RED}${BOLD}FAIL${RESET} — ${contractProblems} problem${contractProblems === 1 ? '' : 's'} outside the shared-dependency contract.`);
     console.log(`${DIM}Externalize only the ${CONTRACT.size} contract specifiers (import { SHARED_DEPENDENCY_SPECIFIERS } from '@proveanything/smartlinks'); bundle everything else.${RESET}`);
   }
   if (cardCount) console.log(`\n${RED}${BOLD}FAIL${RESET} — ${cardCount} admin card problem${cardCount === 1 ? '' : 's'} (docs/admin-cards.md).`);
+  for (const p of kitProblems) console.log(`\n${RED}${BOLD}FAIL${RESET} — ${p.msg}`);
   process.exit(1);
 }
 

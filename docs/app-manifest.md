@@ -196,6 +196,11 @@ double-load (the duplicate-React class of bug). It also warns when a UMD app sti
 `*.es.js`/`*.esm.js` bundles the host will never load. Exit code is non-zero on violations, so it
 drops straight into CI.
 
+It also warns when the admin UI kit (`@proveanything/smartlinks-utils-ui`) is in a widget, container or
+executor bundle, or in the public page's start-up code, and names the file that brings it in. Customers
+should never download the kit. Type-only imports, unused ones the build drops, and lazily loaded admin
+screens are fine. It is a warning for now and will become a failure.
+
 #### `build`
 
 Optional build provenance. Recommended for the **Lovable dev publish** flow: stamp the content
