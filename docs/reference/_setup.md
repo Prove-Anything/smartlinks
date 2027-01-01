@@ -126,6 +126,9 @@ interface AdminCardViewProps {
     card: Pick<AdminCard, 'title' | 'size' | 'state' | 'payload' | 'computedAt'> & Partial<AdminCard>;
     /** A card button or list row was clicked: `path` = open the app's admin there; `url` = open it. */
     onAction?: (action: AdminCardAction, card: AdminCardViewProps['card']) => void;
+    /** A button with `run` was pressed and the person said yes: ask the app, and answer with what it said (`adminCards.admin.runAction`, `contacts.admin.runPanelAction */
+    onRun?: (action: AdminCardAction, card: AdminCardViewProps['card']) => Promise<Partial<AdminCardActionResult> | void>;
+    words?: Partial<AdminCardWords>;
     /** Show a refresh button that calls this. */
     onRefresh?: (card: AdminCardViewProps['card']) => void;
     /** The refresh is running (spins the button). */
@@ -238,6 +241,10 @@ interface ReactLike {
     createElement: (type: any, props?: any, ...children: any[]) => Node;
     Fragment: any;
     useEffect: (fn: () => void | (() => void), deps?: unknown[]) => void;
+    useState: (initial: any) => [
+        any,
+        (next: any) => void
+    ];
 }
 ```
 

@@ -80,18 +80,71 @@ export interface AppManifestAdminCards {
   }
 }
 
-/** A link from a card into the app's admin (`path`, e.g. "/enquiries?status=new") or elsewhere (`url`). */
+/**
+ * A button on a card, or an entry in a row's menu. It opens one of the app's screens (`path`), opens a page (`url`),
+ * or does something here (`run`): give one of the three.
+ */
 export interface AdminCardAction {
   label: string
-  /** A path inside this app's admin. */
+  /** A path inside this app's admin, e.g. "/enquiries?status=new". */
   path?: string
   /** An absolute https URL (opens in a new tab). */
   url?: string
+  /**
+   * Do something without leaving the page ("Resend ticket"): an id of your own, up to 40 letters, digits, `-`, `_`.
+   * The card's own function is called again with `action: { id, input }` ({@link AdminCardActionInput}) and returns
+   * the card as it now stands, with an optional `message`. The person is always asked first.
+   */
+  run?: string
+  /** With `run`: what your function needs to do it, e.g. `{ bookingId }`. At most 1,000 characters as JSON. */
+  input?: Record<string, unknown>
+  /** With `run`: the question asked first ("Send the ticket again?"). Default: the label and a question mark. */
+  confirm?: string
+  /** It can't be undone, or it costs something: drawn in red. */
+  danger?: boolean
+}
+
+/** What a card's function gets as `action` when somebody pressed a button that has `run`. Check it like any request. */
+export interface AdminCardActionInput {
+  id: string
+  input: Record<string, unknown>
+}
+
+/** What a card or panel action answers: the card as it now stands, and a line for the person who pressed it. */
+export interface AdminCardActionResult {
+  payload: AdminCardPayload | null
+  message: string | null
+}
+
+/** A small coloured word on a row ("Unpaid"), or a card's status line. */
+export interface AdminCardStatus {
+  tone: 'ok' | 'attention' | 'neutral' | 'error'
+  text: string
+}
+
+/** One row of a card. Every layout uses the same parts; give the ones you have. */
+export interface AdminCardItem {
+  title: string
+  subtitle?: string
+  /** A short note at the end of the row. An ISO timestamp reads as a short date. */
+  meta?: string
+  /** When it is: an ISO timestamp, or a whole day ("2027-01-31"). The `dates` layout draws it as a calendar day. */
+  date?: string
+  /** Money or a quantity, as you want it read ("£25.00", "3 left"). */
+  amount?: string
+  status?: AdminCardStatus
+  /** An https picture, up to 600 characters. */
+  image?: string
+  /** Where the row goes: a path inside this app's admin, or an https page. */
+  path?: string
+  url?: string
+  /** The row's "…" menu: at most 4. */
+  menu?: AdminCardAction[]
 }
 
 /**
- * What a card's function returns. Every field is optional — return the ones the card needs. Studio
- * draws them in a fixed, consistent layout; there's no HTML or styling. Max ~8KB as JSON.
+ * What a card's function returns. Every field is optional — return the ones the card needs. The host
+ * draws them in a fixed, consistent layout; there's no HTML or styling. Max ~16KB as JSON.
  */
 export interface AdminCardPayload {
   /** Overrides the declared title (e.g. "3 new enquiries"). */
@@ -104,11 +157,22 @@ export interface AdminCardPayload {
   /** Change against a previous period. `good` says whether this direction is good news (for colour). */
   trend?: { direction: 'up' | 'down' | 'flat'; label?: string; good?: boolean }
   /** One status line. `attention` and `error` also surface in the To do strip. */
-  status?: { tone: 'ok' | 'attention' | 'neutral' | 'error'; text: string }
+  status?: AdminCardStatus
   /** Setup or completion progress ("4 of 6 steps"). */
   progress?: { done: number; total: number; label?: string }
-  /** A short list — at most 5 are shown. `image` (https) is a small picture beside the row, e.g. a product photo. */
-  items?: Array<{ title: string; subtitle?: string; meta?: string; path?: string; image?: string }>
+  /**
+   * A small chart of one thing over time or across a few groups: at most 31 points, oldest first. A label written
+   * "2027-01" or "2027-01-31" is drawn as a date in the reader's language.
+   */
+  chart?: { type?: 'bar' | 'line'; points: Array<{ label: string; value: number }>; unit?: string }
+  /** Facts, one to a line ("Level: Gold"): at most 8. An ISO date as the value reads as a date. */
+  details?: Array<{ label: string; value: string }>
+  /** How `items` are drawn: rows (the default), picture tiles, or rows led by a calendar day. */
+  layout?: 'list' | 'pictures' | 'dates'
+  /** The rows: at most 12. A list shows up to 5 of them, pictures up to 12; a narrow card shows fewer. */
+  items?: AdminCardItem[]
+  /** The link under the rows ("See all"), usually your own list filtered to this person. */
+  more?: AdminCardAction
   /** Things that need doing — collected into the dashboard's To do strip. */
   todo?: Array<{ text: string; action?: AdminCardAction }>
   /** At most two buttons. */
@@ -116,6 +180,9 @@ export interface AdminCardPayload {
   /** Shown instead of the body when there's nothing yet ("No enquiries yet"). */
   empty?: { text: string; action?: AdminCardAction }
 }
+
+/** What a card's function may return: the card, and after an action a line for the person who pressed the button. */
+export type AdminCardAnswer = AdminCardPayload & { message?: string }
 
 /** How fresh a card's payload is. */
 export type AdminCardState =

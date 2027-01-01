@@ -88,15 +88,33 @@ interface AdminCard {
 ```
 
 ### AdminCardAction
-A link from a card into the app's admin (`path`, e.g. "/enquiries?status=new") or elsewhere (`url`).
+A button on a card, or an entry in a row's menu.
 
 ```ts
 interface AdminCardAction {
     label: string;
-    /** A path inside this app's admin. */
+    /** A path inside this app's admin, e.g. "/enquiries?status=new". */
     path?: string;
     /** An absolute https URL (opens in a new tab). */
     url?: string;
+    /** Do something without leaving the page ("Resend ticket"): an id of your own, up to 40 letters, digits, `-`, `_`. */
+    run?: string;
+    /** With `run`: what your function needs to do it, e.g. `{ bookingId }`. */
+    input?: Record<string, unknown>;
+    /** With `run`: the question asked first ("Send the ticket again?"). */
+    confirm?: string;
+    /** It can't be undone, or it costs something: drawn in red. */
+    danger?: boolean;
+}
+```
+
+### AdminCardActionResult
+What a card or panel action answers: the card as it now stands, and a line for the person who pressed it.
+
+```ts
+interface AdminCardActionResult {
+    payload: AdminCardPayload | null;
+    message: string | null;
 }
 ```
 
@@ -127,6 +145,30 @@ interface AdminCardDeclaration {
 }
 ```
 
+### AdminCardItem
+One row of a card.
+
+```ts
+interface AdminCardItem {
+    title: string;
+    subtitle?: string;
+    /** A short note at the end of the row. */
+    meta?: string;
+    /** When it is: an ISO timestamp, or a whole day ("2027-01-31"). */
+    date?: string;
+    /** Money or a quantity, as you want it read ("£25.00", "3 left"). */
+    amount?: string;
+    status?: AdminCardStatus;
+    /** An https picture, up to 600 characters. */
+    image?: string;
+    /** Where the row goes: a path inside this app's admin, or an https page. */
+    path?: string;
+    url?: string;
+    /** The row's "…" menu: at most 4. */
+    menu?: AdminCardAction[];
+}
+```
+
 ### AdminCardPayload
 What a card's function returns.
 
@@ -146,24 +188,33 @@ interface AdminCardPayload {
         good?: boolean;
     };
     /** One status line. */
-    status?: {
-        tone: 'ok' | 'attention' | 'neutral' | 'error';
-        text: string;
-    };
+    status?: AdminCardStatus;
     /** Setup or completion progress ("4 of 6 steps"). */
     progress?: {
         done: number;
         total: number;
         label?: string;
     };
-    /** A short list — at most 5 are shown. */
-    items?: Array<{
-        title: string;
-        subtitle?: string;
-        meta?: string;
-        path?: string;
-        image?: string;
+    /** A small chart of one thing over time or across a few groups: at most 31 points, oldest first. */
+    chart?: {
+        type?: 'bar' | 'line';
+        points: Array<{
+            label: string;
+            value: number;
+        }>;
+        unit?: string;
+    };
+    /** Facts, one to a line ("Level: Gold"): at most 8. */
+    details?: Array<{
+        label: string;
+        value: string;
     }>;
+    /** How `items` are drawn: rows (the default), picture tiles, or rows led by a calendar day. */
+    layout?: 'list' | 'pictures' | 'dates';
+    /** The rows: at most 12. */
+    items?: AdminCardItem[];
+    /** The link under the rows ("See all"), usually your own list filtered to this person. */
+    more?: AdminCardAction;
     /** Things that need doing — collected into the dashboard's To do strip. */
     todo?: Array<{
         text: string;
@@ -217,6 +268,16 @@ type AdminCardState =
  | 'pending'
 /** The last attempt failed; `payload` is the last good one, if any. */
  | 'error';
+```
+
+### AdminCardStatus
+A small coloured word on a row ("Unpaid"), or a card's status line.
+
+```ts
+interface AdminCardStatus {
+    tone: 'ok' | 'attention' | 'neutral' | 'error';
+    text: string;
+}
 ```
 
 ### AdminView
