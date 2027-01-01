@@ -12,6 +12,7 @@ const TARGET = { productId: 'p1' }
 
 // What each cases / threads / records list takes beside limit and cursor.
 const CASES = { customId: 'RMA-1', sourceSystem: 'erp', orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }], createdAt: RANGE, updatedAt: RANGE, closedAt: RANGE }
+const STAFF_CASES = { ...CASES, dueAt: RANGE, overdue: true, dataFilter: { item: 'Kettle' }, ownerFilter: { name: 'Ann' }, adminFilter: { coverStatus: 'in:in,out' }, q: 'kt-5', qFields: 'ref,data.serial' }
 const THREADS = { visibility: 'public', orderBy: [{ lastReplyAt: 'desc' }], createdAt: RANGE, updatedAt: RANGE }
 const RECORDS = { scopeType: 'product', scopeId: 'p1', q: 'water', orderBy: [{ updatedAt: 'desc' }], createdAt: RANGE, updatedAt: RANGE, startsAt: RANGE, expiresAt: RANGE }
 const BOOKINGS = { orderBy: [{ startsAt: 'desc' }], from: DAY, to: END }
@@ -32,7 +33,10 @@ export const ROWS_A: Row[] = [
 
   // ── appObjects.ts ──────────────────────────────────────────────────────────────────────────────
   { name: 'app.cases.list', call: (o) => SL.app.cases.list({ ...o, collectionId: C, appId: A }), opts: CASES },
-  { name: 'app.cases.admin.list', call: (o) => SL.app.cases.admin.list({ ...o, collectionId: C, appId: A }), opts: CASES, skip: { dueAt: 'the API reads it since the case engine work; SDK 3 does not offer it on this list yet' } },
+  { name: 'app.cases.admin.list', call: (o) => SL.app.cases.admin.list({ ...o, collectionId: C, appId: A }), opts: STAFF_CASES },
+  { name: 'app.cases.admin.listAll', call: (o) => SL.app.cases.admin.listAll({ ...o, collectionId: C }), opts: { ...STAFF_CASES, appId: A } },
+  { name: 'app.cases.entries', call: (o) => SL.app.cases.entries('k1', { ...o, collectionId: C, appId: A }), opts: { kind: 'update' } },
+  { name: 'app.cases.admin.entries', call: (o) => SL.app.cases.admin.entries('k1', { ...o, collectionId: C, appId: A }), opts: { kind: 'note' } },
   { name: 'app.options.list', call: (o) => SL.app.options.list({ ...o, collectionId: C, appId: A, source: 'type:machine' }), opts: { q: 'mix' } },
   { name: 'app.options.admin.list', call: (o) => SL.app.options.admin.list({ ...o, collectionId: C, appId: A, source: 'type:machine' }), opts: { q: 'mix' } },
   { name: 'app.records.list', call: (o) => SL.app.records.list({ ...o, collectionId: C, appId: A }), opts: RECORDS },

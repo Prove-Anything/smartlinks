@@ -43,6 +43,9 @@ An app's cases: things to be worked through to a close, such as a repair or a su
   `get(caseId: string, params: { collectionId: string; appId: string }): Promise<AppCase>`
 - `app.cases.update`: Update a case PATCH /cases/:caseId Admin can update any field, public (owner) can only update data and owner zones
   `update(caseId: string, params: { collectionId: string; appId: string } & CaseUpdateInput): Promise<AppCase>`
+- `app.cases.entries`: A case's timeline, oldest first: `{ items, nextCursor }`. The case's own customer gets the entries written for them (`update`), without who wrote each; the team gets every entry through `app.cases.admin.entries`. GET /cases/:caseId/entries
+  `entries(caseId: string, params: { collectionId: string; appId: string } & CaseEntryListOptions): Promise<ListResult<CaseEntry>>`
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `app.cases.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.cases.adminIf(isAdmin).get(…)`. Always admin is `app.cases.admin.get(…)`; always public is `app.cases.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof cases`
@@ -61,6 +64,16 @@ The same calls through the admin route: the business's own view and actions (Stu
   `get(caseId: string, params: { collectionId: string; appId: string }): Promise<AdminAppCase>`
 - `app.cases.admin.update`: {@link cases.update} through the admin route.
   `update(caseId: string, params: { collectionId: string; appId: string } & CaseUpdateInput): Promise<AdminAppCase>`
+- `app.cases.admin.listAll`: Every case in the collection, whichever app raised it, for the people who run the collection: what a staff queue reads. Each case names its `appId`. Takes the filters of `app.cases.admin.list`, and `appId` to narrow it to one app. GET /admin/collection/:collectionId/cases
+  `listAll(named: { collectionId: string } & AllCasesListOptions): Promise<ListResult<AdminAppCase>>`
+  Uses [ListResult](shared-types-2.md#listresult).
+- `app.cases.admin.entries`: {@link cases.entries} through the admin route: every entry, with who did it.
+  `entries(caseId: string, params: { collectionId: string; appId: string } & CaseEntryListOptions): Promise<ListResult<AdminCaseEntry>>`
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
+- `app.cases.admin.addEntry`: Add a note for the team or an update for the customer to a case's timeline. An `update` from staff is the case's first response when it has had none. A `change` cannot be written by hand (`INVALID_ENTRY`): the platform writes those as the case changes. POST /cases/:caseId/entries
+  `addEntry(caseId: string, params: { collectionId: string; appId: string } & CaseEntryInput): Promise<AdminCaseEntry>`
+- `app.cases.admin.erase`: Erase the customer from a case, for good. It clears the links to the person (contact, signed-in user, company, and the exact item unless the case is marked `evidence`), replaces the three zones with `keep`, and empties every note and update on the timeline. The case, its status history and its dates stay, so reports still add up. It cannot be undone, and it is safe to repeat.
+  `erase(caseId: string, params: { collectionId: string; appId: string } & EraseCaseInput): Promise<AdminAppCase>`
 - `app.cases.admin.query`: The standard query on an app's cases (admin only): filter, sort, page, count and total in one call, reaching into a case's own fields by path (docs/standard-query.md). POST /admin/collection/:collectionId/app/:appId/cases/query
   `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
   Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
@@ -204,6 +217,18 @@ A case as the business sees it (`app.cases.admin.*`).
 ```ts
 interface AdminAppCase extends AppCase, AdminAppObject {
     assignedTo: string | null;
+    /** When the first reply from the team is due. */
+    firstResponseDueAt?: string;
+    /** When the team first replied. */
+    firstResponseAt?: string;
+    /** When it should be solved by. */
+    dueAt?: string;
+    /** Since when the solved-by clock has been stopped, while the status is a waiting one. */
+    pausedAt?: string;
+    /** When it was flagged for a late first reply (`case.overdue`, target `firstResponse`). */
+    firstResponseOverdueAt?: string;
+    /** When it was flagged as past its solved-by time (`case.overdue`, target `resolve`). */
+    overdueAt?: string;
 }
 ```
 
@@ -230,6 +255,21 @@ A thread as the business sees it (`app.threads.admin.*`).
 
 ```ts
 interface AdminAppThread extends AppThread, AdminAppObject {
+}
+```
+
+### AdminCaseEntry
+A timeline entry as the business sees it: with who did it.
+
+```ts
+interface AdminCaseEntry extends CaseEntry {
+    appId: string;
+    /** The login id of who did it, when a person did. */
+    by: string | null;
+    /** The key it was added with, when it had one. */
+    key?: string;
+    /** On the answer to an add whose `key` was already on the case: this is the entry added the first time. */
+    existing?: true;
 }
 ```
 
@@ -333,6 +373,16 @@ interface AggregateResult {
 }
 ```
 
+### AllCasesListOptions
+Options for the list of every app's cases in a collection (`app.cases.admin.listAll`).
+
+```ts
+interface AllCasesListOptions extends CaseListOptions {
+    /** Only the cases this app raised. */
+    appId?: string;
+}
+```
+
 ### AppCase
 App Case object
 
@@ -344,6 +394,10 @@ interface AppCase extends AppObject {
     priority?: number | null;
     category: string | null;
     closedAt: string | null;
+    /** How many times people and apps have saved it. */
+    rev: number;
+    /** On the answer to a create that named a `once` key already used: this is the case made the first time. */
+    existing?: true;
 }
 ```
 
@@ -604,6 +658,66 @@ interface BulkUpsertResult {
 }
 ```
 
+### CaseEntry
+One entry on a case's timeline.
+
+```ts
+interface CaseEntry {
+    id: string;
+    caseId: string;
+    kind: 'change' | 'note' | 'update';
+    /** Who may read it: the team only, or the case's customer too. */
+    visibility: 'staff' | 'customer';
+    /** What kind of person or thing did it. */
+    byType: 'staff' | 'customer' | 'app' | 'system' | null;
+    createdAt: string;
+    data: Record<string, unknown>;
+}
+```
+
+### CaseEntryInput
+A note for the team or an update for the customer.
+
+```ts
+interface CaseEntryInput {
+    kind: 'note' | 'update';
+    text?: string;
+    /** Files to show with it, as the app stores them (ids or addresses). */
+    files?: unknown[];
+    /** Anything else the app keeps on the entry, such as `{ offer: 'repair' }`. */
+    data?: Record<string, unknown>;
+    /** Your own name for this one entry, such as `mail-<message id>` for an emailed reply (200 characters at most). */
+    key?: string;
+}
+```
+
+### CaseEntryListOptions
+Options for a case's timeline (`app.cases.entries`, `app.cases.admin.entries`).
+
+```ts
+interface CaseEntryListOptions extends ListOptions {
+    /** Only entries of this kind. */
+    kind?: 'change' | 'note' | 'update';
+}
+```
+
+### CaseGroupFigures
+One row of `byCategory` or `byAssignee` in a case summary.
+
+```ts
+interface CaseGroupFigures {
+    total: number;
+    firstResponse: {
+        count: number;
+        avgSeconds: number | null;
+        p50Seconds: number | null;
+    };
+    avgCloseSeconds: number | null;
+    targets: CaseTargetFigures;
+    overdue: number;
+}
+```
+
 ### CaseInput
 Input for creating a new case
 
@@ -615,6 +729,10 @@ interface CaseInput {
     priority?: number;
     category?: string;
     assignedTo?: string; // admin only
+    /** Solved-by time set by hand, in place of the app's response targets. */
+    dueAt?: string;
+    /** First-reply time set by hand, in place of the app's response targets. */
+    firstResponseDueAt?: string;
     productId?: string;
     proofId?: string;
     contactId?: string;
@@ -623,6 +741,8 @@ interface CaseInput {
     data?: Record<string, unknown>;
     owner?: Record<string, unknown>;
     admin?: Record<string, unknown>; // admin only
+    /** Your own key for "open this case once", such as a form's submit id (200 characters at most). */
+    once?: string;
 }
 ```
 
@@ -645,8 +765,22 @@ interface CaseListOptions extends AppObjectListOptions {
     assignedTo?: string; // admin only
     /** Closed on or after `gte`, on or before `lte`. */
     closedAt?: DateRange;
+    /** Due to be solved on or after `gte`, on or before `lte`. */
+    dueAt?: DateRange;
+    /** `true`: only cases that are open and past a response target now. */
+    overdue?: boolean;
+    /** Staff only: filter on top-level keys of the case's `data` zone. */
+    dataFilter?: Record<string, string | string[]>;
+    /** Staff only: the same filter on the `owner` zone. */
+    ownerFilter?: Record<string, string | string[]>;
+    /** Staff only: the same filter on the `admin` zone. */
+    adminFilter?: Record<string, string | string[]>;
+    /** Staff only: only cases where one of `qFields` contains these words (capitals do not matter). */
+    q?: string;
+    /** Staff only: where `q` looks, comma-separated, 8 at most: `ref`, `customId`, and top-level keys of a zone (`data.serial`, `owner.name`, `admin.parcel`; a bare na */
+    qFields?: string;
     /** Sort keys, most important first: `[{ priority: 'desc' }, { createdAt: 'asc' }]`. */
-    orderBy?: OrderBy<'createdAt' | 'updatedAt' | 'closedAt' | 'priority' | 'status' | 'category' | 'ref' | 'customId' | 'sourceSystem'>;
+    orderBy?: OrderBy<'createdAt' | 'updatedAt' | 'closedAt' | 'priority' | 'status' | 'category' | 'ref' | 'customId' | 'sourceSystem' | 'dueAt' | 'firstResponseDueAt'>;
 }
 ```
 
@@ -674,6 +808,40 @@ interface CaseSummaryResult {
         week: string;
         count: number;
     }[];
+    /** How many cases have had a first reply from the team, and how long it took. */
+    firstResponse: {
+        count: number;
+        avgSeconds: number | null;
+        p50Seconds: number | null;
+    };
+    /** Cases that met and missed each response target. */
+    targets: CaseTargetFigures;
+    /** Open now and past a target. */
+    overdue: number;
+    byCategory: (CaseGroupFigures & {
+        category: string | null;
+    })[];
+    byAssignee: (CaseGroupFigures & {
+        assignedTo: string | null;
+    })[];
+}
+```
+
+### CaseTargetFigures
+Met and missed for each target.
+
+```ts
+interface CaseTargetFigures {
+    firstResponse: {
+        met: number;
+        missed: number;
+        metShare: number | null;
+    };
+    resolve: {
+        met: number;
+        missed: number;
+        metShare: number | null;
+    };
 }
 ```
 
@@ -692,6 +860,32 @@ interface CaseUpdateInput {
     ref?: string;
     /** The company it is for: a company's id, or `null` for none. */
     companyId?: string | null;
+    /** Solved-by time set by hand; it then stays put when the priority changes. */
+    dueAt?: string | null;
+    /** First-reply time set by hand. */
+    firstResponseDueAt?: string | null;
+    /** For an app that replies its own way: `true` (now) or a time. */
+    firstResponseAt?: string | true;
+    /** Save only if the case is still at this `rev` (the one on the case as you read it). */
+    ifRev?: number;
+    /** Timeline entries of your own, written with this change or not at all. */
+    entries?: CaseEntryInput[];
+}
+```
+
+### EraseCaseInput
+What to keep when a customer is erased from a case (`app.cases.admin.erase`).
+
+```ts
+interface EraseCaseInput {
+    /** The whole of what stays in each zone. */
+    keep?: {
+        data?: Record<string, unknown>;
+        owner?: Record<string, unknown>;
+        admin?: Record<string, unknown>;
+    };
+    /** Erase only if the case is still at this `rev`; otherwise `CONDITION_FAILED` with the case as it now is. */
+    ifRev?: number;
 }
 ```
 

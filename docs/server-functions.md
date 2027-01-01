@@ -1236,6 +1236,30 @@ await ctx.sl.cases.update(c.id, { status: 'waiting' }, { ifRev: c.rev, entries: 
 (`CONDITION_FAILED`) if somebody saved since you read it; the case as it is now comes in `details.current`.
 In a case's history a `note` is for the team and an `update` is for the customer to see.
 
+```js
+// An emailed reply, written once however often it arrives
+await ctx.sl.cases.addEntry(c.id, { kind: 'note', text: reply.text, key: `mail-${reply.id}`, byType: 'customer' })
+
+// The queue: your own fields, and words
+const { items, nextCursor, count } = await ctx.sl.cases.query({
+  status: 'in:open,waiting', overdue: true,
+  adminFilter: { coverStatus: 'in' },
+  q: 'kt-55', qFields: 'ref,data.serial,owner.name',
+  orderBy: 'priority:asc,dueAt:asc',
+})
+```
+
+- **`ifRev` and `entries` go in the third argument** of `update`, not among the fields, where they do nothing.
+- **Check who is calling.** These calls reach every case your app has, so look at `ctx.caller` before acting for
+  a customer.
+- **Erasing a customer** is `ctx.sl.cases.erase(c.id, { keep: { admin: { outcome } }, ifRev: c.rev })`. It cannot be
+  undone. It empties the zones but for what you `keep`, the links to the person and the words of the history;
+  the case, its statuses and its dates stay. Remove its files yourself first, and let only the business's admins
+  call that function (`userGroups`). There is no delete.
+
+More in [app-objects.md](app-objects.md): "The timeline", "Response targets", "Safe saving and no duplicates",
+"Filtering by your own fields, and searching" and "Erasing a customer from a case".
+
 ### Threads
 
 ```js
