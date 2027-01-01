@@ -27412,6 +27412,8 @@ components:
           type: string
         message:
           $ref: "#/components/schemas/TypedMessage"
+        language:
+          type: string
         channel:
           type: string
           enum:
@@ -27488,6 +27490,13 @@ components:
         body:
           type: string
         sms:
+          type: string
+        languages:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+        language:
           type: string
       required:
         - body
@@ -39494,6 +39503,16 @@ components:
         - container
         - ref
         - place
+    TemplateLanguages:
+      type: object
+      properties:
+        language:
+          type: string
+        languages:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
     TemplateBase:
       type: object
       properties:
@@ -39529,14 +39548,11 @@ components:
           type: object
           additionalProperties: true
         email:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/TemplateLanguages"
         sms:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/TemplateLanguages"
         push:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/TemplateLanguages"
         wallet:
           type: object
           additionalProperties: true
@@ -39586,6 +39602,17 @@ components:
         props:
           type: object
           additionalProperties: true
+        channel:
+          type: string
+          enum:
+            - email
+            - sms
+            - push
+            - whatsapp
+        language:
+          type: string
+        contactId:
+          type: string
       required:
         - props
     TemplateRenderResult:

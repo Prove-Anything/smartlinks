@@ -124,7 +124,7 @@ entry". You never set up email or SMS yourself. Each message:
 ```js
 const out = await ctx.sl.messages.send({
   to: 'caller',                              // or contactId
-  templateId: 'tpl_booking_cancelled',       // or message: { subject, body, sms? }
+  templateId: 'tpl_booking_cancelled',       // or message: { subject, body, sms?, languages? }
   include: { booking: bookingId },           // hydrates {{ booking }}, as comm/send
   about: { type: 'booking', id: bookingId, view: 'booking', params: { bookingId }, label: 'Sat 3pm' },
 })
@@ -139,6 +139,35 @@ if (!out.ok) ctx.log('not sent', { reason: out.reason }) // 'opted_out' | 'no_ch
   `{ ok: false, reason }`; only a real failure throws.
 - **A typed message** is plain text with Liquid (`{{ contact.firstName }}`), sent exactly like a template:
   `{ subject, body, sms? }`.
+
+### More than one language
+
+A business can write its emails in several languages, and each customer gets theirs. The main words stay where
+they are and the others sit beside them, in the same fields:
+
+```js
+const message = {
+  subject: 'Your repair is ready', body: 'Come and collect it.',
+  language: 'en', // what these are written in; left out, the business's main language
+  languages: {
+    de: { subject: 'Ihre Reparatur ist fertig', body: 'Sie können sie abholen.' },
+  },
+}
+await ctx.sl.messages.send({ contactId, message })
+```
+
+- **Don't work out the language yourself.** Send every language you have. The platform picks the one the
+  person reads and writes dates and money to match.
+- **The same shape everywhere:** on a saved template's channels (`channels.email.languages.de`), on a message,
+  and in your app's own email settings, so a setting can be passed straight to a send.
+- **Nothing is translated for the business.** A language that isn't written, or is missing its subject or
+  body, sends the main words, never half of each.
+- **Codes:** `de`, `fr-CA`, `zh-Hans`. Somebody who reads `de-AT` gets `de`.
+- **Where a person's language comes from:** the Language on their contact (`locale`). When it is empty, the
+  first thing they do on the business's site or app fills it from their browser. Staff can change it, and it is
+  never overwritten by a guess.
+- `language: 'de'` on the send itself asks for one language, whatever theirs is: for a "send me a test".
+- An approved WhatsApp template stays in its one language.
 
 ### Replies that come back to your app
 
