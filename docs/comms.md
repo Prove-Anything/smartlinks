@@ -138,13 +138,14 @@ if (!out.ok) ctx.log('not sent', { reason: out.reason }) // 'opted_out' | 'no_ch
 
 ### Replies that come back to your app
 
-An answer to your app's email normally goes to the business's own mailbox, and your app never sees it. Add
-`replies: 'app'` and that one email's replies come to Messages and to your app instead of that mailbox:
+An answer to your app's message normally goes to the business, and your app never sees it. Add
+`replies: 'app'` and what they write back to that one message, by email, text or WhatsApp, comes to Messages and
+to your app:
 
 ```js
 const out = await ctx.sl.messages.send({
   contactId,
-  message: { subject: 'New reply in your thread', body: '{{ contact.firstName }}, reply to this email to answer.' },
+  message: { subject: 'New reply in your thread', body: '{{ contact.firstName }}, reply to answer.' },
   about: { type: 'thread', id: threadId },
   replies: 'app',
 })
@@ -153,11 +154,14 @@ if (out.ok && !out.repliesTo) ctx.log('answers to this one go to the business')
 
 - **It needs** `about`, naming one of your app's own records, and the `sl:replies:read` permission as well as
   `sl:messages:write`. Without them the call throws.
-- **The answer says whether it worked.** `repliesTo` is `'app'`, or `null` when replies can't come back: the
-  message went by another channel, or replies are not switched on. It was still sent. Only invite people to
-  reply by email when you can rely on it; `channel: 'email'` makes sure it goes by email.
+- **The answer says whether it worked.** `repliesTo` is `'app'`, or `null` when replies can't come back: it
+  went as a push or wallet message, from a sender nobody can reply to, or replies are not switched on. It was
+  still sent. Only invite people to reply when you can rely on it.
+- **An email is exact; a text is a good guess.** An email says which message it answers. A text is taken to
+  answer the last message that person was sent: see "Texts and WhatsApp" in
+  [server-functions.md](server-functions.md#texts-and-whatsapp).
 - **To hear the replies,** add a function that listens for `message.replied:thread`: see
-  [server-functions.md](server-functions.md#hearing-replies-to-your-emails), which also lists the replies your
+  [server-functions.md](server-functions.md#hearing-replies-to-your-messages), which also lists the replies your
   app is not told about.
 - **From server code only.** The admin-screen call has no `replies`.
 
