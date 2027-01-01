@@ -31,6 +31,9 @@ const NOT_ITERABLE = new Set([2488, 2461, 2548, 2549])
 
 const norm = (p) => path.resolve(p).replace(/\\/g, '/').toLowerCase()
 
+/** How many places in this text the parser can't read. */
+const syntaxErrors = (ts, fileName, text) => ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, false).parseDiagnostics.length
+
 /** The tsconfig the app's own source is checked with: the one named, or the usual ones. */
 export function findProject(appDir, project = null) {
   for (const name of project ? [project] : ['tsconfig.app.json', 'tsconfig.json']) {
@@ -92,6 +95,9 @@ export function typedFixes({ ts, appDir, table, texts = new Map(), project = nul
     delete options.rootDir // the SDK's types sit outside the app here, and nothing is emitted
   }
 
+  // Without this check the compiler never says a value may be missing, so the edits can't rely on it to.
+  const seesMissing = options.strictNullChecks ?? options.strict ?? false
+
   // The first step's changes, and then this step's own, are read from memory: nothing is written from here.
   const overlay = new Map() // normalised path → { file, text }
   for (const [file, text] of texts) overlay.set(norm(file), { file, text })
@@ -136,6 +142,7 @@ export function typedFixes({ ts, appDir, table, texts = new Map(), project = nul
   let program = null
   let errorsLeft = null
   let left = []
+  const leaveAlone = new Set() // files an edit would have made unreadable: theirs to mend by hand
 
   for (let round = 0; round < maxRounds; round++) {
     program = ts.createProgram(parsed.fileNames, options, host, program || undefined)
@@ -190,7 +197,9 @@ export function typedFixes({ ts, appDir, table, texts = new Map(), project = nul
         const at = d.start == null ? { line: 0, character: 0 } : sf.getLineAndCharacterOfPosition(d.start)
         lines.push(`${path.relative(appDir, sf.fileName).replace(/\\/g, '/')}(${at.line + 1},${at.character + 1}): TS${d.code} ${typeof d.messageText === 'string' ? d.messageText : d.messageText.messageText}`)
       }
+      if (leaveAlone.has(f)) continue
       const edits = []
+      const notes = []
       const seenEdit = new Set()
       const lineOf = (n) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1
       const edit = (start, end, text, node, what) => {
@@ -198,7 +207,7 @@ export function typedFixes({ ts, appDir, table, texts = new Map(), project = nul
         if (seenEdit.has(k)) return true
         seenEdit.add(k)
         edits.push({ start, end, text })
-        if (what) fixes.push({ file: path.relative(appDir, sf.fileName).replace(/\\/g, '/'), line: lineOf(node), what })
+        if (what) notes.push({ file: path.relative(appDir, sf.fileName).replace(/\\/g, '/'), line: lineOf(node), what })
         return true
       }
       const nodeAt = (pos, end) => {
@@ -239,13 +248,15 @@ export function typedFixes({ ts, appDir, table, texts = new Map(), project = nul
         look(sf)
         if (asList) return false
         declFixed.add(d.pos)
-        return appendItems(d.initializer, false, true)
+        return appendItems(d.initializer, !seesMissing && !ts.isAwaitExpression(init), true)
       }
       /** Read `.items` off an expression that is a list result. */
       const appendItems = (e, optional, plain = false) => {
         if (!plain && ts.isIdentifier(e) && fixWhereSet(e)) return true
         const dot = (optional || maybeMissing(typeOf(e)) ? '?.' : '.') + 'items'
         const what = 'the list is in `.items`'
+        // `{ rows }` is a name and a value in one word: written out, so that only the value changes.
+        if (ts.isShorthandPropertyAssignment(e.parent) && e.parent.name === e) return edit(e.getEnd(), e.getEnd(), `: ${e.text}${dot}`, e, what)
         if (primary(e)) return edit(e.getEnd(), e.getEnd(), dot, e, what)
         edit(e.getStart(sf), e.getStart(sf), '(', e, null)
         return edit(e.getEnd(), e.getEnd(), ')' + dot, e, what)
@@ -318,30 +329,96 @@ export function typedFixes({ ts, appDir, table, texts = new Map(), project = nul
             : d.code === 2741 ? (/required in type '(.*)'\.?$/.exec(message) || [])[1]
             : (/to (?:parameter of )?type '(.*)'\.?$/.exec(message) || [])[1]
           // …or a promise of one, where a call is handed on unawaited.
-          const wanted = target ? target.trim().replace(/^Promise<(.*)>$/, '$1') : ''
+          // …or of one that may not be there yet: `Row[] | undefined`.
+          const wanted = target ? target.trim().replace(/^Promise<(.*)>$/, '$1').replace(/( \| (undefined|null))+$/, '') : ''
           if (!/(\[\]|^(?:Readonly)?Array<.*>)$/.test(wanted)) continue
           let e = null
           if (ts.isReturnStatement(n)) e = n.expression
+          // <Table rows={page} />: the compiler points at the attribute's name; the list is in its braces.
+          else if (ts.isJsxAttribute(n.parent) && n.parent.name === n) e = n.parent.initializer && ts.isJsxExpression(n.parent.initializer) ? n.parent.initializer.expression : null
           else if (ts.isIdentifier(n) && ts.isVariableDeclaration(n.parent) && n.parent.name === n) e = n.parent.initializer
           else if (ts.isIdentifier(n) && ts.isPropertyAssignment(n.parent) && n.parent.name === n) e = n.parent.initializer
           else if (ts.isPropertyAssignment(n)) e = n.initializer
           else if (ts.isVariableDeclaration(n)) e = n.initializer
           else if (n.kind !== ts.SyntaxKind.SourceFile && !(typeof ts.isStatement === 'function' && ts.isStatement(n))) e = n
-          if (e) toArray(e)
+          // Handed on as it is, a value not there yet did no harm; reading `.items` off it would.
+          if (e) toArray(e, !seesMissing && (ts.isIdentifier(e) || ts.isPropertyAccessExpression(e)))
         }
       }
-      if (edits.length) byFile.set(sf, edits)
+      if (edits.length) byFile.set(sf, { edits, notes })
     }
 
     if (!byFile.size || !mend) { errorsLeft = errors; left = lines; break }
-    for (const [sf, edits] of byFile) {
+    for (const [sf, { edits, notes }] of byFile) {
       const text = applyEdits(sf.text, edits)
       const k = norm(sf.fileName)
+      // Never hand back a file that no longer parses: its errors stay in the count, for a person.
+      if (syntaxErrors(ts, sf.fileName, text) > syntaxErrors(ts, sf.fileName, sf.text)) { leaveAlone.add(k); continue }
+      fixes.push(...notes)
       const file = overlay.has(k) ? overlay.get(k).file : path.resolve(sf.fileName)
       overlay.set(k, { file, text })
       changed.set(file, text)
     }
   }
 
-  return { ran: true, fixes, changed, errorsLeft, left, project: path.basename(config) }
+  return { ran: true, fixes, changed, errorsLeft, left, project: path.basename(config), refused: refusedOptions() }
+
+  /**
+   * Options a list doesn't take, in an object the compiler lets through. It refuses a key written in the call
+   * (`list({ collectionId, productId })`) and says nothing about one that arrives in a spread or in an object
+   * built earlier (`list({ ...options, collectionId })`). The API refuses it all the same, when the call runs.
+   */
+  function refusedOptions() {
+    program = ts.createProgram(parsed.fileNames, options, host, program || undefined)
+    const checker = program.getTypeChecker()
+    const out = []
+    const bare = (e) => { while (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isNonNullExpression(e) || (ts.isSatisfiesExpression && ts.isSatisfiesExpression(e))) e = e.expression; return e }
+    const parts = (t) => { const nn = checker.getNonNullableType(t); return nn.isUnion() ? nn.types : [nn] }
+    const open = (t) => parts(t).some((x) => (x.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.TypeParameter)) || checker.getIndexInfoOfType(x, ts.IndexKind.String) || !(x.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection)))
+    const propOf = (t, key, at) => { for (const x of parts(t)) { const s = checker.getPropertyOfType(x, key); if (s) return checker.getTypeOfSymbolAtLocation(s, at) } return null }
+    /** The keys of `e`'s type that `wanted` has no place for. What is written out is the compiler's to check. */
+    const extras = (e, wanted, found) => {
+      if (!wanted || open(wanted)) return
+      const o = bare(e)
+      if (ts.isObjectLiteralExpression(o)) {
+        for (const p of o.properties) {
+          if (ts.isSpreadAssignment(p)) extras(p.expression, wanted, found)
+          else if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name)) { const inner = propOf(wanted, p.name.text, o); if (inner) extras(p.initializer, inner, found) }
+        }
+        return
+      }
+      if (ts.isConditionalExpression(o)) { extras(o.whenTrue, wanted, found); extras(o.whenFalse, wanted, found); return }
+      const t = checker.getTypeAtLocation(o)
+      if (open(t) || parts(t).some((x) => checker.isArrayType(x) || checker.isTupleType(x) || x.getCallSignatures().length)) return
+      for (const x of parts(t)) for (const s of checker.getPropertiesOfType(x)) if (!propOf(wanted, s.name, o)) found.add(s.name)
+    }
+    const isList = (t) => {
+      const a = t && typeof checker.getAwaitedType === 'function' ? checker.getAwaitedType(t) : null
+      const items = a && checker.getPropertyOfType(a, 'items')
+      return !!(items && checker.getPropertyOfType(a, 'nextCursor') && (items.declarations || []).some((d) => inSdk(d.getSourceFile().fileName)))
+    }
+    for (const sf of program.getSourceFiles()) {
+      if (sf.isDeclarationFile || inSdk(sf.fileName) || !norm(sf.fileName).startsWith(appRoot) || /\/node_modules\//.test(norm(sf.fileName))) continue
+      const visit = (n) => {
+        ts.forEachChild(n, visit)
+        if (!ts.isCallExpression(n) || !n.arguments.length) return
+        let sig = null
+        try { sig = checker.getResolvedSignature(n) } catch { return }
+        const made = sig && sig.getDeclaration && sig.getDeclaration()
+        if (!made || !inSdk(made.getSourceFile().fileName) || !isList(sig.getReturnType())) return
+        const found = new Set()
+        sig.getParameters().forEach((p, i) => { if (n.arguments[i] && !ts.isSpreadElement(n.arguments[i])) extras(n.arguments[i], checker.getTypeOfSymbolAtLocation(p, n), found) })
+        if (!found.size) return
+        const callee = n.expression
+        out.push({
+          file: path.relative(appDir, overlay.has(norm(sf.fileName)) ? overlay.get(norm(sf.fileName)).file : path.resolve(sf.fileName)).replace(/\\/g, '/'),
+          line: sf.getLineAndCharacterOfPosition(callee.getStart(sf)).line + 1,
+          name: callee.getText(sf).replace(/\s+/g, '').replace(/^SL3?\./, ''),
+          options: [...found],
+        })
+      }
+      visit(sf)
+    }
+    return out
+  }
 }

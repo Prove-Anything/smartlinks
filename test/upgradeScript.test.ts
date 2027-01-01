@@ -1377,6 +1377,31 @@ describe('smartlinks-upgrade: the type-led step', () => {
     assert.equal(result.typed.errorsLeft, 0)
   })
 
+  test('an option a list does not take, spread in or built earlier, is reported: the type-check lets it by and the API refuses it', async () => {
+    const { work, result } = await run({ '.smartlinks-upgrade.json': JSON.stringify({ sdk: '3.0.0-alpha.41' }), 'tsconfig.json': tsconfig(), 'src/opts.ts': [
+      "import { interactions, products } from '@proveanything/smartlinks'",
+      'export async function mine(collectionId: string, appId: string, productId: string, rows: string[], extra: Record<string, unknown>) {',
+      '  const options: { appId?: string; productId?: string } = { appId, productId }',
+      '  await interactions.list({ ...options, collectionId, limit: 200 })',
+      '  await interactions.myInteractions({ collectionId, body: { ...options, limit: 200 } })',
+      '  const whole = { collectionId, appId, proofId: productId }',
+      '  await interactions.list(whole)',
+      '  // sl-upgrade: ok checked by hand',
+      '  await interactions.list(whole)',
+      // Nothing wrong with these: known options, a bag that can hold anything, and an array.
+      '  await interactions.list({ ...(appId ? { appId } : {}), collectionId })',
+      '  await interactions.list({ ...extra, collectionId })',
+      '  await products.list({ collectionId, expand: [\'facets\'] })',
+      '  return rows',
+      '}',
+      '',
+    ].join('\n') }, { write: false })
+    assert.deepEqual(result.typed.left, [])
+    assert.deepEqual(work.filter((w: any) => w.kind === 'option').map((w: any) => [w.line, w.name, w.option]), [
+      [4, 'interactions.list', 'productId'], [5, 'interactions.myInteractions', 'productId'], [7, 'interactions.list', 'proofId'],
+    ])
+  })
+
   test('an error that is not about the SDK is nobody\'s to mend here', async () => {
     const src = [
       'type Page = { data: string[] }',
@@ -1431,6 +1456,61 @@ describe('smartlinks-upgrade: the type-led step', () => {
     const src = read('src/copy.ts')
     assert.match(src, /\{ \.\.\.old, items: old\.items\.map/)
     assert.match(src, /mine: \{ data: old\.items\.length \}/) // the app's own object keeps its own key
+    assert.equal(result.typed.errorsLeft, 0)
+  })
+
+  test('a list handed to a component: what is in the braces is mended, never the attribute\'s name', async () => {
+    const { result } = await run({ 'tsconfig.json': tsconfig().replace('"strict"', '"jsx":"preserve","strict"'), 'src/table.tsx': [
+      "import { template } from '@proveanything/smartlinks'",
+      'declare global { namespace JSX { interface Element {} interface IntrinsicElements { div: object } } }',
+      'type Row = { id: string }',
+      'const Table = (_: { data: Row[] | undefined; rows?: Row[] }): JSX.Element => <div />',
+      'type Query<T> = { data: T | undefined }',
+      'export function Page({ q }: { q: Query<Awaited<ReturnType<typeof load>>> }) {',
+      '  const { data: templates } = q',
+      '  return <Table data={templates} />',
+      '}',
+      'export const load = async (c: string) => { const found = await template.getAll(c); return found }',
+      '',
+    ].join('\n') })
+    const src = read('src/table.tsx')
+    assert.match(src, /<Table data=\{templates\?\.items\} \/>/)
+    assert.equal(result.typed.errorsLeft, 0)
+  })
+
+  test('an app that does not check for missing values: a list handed on before it has arrived is read with `?.`', async () => {
+    const loose = tsconfig().replace('"strict":true', '"strict":false')
+    assert.notEqual(loose, tsconfig())
+    const { result } = await run({ 'tsconfig.json': loose, 'src/loose.ts': [
+      "import { template } from '@proveanything/smartlinks'",
+      'type Row = { id: string }',
+      'export const load = async (c: string) => { const found = await template.getAll(c); return found }',
+      'type Query<T> = { data: T | undefined }',
+      'const show = (rows: Row[]) => rows',
+      'export function page(q: Query<Awaited<ReturnType<typeof load>>>) {',
+      '  const { data: templates } = q',
+      '  return show(templates)',
+      '}',
+      'export async function now(c: string) { const rows = await template.getAll(c); return show(rows) }',
+      '',
+    ].join('\n') })
+    const src = read('src/loose.ts')
+    assert.match(src, /return show\(templates\?\.items\)/)
+    assert.match(src, /const rows = \(await \w+\.admin\.list\(\{ collectionId: c \}\)\)\.items; return/) // asked for here: it is there
+    assert.equal(result.typed.errorsLeft, 0)
+  })
+
+  test('a list put in an object by its own name alone is written out, so the name stays', async () => {
+    const { result } = await run({ 'tsconfig.json': tsconfig(), 'src/short.ts': [
+      "import { template } from '@proveanything/smartlinks'",
+      'type Row = { id: string }',
+      'export const load = async (c: string) => { const found = await template.getAll(c); return found }',
+      'export function state(rows: Awaited<ReturnType<typeof load>>): { rows: Row[] } {',
+      '  return { rows }',
+      '}',
+      '',
+    ].join('\n') })
+    assert.match(read('src/short.ts'), /return \{ rows: rows\.items \}/)
     assert.equal(result.typed.errorsLeft, 0)
   })
 
@@ -1644,6 +1724,26 @@ describe('smartlinks-upgrade: what the first app moved in full turned up', () =>
       '',
     ].join('\n') })
     assert.match(read('src/old.ts'), /products\.list\(\{ collectionId: idOf\(\{ collectionId \}\) \}\)/)
+  })
+
+  test('an old name in the guide or the manifest is still listed after a run has moved the code', async () => {
+    const { work } = await run({
+      '.smartlinks-upgrade.json': JSON.stringify({ sdk: '3.0.0-alpha.41' }),
+      'public/app.admin.json': JSON.stringify({ kpis: [{ compute: "SL.interactions.publicCountsByOutcome(collectionId, { appId: 'x' })" }] }),
+      'public/ai-guide.md': [
+        'Count with `SL.interactions.publicCountsByOutcome(collectionId, { appId })`.',
+        'Set up with `SL.interactions.create(collectionId, { id })`.',
+        // SDK 3's own names and shapes, one of them a name another call had before.
+        'Then `SL.interactions.countsByOutcome({ collectionId, body: { appId } })`',
+        'and `SL.interactions.admin.create({ collectionId, id })`.',
+        '',
+      ].join('\n'),
+    }, { write: false })
+    assert.deepEqual(places(work, 'untyped'), [
+      ['public/app.admin.json', 1, 'interactions.publicCountsByOutcome'],
+      ['public/ai-guide.md', 1, 'interactions.publicCountsByOutcome'],
+      ['public/ai-guide.md', 2, 'interactions.create'],
+    ])
   })
 
   test('calls written as text in the manifest are listed while they are in the SDK 2 form, and not after', async () => {
@@ -2150,6 +2250,45 @@ describe('smartlinks-upgrade: a group of calls the app holds under a name of its
       '',
     ].join('\n') }, { write: false })
     assert.deepEqual(byHand(work), [['src/c.ts', 2, 'companies.contacts.admin.add'], ['src/c.ts', 4, 'companies.contacts.admin.add']])
+  })
+
+  test('calls made through a helper that hands back part of the SDK as `any` are moved, and said to be hidden', async () => {
+    const helper = [
+      "import * as SL from '@proveanything/smartlinks'",
+      'const getApi = () => {',
+      '  const sl = SL as any',
+      '  if (sl.interactions) return sl.interactions',
+      "  throw new Error('not there')",
+      '}',
+      'export async function vote(c: string, body: object) {',
+      '  const api = getApi()',
+      '  return api.submitPublicEvent(c, { ...body, interactionId: \'i1\' })',
+      '}',
+      'export const counts = (c: string) => getApi().publicCountsByOutcome(c, { appId: \'a\', interactionId: \'i1\' })',
+      '',
+    ].join('\n')
+    const moved = await run({ 'src/vote.ts': helper })
+    assert.match(read('src/vote.ts'), /api\.submitPublicEvent\(\{ [^)]*collectionId: c/)
+    assert.match(read('src/vote.ts'), /getApi\(\)\.countsByOutcome\(\{ collectionId: c, body: \{/)
+    assert.deepEqual(moved.work.filter((w) => w.kind === 'untyped').map((w) => w.name), ['interactions.submitPublicEvent', 'interactions.countsByOutcome'])
+    assert.match(moved.report, /through `api`, set with a cast to `any` at src\/vote\.ts:2/)
+  })
+
+  test('the SDK cast away and handed to code the script does not follow is reported where it is handed on', async () => {
+    const { work } = await run({ 'src/on.tsx': [
+      "import * as SL from '@proveanything/smartlinks'",
+      'declare function start(sdk: unknown): void',
+      'start(SL as any)',
+      'export const kit = { sdk: SL as any }',
+      'export const pick = (a: boolean) => { const sl = SL as any; return a ? sl.products : sl.proofs }',
+      'export const Shell = (P: any) => <P SL={SL as unknown as { products: object }} />',
+      '// sl-upgrade: ok the shell takes either SDK',
+      'start(SL as any)',
+      'start(SL)',
+      'if ((SL as any).products) start(1)',
+      '',
+    ].join('\n') }, { write: false })
+    assert.deepEqual(work.filter((w) => w.kind === 'untyped').map((w) => [w.line, w.name]), [[3, 'the SDK'], [4, 'the SDK'], [5, 'products'], [5, 'proofs'], [6, 'the SDK']])
   })
 
   test('calls through a name set with a cast to `any` are hidden from the type-check, and the report says where the cast is', async () => {

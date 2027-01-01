@@ -124,7 +124,7 @@ entry". You never set up email or SMS yourself. Each message:
 ```js
 const out = await ctx.sl.messages.send({
   to: 'caller',                              // or contactId
-  templateId: 'tpl_booking_cancelled',       // or message: { subject, body, sms? }
+  templateId: 'tpl_booking_cancelled',       // or message: { subject, body, sms?, languages? }
   include: { booking: bookingId },           // hydrates {{ booking }}, as comm/send
   about: { type: 'booking', id: bookingId, view: 'booking', params: { bookingId }, label: 'Sat 3pm' },
 })
@@ -140,15 +140,45 @@ if (!out.ok) ctx.log('not sent', { reason: out.reason }) // 'opted_out' | 'no_ch
 - **A typed message** is plain text with Liquid (`{{ contact.firstName }}`), sent exactly like a template:
   `{ subject, body, sms? }`.
 
+### More than one language
+
+A business can write its emails in several languages, and each customer gets theirs. The main words stay where
+they are and the others sit beside them, in the same fields:
+
+```js
+const message = {
+  subject: 'Your repair is ready', body: 'Come and collect it.',
+  language: 'en', // what these are written in; left out, the business's main language
+  languages: {
+    de: { subject: 'Ihre Reparatur ist fertig', body: 'Sie können sie abholen.' },
+  },
+}
+await ctx.sl.messages.send({ contactId, message })
+```
+
+- **Don't work out the language yourself.** Send every language you have. The platform picks the one the
+  person reads and writes dates and money to match.
+- **The same shape everywhere:** on a saved template's channels (`channels.email.languages.de`), on a message,
+  and in your app's own email settings, so a setting can be passed straight to a send.
+- **Nothing is translated for the business.** A language that isn't written, or is missing its subject or
+  body, sends the main words, never half of each.
+- **Codes:** `de`, `fr-CA`, `zh-Hans`. Somebody who reads `de-AT` gets `de`.
+- **Where a person's language comes from:** the Language on their contact (`locale`). When it is empty, the
+  first thing they do on the business's site or app fills it from their browser. Staff can change it, and it is
+  never overwritten by a guess.
+- `language: 'de'` on the send itself asks for one language, whatever theirs is: for a "send me a test".
+- An approved WhatsApp template stays in its one language.
+
 ### Replies that come back to your app
 
-An answer to your app's email normally goes to the business's own mailbox, and your app never sees it. Add
-`replies: 'app'` and that one email's replies come to Messages and to your app instead of that mailbox:
+An answer to your app's message normally goes to the business, and your app never sees it. Add
+`replies: 'app'` and what they write back to that one message, by email, text or WhatsApp, comes to Messages and
+to your app:
 
 ```js
 const out = await ctx.sl.messages.send({
   contactId,
-  message: { subject: 'New reply in your thread', body: '{{ contact.firstName }}, reply to this email to answer.' },
+  message: { subject: 'New reply in your thread', body: '{{ contact.firstName }}, reply to answer.' },
   about: { type: 'thread', id: threadId },
   replies: 'app',
 })
@@ -157,11 +187,14 @@ if (out.ok && !out.repliesTo) ctx.log('answers to this one go to the business')
 
 - **It needs** `about`, naming one of your app's own records, and the `sl:replies:read` permission as well as
   `sl:messages:write`. Without them the call throws.
-- **The answer says whether it worked.** `repliesTo` is `'app'`, or `null` when replies can't come back: the
-  message went by another channel, or replies are not switched on. It was still sent. Only invite people to
-  reply by email when you can rely on it; `channel: 'email'` makes sure it goes by email.
+- **The answer says whether it worked.** `repliesTo` is `'app'`, or `null` when replies can't come back: it
+  went as a push or wallet message, from a sender nobody can reply to, or replies are not switched on. It was
+  still sent. Only invite people to reply when you can rely on it.
+- **An email is exact; a text is a good guess.** An email says which message it answers. A text is taken to
+  answer the last message that person was sent: see "Texts and WhatsApp" in
+  [server-functions.md](server-functions.md#texts-and-whatsapp).
 - **To hear the replies,** add a function that listens for `message.replied:thread`: see
-  [server-functions.md](server-functions.md#hearing-replies-to-your-emails), which also lists the replies your
+  [server-functions.md](server-functions.md#hearing-replies-to-your-messages), which also lists the replies your
   app is not told about.
 - **From server code only.** The admin-screen call has no `replies`.
 

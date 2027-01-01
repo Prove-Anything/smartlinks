@@ -1105,6 +1105,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `utils.ConditionParams` | `utils.ConditionOptions` | Also exported at the top level, where the upgrade tool renames it. |
 | `utils.Gs1DigitalLinkParams` | `utils.Gs1DigitalLinkOptions` | Also exported at the top level, where the upgrade tool renames it. |
 | `utils.PortalPathParams` | `utils.PortalPathOptions` | Also exported at the top level, where the upgrade tool renames it. |
+| `PersonPanelRequest` | `PersonPanelInput` | The same type under SDK 3's naming rule. |
 
 **Removed** (no like-for-like call):
 

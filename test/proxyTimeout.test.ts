@@ -37,7 +37,6 @@ describe('proxy request timeout', () => {
     const call = post<{ ok: number }>('/public/collection/c1/thing', {})
     await new Promise((r) => setTimeout(r, 10))
     const { id } = sent[0]
-    ;(globalThis as any).window._smartlinksProxyListener = true
     listener!({ data: { _smartlinksProxyResponse: true, id, data: { ok: 1 } } })
     assert.deepEqual(await call, { ok: 1 })
     await new Promise((r) => setTimeout(r, 250)) // past the timeout: nothing fires, no unhandled rejection

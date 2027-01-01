@@ -460,7 +460,7 @@ export function createFunctionTestContext(opts) {
             const sent = channel === 'preferred' ? 'email' : channel;
             const messageId = `message-${mem.messages.length + 1}`;
             mem.messages.push(Object.assign(Object.assign({}, i), { messageId, contactId, channel: sent }));
-            return Object.assign({ ok: true, channel: sent, messageId }, (i.replies ? { repliesTo: sent === 'email' ? 'app' : null } : {}));
+            return Object.assign({ ok: true, channel: sent, messageId }, (i.replies ? { repliesTo: ['email', 'sms', 'whatsapp'].includes(sent) ? 'app' : null } : {}));
         }, 'messages.send'),
     };
     const bk = impl.bookings || bookingsMemoryImpl(mem.bookings, { contactId: callerContactId, userId: (_e = (_d = opts.caller) === null || _d === void 0 ? void 0 : _d.userId) !== null && _e !== void 0 ? _e : null });
@@ -554,6 +554,50 @@ export function createFunctionTestContext(opts) {
             return { results };
         },
     };
+    // People and conversations: the permission each call asks for, as the platform's own table has it. Every
+    // call needs collection authority but those of the groups and names listed under `anyAuthority`.
+    const PEOPLE = {
+        contacts: { get: 'allcontacts:read', list: 'allcontacts:read', search: 'allcontacts:read', lookup: 'allcontacts:read', query: 'allcontacts:read', queryFields: 'allcontacts:read', create: 'allcontacts:write', update: 'allcontacts:write', remove: 'allcontacts:write' },
+        companies: { query: 'companies:read', queryFields: 'companies:read', suggestions: 'allcontacts:read' },
+        userGroups: { list: 'usergroups:read', get: 'usergroups:read', ofUser: 'usergroups:read', history: 'usergroups:read', addMember: 'usergroups:write', removeMember: 'usergroups:write' },
+        comms: { preferences: 'consent:read', channels: 'consent:read' },
+        team: { notify: 'team:write' },
+        cases: { get: 'cases:read', query: 'cases:read', entries: 'cases:read', aggregate: 'cases:read', summary: 'cases:read', create: 'cases:write', update: 'cases:write', addEntry: 'cases:write', erase: 'cases:erase' },
+        threads: { get: 'threads:read', list: 'threads:read', query: 'threads:read', queryFields: 'threads:read', aggregate: 'threads:read', create: 'threads:write', update: 'threads:write', reply: 'threads:write', removeReply: 'threads:write', remove: 'threads:write' },
+        conversations: { query: 'conversations:read', queryFields: 'conversations:read', about: 'conversations:read' },
+        replies: { get: 'replies:read', list: 'replies:read', file: 'replies:read' },
+        files: { get: 'files:read', read: 'files:read', link: 'files:read', list: 'files:read', create: 'files:write', fetch: 'files:write', extract: 'files:write', keep: 'files:write', remove: 'files:write' },
+    };
+    const anyAuthority = (group, m) => group === 'team' || group === 'files' || (group === 'threads' && ['get', 'list', 'create', 'update', 'reply', 'removeReply'].includes(m));
+    const mayUse = (capability) => {
+        const [resource, op] = capability.split(':');
+        if (!allowsSl(parsed, resource, op))
+            throw new CapabilityError(`sl:${capability}`);
+    };
+    // A query that brings in a linked thing (`expand`) needs the permission to read that thing.
+    const EXPANDS = { contact: 'allcontacts:read', company: 'companies:read', product: 'products:read' };
+    for (const [group, calls] of Object.entries(PEOPLE)) {
+        const given = impl[group] || {};
+        sl[group] = sl[group] || {};
+        for (const [m, capability] of Object.entries(calls)) {
+            sl[group][m] = async (...args) => {
+                mayUse(capability);
+                if (group === 'replies' && m === 'file')
+                    mayUse('files:write');
+                if (!anyAuthority(group, m))
+                    needAuthority();
+                if (m === 'query' && args[0] && args[0].expand) {
+                    const names = Array.isArray(args[0].expand) ? args[0].expand : Object.keys(args[0].expand);
+                    for (const name of names)
+                        if (EXPANDS[name])
+                            mayUse(EXPANDS[name]);
+                }
+                if (typeof given[m] === 'function')
+                    return given[m](...args);
+                return group === 'team' ? { ok: true, sent: 1 } : stub(`${group}.${m}`, args);
+            };
+        }
+    }
     const secretsMap = opts.secrets || {};
     const baseFetch = opts.fetch || (typeof fetch !== 'undefined' ? fetch : undefined);
     const via = (def.trigger && def.trigger.type) || 'http';

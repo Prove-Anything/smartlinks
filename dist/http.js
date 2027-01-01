@@ -1091,10 +1091,19 @@ function parseSseStream(stream) {
         }
     });
 }
-// Shared listener for proxy responses
+// The window this copy of the SDK already listens on. Kept here, not as a mark on the window: a page can
+// hold two copies (SDK 2 and SDK 3), and each one's listener only knows that copy's own waiting calls.
+let proxyListenerWindow = null;
+// This copy's one listener for proxy responses
 function ensureProxyListener() {
-    if (window._smartlinksProxyListener)
+    if (proxyListenerWindow === window)
         return;
+    proxyListenerWindow = window;
+    // Older copies do go by a mark on the window. Never add it: that would stop one from listening. But where
+    // it is already there, leave it set: Forge's preview clears it before each copy's first call, and an older
+    // copy that found it cleared would listen a second time and hear each stream event twice.
+    if ('_smartlinksProxyListener' in window)
+        window._smartlinksProxyListener = true;
     window.addEventListener("message", (event) => {
         var _a, _b, _c, _d;
         const msg = event.data;
@@ -1141,7 +1150,6 @@ function ensureProxyListener() {
             delete proxyPending[msg.id];
         }
     });
-    window._smartlinksProxyListener = true;
 }
 async function proxyStreamRequest(method, path, body, headers) {
     ensureProxyListener();

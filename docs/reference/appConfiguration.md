@@ -279,7 +279,7 @@ interface AppFunctionInputs {
 ```ts
 interface AppFunctionTrigger {
     type: AppFunctionTriggerType;
-    /** `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`, or `['message.replied:thread']` for replies to this app's emails  */
+    /** `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`, or `['message.replied:thread']` for replies to this app's message */
     eventTypes?: string[];
     /** `cron`: standard 5-field crontab expression (`"0,30 * * * *"`, `"0 9 * * MON-FRI"`, or `@hourly` / `@daily` / `@weekly` / `@monthly`), evaluated in UTC unless ` */
     schedule?: string;

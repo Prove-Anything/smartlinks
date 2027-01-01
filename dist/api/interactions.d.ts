@@ -1,4 +1,4 @@
-import type { AdminInteractionsCountsByOutcomeInput, InteractionEventListOptions, AdminInteractionsAggregateInput, AdminInteractionsAggregateResult, InteractionEventBase, InteractionUpdateInput, OutcomeCount, InteractionEventRow, PublicInteractionsCountsByOutcomeInput, PublicInteractionsByUserInput, SubmitInteractionResult, SubmitInteractionError, InteractionTypeInput, EnsureInteractionTypeInput, InteractionTypeUpdateInput, InteractionTypeListOptions, AdminInteractionType, InteractionType } from "../types/interaction.js";
+import type { AdminInteractionsCountsByOutcomeInput, InteractionEventListOptions, AdminInteractionsAggregateInput, AdminInteractionsAggregateResult, InteractionEventBase, InteractionUpdateInput, OutcomeCount, InteractionEventRow, PublicInteractionsCountsByOutcomeInput, PublicInteractionsByUserInput, SubmitInteractionResult, InteractionTypeInput, EnsureInteractionTypeInput, InteractionTypeUpdateInput, InteractionTypeListOptions, AdminInteractionType, InteractionType } from "../types/interaction.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -15,10 +15,23 @@ export declare namespace interactions {
      * When the interaction has `allowAnonymousSubmit: true`, neither `userId` nor
      * `contactId` is required. Pass `anonId` inside `metadata` to enable
      * device-level deduplication via `uniquePerAnonId`.
+     *
+     * A refused event (already voted, not open yet, sign-in needed) throws: `error.details` says why, as
+     * `SubmitInteractionError`.
+     *
+     * @example
+     * ```typescript
+     * try {
+     *   await interactions.submitPublicEvent({ collectionId: 'coll_123', appId: 'votes', interactionId, outcome: 'a' })
+     * } catch (error) {
+     *   if (error instanceof SmartlinksApiError && error.details?.reason === 'duplicate') showAlreadyVoted()
+     *   else throw error
+     * }
+     * ```
      */
     function submitPublicEvent(params: {
         collectionId: string;
-    } & InteractionEventBase): Promise<SubmitInteractionResult | SubmitInteractionError>;
+    } & InteractionEventBase): Promise<SubmitInteractionResult>;
     /** How many events an interaction has had, by outcome: the votes for each option, for example (public). */
     function countsByOutcome(params: {
         collectionId: string;

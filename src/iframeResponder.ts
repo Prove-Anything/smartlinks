@@ -8,6 +8,7 @@ import { collections } from './api/collection';
 import { getBaseURL, hasAuthCredentials } from './http';
 import { API_VERSION, API_VERSION_HEADER } from './apiVersion';
 import { trackTranslation } from './translationActivity';
+import { currentAppUrl } from './utils/appAddress';
 import type {
   IframeResponderOptions,
   CachedData,
@@ -23,6 +24,12 @@ import type {
 } from './types/iframeResponder';
 import { postDataChanged } from './dataChanged';
 import type { DataChangedMessage } from './dataChanged';
+
+/**
+ * What an app in the frame may ask the visitor for (a camera to scan with, where they are). The browser gives these
+ * to a frame from another address only when the page passes them on, and still asks the visitor itself.
+ */
+const FRAME_ALLOW = 'camera; microphone; geolocation; fullscreen; clipboard-read; clipboard-write; autoplay; encrypted-media; picture-in-picture; web-share; payment';
 
 interface UploadState {
   chunks: Uint8Array[];
@@ -109,7 +116,10 @@ export class IframeResponder {
     await this.ready;
     
     this.iframe = iframe;
-    
+
+    // Before the src is set, or it has no effect. A host that chose its own keeps it.
+    if (!iframe.getAttribute?.('allow')) iframe.setAttribute?.('allow', FRAME_ALLOW);
+
     // Set up message listener
     this.messageHandler = this.handleMessage.bind(this);
     window.addEventListener('message', this.messageHandler);
@@ -193,7 +203,7 @@ export class IframeResponder {
   private async resolveAppUrl(): Promise<void> {
     // Use explicit override if provided
     if (this.options.appUrl) {
-      this.appUrl = this.options.appUrl;
+      this.appUrl = currentAppUrl(this.options.appUrl);
       return;
     }
 
@@ -236,7 +246,7 @@ export class IframeResponder {
     if (!app.publicIframeUrl) {
       throw new Error(`App "${app.id}" does not have a publicIframeUrl configured`);
     }
-    return app.publicIframeUrl;
+    return currentAppUrl(app.publicIframeUrl);
   }
 
   // ===========================================================================

@@ -10,7 +10,7 @@ Things people do that a business wants to count: votes, entries, sign-ups.
 ### interactions
 
 - `interactions.submitPublicEvent`: POST /api/v1/public/collection/:collectionId/interactions/submit
-  `submitPublicEvent(params: { collectionId: string } & InteractionEventBase): Promise<SubmitInteractionResult | SubmitInteractionError>`
+  `submitPublicEvent(params: { collectionId: string } & InteractionEventBase): Promise<SubmitInteractionResult>`
 - `interactions.countsByOutcome`: How many events an interaction has had, by outcome: the votes for each option, for example (public).
   `countsByOutcome(params: { collectionId: string; body: PublicInteractionsCountsByOutcomeInput; authToken?: string }): Promise<OutcomeCount[]>`
 - `interactions.myInteractions`: The signed-in person's own interaction events (where the type allows it), a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /public/collection/:collectionId/interactions/by-user
@@ -434,15 +434,6 @@ interface SegmentEffectConfig {
     segmentId: string;
     /** Default: 'add' */
     action?: 'add' | 'remove';
-}
-```
-
-### SubmitInteractionError
-
-```ts
-interface SubmitInteractionError {
-    error: 'FORBIDDEN';
-    reason: 'not_public' | 'auth_required' | 'duplicate' | 'duplicate_anon' | 'disabled' | 'before_start' | 'after_end' | 'origin_forbidden';
 }
 ```
 

@@ -155,6 +155,22 @@ export function indexTable(table, applied = null) {
   return { groups, exists, renames, renamesNext, unless, removed, lists, options, deletes, fields, hold, admin, args, objects, adminIf, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
 }
 
+/**
+ * The index for calls written as text. The script lists those and never rewrites them, so a run that moved the
+ * code has not moved them, whatever the app's marker says. A name SDK 3 has for nothing is therefore always an
+ * old one. (A name that went to one call and was then taken by another is not: only the code can tell which.)
+ */
+export function textIndex(table, idx) {
+  const now = new Set()
+  for (const c of table.changes) {
+    if (c.to) now.add(c.to)
+    if (!['renamed', 'removed', 'behaviour'].includes(c.kind) && c.name) now.add(c.name)
+  }
+  const all = indexTable(table)
+  const old = (m) => [...m].filter(([name]) => !now.has(name))
+  return { ...idx, renames: new Map([...old(all.renames), ...idx.renames]), removed: new Map([...old(all.removed), ...idx.removed]) }
+}
+
 // ── one file ─────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -348,6 +364,25 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
    * Such a call compiles whatever it does with the answer, so the type-check finishes the pass without it.
    */
   const isAny = (typeNode) => !!typeNode && typeNode.kind === ts.SyntaxKind.AnyKeyword
+  /** `x as any`, or `x as unknown as { … }`: what comes after is checked against what the app wrote, not the SDK. */
+  const castAway = (e) => {
+    if (!ts.isAsExpression(e)) return false
+    if (isAny(e.type)) return true
+    let inner = e.expression
+    while (ts.isParenthesizedExpression(inner)) inner = inner.expression
+    return ts.isAsExpression(inner) && (isAny(inner.type) || inner.type.kind === ts.SyntaxKind.UnknownKeyword)
+  }
+  /** What one of the app's own functions hands back: the function, and every expression it returns. Null for anything else. */
+  const returnsOf = (sym) => {
+    if (sym && (sym.flags & ts.SymbolFlags.Alias)) { try { sym = checker.getAliasedSymbol(sym) } catch { return null } }
+    let fn = sym && sym.declarations && sym.declarations[0]
+    if (fn && ts.isVariableDeclaration(fn)) fn = fn.initializer
+    if (!fn || !(ts.isFunctionDeclaration(fn) || ts.isArrowFunction(fn) || ts.isFunctionExpression(fn)) || !fn.body) return null
+    const results = []
+    if (!ts.isBlock(fn.body)) results.push(fn.body)
+    else { const walk = (n) => { if (n !== fn && ts.isFunctionLike(n)) return; if (ts.isReturnStatement(n) && n.expression) results.push(n.expression); ts.forEachChild(n, walk) }; walk(fn.body) }
+    return results.length ? { fn, results } : null
+  }
   // Options built somewhere else: their type says whether they can carry `admin` (`any` might).
   const carriesAdmin = (expr, prop) => {
     const t = checker.getTypeAtLocation(expr)
@@ -366,9 +401,19 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     let decl = sym && sym.declarations && sym.declarations[0]
     if (decl && ts.isBindingElement(decl) && ts.isObjectBindingPattern(decl.parent) && ts.isVariableDeclaration(decl.parent.parent)) decl = decl.parent.parent
     if (!decl || !ts.isVariableDeclaration(decl) || decl.type || !decl.initializer) return null
-    for (let e = decl.initializer; e; ) {
-      if (ts.isAsExpression(e) && isAny(e.type)) return decl
+    return castIn(decl.initializer, decl, depth)
+  }
+  /** Where the SDK is cast away inside this expression: `here` if it is in the expression itself, else where the name it starts from was set. */
+  const castIn = (e, here, depth = 0) => {
+    while (e) {
+      if (castAway(e)) return here
       if (ts.isPropertyAccessExpression(e) || ts.isParenthesizedExpression(e) || ts.isNonNullExpression(e) || ts.isAsExpression(e) || ts.isAwaitExpression(e)) { e = e.expression; continue }
+      // `const api = getApi()`, where the app's own getApi() hands back `(SL as any).interactions`.
+      if (ts.isCallExpression(e) && ts.isIdentifier(e.expression) && depth <= 6) {
+        const made = returnsOf(symbolOf(e.expression))
+        if (!made || (made.fn.type && !isAny(made.fn.type))) return null
+        return made.results.some((r) => castIn(r, made.fn, depth + 1)) ? made.fn : null
+      }
       return ts.isIdentifier(e) ? castWhereSet(e, depth + 1) : null
     }
     return null
@@ -376,20 +421,21 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   /** For a call hidden that way: the name it goes through and where that name is set, for the report. */
   const hiddenVia = (node) => {
     let n = node
-    while (n && (ts.isPropertyAccessExpression(n) || ts.isParenthesizedExpression(n) || ts.isNonNullExpression(n) || ts.isAsExpression(n))) { if (ts.isAsExpression(n) && isAny(n.type)) return null; n = n.expression }
-    const decl = n && ts.isIdentifier(n) ? castWhereSet(n) : null
+    while (n && (ts.isPropertyAccessExpression(n) || ts.isParenthesizedExpression(n) || ts.isNonNullExpression(n) || ts.isAsExpression(n))) { if (castAway(n)) return null; n = n.expression }
+    const decl = n && (ts.isIdentifier(n) ? castWhereSet(n) : ts.isCallExpression(n) ? castIn(n, null) : null)
     if (!decl) return null
     const at = decl.getSourceFile()
     // The other file's path, as this one's is given: from the app's folder.
     const unix = (f) => f.replace(/\\/g, '/')
     const root = unix(sf.fileName).slice(0, unix(sf.fileName).length - rel.length)
     const file = at === sf ? rel : unix(at.fileName).startsWith(root) ? unix(at.fileName).slice(root.length) : unix(at.fileName)
-    return { name: n.text, file, line: at.getLineAndCharacterOfPosition(decl.getStart(at)).line + 1 }
+    return { name: ts.isIdentifier(n) ? n.text : n.expression.getText(sf), file, line: at.getLineAndCharacterOfPosition(decl.getStart(at)).line + 1 }
   }
   const hiddenFromTypes = (node) => {
     for (let n = node; n; ) {
-      if (ts.isAsExpression(n) && isAny(n.type)) return true
+      if (castAway(n)) return true
       if (ts.isPropertyAccessExpression(n) || ts.isParenthesizedExpression(n) || ts.isNonNullExpression(n) || ts.isAsExpression(n)) { n = n.expression; continue }
+      if (ts.isCallExpression(n) && castIn(n, n)) return true // getApi().list(…)
       if (ts.isIdentifier(n)) {
         const sym = symbolOf(n)
         const decl = sym && sym.valueDeclaration
@@ -883,23 +929,20 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     && e.arguments.length === 1 && ts.isStringLiteralLike(e.arguments[0]) && SDK.test(e.arguments[0].text)
   const typedAsSdk = (decl) => !!(decl && (ts.isVariableDeclaration(decl) || ts.isParameter(decl)) && decl.type
     && /typeof import\((['"])@proveanything\/smartlinks(-v3)?\1\)/.test(decl.type.getText()))
-  const handsBackSdk = (sym, depth) => {
-    if (!sym || depth > 6) return false
-    if (sym.flags & ts.SymbolFlags.Alias) { try { sym = checker.getAliasedSymbol(sym) } catch { return false } }
-    let fn = sym && sym.declarations && sym.declarations[0]
-    if (fn && ts.isVariableDeclaration(fn)) fn = fn.initializer
-    if (!fn || !(ts.isFunctionDeclaration(fn) || ts.isArrowFunction(fn) || ts.isFunctionExpression(fn)) || !fn.body) return false
-    const results = []
-    if (!ts.isBlock(fn.body)) results.push(fn.body)
-    else { const walk = (n) => { if (n !== fn && ts.isFunctionLike(n)) return; if (ts.isReturnStatement(n) && n.expression) results.push(n.expression); ts.forEachChild(n, walk) }; walk(fn.body) }
-    return results.length > 0 && results.every((r) => { const p = sdkPath(r, depth + 1); return !!p && p.length === 0 })
+  /** The part of the SDK a helper hands back (`[]` for all of it, `['interactions']` for a group): the same one every time, or null. */
+  const handsBack = (sym, depth) => {
+    if (!sym || depth > 6) return null
+    const made = returnsOf(sym)
+    if (!made) return null
+    const paths = made.results.map((r) => sdkPath(r, depth + 1))
+    return paths.every((p) => p && p.join('.') === (paths[0] || []).join('.')) ? paths[0] : null
   }
   const sdkPath = (node, depth = 0) => {
     if (!node || depth > 8) return null
     if (ts.isParenthesizedExpression(node) || ts.isNonNullExpression(node) || ts.isAsExpression(node) || ts.isAwaitExpression(node)) return sdkPath(node.expression, depth + 1)
     if (ts.isCallExpression(node)) {
       if (isSdkImportCall(node)) return []
-      return ts.isIdentifier(node.expression) && handsBackSdk(symbolOf(node.expression), depth + 1) ? [] : null
+      return ts.isIdentifier(node.expression) ? handsBack(symbolOf(node.expression), depth + 1) : null
     }
     if (ts.isIdentifier(node)) {
       const sym = symbolOf(node)
@@ -984,13 +1027,53 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
       return !!made && !!made.initializer && ts.isIdentifier(key) && key.text === group && isSdkItself(made.initializer)
     }
     if (!ts.isVariableDeclaration(decl) || !decl.initializer) return false
-    let from = through(decl.initializer)
-    // `SL.contact`, or further in (`SL.contact.admin`): the group is the part read off the SDK itself.
-    while (ts.isPropertyAccessExpression(from)) {
-      if (from.name.text === group && isSdkItself(from.expression)) return true
-      from = through(from.expression)
+    const reads = (e, d) => {
+      let from = through(e)
+      // `SL.contact`, or further in (`SL.contact.admin`): the group is the part read off the SDK itself.
+      while (ts.isPropertyAccessExpression(from)) {
+        if (from.name.text === group && isSdkItself(from.expression)) return true
+        from = through(from.expression)
+      }
+      // `const api = getApi()`: read off it inside that function, in whichever file it is.
+      if (ts.isCallExpression(from) && ts.isIdentifier(from.expression) && d <= 6) {
+        const made = returnsOf(symbolOf(from.expression))
+        return !!made && made.results.every((r) => reads(r, d + 1))
+      }
+      return ts.isIdentifier(from) ? groupSetBy(from, group, d + 1) : false
     }
-    return ts.isIdentifier(from) ? groupSetBy(from, group, depth + 1) : false
+    return reads(decl.initializer, depth)
+  }
+
+  /**
+   * The SDK, or a part of it, cast away and then handed to something this script doesn't follow: an argument,
+   * a prop, a value in an object, a helper that returns now one part and now another. Whatever is called on it
+   * there is out of sight of the type-check and of every pass, so the place itself is reported.
+   */
+  const castAndHandedOn = (root) => {
+    let top = root
+    const on = (p, n) => (ts.isPropertyAccessExpression(p) && p.expression === n) || ts.isParenthesizedExpression(p) || ts.isNonNullExpression(p) || ts.isAsExpression(p)
+    while (top.parent && on(top.parent, top)) top = top.parent
+    const path = sdkPath(top)
+    if (!path || !castIn(top, top)) return null
+    let n = top
+    for (let p = n.parent; p; n = p, p = p.parent) {
+      if (ts.isParenthesizedExpression(p) || ts.isAsExpression(p) || ts.isNonNullExpression(p)) continue
+      if (ts.isConditionalExpression(p) && p.condition !== n) continue
+      if (ts.isBinaryExpression(p) && (p.operatorToken.kind === ts.SyntaxKind.BarBarToken || p.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken || (p.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken && p.right === n))) continue
+      const fn = ts.isReturnStatement(p) ? ts.findAncestor(p, ts.isFunctionLike) : ts.isArrowFunction(p) && p.body === n ? p : null
+      if (fn) {
+        // A helper whose every call is followed (see handsBack) hides nothing.
+        const id = fn.name || (fn.parent && ts.isVariableDeclaration(fn.parent) ? fn.parent.name : null)
+        return id && ts.isIdentifier(id) && handsBack(checker.getSymbolAtLocation(id), 0) ? null : { top, path }
+      }
+      const gives = (ts.isCallExpression(p) && p.expression !== n) || ts.isJsxExpression(p) || ts.isArrayLiteralExpression(p)
+        || (ts.isPropertyAssignment(p) && p.initializer === n)
+        || (ts.isBinaryExpression(p) && p.operatorToken.kind === ts.SyntaxKind.EqualsToken && p.right === n)
+        // `const api = a || b`: a name set to one thing or another is not followed either.
+        || (ts.isVariableDeclaration(p) && p.initializer === n && through(n) !== through(top))
+      return gives ? { top, path } : null
+    }
+    return null
   }
 
   // 2. Every use of an SDK name.
@@ -1050,6 +1133,10 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     if (ts.isQualifiedName(node) && ts.isIdentifier(node.left) && namespaces.has(symbolOf(node.left))) {
       const to = idx.renames.get(node.right.text)
       if (to && /^[A-Za-z0-9_$]+$/.test(to)) edits.push({ start: node.right.getStart(sf), end: node.right.getEnd(), text: to })
+    }
+    if (ts.isIdentifier(node) && node.parent && !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) && !markedAt(lineOf(node))) {
+      const out = castAndHandedOn(node)
+      if (out) push('untyped', out.top, out.path.join('.') || 'the SDK', { hidden: 'cast away and handed on, so no call made with it can be checked', note: 'The SDK is cast away here and handed to code this script doesn\'t follow. Take the cast away, or go through every call made with it against docs/upgrading-to-3.md and mark this place `// sl-upgrade: ok`.' })
     }
     if (ts.isIdentifier(node)) {
       const sym = symbolOf(node)
@@ -1621,6 +1708,11 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null, from = 
     try { typed = typedFixes({ ts, appDir, table, texts, project, applyEdits, sdkTypes }) }
     catch (e) { typed = { ran: false, why: `it stopped with "${e && e.message ? e.message : e}"`, fixes: [], changed: new Map(), errorsLeft: null, left: [], project: null } }
     result.typed = { ran: typed.ran, why: typed.why || null, fixes: typed.fixes, errorsLeft: typed.errorsLeft, left: typed.left, project: typed.project }
+    for (const r of typed.refused || []) {
+      const at = (texts.get(path.resolve(appDir, r.file)) ?? typed.changed.get(path.resolve(appDir, r.file)) ?? fs.readFileSync(path.join(appDir, r.file), 'utf8')).split('\n')
+      if (/sl-upgrade:\s*ok\b/i.test((at[r.line - 1] || '') + (at[r.line - 2] || ''))) continue
+      for (const option of r.options) result.work.push({ kind: 'option', file: r.file, line: r.line, name: r.name, option, note: 'This list has no such option. SDK 2\'s API ignored it; SDK 3\'s refuses the call (400). It arrives in an object built elsewhere or spread in, so the type-check says nothing: leave it out of that object, or filter with an option the list has.' })
+    }
     for (const [file, text] of typed.changed) {
       const rel = path.relative(appDir, file).replace(/\\/g, '/')
       const n = typed.fixes.filter((x) => x.file === rel).length
@@ -1665,12 +1757,13 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null, from = 
       if (!marked(line)) result.work.push({ kind: 'untyped', file: rel, line, name: c.name, text: true, note: `Written as text, so no type-check sees it. ${c.note}` })
     }
   }
+  const inText = textIndex(table, idx)
   const guides = new Set(['public/ai-guide.md'])
   for (const rel of ['public/app.manifest.json', 'app.manifest.json', 'public/app.admin.json', 'app.admin.json']) {
     const p = path.join(appDir, rel)
     if (!fs.existsSync(p)) continue
     const raw = fs.readFileSync(p, 'utf8')
-    listText(rel, raw, callsToMoveInJson(idx, raw))
+    listText(rel, raw, callsToMoveInJson(inText, raw))
     const guide = /"aiGuide"\s*:\s*"([^"]+\.md)"/.exec(raw)
     if (guide && !/^[a-z]+:|\.\./i.test(guide[1])) guides.add(path.posix.join(path.posix.dirname(rel), guide[1].replace(/^\//, '')))
   }
@@ -1680,7 +1773,7 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null, from = 
     const raw = fs.readFileSync(p, 'utf8')
     const lines = raw.split('\n')
     const ok = (line) => /sl-upgrade:\s*ok\b/i.test((lines[line - 1] || '') + (lines[line - 2] || ''))
-    listText(rel, raw, callsToMove(idx, raw), ok)
+    listText(rel, raw, callsToMove(inText, raw), ok)
   }
 
   // Other SmartLinks packages that use the SDK must be versions built for this major.
