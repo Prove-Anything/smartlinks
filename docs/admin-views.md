@@ -76,6 +76,10 @@ opens one with `chrome=none`. So a report:
 - has a `title` that makes sense beside other apps' reports ("Claims by month", not "Overview");
 - may name a `card`. Reports shows that card above the list, and it opens the report.
 
+A report can also hand over its figures and let the platform draw it: name a server function in `data`
+(`"data": { "function": "reports" }`) and leave out `path`. It can then be a PDF and be emailed on a timer.
+See [reports.md](reports.md), "A report the platform draws".
+
 ### What a report responds to
 
 A report says in `responds` what the reader may choose. Studio draws the controls, once, in a bar

@@ -1494,6 +1494,84 @@
    "name": "WebSourceMode",
    "status": "allowed",
    "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "QueryableObject",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportAnswer",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportBars",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportColumn",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportFigure",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportFormat",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportLine",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportList",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportPart",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportQuestion",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportTable",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ReportText",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionQueries",
+   "status": "allowed",
+   "reason": "What an app's own server function is given and answers for a report: a contract for app authors, not an SDK call."
   }
  ]
 }

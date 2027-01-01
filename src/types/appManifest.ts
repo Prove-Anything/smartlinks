@@ -11,6 +11,7 @@ import type { PaginatedResult } from './appObjects'
 import type { TypedMessage, AboutTarget, EmailAttachmentSpec } from './comms'
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations'
 import type { CompaniesApi } from './companies'
+import type { ServerFunctionQueries } from './reportAnswer'
 import type {
   ServerFunctionAllContacts, ServerFunctionAssetShares, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations,
   ServerFunctionReplies, ServerFunctionTeam, ServerFunctionThreads, ServerFunctionUserGroups,
@@ -686,6 +687,13 @@ export interface ServerFunctionSl {
    * can't delete or merge them. See docs/companies.md.
    */
   companies: CompaniesApi & ServerFunctionCompanyReads;
+  /**
+   * The standard query, one call per object: find, count and total (`ctx.sl.query.orders({ where, groupBy,
+   * aggregates })`), with the body and answer of `orders.admin.query`. Read only. Each object needs its own
+   * read permission (`sl:orders:read`), one reached through `expand` too, and `authority: 'collection'`.
+   * See docs/reports.md.
+   */
+  query: ServerFunctionQueries;
   /** THIS app's bookings, slots and blocks (`sl:bookings:read` / `sl:bookings:write`). */
   bookings: ServerFunctionBookings;
   /**
@@ -1260,7 +1268,8 @@ export interface AdminView {
   title: string;
   /**
    * Hash route within the admin page, with `{name}` placeholders for the params it needs:
-   * `"/campaigns"`, `"/campaigns/{campaignId}"`, `"/day/{date}"`.
+   * `"/campaigns"`, `"/campaigns/{campaignId}"`, `"/day/{date}"`. Only a `report` with `data` may leave
+   * it out of the manifest: it has no page, and the platform draws it.
    */
   path: string;
   /**
@@ -1300,6 +1309,12 @@ export interface AdminView {
    * @see ReportResponds
    */
   responds?: ReportResponds;
+  /**
+   * For a `report`: the app's http server function that hands over its figures. The platform then draws
+   * the report, makes it a PDF, and can put it in a management report that is emailed on a timer. The
+   * function is given a `ReportQuestion` and answers a `ReportAnswer`. See docs/reports.md.
+   */
+  data?: { function: string };
 }
 
 /** A named period of time a report can cover. A reader's own dates arrive as `from` and `to` instead. */

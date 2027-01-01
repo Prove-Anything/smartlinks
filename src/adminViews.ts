@@ -47,6 +47,7 @@ const PLACEHOLDER = /\{([A-Za-z0-9_]+)\}/g
 export function pathFor(view: Pick<AdminView, 'path'>, params: Record<string, string | undefined> = {}): string | null {
   const used = new Set<string>()
   let missing = false
+  if (!view.path) return null // a report with only `data` has no page
   const filled = view.path.replace(PLACEHOLDER, (_, name: string) => {
     used.add(name)
     const v = params[name]
@@ -81,6 +82,7 @@ export function match(views: AdminView[], path: string): { view: AdminView; para
   const segs = trimSlash(pathname).split('/')
   let best: { view: AdminView; params: Record<string, string>; fixed: number } | null = null
   for (const view of views) {
+    if (!view.path) continue
     const tsegs = trimSlash(view.path).split('/')
     if (tsegs.length !== segs.length) continue
     const params: Record<string, string> = {}
@@ -115,7 +117,7 @@ export function match(views: AdminView[], path: string): { view: AdminView; para
 export function menu(views: AdminView[]): { main: AdminView[]; reports: AdminView[]; settings: AdminView[] } {
   return {
     main: views.filter((v) => (v.group ?? 'main') === 'main'),
-    reports: views.filter((v) => v.group === 'report' && !/\{[A-Za-z0-9_]+\}/.test(v.path)),
+    reports: views.filter((v) => v.group === 'report' && !!v.path && !/\{[A-Za-z0-9_]+\}/.test(v.path)),
     settings: views.filter((v) => v.group === 'settings'),
   }
 }
