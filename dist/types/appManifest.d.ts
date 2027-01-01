@@ -1490,7 +1490,7 @@ export interface AppManifest {
          */
         moduleFormat?: 'umd' | 'esm' | 'dual';
         /**
-         * Shared-dependency contract version this bundle was built against, e.g. `"v8"` (SDK 3) or `"v7"` (SDK 2)
+         * Shared-dependency contract version this bundle was built against, e.g. `"v9"` (SDK 3) or `"v7"` (SDK 2)
          * (see `SHARED_DEPENDENCY_CONTRACT_VERSION`). The host uses it to select a
          * compatible import map for the ESM load path.
          */
