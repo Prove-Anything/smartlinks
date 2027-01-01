@@ -113,7 +113,6 @@ export interface IntegrationFlowConfig {
 
 export interface IntegrationFlow {
   id: string
-  orgId: string
   collectionId: string
   appId: string
   direction: FlowDirection
@@ -469,7 +468,6 @@ export interface EventEnvelope {
   entityId: string | null
   occurredAt: string
   collectionId: string
-  orgId: string
   appId: string | null
   identity: {
     contactId: string | null

@@ -16,7 +16,6 @@ Build AI-powered SmartLinks experiences with a practical SDK guide for responses
 - [Knowledge: answers from your own content](#knowledge-answers-from-your-own-content)
 - [Saved conversations (sessions)](#saved-conversations-sessions)
 - [Voice Integration](#voice-integration)
-- [Podcast Generation](#podcast-generation)
 - [Types & API reference](#types--api-reference)
 - [Usage Examples](#usage-examples)
 - [Error Handling](#error-handling)
@@ -61,7 +60,6 @@ SmartLinks AI provides five main capabilities:
 2. **Chat Completions** - OpenAI-compatible text generation with streaming and tool calling
 3. **Knowledge search** - Find the right passage in your manuals and help content, for people and for AI agents
 4. **Voice Integration** - Voice-to-text and text-to-voice for hands-free interaction
-5. **Podcast Generation** - NotebookLM-style multi-voice conversational podcasts from documents
 
 ### Key Features
 
@@ -852,14 +850,13 @@ The SDK supports three practical voice patterns:
 | Pattern | Best For | SDK Building Blocks |
 |---------|----------|---------------------|
 | Voice → Text → Answer → Text | Manual helper Q&A, troubleshooting steps | `ai.voice.listen()` + `knowledge.search()` |
-| Voice → Text → Answer → Voice | Hands-free assistants, accessibility | `ai.voice.listen()` + `knowledge.search()` + `ai.voice.speak()` or `ai.tts.admin.generate()` |
+| Voice → Text → Answer → Voice | Hands-free assistants, accessibility | `ai.voice.listen()` + `knowledge.search()` + `ai.voice.speak()` |
 | Real-time Voice | Low-latency spoken conversation | `ai.live.start()` with your own endpoints |
 
 ### Current SDK Support
 
 - `ai.voice.listen()` and `ai.voice.speak()` are browser helpers built on the Web Speech APIs.
 - `ai.live.start()` runs a live voice (or text) conversation in the browser; you supply the endpoints that start the session and run server tools.
-- `ai.tts.admin.generate()` supports server-side text-to-speech generation.
 - The SDK does not currently expose a first-class transcription endpoint like Whisper; if you need that flow, implement it as your own backend endpoint and feed the transcribed text into `knowledge.search()` or your own backend.
 
 ### Recommended Approach
@@ -950,120 +947,11 @@ For answers grounded in your documents, prefer this pattern:
 1. Capture voice with `ai.voice.listen()` or your own transcription flow.
 2. Search with `knowledge.search()`, or send the text to your own backend, which runs an admin agent with `knowledge.admin.search`.
 3. Render the text response for readability.
-4. Optionally speak the answer with `ai.voice.speak()` or `ai.tts.admin.generate()`.
+4. Optionally speak the answer with `ai.voice.speak()`.
 
 This is usually a better fit for manuals and procedural guidance than trying to use a live voice session as the primary search layer.
 
 ---
-
-## Podcast Generation
-
-Generate NotebookLM-style multi-voice conversational podcasts from product documentation.
-
-### Generate a Podcast
-
-```typescript
-const podcast = await ai.podcasts.admin.generate({
-  collectionId: 'my-collection',
-  productId: 'coffee-maker-deluxe',
-  duration: 5,              // Target 5 minutes
-  style: 'casual',          // 'casual' | 'professional' | 'educational' | 'entertaining'
-  voices: {
-    host1: 'nova',          // Female voice
-    host2: 'onyx'           // Male voice
-  },
-  includeAudio: true        // Generate audio files
-});
-
-console.log('Podcast Title:', podcast.script.title);
-console.log('Duration:', podcast.metadata.duration, 'seconds');
-console.log('Download:', podcast.audio?.mixedUrl);
-```
-
-### Available Voices
-
-| Voice | Gender | Personality | Best For |
-|-------|--------|-------------|----------|
-| `alloy` | Neutral | Balanced, neutral | Professional podcasts |
-| `echo` | Male | Clear, authoritative | Expert/teacher role |
-| `fable` | Neutral | Warm, storytelling | Narrative content |
-| `onyx` | Male | Deep, engaging | Main host, discussions |
-| `nova` | Female | Friendly, enthusiastic | Co-host, questions |
-| `shimmer` | Female | Bright, energetic | Entertaining content |
-
-**Recommended Combinations:**
-- **Casual**: Nova + Onyx - Friendly and engaging
-- **Professional**: Alloy + Echo - Authoritative and clear
-- **Educational**: Fable + Echo - Teaching style
-- **Entertaining**: Shimmer + Onyx - High energy
-
-### Access the Script
-
-```typescript
-// View the generated script
-podcast.script.segments.forEach((segment, i) => {
-  const speaker = segment.speaker === 'host1' ? 'Host 1' : 'Host 2';
-  console.log(`${speaker}: ${segment.text}`);
-});
-```
-
-### Check Generation Status
-
-For long-running podcast generation, poll for status:
-
-```typescript
-// Start generation
-const podcast = await ai.podcasts.admin.generate({
-  collectionId: 'my-collection',
-  productId: 'coffee-maker-deluxe',
-  duration: 10,
-  includeAudio: true
-});
-
-// Poll for status
-const checkStatus = async () => {
-  const status = await ai.podcasts.admin.getStatus(podcast.podcastId, { collectionId: 'my-collection' });
-  
-  console.log(`Status: ${status.status} (${status.progress}%)`);
-  
-  if (status.status === 'completed' && status.result) {
-    console.log('Podcast ready!');
-    console.log('Listen:', status.result.audio?.mixedUrl);
-    return true;
-  } else if (status.status === 'failed') {
-    console.error('Generation failed:', status.error);
-    return true;
-  }
-  
-  return false;
-};
-
-// Check every 5 seconds
-const interval = setInterval(async () => {
-  const done = await checkStatus();
-  if (done) clearInterval(interval);
-}, 5000);
-```
-
-### Text-to-Speech (TTS)
-
-Generate custom audio from text:
-
-```typescript
-const audioBlob = await ai.tts.admin.generate({
-  collectionId: 'my-collection',
-  text: 'Welcome to our podcast about coffee makers!',
-  voice: 'nova',
-  speed: 1.0,
-  format: 'mp3'
-});
-
-// Create audio URL for playback
-const audioUrl = URL.createObjectURL(audioBlob);
-```
-
----
-
 
 ## Types & API reference
 

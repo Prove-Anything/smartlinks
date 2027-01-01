@@ -27,6 +27,10 @@ class FakeEventSource {
 }
 
 const wait = (ms = 60) => new Promise((r) => setTimeout(r, ms))
+/** Wait for something to happen, however slow the machine is; the assert after it says what was missing. */
+const until = async (done: () => boolean, ms = 15_000) => {
+  for (const end = Date.now() + ms; !done() && Date.now() < end; ) await wait(10)
+}
 
 describe('realtime', () => {
   const realFetch = globalThis.fetch
@@ -151,15 +155,17 @@ describe('realtime', () => {
     await wait()
     FakeEventSource.last!.open()
     FakeEventSource.last!.emit('sl:c1:public', 'change', { type: 'product', id: 'p1', at: 1 })
-    FakeEventSource.last!.drop()
-    await wait(1200)
+    const first = FakeEventSource.last
+    first!.drop()
+    await until(() => FakeEventSource.last !== first)
     assert.equal(connects.length, 2)
     assert.match(FakeEventSource.last!.url, /lastEvent=e1/)
 
     // The provider opens the stream, then says the place we asked for is too old.
-    FakeEventSource.last!.open()
-    FakeEventSource.last!.fail(90003)
-    await wait(2300)
+    const second = FakeEventSource.last
+    second!.open()
+    second!.fail(90003)
+    await until(() => FakeEventSource.last !== second)
     assert.equal(connects.length, 3)
     assert.doesNotMatch(FakeEventSource.last!.url, /lastEvent/)
     FakeEventSource.last!.open()
@@ -173,11 +179,12 @@ describe('realtime', () => {
     await wait()
     for (const ms of [1000, 2000]) {
       const before = connects.length
-      FakeEventSource.last!.open()
-      FakeEventSource.last!.fail(50000)
+      const stream = FakeEventSource.last
+      stream!.open()
+      stream!.fail(50000)
       await wait(ms - 200)
       assert.equal(connects.length, before, `no new connection before ${ms} ms`)
-      await wait(500)
+      await until(() => FakeEventSource.last !== stream)
       assert.equal(connects.length, before + 1)
     }
   })

@@ -100,8 +100,8 @@ describe('memberships', () => {
     await memberships.admin.extend('s1', { collectionId: 'c1', note: 'Paid cash at the desk' })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/memberships/subscriptions/s1/extend', { note: 'Paid cash at the desk' }])
     answer({ items: [], nextCursor: null })
-    await memberships.admin.list({ collectionId: 'c1', live: true, endsBefore: '2027-05-01T00:00:00.000Z' })
-    assert.deepEqual(call(), ['GET', '/admin/collection/c1/memberships/subscriptions?live=true&endsBefore=2027-05-01T00%3A00%3A00.000Z', undefined])
+    await memberships.admin.list({ collectionId: 'c1', live: true, endsAt: { lte: '2027-05-01T00:00:00.000Z' } })
+    assert.deepEqual(call(), ['GET', '/admin/collection/c1/memberships/subscriptions?live=true&endsAt%5Blte%5D=2027-05-01T00%3A00%3A00.000Z', undefined])
   })
 
   test('describePrice says it the way people do', () => {

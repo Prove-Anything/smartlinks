@@ -13,6 +13,7 @@ import { checkArgs, SdkArgumentsError } from "../args.js";
 import { request, post, put, del, getApiHeaders, getBaseURL, isProxyEnabled, proxyUploadFormData } from "../http.js";
 import { SmartlinksApiError } from "../types/error.js";
 import { listQuery } from "../list.js";
+import * as sized from "../utils/sizedImage.js";
 import { pickAdmin } from "../adminIf.js";
 /**
  * Files: images, video and documents attached to a collection, product or proof. Upload them and read or list
@@ -265,14 +266,6 @@ export var assets;
     }
     assets.link = link;
     // Collection-level
-    /** One of a collection's own assets, as a visitor sees it (public). */
-    async function getForCollection(assetId, params) {
-        checkArgs("assets.getForCollection(assetId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`;
-        return request(path);
-    }
-    assets.getForCollection = getForCollection;
     /**
      * The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in
      * `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor`
@@ -292,14 +285,6 @@ export var assets;
     }
     assets.listForCollection = listForCollection;
     // Product-level
-    /** One of a product's assets, as a visitor sees it (public). */
-    async function getForProduct(assetId, params) {
-        checkArgs("assets.getForProduct(assetId, { collectionId, productId })", arguments, true);
-        const { collectionId, productId } = params;
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/asset/${encodeURIComponent(assetId)}`;
-        return request(path);
-    }
-    assets.getForProduct = getForProduct;
     /**
      * A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`,
      * 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the
@@ -318,14 +303,6 @@ export var assets;
     }
     assets.listForProduct = listForProduct;
     // Proof-level
-    /** One of a proof's assets, as a visitor sees it (public). */
-    async function getForProof(assetId, params) {
-        checkArgs("assets.getForProof(assetId, { collectionId, productId, proofId })", arguments, true);
-        const { collectionId, productId, proofId } = params;
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/asset/${encodeURIComponent(assetId)}`;
-        return request(path);
-    }
-    assets.getForProof = getForProof;
     /**
      * A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the
      * assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor`
@@ -363,16 +340,6 @@ export var assets;
         return request(path);
     }
     assets.list = list;
-    /**
-     * One asset of a collection, a product or a proof (public).
-     */
-    async function get(assetId, params) {
-        checkArgs("assets.get(assetId, { collectionId, productId?, proofId? })", arguments, true);
-        const base = buildScopeBase(placeOf("assets.get(assetId, { collectionId, productId?, proofId? })", params));
-        const path = `${base}/asset/${encodeURIComponent(assetId)}`;
-        return request(path);
-    }
-    assets.get = get;
     // ---------------------------------------------------------------------------
     // Public (token-based) uploads
     // ---------------------------------------------------------------------------
@@ -650,6 +617,47 @@ export var assets;
         return new ResumableUpload(st.u, st.s, file, st.f, finalizeBody);
     }
     assets.resumeUpload = resumeUpload;
+    /** The widths a library picture can be asked for, in pixels: 320, 640, 1280 and 1920. */
+    assets.SIZED_WIDTHS = sized.SIZED_WIDTHS;
+    const apiBaseFor = (options) => (options === null || options === void 0 ? void 0 : options.apiBase) || getBaseURL() || undefined;
+    /**
+     * The address of a library picture at one width, as WebP, for anyone to load: `width` is 320, 640, 1280 or
+     * 1920 (anything else is rounded up to the next), and a picture is never enlarged. It makes no request and
+     * runs the same on a server and in a browser.
+     *
+     * `address` is the picture's file address (`url`) or its lasting one (`assetUrl`). Only a library picture has
+     * sizes (`https://…/sites/{collectionId}/…`; the business is read from the address). For any other address,
+     * and for a GIF or an SVG, it answers `undefined`: use the address as it is.
+     *
+     * @example
+     * ```typescript
+     * const small = assets.sizedUrl(picture.url, 640) ?? picture.url
+     * ```
+     *
+     * The address answers 404 for a picture that is not public now (private, withdrawn, deleted), so a page
+     * that uses it must fall back to the plain address when it fails to load.
+     */
+    function sizedUrl(address, width, options) {
+        return sized.sizedUrl(address, width, apiBaseFor(options));
+    }
+    assets.sizedUrl = sizedUrl;
+    /**
+     * A `srcset` for a library picture: every width the API makes, so the browser loads the smallest that fits.
+     * `undefined` for an address that is not a library picture, so it can be handed straight to an image.
+     *
+     * @example
+     * ```tsx
+     * <img src={url} srcSet={assets.srcSet(url)} sizes="(max-width: 640px) 100vw, 50vw"
+     *      onError={(e) => { e.currentTarget.removeAttribute('srcset'); e.currentTarget.removeAttribute('sizes') }} />
+     * ```
+     *
+     * Keep the plain address as `src`, give `sizes` a true value for the place the picture is drawn, and take
+     * `srcset` off when the picture fails to load: a browser does not go back to `src` by itself.
+     */
+    function srcSet(address, options) {
+        return sized.srcSet(address, apiBaseFor(options));
+    }
+    assets.srcSet = srcSet;
     /** The business's own asset calls: every asset, any scope, with the admin route's extra fields. */
     let admin;
     (function (admin) {
@@ -673,7 +681,8 @@ export var assets;
          * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`
          * back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in
          * all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`,
-         * `size` or `assetType`).
+         * `size` or `assetType`). `q` searches the whole library: every word must be in a file's name, a tag,
+         * its description, or a suggested tag or description.
          *
          * @example
          * ```typescript
@@ -691,6 +700,7 @@ export var assets;
                 appId: options.appId,
                 assetType: options.assetType,
                 labels: options.labels,
+                q: typeof options.q === 'string' && options.q.trim() ? options.q.trim() : undefined,
                 orderBy: options.orderBy,
                 limit: options.limit,
                 cursor: options.cursor,
@@ -714,7 +724,9 @@ export var assets;
         }
         admin.get = get;
         /**
-         * Update asset metadata (admin). Use `replaceFile` to swap the file.
+         * Update asset metadata (admin): its name, tags (`labels`), `description` and `metadata`. Use `replaceFile`
+         * to swap the file. A `description` saved here is the person's own (a picture's default alt text) and
+         * deals with a suggested one.
          */
         async function update(assetId, params) {
             checkArgs("assets.admin.update(assetId, { collectionId, … })", arguments, true);
@@ -860,6 +872,45 @@ export var assets;
         }
         admin.ensureAssetUrl = ensureAssetUrl;
         /**
+         * Have an AI model look at one library picture now and suggest tags and a one-line description, also when
+         * it was looked at before. The person's own tags and description are never changed: the answer is the
+         * asset with `suggested`. It costs a little of the business's AI allowance.
+         *
+         * @throws `SUGGESTIONS_OFF` (409: switched off in the Media library settings), `NOT_A_LIBRARY_PICTURE`
+         *   (409: private, on a proof, a customer's upload, an SVG), 402 when the AI allowance is used up,
+         *   `NO_ANSWER` (502)
+         */
+        async function suggest(assetId, params) {
+            checkArgs("assets.admin.suggest(assetId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/suggest`;
+            return post(path, {});
+        }
+        admin.suggest = suggest;
+        /**
+         * Accept or dismiss what was suggested for a file. Accepted tags join `labels`; an accepted description
+         * becomes `description`; a dismissed tag is not suggested for that file again. Answers the asset.
+         *
+         * @example
+         * ```typescript
+         * await assets.admin.decideSuggestions(assetId, { collectionId, accept: { tags: ['trainers'], description: true } })
+         * await assets.admin.decideSuggestions(assetId, { collectionId, dismiss: { tags: 'all' } })
+         * // A person's own words instead: assets.admin.update(assetId, { collectionId, description })
+         * ```
+         */
+        async function decideSuggestions(assetId, params) {
+            checkArgs("assets.admin.decideSuggestions(assetId, { collectionId, accept?, dismiss? })", arguments, true);
+            const { collectionId, accept, dismiss } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/suggestions`;
+            const body = {};
+            if (accept)
+                body.accept = accept;
+            if (dismiss)
+                body.dismiss = dismiss;
+            return post(path, body);
+        }
+        admin.decideSuggestions = decideSuggestions;
+        /**
          * Soft-delete multiple assets in one request.
          */
         async function bulkDelete(options) {
@@ -992,6 +1043,67 @@ export var assets;
             admin.history = history;
         })(admin = management.admin || (management.admin = {}));
     })(management = assets.management || (assets.management = {}));
+    /**
+     * The Media library's own settings: whether pictures get suggested tags and descriptions, how many wait,
+     * and a run over the pictures already there. For every business; not part of asset management.
+     */
+    let library;
+    (function (library) {
+        /** The calls that need an admin sign-in: Studio, an app's admin screens, server functions. */
+        let admin;
+        (function (admin) {
+            /**
+             * The switch and the language, how many pictures wait (`counts`), the run under way or the last one
+             * (`run`), and what a run costs (`estimate`).
+             *
+             * @example
+             * ```typescript
+             * const { settings, counts, estimate } = await assets.library.admin.getSettings({ collectionId })
+             * const mostItCosts = Math.min(counts.waiting, estimate.maxPerRun) * estimate.usdPerPicture
+             * ```
+             */
+            async function getSettings(params) {
+                checkArgs("assets.library.admin.getSettings({ collectionId })", arguments, false);
+                const { collectionId } = params;
+                const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library`;
+                return request(path);
+            }
+            admin.getSettings = getSettings;
+            /**
+             * Switch suggestions on or off, or set the language they are written in. Only what you give changes.
+             * Off: no picture of this business is shown to an AI model, on upload or in a run.
+             */
+            async function updateSettings(params) {
+                checkArgs("assets.library.admin.updateSettings({ collectionId, suggestions?, language? })", arguments, false);
+                const { collectionId } = params, body = __rest(params, ["collectionId"]);
+                const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library`;
+                return put(path, body);
+            }
+            admin.updateSettings = updateSettings;
+            /**
+             * Start a run over the pictures never looked at, newest first, in the background: at most `limit` of
+             * them (500 unless you say, at most 5,000). Read how far it is with `getSettings` (`run`). A run that
+             * meets the end of the AI allowance stops with `reason: 'allowance'`.
+             *
+             * @throws `SUGGESTIONS_OFF`, `ALREADY_RUNNING`, `NOTHING_WAITING` (each 409)
+             */
+            async function suggest(params) {
+                checkArgs("assets.library.admin.suggest({ collectionId, limit? })", arguments, false);
+                const { collectionId, limit } = params;
+                const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library/suggest`;
+                return post(path, typeof limit === 'number' ? { limit } : {});
+            }
+            admin.suggest = suggest;
+            /** Stop the run under way. Pictures already looked at keep their suggestions. */
+            async function stop(params) {
+                checkArgs("assets.library.admin.stop({ collectionId })", arguments, false);
+                const { collectionId } = params;
+                const path = `/admin/collection/${encodeURIComponent(collectionId)}/media-library/suggest/stop`;
+                return post(path, {});
+            }
+            admin.stop = stop;
+        })(admin = library.admin || (library.admin = {}));
+    })(library = assets.library || (assets.library = {}));
     function adminIf(isAdmin) {
         return pickAdmin('assets', isAdmin, admin, assets);
     }

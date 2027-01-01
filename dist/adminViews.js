@@ -93,10 +93,15 @@ export function match(views, path) {
         best.params[k] = v; });
     return { view: best.view, params: best.params };
 }
-/** The side menu: areas in declared order, and Settings for the bottom. Record views are left out. */
+/**
+ * The side menu: areas in declared order, the app's reports, and Settings for the bottom. Record
+ * views are left out. `reports` are the views Studio also lists in its own Reports place; a report
+ * needs a path with no `{name}` in it, since it is opened from a list.
+ */
 export function menu(views) {
     return {
         main: views.filter((v) => { var _a; return ((_a = v.group) !== null && _a !== void 0 ? _a : 'main') === 'main'; }),
+        reports: views.filter((v) => v.group === 'report' && !/\{[A-Za-z0-9_]+\}/.test(v.path)),
         settings: views.filter((v) => v.group === 'settings'),
     };
 }

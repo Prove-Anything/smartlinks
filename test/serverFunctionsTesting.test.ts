@@ -172,3 +172,47 @@ test('history: a log op without sl:history:write is refused, as on the platform'
   await assert.rejects(ctx.sl.transaction([{ op: 'log', type: 'stock.moved', data: {} }]), CapabilityError)
   await assert.rejects(ctx.sl.history.log('stock.moved', {}), CapabilityError)
 })
+
+// ── messages (ctx.sl.messages.send) ─────────────────────────────────────────────────────────────
+
+const hello = { message: { subject: 'Hi', body: 'Hello' } }
+
+test('messages.send: kept in memory, to a contact or the caller; nobody to write to is an answer', async () => {
+  const def = httpDef(['sl:messages:write'])
+  const ctx = createFunctionTestContext({ def, caller: { userId: 'u1' } })
+  assert.deepEqual(await ctx.sl.messages.send({ contactId: 'c1', ...hello }), { ok: true, channel: 'email', messageId: 'message-1' })
+  assert.deepEqual(await ctx.sl.messages.send({ to: 'caller', templateId: 'tpl', channel: 'sms' }), { ok: true, channel: 'sms', messageId: 'message-2' })
+  assert.deepEqual(ctx.memory.messages.map((m) => [m.contactId, m.channel]), [['c1', 'email'], ['contact-of-u1', 'sms']])
+  const anonymous = createFunctionTestContext({ def })
+  assert.deepEqual(await anonymous.sl.messages.send({ to: 'caller', ...hello }), { ok: false, reason: 'no_contact' })
+  assert.equal(anonymous.memory.messages.length, 0)
+})
+
+test('messages.send: the platform refuses what it would refuse live, even with a stand-in', async () => {
+  const none = createFunctionTestContext({ def: httpDef([]) })
+  await assert.rejects(() => none.sl.messages.send({ contactId: 'c1', ...hello }), (e: any) => e.capability === 'sl:messages:write')
+  let calls = 0
+  const ctx = createFunctionTestContext({ def: httpDef(['sl:messages:write']), sl: { messages: { send: () => { calls++; return { ok: false, reason: 'opted_out' } } } } })
+  const refused = { code: 'BAD_REQUEST' }
+  await assert.rejects(ctx.sl.messages.send({ contactId: 'c1' }), refused)
+  await assert.rejects(ctx.sl.messages.send({ contactId: 'c1', templateId: 'tpl', ...hello }), refused)
+  await assert.rejects(ctx.sl.messages.send({ contactId: 'c1', message: { body: ' ' } }), refused)
+  await assert.rejects(ctx.sl.messages.send({ ...hello }), refused)
+  await assert.rejects(ctx.sl.messages.send({ contactId: 'c1', ...hello, channel: 'fax' as any }), refused)
+  await assert.rejects(ctx.sl.messages.send({ contactId: 'c1', ...hello, about: { type: 'thread' } as any }), refused)
+  assert.equal(calls, 0)
+  assert.deepEqual(await ctx.sl.messages.send({ contactId: 'c1', ...hello }), { ok: false, reason: 'opted_out' })
+})
+
+test("messages.send with replies: 'app': needs sl:replies:read and this app's own record; repliesTo says if they come back", async () => {
+  const about = { type: 'thread', id: 't1' }
+  const unread = createFunctionTestContext({ def: httpDef(['sl:messages:write']) })
+  await assert.rejects(() => unread.sl.messages.send({ contactId: 'c1', ...hello, about, replies: 'app' }), (e: any) => e.capability === 'sl:replies:read')
+  const ctx = createFunctionTestContext({ def: httpDef(['sl:messages:write', 'sl:replies:read']), appId: 'forum' })
+  await assert.rejects(ctx.sl.messages.send({ contactId: 'c1', ...hello, replies: 'app' }), { code: 'BAD_REQUEST' })
+  await assert.rejects(ctx.sl.messages.send({ contactId: 'c1', ...hello, about: { ...about, appId: 'shop' }, replies: 'app' }), { code: 'BAD_REQUEST' })
+  const email: any = await ctx.sl.messages.send({ contactId: 'c1', ...hello, about, replies: 'app' })
+  const sms: any = await ctx.sl.messages.send({ contactId: 'c1', ...hello, about, replies: 'app', channel: 'sms' })
+  const push: any = await ctx.sl.messages.send({ contactId: 'c1', ...hello, about, replies: 'app', channel: 'push' })
+  assert.deepEqual([email.repliesTo, sms.repliesTo, push.repliesTo], ['app', 'app', null])
+})

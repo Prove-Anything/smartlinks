@@ -16,7 +16,6 @@ import type {
   PublicInteractionsByUserInput,
   // Public submit responses
   SubmitInteractionResult,
-  SubmitInteractionError,
   // CRUD
   InteractionTypeInput,
   EnsureInteractionTypeInput,
@@ -44,13 +43,26 @@ export namespace interactions {
    * When the interaction has `allowAnonymousSubmit: true`, neither `userId` nor
    * `contactId` is required. Pass `anonId` inside `metadata` to enable
    * device-level deduplication via `uniquePerAnonId`.
+   *
+   * A refused event (already voted, not open yet, sign-in needed) throws: `error.details` says why, as
+   * `SubmitInteractionError`.
+   *
+   * @example
+   * ```typescript
+   * try {
+   *   await interactions.submitPublicEvent({ collectionId: 'coll_123', appId: 'votes', interactionId, outcome: 'a' })
+   * } catch (error) {
+   *   if (error instanceof SmartlinksApiError && error.details?.reason === 'duplicate') showAlreadyVoted()
+   *   else throw error
+   * }
+   * ```
    */
   export async function submitPublicEvent(params: { collectionId: string } & InteractionEventBase
-  ): Promise<SubmitInteractionResult | SubmitInteractionError> {
+  ): Promise<SubmitInteractionResult> {
     checkArgs("interactions.submitPublicEvent({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/interactions/submit`
-    return post<SubmitInteractionResult | SubmitInteractionError>(path, body)
+    return post<SubmitInteractionResult>(path, body)
   }
 
   // Public endpoints (permission-aware)
@@ -201,7 +213,7 @@ export namespace interactions {
       if (!body.userId && !body.contactId) {
         throw new Error("InteractionEventBase must include one of userId or contactId")
       }
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/events/update`
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/event/update`
       return post<{ success: true }>(path, body)
     }
 

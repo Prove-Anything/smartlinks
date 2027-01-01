@@ -282,49 +282,6 @@ var aiInternal;
         rateLimit.reset = reset;
     })(rateLimit = aiInternal.rateLimit || (aiInternal.rateLimit = {}));
     // ============================================================================
-    // Podcast API
-    // ============================================================================
-    let podcast;
-    (function (podcast) {
-        /**
-         * Generate a NotebookLM-style conversational podcast from product documents
-         */
-        async function generate(params) {
-            checkArgs("ai.podcasts.admin.generate({ collectionId, … })", arguments, false);
-            const { collectionId } = params, request = __rest(params, ["collectionId"]);
-            const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/generatePodcast`;
-            return post(path, request);
-        }
-        podcast.generate = generate;
-        /**
-         * Get podcast generation status
-         */
-        async function getStatus(podcastId, params) {
-            checkArgs("ai.podcasts.admin.getStatus(podcastId, { collectionId })", arguments, true);
-            const { collectionId } = params;
-            const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/podcast/${encodeURIComponent(podcastId)}`;
-            return request(path);
-        }
-        podcast.getStatus = getStatus;
-    })(podcast = aiInternal.podcast || (aiInternal.podcast = {}));
-    // ============================================================================
-    // TTS API
-    // ============================================================================
-    let tts;
-    (function (tts) {
-        /**
-         * Generate text-to-speech audio
-         */
-        async function generate(params) {
-            checkArgs("ai.tts.admin.generate({ collectionId, … })", arguments, false);
-            const { collectionId } = params, request = __rest(params, ["collectionId"]);
-            const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/tts`;
-            // Note: This would need special handling for binary response
-            return post(path, request);
-        }
-        tts.generate = generate;
-    })(tts = aiInternal.tts || (aiInternal.tts = {}));
-    // ============================================================================
     // Public API (no authentication required)
     // ============================================================================
     let publicClient;
@@ -671,21 +628,6 @@ export const ai = {
         /** The calls that need an admin sign-in. */
         admin: {
             reset: aiInternal.rateLimit.reset,
-        },
-    },
-    /** Turn content into a spoken, two-voice podcast, and follow the job. */
-    podcasts: {
-        /** The calls that need an admin sign-in. */
-        admin: {
-            generate: aiInternal.podcast.generate,
-            getStatus: aiInternal.podcast.getStatus,
-        },
-    },
-    /** Text to speech. */
-    tts: {
-        /** The calls that need an admin sign-in. */
-        admin: {
-            generate: aiInternal.tts.generate,
         },
     },
     /** A visitor's earlier, unsaved conversation by its id: read it. `ai.sessions` replaces it for saved ones. */

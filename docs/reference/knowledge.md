@@ -11,7 +11,7 @@ Knowledge search: make a collection's content searchable by meaning and keywords
 
 - `knowledge.search`: Search from a website, Portal or Hub: public sets, plus customer sets for a signed-in person. The options and the answer are the same as the admin `search`: `q` is what to look for, and the matches come back as `items`, best first, with the `query` and the search `mode` beside them. `limit` says how many matches to return (default 8, at most 25); `cursor` is the previous page's `nextCursor`.
   `search(params: { collectionId: string } & KnowledgeSearchOptions): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `knowledge.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `knowledge.adminIf(isAdmin).search(…)`. Always admin is `knowledge.admin.search(…)`; always public is `knowledge.search(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof knowledge`
@@ -23,7 +23,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `knowledge.admin.listSets`: The collection's sets, with their source and passage counts (admin). A page at a time (`limit` and `cursor`; 50 unless you say otherwise).
   `listSets(params: { collectionId: string } & ListOptions): Promise<ListResult<KnowledgeSet>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `knowledge.admin.upsertSet`: Create a set, or update the one with this key (admin).
   `upsertSet(params: { collectionId: string } & SaveKnowledgeSetInput): Promise<KnowledgeSet>`
 - `knowledge.admin.getSet`: One set, by id or key (admin).
@@ -32,17 +32,17 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `updateSet(set: string, params: { collectionId: string } & KnowledgeSetUpdateInput): Promise<KnowledgeSet>`
 - `knowledge.admin.removeSet`: Delete a set with its sources and passages (admin).
   `removeSet(set: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `knowledge.admin.listSources`: A set's sources, with their status (admin). A page at a time (`limit` and `cursor`; 50 unless you say otherwise).
   `listSources(params: { collectionId: string; set: string } & ListOptions): Promise<ListResult<KnowledgeSource>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `knowledge.admin.addSource`: Add a source; feeds and pages are read in the background (admin).
   `addSource(set: string, params: { collectionId: string } & AddKnowledgeSourceInput): Promise<KnowledgeSource>`
 - `knowledge.admin.updateSource`: Change a knowledge source: only the fields given (admin only).
   `updateSource(sourceId: string, params: { collectionId: string } & KnowledgeSourceUpdateInput): Promise<KnowledgeSource>`
 - `knowledge.admin.removeSource`: Delete a knowledge source (admin only).
   `removeSource(sourceId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `knowledge.admin.reindex`: Read a source again now (`force` re-splits even if it hasn't changed) (admin).
   `reindex(sourceId: string, params: { collectionId: string } & { force?: boolean }): Promise<{ queued: boolean }>`
 - `knowledge.admin.upsertDocuments`: Push documents into a `documents` source; the same `ref` replaces its earlier version. Up to 500 at a time (admin).
@@ -51,7 +51,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `removeDocuments(sourceId: string, params: { collectionId: string; refs: string[] }): Promise<{ removed: number }>`
 - `knowledge.admin.search`: Search every set, staff ones included (admin). `q` is what to look for. The matches come back as `items`, best first, with the `query` and the search `mode` beside them. `limit` says how many matches to return (default 8, at most 25); `cursor` is the previous page's `nextCursor`.
   `search(params: { collectionId: string } & KnowledgeSearchOptions): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 
 ## Types
 

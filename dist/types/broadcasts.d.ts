@@ -3,8 +3,12 @@ import type { ListOptions } from './list.js';
 export interface BroadcastListOptions extends ListOptions {
     appId?: string;
 }
-/** Broadcast channels. Wallet is not one: wallet passes are messaged one-to-one (`comms.send` with `channel: 'wallet'`). */
-export type BroadcastChannel = 'email' | 'push' | 'sms';
+/**
+ * Broadcast channels, and the channels a contact's consent is kept for. WhatsApp goes to the contact's phone
+ * number, as SMS does. Wallet is not one: wallet passes are messaged one-to-one (`comms.send` with
+ * `channel: 'wallet'`).
+ */
+export type BroadcastChannel = 'email' | 'push' | 'sms' | 'whatsapp';
 export interface BroadcastRecord {
     id: string;
     collectionId: string;
@@ -57,17 +61,29 @@ export interface BroadcastPreviewInput {
         [k: string]: boolean | undefined;
     };
 }
+/**
+ * What `broadcasts.admin.preview` answers: the message as that contact would get it. `channel` is the one the
+ * API chose for them (their consent, what they can be reached on, the broadcast's own order), or the
+ * `channelOverride` you passed.
+ */
 export type BroadcastPreviewResult = {
+    ok: true;
     channel: 'email';
     html: string;
     subject?: string;
     templateId?: string;
 } | {
+    ok: true;
     channel: 'push';
     payload: any;
     subject?: string;
 } | {
+    ok: true;
     channel: 'sms';
+    body: string;
+} | {
+    ok: true;
+    channel: 'whatsapp';
     body: string;
 };
 export interface BroadcastSendTestResult {

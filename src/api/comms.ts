@@ -11,8 +11,6 @@ import type {
   CommsRecipientsWithInteractionOptions,
   RecipientId,
   RecipientWithOutcome,
-  LogCommunicationEventInput,
-  LogBulkCommunicationEventsInput,
   AppendResult,
   AppendBulkResult,
   TransactionalSendInput,
@@ -369,30 +367,6 @@ export namespace comms {
         }
         throw error
       }
-    }
-
-    /**
-     * Logging: Append a single communication event.
-     * POST /admin/collection/:collectionId/comm/log
-     */
-    export async function logCommunicationEvent(params: { collectionId: string } & LogCommunicationEventInput
-    ): Promise<AppendResult> {
-      checkArgs("comms.admin.logCommunicationEvent({ collectionId, … })", arguments, false)
-      const { collectionId, ...body } = params
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log`
-      return post<AppendResult>(path, body)
-    }
-
-    /**
-     * Logging: Append many communication events for a list of IDs.
-     * POST /admin/collection/:collectionId/comm/log/bulk
-     */
-    export async function logBulkCommunicationEvents(params: { collectionId: string } & (LogBulkCommunicationEventsInput | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }))
-    ): Promise<AppendBulkResult> {
-      checkArgs("comms.admin.logBulkCommunicationEvents({ collectionId, … })", arguments, false)
-      const { collectionId, ...body } = params
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log/bulk`
-      return post<AppendBulkResult>(path, body)
     }
   }
 }

@@ -24,7 +24,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `create(named: { collectionId: string } & LocationInput): Promise<Location>`
 - `locations.admin.search`: Admin: Search locations to pick during setup (combines collection + global). `q` is the search text. `limit` says how many (default 20, at most 100) and `cursor` is the previous page's `nextCursor`. `orderBy` sorts by one field: `name` (the default), `countryCode` or `countryName`. GET /admin/collection/:collectionId/location/search
   `search(params: { collectionId: string } & LocationSearchOptions): Promise<ListResult<Location>>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 
 ## Types
 

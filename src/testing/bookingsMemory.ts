@@ -6,10 +6,14 @@
 // `await` in between, so concurrent calls in one test behave like the database: of ten requests for
 // the last seat, exactly one wins. Errors carry the platform's `code` / `status` / `details`.
 
+import { bookingsDoorMemory } from './bookingsDoorMemory'
+
 export interface BookingsMemory {
   slots: any[]
   bookings: any[]
   allocations: any[]
+  /** Ticket codes and what happened at the door, by booking id. */
+  door?: Record<string, { codes: string[]; marks: any[] }>
 }
 
 export function createBookingsMemory(): BookingsMemory {
@@ -33,7 +37,7 @@ const page = (all: any[], params: any = {}) => {
   return { data, pagination: { total: all.length, limit, offset, hasMore: offset + data.length < all.length } }
 }
 
-export function bookingsMemoryImpl(mem: BookingsMemory, caller: { contactId?: string | null } = {}) {
+export function bookingsMemoryImpl(mem: BookingsMemory, caller: { contactId?: string | null; userId?: string | null } = {}) {
   let seq = 1
   const id = (p: string) => `${p}-${seq++}-${Math.random().toString(36).slice(2, 8)}`
   const now = () => Date.now()
@@ -123,6 +127,7 @@ export function bookingsMemoryImpl(mem: BookingsMemory, caller: { contactId?: st
     if (!b) fail('NOT_FOUND', 'Booking not found', 404)
     return b
   }
+  const { clearForMove, ...atTheDoor } = bookingsDoorMemory({ mem, copy, withAllocations, slotView, fail, callerUserId: caller.userId })
   const holdLapsed = (b: any) => b.status === 'held' && b.holdExpiresAt && ms(b.holdExpiresAt) < now()
 
   return {
@@ -207,7 +212,7 @@ export function bookingsMemoryImpl(mem: BookingsMemory, caller: { contactId?: st
       if (b.status === 'cancelled') return copy(withAllocations(b))
       if (!['held', 'pending', 'confirmed', 'waitlisted'].includes(b.status)) fail('INVALID_STATE', `A ${b.status} booking can't be cancelled`, 409, { status: b.status })
       release(b)
-      b.status = 'cancelled'; b.cancelReason = opts.reason || 'admin'; b.cancelledAt = iso(now()); b.holdExpiresAt = null
+      b.status = 'cancelled'; b.cancelReason = opts.reason || 'admin'; b.cancelledAt = b.updatedAt = iso(now()); b.holdExpiresAt = null
       // A paid booking is refunded: 'full' (default) | 'none' | an amount.
       const pay = b.admin && b.admin.payment
       if (pay && ['paid', 'partially_refunded'].includes(pay.status) && opts.refund !== 'none') {
@@ -220,6 +225,7 @@ export function bookingsMemoryImpl(mem: BookingsMemory, caller: { contactId?: st
       if (!['held', 'pending', 'confirmed'].includes(b.status)) fail('INVALID_STATE', `A ${b.status} booking can't be moved`, 409, { status: b.status })
       if (holdLapsed(b)) fail('HOLD_EXPIRED', 'The hold on this booking has run out')
       const claims = claimsOf({ quantity: b.quantity, ...input })
+      const was = { startsAt: b.startsAt, endsAt: b.endsAt }
       // Check against everything except this booking's own claims; only then release + claim.
       const own = mem.allocations.filter((a) => a.bookingId === b.id)
       const freedSeats = new Map<string, number>()
@@ -232,6 +238,7 @@ export function bookingsMemoryImpl(mem: BookingsMemory, caller: { contactId?: st
         b.startsAt = input.startsAt ? iso(ms(input.startsAt)) : visible.startsAt
         b.endsAt = input.endsAt ? iso(ms(input.endsAt)) : visible.endsAt
         b.updatedAt = iso(now())
+        clearForMove(b, was)
       } catch (e) {
         for (const [slotId, n] of freedSeats) { const s = mem.slots.find((x) => x.id === slotId); if (s) s.booked += n }
         throw e
@@ -310,6 +317,8 @@ export function bookingsMemoryImpl(mem: BookingsMemory, caller: { contactId?: st
     },
     async complete(bookingId: string) { return outcome(find(bookingId), 'completed') },
     async noShow(bookingId: string) { return outcome(find(bookingId), 'no_show') },
+    async reopen(bookingId: string) { return outcome(find(bookingId), 'confirmed') },
+    ...atTheDoor,
     async freebusy(q: any = {}) {
       const refs = (q.resources || []).map((r: any) => (typeof r === 'string' ? { type: r.slice(0, r.indexOf(':')), id: r.slice(r.indexOf(':') + 1) } : r))
       return {
@@ -402,10 +411,11 @@ export function bookingsMemoryImpl(mem: BookingsMemory, caller: { contactId?: st
     },
   }
 
-  function outcome(b: any, to: 'completed' | 'no_show') {
+  // confirmed, completed and no_show each go to either of the others: a wrong tap is taken back.
+  function outcome(b: any, to: 'confirmed' | 'completed' | 'no_show') {
     if (b.status === to) return copy(withAllocations(b))
-    if (b.status !== 'confirmed') fail('INVALID_STATE', `Only a confirmed booking can be marked ${to}`, 409, { status: b.status })
-    b.status = to
+    if (!['confirmed', 'completed', 'no_show'].includes(b.status)) fail('INVALID_STATE', to === 'confirmed' ? `A ${b.status} booking has no outcome to take back` : `Only a confirmed booking can be marked ${to}`, 409, { status: b.status })
+    b.status = to; b.updatedAt = iso(now())
     return copy(withAllocations(b))
   }
 }

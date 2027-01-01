@@ -2,11 +2,17 @@
 // whole units for zero-decimal currencies such as JPY and KRW) and shown in the language the page is in,
 // so a German visitor sees "12,99 €", an English one "€12.99".
 
-/** The language the page is showing: `<html lang>` (Portal, Hub and Studio keep it set), else the browser's, else English. */
+import { visitorLocale } from './visitorLocale'
+
+/**
+ * The language the page is showing: `<html lang>` (Portal, Hub and Studio keep it set), else the browser's,
+ * else English. A page language with no region takes the visitor's when it is the same language ("en" for a
+ * UK visitor gives "en-GB"), so use it to format. For the bare language, use `i18n.language()`.
+ */
 export function pageLocale(): string {
   try {
     const lang = typeof document !== 'undefined' ? document.documentElement.getAttribute('lang') : null
-    if (lang) return lang
+    if (lang) return visitorLocale(lang)
   } catch {
     /* no DOM */
   }

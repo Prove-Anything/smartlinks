@@ -62,6 +62,17 @@ export var adminCards;
             return post(`${base(collectionId)}/${encodeURIComponent(appId)}/${encodeURIComponent(cardId)}/refresh`, {});
         }
         admin.refresh = refresh;
+        /**
+         * Run one of a card's actions (a button that has `run`): the app does it, and answers with the card as it now
+         * stands. Ask the person first; the SDK's card view does. An app that says no throws with its own words.
+         * POST /admin/collection/:collectionId/cards/:appId/:cardId/action
+         */
+        async function runAction(cardId, params) {
+            checkArgs("adminCards.admin.runAction(cardId, { collectionId, appId, action, … })", arguments, true);
+            const { collectionId, appId } = params, body = __rest(params, ["collectionId", "appId"]);
+            return post(`${base(collectionId)}/${encodeURIComponent(appId)}/${encodeURIComponent(cardId)}/action`, body);
+        }
+        admin.runAction = runAction;
         /** Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it. */
         async function setLayout(params) {
             checkArgs("adminCards.admin.setLayout({ collectionId, … })", arguments, false);

@@ -20,7 +20,10 @@ export declare namespace shortLinks {
      * screens, server functions). They fail for anyone else.
      */
     namespace admin {
-        /** The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time. */
+        /**
+         * The business's links, newest first (or most opened, `orderBy: [{ opens: 'desc' }]`), 50 at a time unless
+         * you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page.
+         */
         function list(params: {
             collectionId: string;
         } & ShortLinkListOptions): Promise<ListResult<ShortLink>>;
@@ -38,6 +41,8 @@ export declare namespace shortLinks {
         } & ShortLinkInput): Promise<ShortLink>;
         /**
          * Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
+         *
+         * **Replaces:** `target` and `utm` are each replaced whole by the one you send.
          * @throws `shortLinks.blocked` (403) for a link SmartLinks switched off
          */
         function update(linkId: string, params: {
@@ -64,9 +69,12 @@ export declare namespace shortLinks {
         function opensAll(params: {
             collectionId: string;
         } & ShortLinkOpensOptions): Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>;
-        /** The short domains the business can make links on. A small fixed set: it always comes back whole. */
+        /**
+         * The short domains the business can make links on, in `items`. A small fixed set: it always comes back
+         * whole, so there is no `limit` or `cursor` and `nextCursor` is always `null`.
+         */
         function domains(params: {
             collectionId: string;
-        }): Promise<ShortDomain[]>;
+        }): Promise<ListResult<ShortDomain>>;
     }
 }

@@ -4,8 +4,15 @@
 import * as cache from './cache.js';
 import { collections } from './api/collection.js';
 import { getBaseURL, hasAuthCredentials } from './http.js';
+import { API_VERSION, API_VERSION_HEADER } from './apiVersion.js';
 import { trackTranslation } from './translationActivity.js';
+import { currentAppUrl } from './utils/appAddress.js';
 import { postDataChanged } from './dataChanged.js';
+/**
+ * What an app in the frame may ask the visitor for (a camera to scan with, where they are). The browser gives these
+ * to a frame from another address only when the page passes them on, and still asks the visitor itself.
+ */
+const FRAME_ALLOW = 'camera; microphone; geolocation; fullscreen; clipboard-read; clipboard-write; autoplay; encrypted-media; picture-in-picture; web-share; payment';
 /**
  * Parent-side iframe responder for SmartLinks microapp embedding.
  *
@@ -76,8 +83,12 @@ export class IframeResponder {
      * Returns the src URL to set on the iframe.
      */
     async attach(iframe) {
+        var _a, _b;
         await this.ready;
         this.iframe = iframe;
+        // Before the src is set, or it has no effect. A host that chose its own keeps it.
+        if (!((_a = iframe.getAttribute) === null || _a === void 0 ? void 0 : _a.call(iframe, 'allow')))
+            (_b = iframe.setAttribute) === null || _b === void 0 ? void 0 : _b.call(iframe, 'allow', FRAME_ALLOW);
         // Set up message listener
         this.messageHandler = this.handleMessage.bind(this);
         window.addEventListener('message', this.messageHandler);
@@ -155,7 +166,7 @@ export class IframeResponder {
         var _a, _b;
         // Use explicit override if provided
         if (this.options.appUrl) {
-            this.appUrl = this.options.appUrl;
+            this.appUrl = currentAppUrl(this.options.appUrl);
             return;
         }
         // Check pre-populated cache
@@ -189,7 +200,7 @@ export class IframeResponder {
         if (!app.publicIframeUrl) {
             throw new Error(`App "${app.id}" does not have a publicIframeUrl configured`);
         }
-        return app.publicIframeUrl;
+        return currentAppUrl(app.publicIframeUrl);
     }
     // ===========================================================================
     // URL Building
@@ -511,10 +522,14 @@ export class IframeResponder {
             // "Am I logged in?" (GET /account) with no logged-in user cached. The positive
             // path above already served logged-in users (cache.user set).
             if (proxyData.method === 'GET' && path.includes('/account') && !this.cache.user) {
+                const headers = (proxyData.headers || {});
                 const notAuthenticated = () => {
+                    var _a;
+                    // As the server names it for the version the framed app asks for: an app on SDK 2 keeps its old code.
+                    const version = (_a = Object.entries(headers).find(([k]) => k.toLowerCase() === API_VERSION_HEADER.toLowerCase())) === null || _a === void 0 ? void 0 : _a[1];
                     response.statusCode = 401;
                     response.error = 'Not authenticated';
-                    response.errorBody = { account: null, errorCode: 'NOT_AUTHENTICATED' };
+                    response.errorBody = { account: null, errorCode: version && version >= API_VERSION ? 'NOT_SIGNED_IN' : 'NOT_AUTHENTICATED' };
                     this.sendResponse(event, response);
                 };
                 // Pre-emptive gate: will this request carry ANY credential the server could
@@ -522,7 +537,6 @@ export class IframeResponder {
                 // proxy fetch forwards no cookie, so if neither the parent SDK nor the
                 // forwarded headers carry a token, the call is provably pointless — answer
                 // "not authenticated" locally, zero network calls.
-                const headers = (proxyData.headers || {});
                 const hasHeaderAuth = Object.keys(headers).some((k) => k.toLowerCase() === 'authorization' && !!headers[k]);
                 if (!hasAuthCredentials() && !hasHeaderAuth) {
                     notAuthenticated();

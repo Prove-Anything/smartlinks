@@ -13,7 +13,7 @@ Wallet passes: an event ticket, booking, membership card or loyalty card in the 
   `addLinks(params: { collectionId: string; ref: WalletPassRef } & { editToken?: string }): Promise<{ ok: true; pass: WalletPassSummary }>`
 - `walletPasses.mine`: The signed-in person's active passes on this site, with their links, a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `mine(params: { collectionId: string } & ListOptions): Promise<ListResult<WalletPassSummary>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 
 ### walletPasses.admin
 
@@ -23,7 +23,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `status(params: { collectionId: string }): Promise<{ ok: true; google: boolean; apple: boolean }>`
 - `walletPasses.admin.list`: Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. Voided passes are left out unless `includeVoided` is true.
   `list(params: { collectionId: string } & (ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean })): Promise<ListResult<WalletPass>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `walletPasses.admin.get`: One pass, with its links (admin).
   `get(passId: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass }>`
 - `walletPasses.admin.byCode`: The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass.

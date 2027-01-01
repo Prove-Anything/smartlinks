@@ -35,6 +35,7 @@
 
 import { readContext } from './context'
 import { formatMinor } from './utils/money'
+import { visitorLocale } from './utils/visitorLocale'
 
 export type Catalog = { [key: string]: string | Catalog }
 
@@ -281,7 +282,7 @@ export function t(key: string, values?: Record<string, unknown> & { count?: numb
   return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, name: string) => {
     const v = values[name]
     if (v === undefined || v === null) return m
-    return typeof v === 'number' ? v.toLocaleString(current) : String(v)
+    return typeof v === 'number' ? v.toLocaleString(visitorLocale(current)) : String(v)
   })
 }
 
@@ -301,19 +302,19 @@ export function snapshot(): number {
   return version
 }
 
-/** Dates and numbers in the current language. */
+/** Dates and numbers in the current language, the way the visitor's region writes them (see visitorLocale). */
 export const format = {
   number: (n: number, opts?: Intl.NumberFormatOptions): string => {
-    try { return new Intl.NumberFormat(current, opts).format(n) } catch { return String(n) }
+    try { return new Intl.NumberFormat(visitorLocale(current), opts).format(n) } catch { return String(n) }
   },
   date: (d: Date | string | number, opts?: Intl.DateTimeFormatOptions): string => {
-    try { return new Intl.DateTimeFormat(current, opts ?? { dateStyle: 'medium' } as Intl.DateTimeFormatOptions).format(new Date(d)) } catch { return String(d) }
+    try { return new Intl.DateTimeFormat(visitorLocale(current), opts ?? { dateStyle: 'medium' } as Intl.DateTimeFormatOptions).format(new Date(d)) } catch { return String(d) }
   },
   dateTime: (d: Date | string | number, opts?: Intl.DateTimeFormatOptions): string => {
-    try { return new Intl.DateTimeFormat(current, opts ?? { dateStyle: 'medium', timeStyle: 'short' } as Intl.DateTimeFormatOptions).format(new Date(d)) } catch { return String(d) }
+    try { return new Intl.DateTimeFormat(visitorLocale(current), opts ?? { dateStyle: 'medium', timeStyle: 'short' } as Intl.DateTimeFormatOptions).format(new Date(d)) } catch { return String(d) }
   },
   /** Minor units as money in the current language: `money(129950, 'EUR')` → "1.299,50 €" in German. */
-  money: (minor: number, currency: string): string => formatMinor(minor, currency, current),
+  money: (minor: number, currency: string): string => formatMinor(minor, currency, visitorLocale(current)),
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -327,6 +328,10 @@ export interface AppWordsOptions {
    * the bundle (a page chunk under `assets/` looks one folder up), so a container mounted in Portal reads
    * its own `fr.json`, not Portal's. In a dev server, where the code isn't in a bundle, the page's own
    * `i18n/` folder is tried next.
+   *
+   * A UMD build has no `import.meta.url` (Vite compiles it to `undefined`). When a host loads that build
+   * with a script tag, the script's own address is used instead, as long as `forApp` is called while the
+   * bundle first runs (at the top of a module, not inside a component).
    */
   moduleUrl?: string
   /** Where the catalogs are, when you know exactly (overrides moduleUrl). */
@@ -361,17 +366,42 @@ const appSets = new Set<AppSet>()
 
 const withSlash = (u: string): string => (u.endsWith('/') ? u : `${u}/`)
 
+/** The classic script running right now. Null in a module, after an `await`, in an event, or with no page. */
+function runningScript(): HTMLOrSVGScriptElement | null {
+  try {
+    return document.currentScript || null
+  } catch {
+    return null
+  }
+}
+
+/** The script this SDK itself arrived in, when that was a classic script: the host's own, never an app's. */
+const sdkScript = runningScript()
+
+/**
+ * The address of the bundle calling us, for a UMD build that can't say (its `import.meta.url` is undefined).
+ * A bundle loaded with a script tag is `document.currentScript` while it first runs. The script the SDK
+ * came in is the host's, so an app whose source the host runs from there is not mistaken for it.
+ */
+function callingBundleUrl(): string | undefined {
+  const script = runningScript()
+  if (!script || script === sdkScript) return undefined
+  const src = (script as HTMLScriptElement).src // an inline script has '', an SVG one has none
+  return typeof src === 'string' && src ? src : undefined
+}
+
 /** Where an app's catalogs may be, in order: an exact base, else beside its bundle, else beside the page. */
 function appBases(options: AppWordsOptions): string[] {
   if (options.baseUrl) return [withSlash(options.baseUrl)]
   const out: string[] = []
-  if (options.moduleUrl) {
+  const moduleUrl = options.moduleUrl || callingBundleUrl()
+  if (moduleUrl) {
     try {
-      const folder = new URL('.', options.moduleUrl)
+      const folder = new URL('.', moduleUrl)
       // Vite puts a page's chunks in assets/; the catalogs are beside the page, one folder up.
       const home = /\/assets\/$/.test(folder.pathname) ? new URL('..', folder) : folder
       out.push(new URL('i18n/', home).toString())
-    } catch { /* not a URL */ }
+    } catch { /* not a URL with a folder (a blob: or data: script) */ }
   }
   try {
     out.push(new URL('i18n/', document.baseURI).toString())
@@ -429,7 +459,7 @@ function fill(text: string, values?: Record<string, unknown>): string {
   return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, name: string) => {
     const v = values[name]
     if (v === undefined || v === null) return m
-    return typeof v === 'number' ? v.toLocaleString(current) : String(v)
+    return typeof v === 'number' ? v.toLocaleString(visitorLocale(current)) : String(v)
   })
 }
 

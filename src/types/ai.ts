@@ -74,11 +74,22 @@ export interface ResponseTool {
   [key: string]: any
 }
 
+/**
+ * One piece of a Responses message: its own words (`input_text`, `input_image` with the address as plain
+ * text), not the chat completions ones ({@link ContentPart}).
+ */
+export type ResponseInputPart =
+  | { type: 'input_text'; text: string }
+  | { type: 'input_image'; image_url?: string; file_id?: string; detail?: 'auto' | 'low' | 'high' }
+  | { type: 'input_file'; file_id?: string; file_url?: string; file_data?: string; filename?: string }
+  /** What the assistant said earlier, when you send a conversation back. */
+  | { type: 'output_text'; text: string }
+
 /** Structured input item accepted by the Responses API. */
 export interface ResponseInputItem {
   role?: 'system' | 'user' | 'assistant' | 'function' | 'tool'
   type?: string
-  content?: string | ContentPart[]
+  content?: string | Array<ResponseInputPart | ContentPart>
   name?: string
   function_call?: FunctionCall
   tool_calls?: ToolCall[]
@@ -382,72 +393,6 @@ export interface AiUsageTotals {
   totalTokens: number
   requests: number
   images: number
-}
-
-/** TTS request */
-export interface TtsInput {
-  text: string
-  voice?: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer'
-  speed?: number
-  format?: 'mp3' | 'opus' | 'aac' | 'flac'
-}
-
-// ============================================================================
-// Podcast Types
-// ============================================================================
-
-/** Podcast generation request */
-export interface GeneratePodcastInput {
-  productId: string
-  documentText?: string
-  duration?: number
-  style?: 'casual' | 'professional' | 'educational' | 'entertaining'
-  voices?: {
-    host1?: string
-    host2?: string
-  }
-  includeAudio?: boolean
-  language?: string
-  customInstructions?: string
-}
-
-/** Podcast script */
-export interface PodcastScript {
-  title: string
-  description: string
-  segments: Array<{
-    speaker: 'host1' | 'host2'
-    text: string
-    timestamp?: number
-    duration?: number
-  }>
-}
-
-/** Podcast generation response */
-export interface GeneratePodcastResult {
-  success: boolean
-  podcastId: string
-  script: PodcastScript
-  audio?: {
-    host1Url?: string
-    host2Url?: string
-    mixedUrl?: string
-  }
-  metadata: {
-    duration: number
-    wordCount: number
-    generatedAt: string
-  }
-}
-
-/** Podcast status */
-export interface PodcastStatus {
-  podcastId: string
-  status: 'generating_script' | 'generating_audio' | 'mixing' | 'completed' | 'failed'
-  progress: number
-  estimatedTimeRemaining?: number
-  error?: string
-  result?: GeneratePodcastResult
 }
 
 /** Request shape for AI generateImage calls (admin) */

@@ -18,7 +18,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `userGroups.admin.list`: The collection's user groups (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `list(params: { collectionId: string } & ListOptions): Promise<ListResult<UserGroup>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `userGroups.admin.get`: One user group (admin).
   `get(userGroupId: string, params: { collectionId: string }): Promise<UserGroup>`
 - `userGroups.admin.create`: Create a user group (admin). Its key is made from the name unless you give one.
@@ -27,20 +27,20 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `update(userGroupId: string, params: { collectionId: string } & UserGroupUpdateInput): Promise<UserGroup>`
 - `userGroups.admin.remove`: Delete a user group (admin). Its members lose whatever it allowed.
   `remove(userGroupId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `userGroups.admin.members`: The people in a user group, with name and email (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `members(params: { collectionId: string; userGroupId: string } & ListOptions): Promise<ListResult<UserGroupMember>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `userGroups.admin.addMember`: Add one person (admin), by user id or by email. By email, the person is found in the collection's logins or added to them (no welcome email is sent). Adding someone who is already in changes nothing.
   `addMember(userGroupId: string, params: { collectionId: string } & AddUserGroupMemberInput): Promise<UserGroup>`
 - `userGroups.admin.removeMember`: Remove one person (admin).
   `removeMember(userGroupId: string, params: { collectionId: string; userId: string }): Promise<UserGroup>`
 - `userGroups.admin.history`: What changed, newest first (admin): user groups created, renamed and deleted, and every person added or removed, each with the admin who did it (`actorId`) and when (`at`). Give `userGroupId` for one user group, `userId` for everything about one person, or neither for the whole collection. Covers the last 30 days unless you give `from` / `to` (at most 400 days). Takes about a second. A page at a time:
   `history(named: { collectionId: string } & UserGroupHistoryOptions): Promise<ListResult<UserGroupChange>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `userGroups.admin.ofUser`: The user groups one person is in (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `ofUser(params: { collectionId: string; userId: string } & ListOptions): Promise<ListResult<UserGroupRef>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 
 ## Types
 

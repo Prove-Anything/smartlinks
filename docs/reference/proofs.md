@@ -11,24 +11,24 @@ A proof is one owned item of a product: a single bottle, ticket or bike.
 
 - `proofs.get`: Retrieves a single Proof by Collection ID, Product ID, and Proof ID. Both public and admin endpoints now include productId in the path.
   `get(proofId: string, params: { collectionId: string; productId: string; include?: string[] }): Promise<Proof>`
-  Uses [Proof](shared-types.md#proof).
+  Uses [Proof](shared-types-2.md#proof).
 - `proofs.list`: List all Proofs for a Collection, a page at a time. GET /public/collection/:collectionId/proof
   `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'product'> })): Promise<ListResult<Proof>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Proof](shared-types.md#proof).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Proof](shared-types-2.md#proof).
 - `proofs.updateValues`: Owner self-service update of a proof's owner-writable data. PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values
   `updateValues(proofId: string, params: { collectionId: string; productId: string; values: ProofValuesUpdateInput }): Promise<Proof>`
-  Uses [JsonValue](shared-types.md#jsonvalue), [Proof](shared-types.md#proof).
+  Uses [JsonValue](shared-types-2.md#jsonvalue), [Proof](shared-types-2.md#proof).
 - `proofs.claim`: Claim a proof for a product using a proof ID (serial number, NFC tag, etc.). PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim
   `claim(proofId: string, params: { collectionId: string; productId: string } & ProofClaimInput): Promise<Proof>`
-  Uses [Proof](shared-types.md#proof).
+  Uses [Proof](shared-types-2.md#proof).
 - `proofs.claimProduct`: Claim a product without providing a proof ID. System auto-generates a unique serial number on-demand. Requires allowAutoGenerateClaims to be enabled on the collection or product. PUT /public/collection/:collectionId/product/:productId/proof/claim
   `claimProduct(params: { collectionId: string; productId: string } & ProofClaimInput): Promise<Proof>`
-  Uses [Proof](shared-types.md#proof).
+  Uses [Proof](shared-types-2.md#proof).
 - `proofs.createGrant`: Create a share grant on a proof (owner / collection admin only). The returned grant includes `token` — the opaque bearer secret, available ONLY on this response. Embed it in a share link and hand recipients {@link redeemGrant} / {@link setGrantToken }.
   `createGrant(params: { collectionId: string; productId: string; proofId: string } & GrantCreateOptions): Promise<ProofGrant>`
 - `proofs.listGrants`: List the active + past grants on a proof (owner / collection admin only), a page at a time. Tokens are never returned here.
   `listGrants(params: { collectionId: string; productId: string; proofId: string } & ListOptions): Promise<ListResult<ProofGrant>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `proofs.revokeGrant`: Revoke a grant by id (owner / collection admin only). Takes effect immediately.
   `revokeGrant(grantId: string, params: { collectionId: string; productId: string; proofId: string }): Promise<void>`
 - `proofs.redeemGrant`: Redeem a grant token (anonymous or signed-in). Records the redemption and returns the granted scope, or — for a `verify_owner` grant — an ownership assertion (never the account). After redeeming, call {@link setGrantToken } so subsequent data requests carry the token.
@@ -37,7 +37,7 @@ A proof is one owned item of a product: a single bottle, ticket or bike.
   `transfer(proofId: string, params: { collectionId: string; productId: string } & TransferProofOptions): Promise<TransferProofResult>`
 - `proofs.acceptTransfer`: Accept a directed transfer (the named recipient only). Completes the ownership move — the proof's `userId` becomes the caller and the previous owner's private data and share grants are cleared/voided.
   `acceptTransfer(proofId: string, params: { collectionId: string; productId: string } & TransferOptions): Promise<{ ok: boolean; proof: Proof }>`
-  Uses [Proof](shared-types.md#proof).
+  Uses [Proof](shared-types-2.md#proof).
 - `proofs.declineTransfer`: Turn down a directed transfer: it isn't theirs, or they don't want it. For the person it is for, by the same rule as {@link acceptTransfer}. The proof stays with its owner, who can hand it over again. Comms role: `sender`.
   `declineTransfer(proofId: string, params: { collectionId: string; productId: string } & TransferOptions): Promise<{ ok: boolean }>`
 - `proofs.cancelTransfer`: Cancel a pending push transfer (current owner / collection admin only).
@@ -46,10 +46,10 @@ A proof is one owned item of a product: a single bottle, ticket or bike.
   `getTransfer(proofId: string, params: { collectionId: string; productId: string }): Promise<{ transfer: ProofTransfer | null }>`
 - `proofs.listWaiting`: The transfers waiting for the signed-in person in this collection: ones that name them, and ones that wait for an email or phone their login has proven. Accept each with {@link acceptTransfer}, or turn it down with {@link declineTransfer}. The person must have signed in to this collection: a session made at another one is refused (403 `SIGN_IN_HERE`), whether or not anything waits.
   `listWaiting(params: { collectionId: string } & ListOptions): Promise<ListResult<WaitingTransfer>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `proofs.listSent`: The directed transfers the signed-in person has started that nobody has accepted yet. Until someone does, the proof is still theirs and still in their own list. Never says who a transfer is for. GET /public/collection/:collectionId/proof/transfers/sent
   `listSent(params: { collectionId: string } & ListOptions): Promise<ListResult<WaitingTransfer>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `proofs.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `proofs.adminIf(isAdmin).get(…)`. Always admin is `proofs.admin.get(…)`; always public is `proofs.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof proofs`
@@ -61,37 +61,37 @@ The same calls through the admin route: the business's own view and actions (Stu
 
 - `proofs.admin.get`: {@link proofs.get} through the admin route.
   `get(proofId: string, params: { collectionId: string; productId: string; include?: string[] }): Promise<AdminProof>`
-  Uses [Proof](shared-types.md#proof), [JsonValue](shared-types.md#jsonvalue).
+  Uses [Proof](shared-types-2.md#proof), [JsonValue](shared-types-2.md#jsonvalue).
 - `proofs.admin.query`: The standard query on proofs (admin only): filter, sort, page, count and total a collection's proofs in one call, and follow a proof to its `product` and its `owner` (the owner's contact). POST /admin/collection/:collectionId/proof/query
   `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `proofs.admin.queryFields`: What a proofs query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/proof/query
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 - `proofs.admin.create`: Create a proof for a product (admin only). POST /admin/collection/:collectionId/product/:productId/proof
   `create(params: { collectionId: string; productId: string } & ProofInput): Promise<AdminProof>`
-  Uses [ProofValues](shared-types.md#proofvalues), [JsonValue](shared-types.md#jsonvalue), [Proof](shared-types.md#proof).
+  Uses [ProofValues](shared-types-2.md#proofvalues), [JsonValue](shared-types-2.md#jsonvalue), [Proof](shared-types-2.md#proof).
 - `proofs.admin.update`: Update a proof for a product (admin only). PUT /admin/collection/:collectionId/product/:productId/proof/:proofId
   `update(proofId: string, params: { collectionId: string; productId: string } & ProofUpdateInput): Promise<AdminProof>`
-  Uses [Proof](shared-types.md#proof), [JsonValue](shared-types.md#jsonvalue).
+  Uses [Proof](shared-types-2.md#proof), [JsonValue](shared-types-2.md#jsonvalue).
 - `proofs.admin.remove`: Delete a proof for a product (admin only). DELETE /admin/collection/:collectionId/product/:productId/proof/:proofId
   `remove(proofId: string, params: { collectionId: string; productId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `proofs.admin.listByUser`: Get proofs for a user in a collection (admin only), a page at a time. GET /admin/collection/:collectionId/proof/findByUser/:userId
   `listByUser(params: { collectionId: string; userId: string } & ListOptions): Promise<ListResult<AdminProof>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Proof](shared-types.md#proof), [JsonValue](shared-types.md#jsonvalue).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Proof](shared-types-2.md#proof), [JsonValue](shared-types-2.md#jsonvalue).
 - `proofs.admin.listByProduct`: Get proofs for a product (admin only), a page at a time. GET /admin/collection/:collectionId/product/:productId/proof
   `listByProduct(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AdminProof>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Proof](shared-types.md#proof), [JsonValue](shared-types.md#jsonvalue).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Proof](shared-types-2.md#proof), [JsonValue](shared-types-2.md#jsonvalue).
 - `proofs.admin.listForProduct`: Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back as `cursor` for the next page. For counting and sorting a collection's proofs use `proofs.admin.query`. POST /admin/collection/:collectionId/product/:productId/proof/find
   `listForProduct(params: { collectionId: string; productId: string } & ProofFindOptions): Promise<ListResult<AdminProof>>`
-  Uses [ListOptions](shared-types.md#listoptions), [JsonValue](shared-types.md#jsonvalue), [ListResult](shared-types.md#listresult), [Proof](shared-types.md#proof).
+  Uses [ListOptions](shared-types-2.md#listoptions), [JsonValue](shared-types-2.md#jsonvalue), [ListResult](shared-types-2.md#listresult), [Proof](shared-types-2.md#proof).
 - `proofs.admin.listByBatch`: Get proofs for a batch (admin only), a page at a time. GET /admin/collection/:collectionId/product/:productId/batch/:batchId/proof
   `listByBatch(params: { collectionId: string; productId: string; batchId: string } & ListOptions): Promise<ListResult<AdminProof>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Proof](shared-types.md#proof), [JsonValue](shared-types.md#jsonvalue).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Proof](shared-types-2.md#proof), [JsonValue](shared-types-2.md#jsonvalue).
 - `proofs.admin.migrate`: Migrate a proof to a different product within the same collection (admin only).
   `migrate(proofId: string, params: { collectionId: string; productId: string } & { targetProductId: string }): Promise<AdminProof>`
-  Uses [Proof](shared-types.md#proof), [JsonValue](shared-types.md#jsonvalue).
+  Uses [Proof](shared-types-2.md#proof), [JsonValue](shared-types-2.md#jsonvalue).
 
 ## Types
 

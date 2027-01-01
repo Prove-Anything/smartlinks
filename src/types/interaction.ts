@@ -100,7 +100,6 @@ export interface PublicInteractionsByUserInput extends ListOptions {
 
 // BigQuery analytics rows (Interactions)
 export interface InteractionEventRow {
-  orgId: string
   collectionId: string
   timestamp: string
   appId?: string
@@ -121,7 +120,6 @@ export interface OutcomeCount { outcome: string | null; count: number }
 // Base for interaction event payloads to avoid duplication
 export interface InteractionEventBase {
   collectionId: string,
-  orgId?: string,
   userId?: string
   contactId?: string
   interactionId: string
@@ -287,8 +285,12 @@ export interface SubmitInteractionResult {
   eventId: string
 }
 
+/**
+ * Why an event was refused: the `details` of the error `interactions.submitPublicEvent` throws (a
+ * `SmartlinksApiError` with `errorCode` `FORBIDDEN`). `duplicate` is a signed-in person who has already
+ * done it, `duplicate_anon` the same browser.
+ */
 export interface SubmitInteractionError {
-  error: 'FORBIDDEN'
   reason:
     | 'not_public'
     | 'auth_required'
@@ -298,6 +300,8 @@ export interface SubmitInteractionError {
     | 'before_start'
     | 'after_end'
     | 'origin_forbidden'
+    | 'entitlement_denied'
+    | 'entitlement_misconfigured'
 }
 
 // ---------------------------------------------------------------------------

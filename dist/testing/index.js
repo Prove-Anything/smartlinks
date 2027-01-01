@@ -14,7 +14,7 @@
 //  - `ctx.secrets` are FIXTURES you provide; real sealed secrets are server-only and
 //    never resolvable locally.
 //  - `ctx.fetch` is gated by the `network` capability just like production.
-//  - Without an injected impl, appRecords / counters / contacts / interactions / bookings run against
+//  - Without an injected impl, appRecords / counters / contacts / interactions / messages / bookings run against
 //    an in-memory store with the platform's rules (claim: singletonPer + customId; contacts by
 //    email/phone, fill-empty only; bookings: capacity, per-person limits, no overlapping time,
 //    idempotent creates), so idempotency, "never two of the same number" and "never oversold" are
@@ -77,7 +77,7 @@ function allowsSl(p, resource, op) {
 }
 /** A fresh in-memory store — pass the same one to several test contexts to simulate concurrent callers. */
 export function createFunctionTestMemory() {
-    return { records: [], counters: {}, contacts: [], interactions: [], bookings: createBookingsMemory(), transactions: {}, history: [] };
+    return { records: [], counters: {}, contacts: [], interactions: [], messages: [], bookings: createBookingsMemory(), transactions: {}, history: [] };
 }
 const stub = (method, args) => ({ __stub: true, method, args });
 /**
@@ -90,7 +90,7 @@ const stub = (method, args) => ({ __stub: true, method, args });
  * CapabilityError — exactly as it would in production.
  */
 export function createFunctionTestContext(opts) {
-    var _a, _b, _c, _d, _e, _f, _g;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j;
     const def = opts.def || {};
     const parsed = parseCapabilities(def.capabilities || []);
     const impl = opts.sl || {};
@@ -101,7 +101,8 @@ export function createFunctionTestContext(opts) {
         return fn ? fn(...args) : stub(`${resource}.${name}`, args);
     };
     const mem = opts.memory || createFunctionTestMemory();
-    // A memory built before history / transactions existed still works.
+    // A memory built before history / transactions / messages existed still works.
+    mem.messages = mem.messages || [];
     mem.history = mem.history || [];
     mem.transactions = mem.transactions || {};
     const ar = impl.appRecords || {};
@@ -423,11 +424,50 @@ export function createFunctionTestContext(opts) {
     if (!mem.bookings)
         mem.bookings = createBookingsMemory(); // a memory made before bookings existed
     const callerContactId = (_b = (_a = opts.caller) === null || _a === void 0 ? void 0 : _a.contactId) !== null && _b !== void 0 ? _b : (((_c = opts.caller) === null || _c === void 0 ? void 0 : _c.userId) ? `contact-of-${opts.caller.userId}` : null);
-    const bk = impl.bookings || bookingsMemoryImpl(mem.bookings, { contactId: callerContactId });
+    // Messages: the server's checks and answers (prove server/services/functions/messages.js), nothing sent.
+    sl.messages = {
+        send: gated('messages', 'write', async (input) => {
+            var _a;
+            const i = input && typeof input === 'object' ? input : {};
+            const bad = (message) => Object.assign(new Error(message), { code: 'BAD_REQUEST', status: 400 });
+            const text = (v) => typeof v === 'string' && !!v.trim();
+            if (text(i.templateId) === (i.message != null))
+                throw bad('Give either templateId or message: { subject, body }');
+            if (i.message != null && !text(i.message.body))
+                throw bad('message.body is required');
+            const channel = (_a = i.channel) !== null && _a !== void 0 ? _a : 'preferred';
+            if (!['preferred', 'email', 'sms', 'whatsapp', 'push', 'wallet'].includes(channel))
+                throw bad('channel must be one of preferred, email, sms, whatsapp, push, wallet');
+            if (i.about != null && !(text(i.about.type) && text(i.about.id)))
+                throw bad('about needs a type and an id');
+            if (i.replies != null) {
+                if (i.replies !== 'app')
+                    throw bad("replies takes 'app': what they write back comes to this app");
+                if (!allowsSl(parsed, 'replies', 'read'))
+                    throw new CapabilityError('sl:replies:read');
+                if (!i.about)
+                    throw bad("replies: 'app' needs about: { type, id }, so a reply says what it answers");
+                if (i.about.appId != null && i.about.appId !== (opts.appId || 'test-app'))
+                    throw bad("replies: 'app' needs about to be one of this app's own records");
+            }
+            if (i.to !== 'caller' && !text(i.contactId))
+                throw bad("Say who to message: contactId, or to: 'caller'");
+            const contactId = i.to === 'caller' ? callerContactId : i.contactId.trim();
+            if (!contactId)
+                return { ok: false, reason: 'no_contact' };
+            if (impl.messages && impl.messages.send)
+                return impl.messages.send(i);
+            const sent = channel === 'preferred' ? 'email' : channel;
+            const messageId = `message-${mem.messages.length + 1}`;
+            mem.messages.push(Object.assign(Object.assign({}, i), { messageId, contactId, channel: sent }));
+            return Object.assign({ ok: true, channel: sent, messageId }, (i.replies ? { repliesTo: ['email', 'sms', 'whatsapp'].includes(sent) ? 'app' : null } : {}));
+        }, 'messages.send'),
+    };
+    const bk = impl.bookings || bookingsMemoryImpl(mem.bookings, { contactId: callerContactId, userId: (_e = (_d = opts.caller) === null || _d === void 0 ? void 0 : _d.userId) !== null && _e !== void 0 ? _e : null });
     const bkFn = (obj, name) => (obj && typeof obj[name] === 'function' ? obj[name].bind(obj) : undefined);
-    const BOOKING_READS = new Set(['get', 'query', 'mine', 'freebusy']);
+    const BOOKING_READS = new Set(['get', 'query', 'mine', 'freebusy', 'door', 'tickets']);
     sl.bookings = {};
-    for (const m of ['create', 'get', 'query', 'mine', 'update', 'confirm', 'cancel', 'move', 'extendHold', 'complete', 'noShow', 'freebusy', 'message', 'checkout', 'refund']) {
+    for (const m of ['create', 'get', 'query', 'mine', 'update', 'confirm', 'cancel', 'move', 'extendHold', 'complete', 'noShow', 'reopen', 'freebusy', 'message', 'checkout', 'refund', 'door', 'arrivals', 'tickets']) {
         sl.bookings[m] = gated('bookings', BOOKING_READS.has(m) ? 'read' : 'write', bkFn(bk, m), `bookings.${m}`);
     }
     // In memory only (no Stripe): the payment for a checkout arrives, as Stripe's webhook would make it.
@@ -444,7 +484,7 @@ export function createFunctionTestContext(opts) {
     // Work orders, stock, bills of materials, made-from: capability + collection authority, as in production.
     const OPERATIONS = {
         workOrders: { resource: 'workorders', reads: ['get', 'list'], writes: ['create', 'update', 'setStatus', 'remove', 'startStage', 'progress', 'completeStage', 'skipStage', 'reopenStage', 'planStage', 'setStages'] },
-        stock: { resource: 'stock', reads: ['lines', 'totals', 'where', 'position', 'short'], writes: ['receive', 'produce', 'consume', 'move', 'allocate', 'release', 'hold', 'unhold', 'adjust'] },
+        stock: { resource: 'stock', reads: ['lines', 'totals', 'where', 'position', 'short', 'movements', 'minimums', 'low'], writes: ['setMinimums', 'receive', 'produce', 'consume', 'move', 'allocate', 'release', 'hold', 'unhold', 'adjust'] },
         boms: { resource: 'boms', reads: ['current', 'versions', 'whereUsed', 'explode'], writes: ['set', 'end'] },
         madeFrom: { resource: 'madefrom', reads: ['of', 'usedIn', 'trace'], writes: ['record', 'end'] },
     };
@@ -514,6 +554,50 @@ export function createFunctionTestContext(opts) {
             return { results };
         },
     };
+    // People and conversations: the permission each call asks for, as the platform's own table has it. Every
+    // call needs collection authority but those of the groups and names listed under `anyAuthority`.
+    const PEOPLE = {
+        contacts: { get: 'allcontacts:read', list: 'allcontacts:read', search: 'allcontacts:read', lookup: 'allcontacts:read', query: 'allcontacts:read', queryFields: 'allcontacts:read', create: 'allcontacts:write', update: 'allcontacts:write', remove: 'allcontacts:write' },
+        companies: { query: 'companies:read', queryFields: 'companies:read', suggestions: 'allcontacts:read' },
+        userGroups: { list: 'usergroups:read', get: 'usergroups:read', ofUser: 'usergroups:read', history: 'usergroups:read', addMember: 'usergroups:write', removeMember: 'usergroups:write' },
+        comms: { preferences: 'consent:read', channels: 'consent:read' },
+        team: { notify: 'team:write' },
+        cases: { get: 'cases:read', query: 'cases:read', entries: 'cases:read', aggregate: 'cases:read', summary: 'cases:read', create: 'cases:write', update: 'cases:write', addEntry: 'cases:write', erase: 'cases:erase' },
+        threads: { get: 'threads:read', list: 'threads:read', query: 'threads:read', queryFields: 'threads:read', aggregate: 'threads:read', create: 'threads:write', update: 'threads:write', reply: 'threads:write', removeReply: 'threads:write', remove: 'threads:write' },
+        conversations: { query: 'conversations:read', queryFields: 'conversations:read', about: 'conversations:read' },
+        replies: { get: 'replies:read', list: 'replies:read', file: 'replies:read' },
+        files: { get: 'files:read', read: 'files:read', link: 'files:read', list: 'files:read', create: 'files:write', fetch: 'files:write', extract: 'files:write', keep: 'files:write', remove: 'files:write' },
+    };
+    const anyAuthority = (group, m) => group === 'team' || group === 'files' || (group === 'threads' && ['get', 'list', 'create', 'update', 'reply', 'removeReply'].includes(m));
+    const mayUse = (capability) => {
+        const [resource, op] = capability.split(':');
+        if (!allowsSl(parsed, resource, op))
+            throw new CapabilityError(`sl:${capability}`);
+    };
+    // A query that brings in a linked thing (`expand`) needs the permission to read that thing.
+    const EXPANDS = { contact: 'allcontacts:read', company: 'companies:read', product: 'products:read' };
+    for (const [group, calls] of Object.entries(PEOPLE)) {
+        const given = impl[group] || {};
+        sl[group] = sl[group] || {};
+        for (const [m, capability] of Object.entries(calls)) {
+            sl[group][m] = async (...args) => {
+                mayUse(capability);
+                if (group === 'replies' && m === 'file')
+                    mayUse('files:write');
+                if (!anyAuthority(group, m))
+                    needAuthority();
+                if (m === 'query' && args[0] && args[0].expand) {
+                    const names = Array.isArray(args[0].expand) ? args[0].expand : Object.keys(args[0].expand);
+                    for (const name of names)
+                        if (EXPANDS[name])
+                            mayUse(EXPANDS[name]);
+                }
+                if (typeof given[m] === 'function')
+                    return given[m](...args);
+                return group === 'team' ? { ok: true, sent: 1 } : stub(`${group}.${m}`, args);
+            };
+        }
+    }
     const secretsMap = opts.secrets || {};
     const baseFetch = opts.fetch || (typeof fetch !== 'undefined' ? fetch : undefined);
     const via = (def.trigger && def.trigger.type) || 'http';
@@ -536,10 +620,10 @@ export function createFunctionTestContext(opts) {
             },
         },
         caller: {
-            userId: (_d = caller.userId) !== null && _d !== void 0 ? _d : null,
-            anonymous: (_e = caller.anonymous) !== null && _e !== void 0 ? _e : !caller.userId,
-            origin: (_f = caller.origin) !== null && _f !== void 0 ? _f : null,
-            ip: (_g = caller.ip) !== null && _g !== void 0 ? _g : null,
+            userId: (_f = caller.userId) !== null && _f !== void 0 ? _f : null,
+            anonymous: (_g = caller.anonymous) !== null && _g !== void 0 ? _g : !caller.userId,
+            origin: (_h = caller.origin) !== null && _h !== void 0 ? _h : null,
+            ip: (_j = caller.ip) !== null && _j !== void 0 ? _j : null,
             via,
             userGroups: Object.freeze([...(caller.userGroups || [])]),
         },

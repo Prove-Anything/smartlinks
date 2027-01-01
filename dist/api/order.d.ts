@@ -123,6 +123,8 @@ export declare namespace orders {
          *   }
          * })
          * ```
+         *
+         * **Merges:** `metadata` is merged into the stored one, key by key (one level). Every other field you send replaces what was there.
          */
         function update(orderId: string, params: {
             collectionId: string;

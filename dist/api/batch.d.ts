@@ -73,6 +73,8 @@ export declare namespace batches {
          * @param data - Batch update data
          * @returns Promise resolving to a AdminBatch object
          * @throws ErrorResponse if the request fails
+         *
+         * **Merges:** `admin` is merged into the stored one, key by key (one level), and so is any key the batch has no field of its own for. Every other field you send replaces what was there.
          */
         function update(batchId: string, params: {
             collectionId: string;

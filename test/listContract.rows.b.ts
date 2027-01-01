@@ -85,7 +85,7 @@ export const ROWS_B: Row[] = [
   { name: 'shop.products', call: (o) => SL.shop.products({ collectionId: C, productIds: ['p1', 'p2'], category: 'gifts', ...o }), opts: { q: 'lavender', orderBy: [{ amount: 'asc' }] } },
 
   // ── memberships.ts ───────────────────────────────────────────────────────────────────────────
-  { name: 'memberships.admin.list', call: (o) => SL.memberships.admin.list({ collectionId: C, live: true, ...o }) },
+  { name: 'memberships.admin.list', call: (o) => SL.memberships.admin.list({ collectionId: C, live: true, ...o }), opts: { endsAt: { gte: DAY, lte: END } } },
   { name: 'memberships.admin.listPlans', call: (o) => SL.memberships.admin.listPlans({ collectionId: C, active: true, ...o }) },
   { name: 'memberships.mine', call: (o) => SL.memberships.mine({ ...o, collectionId: C }) },
   { name: 'memberships.plans', call: (o) => SL.memberships.plans({ ...o, collectionId: C }) },

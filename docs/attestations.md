@@ -67,6 +67,7 @@ await attestations.admin.create({
   collectionId,
   subjectType:     'proof',
   subjectId:       proofId,
+  productId,
   attestationType: 'temperature_check',
   value:           { note: 'Temperature OK', celsius: 4.1 },
   unit:            '°C',
@@ -85,7 +86,6 @@ type AttestationGroupBy     = 'hour' | 'day' | 'week' | 'month'
 
 interface Attestation {
   id:              string
-  orgId:           string
   collectionId:    string
   subjectType:     AttestationSubjectType
   subjectId:       string
@@ -125,6 +125,7 @@ interface ChainVerifyResult {
 interface AttestationInput {
   subjectType:     AttestationSubjectType  // required
   subjectId:       string                  // required
+  productId?:      string                  // the item's product, for subjectType 'proof'
   attestationType: string                  // required
   recordedAt?:     string
   visibility?:     AttestationVisibility   // default 'public'
@@ -157,8 +158,8 @@ Authorization: Bearer <Firebase ID Token>
 ```
 
 The middleware resolves the UID and checks ownership:
-- `subjectType=proof` → checks `proof.userId` in Firestore
-- `subjectType=container` → checks `container.metadata.proofId`
+- `subjectType=proof` → checks the owner of the item the entry is about
+- `subjectType=container` → checks the item in `container.metadata.proofId`, with `metadata.productId` when that id repeats
 
 When ownership is confirmed the request is served at `audience='owner'`, which includes `ownerData`.
 
@@ -333,9 +334,17 @@ const { items: records, nextCursor, audience } = await attestations.list({
   collectionId: 'coll_123',
   subjectType: 'proof',
   subjectId:   'proof-uuid',
+  productId:   'prod_abc',
 })
 // audience === 'owner' when a valid Firebase token was provided
 ```
+
+**Send `productId` with an item.** Item ids repeat between products: item `1` of one product is not item `1` of
+another. The public list, latest and summary take `productId` and then answer for that item only. Without it they
+cover every item with that id, so one item's page can show another's public entries. Private parts always go to
+the item's own owner only. When adding, `productId` says which item the entry is about; without it the entry goes
+to the caller's own item, and someone who owns several items with that id, but not all, gets 400 `AMBIGUOUS_ITEM`.
+The admin reads do not take it.
 
 #### Time-series summary (always public)
 
@@ -453,6 +462,7 @@ GET    /api/v1/admin/collection/:collectionId/attestations/tree-latest
 |---|---|---|
 | `subjectType` | ✅ | Subject type |
 | `subjectId` | ✅ | Subject UUID |
+| `productId` | — | Public only: which product's item, for `subjectType=proof` |
 | `attestationType` | — | Filter by type |
 | `recordedAt[gte]` | — | Recorded on or after this date and time (ISO 8601). In the SDK: `recordedAt: { gte }` |
 | `recordedAt[lte]` | — | Recorded on or before this date and time. In the SDK: `recordedAt: { lte }` |
@@ -465,6 +475,7 @@ GET    /api/v1/admin/collection/:collectionId/attestations/tree-latest
 |---|---|---|
 | `subjectType` | ✅ | |
 | `subjectId` | ✅ | |
+| `productId` | — | Public only: which product's item, for `subjectType=proof` |
 | `attestationType` | ✅ | |
 | `valueField` | — | Dot-path inside `value` to aggregate |
 | `groupBy` | — | `hour` \| `day` \| `week` \| `month` (default `day`) |

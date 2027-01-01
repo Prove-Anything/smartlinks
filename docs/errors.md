@@ -62,6 +62,10 @@ Many routes name a more exact code (`UNKNOWN_PARAMETER`, `INVALID_QUERY`, `MFA_R
 each feature lists its own. So check the status helper when you mean "any 404", and `errorCode` when you
 mean one particular failure.
 
+The plain failures have one code each, on every route: `NOT_SIGNED_IN`, `FORBIDDEN`, `INVALID_REQUEST`, and
+`INVALID_CURSOR` for a cursor the list didn't give out. (An app's server functions are apart: see
+[server functions](server-functions.md).)
+
 Codes worth knowing everywhere:
 
 - **`UNKNOWN_PARAMETER`** (400): a list was given an option it doesn't read. `details` names the unknown
@@ -74,6 +78,25 @@ Codes worth knowing everywhere:
   [public access](public-access.md).
 - **`ROUTE_NOT_FOUND`** (404): the address itself doesn't exist. This means an SDK and API mismatch, not
   missing data. `isNotFound()` is `true` for it as well.
+
+## A wrong answer may be put right
+
+A few routes still answer with a status the table above does not allow: a 500 where the thing is simply
+not there, a 500 for bad input, a `200` with an empty object for something missing. Those are faults, and
+a fault is mended without a new API version and without notice. Three things can change this way:
+
+- **A wrong status is put right.** A 500 or 400 becomes the 404 it should be, a 500 becomes a 400, a 200
+  for a missing thing becomes a 404.
+- **Input that never worked is refused.** What was accepted and ignored, or accepted and then failed
+  further in, may be refused with a 400 that names it.
+- **A general code becomes an exact one.** Where a route named no code, so you got the status's general
+  one from the table, it may start naming the code that says what went wrong. A code a route already
+  names does not change without a new version.
+
+So write to the table, not to what one route does today: `error.isNotFound()` for "it isn't there",
+`error.isClientError()` for "my request was wrong", and never a check that depends on a 500. Everything
+else about an answer (its shape, its fields, a status that is right) changes only with a new
+[API version](api-versions.md).
 
 ## Nothing there
 

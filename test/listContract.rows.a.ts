@@ -32,7 +32,7 @@ export const ROWS_A: Row[] = [
 
   // ── appObjects.ts ──────────────────────────────────────────────────────────────────────────────
   { name: 'app.cases.list', call: (o) => SL.app.cases.list({ ...o, collectionId: C, appId: A }), opts: CASES },
-  { name: 'app.cases.admin.list', call: (o) => SL.app.cases.admin.list({ ...o, collectionId: C, appId: A }), opts: CASES },
+  { name: 'app.cases.admin.list', call: (o) => SL.app.cases.admin.list({ ...o, collectionId: C, appId: A }), opts: CASES, skip: { dueAt: 'the API reads it since the case engine work; SDK 3 does not offer it on this list yet' } },
   { name: 'app.options.list', call: (o) => SL.app.options.list({ ...o, collectionId: C, appId: A, source: 'type:machine' }), opts: { q: 'mix' } },
   { name: 'app.options.admin.list', call: (o) => SL.app.options.admin.list({ ...o, collectionId: C, appId: A, source: 'type:machine' }), opts: { q: 'mix' } },
   { name: 'app.records.list', call: (o) => SL.app.records.list({ ...o, collectionId: C, appId: A }), opts: RECORDS },
@@ -49,7 +49,7 @@ export const ROWS_A: Row[] = [
   { name: 'assets.list', call: (o) => SL.assets.list({ collectionId: C, appId: A, ...o }) },
   { name: 'assets.list (product)', call: (o) => SL.assets.list({ collectionId: C, productId: 'p1', appId: A, ...o }) },
   { name: 'assets.list (proof)', call: (o) => SL.assets.list({ collectionId: C, productId: 'p1', proofId: 'pr1', appId: A, ...o }) },
-  { name: 'assets.admin.list', call: (o) => SL.assets.admin.list({ collectionId: C, assetType: 'Image', include: ['temporary', 'derived'], ...o }), opts: { orderBy: [{ name: 'asc' }] } },
+  { name: 'assets.admin.list', call: (o) => SL.assets.admin.list({ collectionId: C, assetType: 'Image', include: ['temporary', 'derived'], ...o }), opts: { q: 'red shoe', orderBy: [{ name: 'asc' }] } },
   { name: 'assets.listForCollection', call: (o) => SL.assets.listForCollection({ ...o, collectionId: C }) },
   { name: 'assets.listForProduct', call: (o) => SL.assets.listForProduct({ ...o, collectionId: C, productId: 'p1' }) },
   { name: 'assets.listForProof', call: (o) => SL.assets.listForProof({ ...o, collectionId: C, productId: 'p1', proofId: 'pr1', appId: A }) },

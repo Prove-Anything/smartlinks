@@ -233,7 +233,11 @@ export declare namespace shop {
         function settings(params: {
             collectionId: string;
         }): Promise<ShopSettingsView>;
-        /** Change settings: merged into what's stored; `shipping.rates` is replaced as a whole. */
+        /**
+         * Change settings: merged into what's stored; `shipping.rates` is replaced as a whole.
+         *
+         * **Merges:** the settings you send are merged into the stored ones at every depth, so send only what changes. `shipping` is the exception: it is replaced whole (its `zones` are kept when you send `shipping` without them).
+         */
         function updateSettings(params: {
             collectionId: string;
         } & ShopSettingsPatch): Promise<ShopSettingsView>;

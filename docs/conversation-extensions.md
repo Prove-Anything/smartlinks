@@ -4,7 +4,8 @@
 
 Add your app's own way of working beside a conversation in **Messages' Inbox**:
 
-- **A panel:** "This customer's warranties", "Open cases", "Their last order".
+- **A panel:** "This customer's warranties", "Open cases", "Their last order". **If it is about the person, declare a
+  [person panel](person-panels.md) instead**: it shows here and on the CRM's contact page.
 - **An action:** a button such as "Make a case", which opens one of your admin screens with the conversation.
 - **A suggested reply:** staff ask your app for a reply, and your function writes it.
 
@@ -89,8 +90,9 @@ export async function panelWarranties(ctx, event): Promise<AdminCardPayload> {
 
 - **Paths are paths in your own admin.** Messages opens your app there.
 - **It is called each time someone opens the conversation**, so keep it to one cheap query.
-- **Budgets:** about 2 seconds and 8KB. A slow or failing panel shows "couldn't load" and never holds up the rest.
+- **Budgets:** about 2 seconds and 16KB. A slow or failing panel shows "couldn't load" and never holds up the rest.
 - **It runs as the admin looking at the conversation.**
+- **A website can have panels too.** Its admin and event functions run on SmartLinks, not in the site's own worker.
 
 ## Actions
 

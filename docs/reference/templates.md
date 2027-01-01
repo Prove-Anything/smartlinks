@@ -11,14 +11,14 @@ Message and page templates: store them, and render one with data.
 
 - `templates.listAllowed`: The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listAllowed(params: { collectionId: string } & ListOptions): Promise<ListResult<TemplateBase>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `templates.get`: One of a collection's templates, as a visitor sees it (public).
   `get(templateId: string, params: { collectionId: string }): Promise<TemplateBase>`
 - `templates.getGlobal`: One of the platform's own templates, shared by every collection (public).
   `getGlobal(templateId: string): Promise<TemplateBase>`
 - `templates.listAllowedGlobal`: The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `listAllowedGlobal(params: { collectionId: string } & ListOptions): Promise<ListResult<TemplateBase>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `templates.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `templates.adminIf(isAdmin).get(…)`. Always admin is `templates.admin.get(…)`; always public is `templates.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof templates`
@@ -30,7 +30,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `templates.admin.list`: The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `list(params: { collectionId: string } & ListOptions): Promise<ListResult<Template>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `templates.admin.get`: One template by id, as the business sees it (admin only). A visitor's view is `templates.get`.
   `get(templateId: string, params: { collectionId: string }): Promise<Template>`
 - `templates.admin.create`: Create a template (admin only).
@@ -39,7 +39,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `update(templateId: string, params: { collectionId: string } & TemplateUpdate): Promise<Template>`
 - `templates.admin.remove`: Delete a template (admin only).
   `remove(templateId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `templates.admin.uploadAsset`: Upload a file for a template to use, and get its URL (admin only).
   `uploadAsset(templateId: string, params: { collectionId: string; file: File | Blob }): Promise<{ url: string }>`
 - `templates.admin.render`: Render a saved template with the data given (admin only).
@@ -78,16 +78,25 @@ interface TemplateBase {
         email?: {
             subject: string;
             body: string;
-        };
+        } & TemplateLanguages<{
+            subject: string;
+            body: string;
+        }>;
         sms?: {
             body: string;
-        };
+        } & TemplateLanguages<{
+            body: string;
+        }>;
         push: {
             title: string;
             body: string;
             url?: string;
             iconUrl?: string;
-        };
+        } & TemplateLanguages<{
+            title: string;
+            body: string;
+            url: string;
+        }>;
         wallet?: {
             header: string;
             body: string;
@@ -113,11 +122,28 @@ interface TemplateBase {
 type TemplateInput = Omit<TemplateBase, 'id' | 'collectionId'>;
 ```
 
+### TemplateLanguages
+A channel's words in other languages, beside the main ones: `languages.de` has the same fields.
+
+```ts
+interface TemplateLanguages<Words> {
+    /** What the main words are written in. */
+    language?: string;
+    /** The other languages, by code: `de`, `fr-CA`, `zh-Hans`. */
+    languages?: Record<string, Partial<Words>>;
+}
+```
+
 ### TemplateRenderInput
 
 ```ts
 interface TemplateRenderInput {
     props: Record<string, any>;
+    /** With a channel, the answer is that channel's words as they would be sent. */
+    channel?: 'email' | 'sms' | 'push' | 'whatsapp';
+    /** Show it in this language. */
+    language?: string;
+    contactId?: string;
 }
 ```
 

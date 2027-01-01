@@ -20,6 +20,8 @@ version of the API it was built for, and the server keeps older versions working
   then keeps working unchanged.
 - **Breaking changes only arrive in a new version.** New routes, new fields in an answer and new optional
   parameters can appear at any time, so ignore fields you don't recognise.
+- **A field that isn't in the SDK's type isn't promised.** An answer may carry more than the type says. Such a
+  field can change or go without a new version, so don't read it.
 - **A route on its way out says so**: its answers carry `Deprecation`, and `Sunset` with the date it stops.
   After that date it answers `410` with `ENDPOINT_RETIRED`.
 
@@ -59,7 +61,7 @@ asks for `2026-11`).
 | Version | SDK | What changed |
 |---|---|---|
 | `2026-11` | 2.x | The baseline: the API as it was when versions were introduced. |
-| `2027-01` | 3.x | Every list answers `{ items, nextCursor, count? }` and pages with `limit` and `cursor` ([lists.md](lists.md)). Every error is `{ error: { code, message, details, requestId } }`, with codes in `UPPER_SNAKE`. A list refuses a query parameter it doesn't read (`400 UNKNOWN_PARAMETER`). See [upgrading-to-3.md](upgrading-to-3.md). |
+| `2027-01` | 3.x | Every list answers `{ items, nextCursor, count? }` and pages with `limit` and `cursor` ([lists.md](lists.md)). Every error is `{ error: { code, message, details, requestId } }`, with codes in `UPPER_SNAKE` and one code for each plain failure. A list refuses a query parameter it doesn't read (`400 UNKNOWN_PARAMETER`). See [upgrading-to-3.md](upgrading-to-3.md). |
 
 ## Without the SDK
 

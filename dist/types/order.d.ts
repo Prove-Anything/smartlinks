@@ -68,7 +68,6 @@ export interface OrderSummary {
  */
 export interface Order {
     id: string;
-    orgId: string;
     collectionId: string;
     orderRef?: string;
     customerId?: string;

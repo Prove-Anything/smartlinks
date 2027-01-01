@@ -691,46 +691,6 @@ interface FunctionCall {
 }
 ```
 
-### GeneratePodcastInput
-Podcast generation request
-
-```ts
-interface GeneratePodcastInput {
-    productId: string;
-    documentText?: string;
-    duration?: number;
-    style?: 'casual' | 'professional' | 'educational' | 'entertaining';
-    voices?: {
-        host1?: string;
-        host2?: string;
-    };
-    includeAudio?: boolean;
-    language?: string;
-    customInstructions?: string;
-}
-```
-
-### GeneratePodcastResult
-Podcast generation response
-
-```ts
-interface GeneratePodcastResult {
-    success: boolean;
-    podcastId: string;
-    script: PodcastScript;
-    audio?: {
-        host1Url?: string;
-        host2Url?: string;
-        mixedUrl?: string;
-    };
-    metadata: {
-        duration: number;
-        wordCount: number;
-        generatedAt: string;
-    };
-}
-```
-
 ### GuideCard
 Products the guide found, for the screen: each row can take the visitor there.
 
@@ -1805,36 +1765,6 @@ interface PdfRenderTooLarge {
 type PdfXProfile = 'pdfx-1a' | 'pdfx-4';
 ```
 
-### PodcastScript
-Podcast script
-
-```ts
-interface PodcastScript {
-    title: string;
-    description: string;
-    segments: Array<{
-        speaker: 'host1' | 'host2';
-        text: string;
-        timestamp?: number;
-        duration?: number;
-    }>;
-}
-```
-
-### PodcastStatus
-Podcast status
-
-```ts
-interface PodcastStatus {
-    podcastId: string;
-    status: 'generating_script' | 'generating_audio' | 'mixing' | 'completed' | 'failed';
-    progress: number;
-    estimatedTimeRemaining?: number;
-    error?: string;
-    result?: GeneratePodcastResult;
-}
-```
-
 ### PublicAgentRunInput
 Body for the PUBLIC agent loop (`ai.publicClient.agentRun`).
 
@@ -1880,13 +1810,39 @@ Structured input item accepted by the Responses API.
 interface ResponseInputItem {
     role?: 'system' | 'user' | 'assistant' | 'function' | 'tool';
     type?: string;
-    content?: string | ContentPart[];
+    content?: string | Array<ResponseInputPart | ContentPart>;
     name?: string;
     function_call?: FunctionCall;
     tool_calls?: ToolCall[];
     tool_call_id?: string;
     [key: string]: any;
 }
+```
+
+### ResponseInputPart
+One piece of a Responses message: its own words (`input_text`, `input_image` with the address as plain text), not the chat completions ones ({@link ContentPart}).
+
+```ts
+type ResponseInputPart = {
+    type: 'input_text';
+    text: string;
+} | {
+    type: 'input_image';
+    image_url?: string;
+    file_id?: string;
+    detail?: 'auto' | 'low' | 'high';
+} | {
+    type: 'input_file';
+    file_id?: string;
+    file_url?: string;
+    file_data?: string;
+    filename?: string;
+}
+/** What the assistant said earlier, when you send a conversation back. */
+ | {
+    type: 'output_text';
+    text: string;
+};
 ```
 
 ### ResponseTool
@@ -2150,18 +2106,6 @@ interface TranslateArgs {
 interface TranslateResult {
     translations: Record<string, string>;
     sourceLanguage: string;
-}
-```
-
-### TtsInput
-TTS request
-
-```ts
-interface TtsInput {
-    text: string;
-    voice?: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
-    speed?: number;
-    format?: 'mp3' | 'opus' | 'aac' | 'flac';
 }
 ```
 

@@ -102,6 +102,8 @@ export var batches;
          * @param data - Batch update data
          * @returns Promise resolving to a AdminBatch object
          * @throws ErrorResponse if the request fails
+         *
+         * **Merges:** `admin` is merged into the stored one, key by key (one level), and so is any key the batch has no field of its own for. Every other field you send replaces what was there.
          */
         async function update(batchId, params) {
             checkArgs("batches.admin.update(batchId, { collectionId, productId, … })", arguments, true);

@@ -1,4 +1,4 @@
-import type { Tag, TagIndexEntry, TagInput, TagCreateResult, BatchCreateTagInput, BatchCreateResult, TagUpdateInput, TagListOptions, LookupTagsInput, TagLookupResult, PublicGetTagResult, ByRefOptions, ByRefResult } from "../types/tags.js";
+import type { Tag, TagIndexEntry, TagInput, TagCreateResult, BatchCreateTagInput, BatchCreateResult, TagUpdateInput, TagListOptions, LookupTagsInput, TagExpand, TagLookupResult, PublicGetTagResult, ByRefOptions, ByRefResult } from "../types/tags.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -37,7 +37,7 @@ export declare namespace tags {
      *
      * // Step 2: full lookup with embedded data
      * const { tag, embedded } = await tags.getByCollection(
-     *   'NFC-001', { collectionId, embed: 'product,proof' }
+     *   'NFC-001', { collectionId, expand: ['product', 'proof'] }
      * )
      * ```
      */
@@ -47,20 +47,20 @@ export declare namespace tags {
     /**
      * Single tag lookup with optional embedded data (public).
      *
-     * `GET /public/collection/:collectionId/tags/:tagId?embed=product,proof,container,ref`
+     * `GET /public/collection/:collectionId/tags/:tagId?expand=product,proof,container,ref`
      *
-     * Supported `embed` values: `'product'`, `'proof'`, `'container'`, `'ref'`
-     * (`'collection'` is not supported — the collection is already known from the URL).
+     * `expand` says what to bring along in `embedded`: `'product'`, `'proof'`, `'container'`, `'ref'`,
+     * `'place'` (the collection is already known from the address).
      *
      * @param collectionId - Collection context
      * @param tagId - Physical tag identifier
-     * @param embed - Optional comma-separated embed string
+     * @param expand - Optional list of what to bring along
      * @returns `{ tag: Tag, embedded: TagEmbedded }`
      *
      * @example
      * ```typescript
      * const { tag, embedded } = await tags.getByCollection(
-     *   'NFC-001', { collectionId: 'coll_123', embed: 'product,proof' }
+     *   'NFC-001', { collectionId: 'coll_123', expand: ['product', 'proof'] }
      * )
      * const product = embedded.products?.[tag.productId!]
      * const proof   = embedded.proofs?.[tag.proofId!]
@@ -68,7 +68,7 @@ export declare namespace tags {
      */
     function getByCollection(tagId: string, params: {
         collectionId: string;
-        embed?: string;
+        expand?: TagExpand[];
     }): Promise<PublicGetTagResult>;
     /**
      * Batch tag lookup via POST (public).
@@ -79,7 +79,7 @@ export declare namespace tags {
      * Returns deduplicated embedded objects alongside the tag array.
      *
      * @param collectionId - Collection context
-     * @param data - `{ tagIds: string[], embed?: string }`, plus `limit` (default 50) and `cursor`
+     * @param data - `{ tagIds: string[], expand?: TagExpand[] }`
      * @returns `{ items: Tag[], nextCursor: string | null, count: number, embedded: TagEmbedded }`:
      *   the tags found, a page at a time
      *
@@ -87,7 +87,7 @@ export declare namespace tags {
      * ```typescript
      * const tagIds = ['NFC-001', 'NFC-002', 'NFC-003']
      * // Every tag found comes back in the one answer: a look-up is never paged.
-     * const { items, embedded } = await tags.resolve({ collectionId: 'coll_123', tagIds, embed: 'product,proof' })
+     * const { items, embedded } = await tags.resolve({ collectionId: 'coll_123', tagIds, expand: ['product', 'proof'] })
      * ```
      */
     function resolve(params: {
@@ -96,10 +96,10 @@ export declare namespace tags {
     /**
      * Reverse lookup by ref via GET (public).
      *
-     * `GET /public/collection/:collectionId/tags/by-ref?refType=container&refId=<uuid>&embed=ref`
+     * `GET /public/collection/:collectionId/tags/by-ref?refType=container&refId=<uuid>&expand=ref`
      *
      * @param collectionId - Collection context
-     * @param params - `refType` and `refId` are required; `embed` is optional; plus `limit` (default 50) and `cursor`
+     * @param params - `refType` and `refId` are required; `expand` is optional; plus `limit` (default 50) and `cursor`
      * @returns `{ items: Tag[], nextCursor: string | null, embedded: TagEmbedded }`: the linked tags, a page at a time
      *
      * @example
@@ -108,7 +108,7 @@ export declare namespace tags {
      *   collectionId: 'coll_123',
      *   refType: 'container',
      *   refId:   'container-uuid',
-     *   embed:   'container',
+     *   expand:  ['container'],
      *   limit:   50,
      * })
      * const container = embedded.containers?.[containerId]
@@ -123,7 +123,7 @@ export declare namespace tags {
      * `POST /public/collection/:collectionId/tags/by-ref`
      *
      * @param collectionId - Collection context
-     * @param data - `{ refType, refId, embed? }`, plus `limit` (default 50) and `cursor`
+     * @param data - `{ refType, refId, expand? }`, plus `limit` (default 50) and `cursor`
      * @returns `{ items: Tag[], nextCursor: string | null, embedded: TagEmbedded }`: the linked tags, a page at a time
      *
      * @example
@@ -132,7 +132,7 @@ export declare namespace tags {
      *   collectionId: 'coll_123',
      *   refType: 'container',
      *   refId:   'container-uuid',
-     *   embed:   'container',
+     *   expand:  ['container'],
      *   limit:   50,
      * })
      * ```
@@ -237,6 +237,8 @@ export declare namespace tags {
          * // Clear polymorphic ref
          * await tags.admin.update('NFC-001', { collectionId: 'coll_123', refType: null, refId: null })
          * ```
+         *
+         * **Merges:** `metadata` is merged into the stored one, key by key (one level). Every other field you send replaces what was there.
          */
         function update(tagId: string, params: {
             collectionId: string;

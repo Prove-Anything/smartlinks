@@ -3,7 +3,7 @@ import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, patch, del, requestWithOptions } from "../http"
 import type {
-  Container, AdminContainer, AdminContainerItem,
+  Container, AdminContainer,
   ContainerItem,
   ContainerInput,
   ContainerUpdateInput,
@@ -328,7 +328,7 @@ export namespace containers {
      * @param collectionId - Collection context
      * @param containerId - AdminContainer UUID
      * @param params - `history`, plus `limit` and `cursor`
-     * @returns `{ items: AdminContainerItem[], nextCursor: string | null }`
+     * @returns `{ items: ContainerItem[], nextCursor: string | null }`
      *
      * @example
      * ```typescript
@@ -340,12 +340,12 @@ export namespace containers {
      * ```
      */
     export async function listItems(named: { collectionId: string; containerId: string } & ContainerItemListOptions
-    ): Promise<ListResult<AdminContainerItem>> {
+    ): Promise<ListResult<ContainerItem>> {
       checkArgs("containers.admin.listItems({ collectionId, containerId, … })", arguments, false)
       const { collectionId, containerId, ...params } = named
       const qs = listQuery(params)
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/items${qs}`
-      return request<ListResult<AdminContainerItem>>(path)
+      return request<ListResult<ContainerItem>>(path)
     }
 
     /**
@@ -357,7 +357,7 @@ export namespace containers {
      * @param collectionId - Collection context
      * @param containerId - AdminContainer UUID
      * @param data - Items to add
-     * @returns `{ items: AdminContainerItem[] }` — the newly created membership records
+     * @returns `{ items: ContainerItem[] }` — the newly created membership records
      *
      * @example
      * ```typescript
@@ -381,12 +381,12 @@ export namespace containers {
     /**
      * Soft-remove items from a container (admin).
      *
-     * Sets `removedAt` on the specified `AdminContainerItem` records.  The records
+     * Sets `removedAt` on the specified `ContainerItem` records.  The records
      * are retained in the history log and can be queried with `history: true`.
      *
      * @param collectionId - Collection context
      * @param containerId - AdminContainer UUID
-     * @param data - `ids` array of `AdminContainerItem` UUIDs to remove
+     * @param data - `ids` array of `ContainerItem` UUIDs to remove
      * @returns `{ success: true, removedCount: number }`
      *
      * @example

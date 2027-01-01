@@ -162,20 +162,21 @@ await SL.interactions.submitPublicEvent({
 });
 
 // Anonymous submission (interaction must have allowAnonymousSubmit: true)
-const response = await SL.interactions.submitPublicEvent({
-  collectionId,
-  appId: 'my-app',
-  interactionId: interactionIds.npsScore,
-  outcome: '9',
-  metadata: {
-    anonId: SL.utils.getAnonId(),  // device-level dedup signal
-  },
-});
-
-if (!response.success) {
-  if (response.reason === 'duplicate_anon') {
+try {
+  await SL.interactions.submitPublicEvent({
+    collectionId,
+    appId: 'my-app',
+    interactionId: interactionIds.npsScore,
+    outcome: '9',
+    metadata: {
+      anonId: SL.utils.getAnonId(),  // device-level dedup signal
+    },
+  });
+} catch (error) {
+  // A refused event throws, and `details.reason` says why.
+  if (error instanceof SL.SmartlinksApiError && error.details?.reason === 'duplicate_anon') {
     // this device has already submitted
-  }
+  } else throw error;
 }
 ```
 
@@ -525,7 +526,7 @@ import type {
   InteractionEventBase,          // Event body for appendEvent and submitPublicEvent
   InteractionUpdateInput,          // Event body for updateEvent
   SubmitInteractionResult,      // { success: true; eventId: string }
-  SubmitInteractionError,         // { error: 'FORBIDDEN'; reason: string }
+  SubmitInteractionError,         // { reason }: the `details` of the error a refused event throws
   InteractionEventRow,            // Raw event record returned by query()
   OutcomeCount,                   // { outcome: string | null; count: number }
   InteractionPermissions,         // Full permissions config shape

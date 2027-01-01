@@ -354,27 +354,5 @@ export var comms;
             }
         }
         admin.sendTransactional = sendTransactional;
-        /**
-         * Logging: Append a single communication event.
-         * POST /admin/collection/:collectionId/comm/log
-         */
-        async function logCommunicationEvent(params) {
-            checkArgs("comms.admin.logCommunicationEvent({ collectionId, … })", arguments, false);
-            const { collectionId } = params, body = __rest(params, ["collectionId"]);
-            const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log`;
-            return post(path, body);
-        }
-        admin.logCommunicationEvent = logCommunicationEvent;
-        /**
-         * Logging: Append many communication events for a list of IDs.
-         * POST /admin/collection/:collectionId/comm/log/bulk
-         */
-        async function logBulkCommunicationEvents(params) {
-            checkArgs("comms.admin.logBulkCommunicationEvents({ collectionId, … })", arguments, false);
-            const { collectionId } = params, body = __rest(params, ["collectionId"]);
-            const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log/bulk`;
-            return post(path, body);
-        }
-        admin.logBulkCommunicationEvents = logBulkCommunicationEvents;
     })(admin = comms.admin || (comms.admin = {}));
 })(comms || (comms = {}));

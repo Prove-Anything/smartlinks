@@ -32,7 +32,7 @@ Communications namespace for sending notifications and managing user communicati
   `checkSubscription(params: { collectionId: string } & import("../types/comms").CommsSubscriptionCheckOptions): Promise<import("../types/comms").CommsSubscriptionCheckResult>`
 - `comms.listMethods`: Public: List registered contact methods. All of them come back in one answer: `nextCursor` is always null. GET /public/collection/:collectionId/comm/methods
   `listMethods(params: { collectionId: string } & import("../types/comms").CommsListMethodsOptions): Promise<import("../types/comms").CommsListMethodsResult>`
-  Uses [BroadcastChannel](shared-types.md#broadcastchannel), [ListResult](shared-types.md#listresult), [CommMethod](shared-types.md#commmethod).
+  Uses [BroadcastChannel](shared-types.md#broadcastchannel), [ListResult](shared-types-2.md#listresult), [CommMethod](shared-types-2.md#commmethod).
 - `comms.registerEmail`: Public: Register email method for a contact. POST /public/collection/:collectionId/comm/email/register
   `registerEmail(params: { collectionId: string } & import("../types/comms").RegisterEmailMethodInput): Promise<import("../types/comms").RegisterMethodResult>`
 - `comms.registerSms`: Public: Register SMS method for a contact. POST /public/collection/:collectionId/comm/sms/register
@@ -51,25 +51,19 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `updateSettings(params: { collectionId: string } & Partial<import("../types/comms").CommsSettings>): Promise<import("../types/comms").CommsSettingsGetResult>`
 - `comms.admin.listByUser`: Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /admin/collection/:collectionId/comm/query/by-user
   `listByUser(params: { collectionId: string } & CommsQueryByUser): Promise<ListResult<CommunicationEvent>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `comms.admin.listRecipientIds`: Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /admin/collection/:collectionId/comm/query/recipient-ids
   `listRecipientIds(params: { collectionId: string } & CommsRecipientIdsOptions): Promise<ListResult<RecipientId>>`
-  Uses [ListOptions](shared-types.md#listoptions), [IdField](shared-types.md#idfield), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [IdField](shared-types-2.md#idfield), [ListResult](shared-types-2.md#listresult).
 - `comms.admin.listRecipientsWithoutInteraction`: Analytics: the recipients of a broadcast or journey who did NOT then do an interaction. The ids come back in one answer (`nextCursor` is always null); `limit` is the most it returns. POST /admin/collection/:collectionId/comm/query/recipients/without-interaction
   `listRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionOptions): Promise<ListResult<RecipientId>>`
-  Uses [IdField](shared-types.md#idfield), [ListResult](shared-types.md#listresult).
+  Uses [IdField](shared-types-2.md#idfield), [ListResult](shared-types-2.md#listresult).
 - `comms.admin.listRecipientsWithInteraction`: Analytics: the recipients of a broadcast or journey who then did an interaction. With `includeOutcome: true` each item is `{ id, outcome }` instead of an id. One answer, no pages. POST /admin/collection/:collectionId/comm/query/recipients/with-interaction
   `listRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionOptions): Promise<ListResult<RecipientId | RecipientWithOutcome>>`
-  Uses [IdField](shared-types.md#idfield), [ListResult](shared-types.md#listresult).
+  Uses [IdField](shared-types-2.md#idfield), [ListResult](shared-types-2.md#listresult).
 - `comms.admin.sendTransactional`: Send a single transactional message to one contact using a template. No broadcast record is created. The send is logged to the contact's communication history with sourceType: 'transactional'.
   `sendTransactional(params: { collectionId: string } & TransactionalSendInput): Promise<TransactionalSendResult>`
-  Uses [AboutTarget](shared-types.md#abouttarget), [EmailAttachmentSpec](shared-types.md#emailattachmentspec).
-- `comms.admin.logCommunicationEvent`: Logging: Append a single communication event. POST /admin/collection/:collectionId/comm/log
-  `logCommunicationEvent(params: { collectionId: string } & LogCommunicationEventInput): Promise<AppendResult>`
-  Uses [AppendResult](shared-types.md#appendresult).
-- `comms.admin.logBulkCommunicationEvents`: Logging: Append many communication events for a list of IDs. POST /admin/collection/:collectionId/comm/log/bulk
-  `logBulkCommunicationEvents(params: { collectionId: string } & (LogBulkCommunicationEventsInput | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }))): Promise<AppendBulkResult>`
-  Uses [IdField](shared-types.md#idfield), [AppendBulkResult](shared-types.md#appendbulkresult).
+  Uses [AboutTarget](shared-types.md#abouttarget), [EmailAttachmentSpec](shared-types-2.md#emailattachmentspec).
 
 ## Types
 
@@ -303,7 +297,6 @@ interface CommsSubscriptionCheckResult {
 
 ```ts
 interface CommunicationEvent {
-    orgId: string;
     broadcastId?: string;
     journeyId?: string;
     userId?: string;
@@ -321,37 +314,6 @@ interface CommunicationEvent {
 
 ```ts
 type ConsentChannels = Partial<Record<BroadcastChannel, boolean>>;
-```
-
-### LogBulkCommunicationEventsInput
-
-```ts
-interface LogBulkCommunicationEventsInput {
-    params: {
-        broadcastId?: string;
-        journeyId?: string;
-        [k: string]: any;
-    };
-    ids: string[];
-    idField?: IdField;
-}
-```
-
-### LogCommunicationEventInput
-
-```ts
-interface LogCommunicationEventInput {
-    broadcastId?: string;
-    journeyId?: string;
-    userId?: string;
-    contactId?: string;
-    channel?: string;
-    eventType: string;
-    outcome?: string;
-    templateId?: string;
-    timestamp?: string;
-    [k: string]: any;
-}
 ```
 
 ### PushSubscribeResult
@@ -515,6 +477,8 @@ interface TransactionalSendInput {
     templateId?: string;
     /** A typed message instead of a template: plain text, Liquid allowed (`{{ contact.firstName }}`). */
     message?: TypedMessage;
+    /** Send the words written in this language, whatever the contact's own. */
+    language?: string;
     /** Channel to send on. */
     channel?: 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet' | 'preferred';
     /** Extra Liquid variables merged into the top-level render context */
@@ -578,6 +542,14 @@ interface TypedMessage {
     body: string;
     /** The shorter text for SMS and WhatsApp (defaults to `body`). */
     sms?: string;
+    /** The same words in other languages, by code (`de`, `fr-CA`, `zh-Hans`): `{ de: { subject, body } }`. */
+    languages?: Record<string, {
+        subject?: string;
+        body?: string;
+        sms?: string;
+    }>;
+    /** What `subject` and `body` are written in. */
+    language?: string;
 }
 ```
 

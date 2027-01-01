@@ -306,7 +306,7 @@ export var containers;
          * @param collectionId - Collection context
          * @param containerId - AdminContainer UUID
          * @param params - `history`, plus `limit` and `cursor`
-         * @returns `{ items: AdminContainerItem[], nextCursor: string | null }`
+         * @returns `{ items: ContainerItem[], nextCursor: string | null }`
          *
          * @example
          * ```typescript
@@ -334,7 +334,7 @@ export var containers;
          * @param collectionId - Collection context
          * @param containerId - AdminContainer UUID
          * @param data - Items to add
-         * @returns `{ items: AdminContainerItem[] }` — the newly created membership records
+         * @returns `{ items: ContainerItem[] }` — the newly created membership records
          *
          * @example
          * ```typescript
@@ -357,12 +357,12 @@ export var containers;
         /**
          * Soft-remove items from a container (admin).
          *
-         * Sets `removedAt` on the specified `AdminContainerItem` records.  The records
+         * Sets `removedAt` on the specified `ContainerItem` records.  The records
          * are retained in the history log and can be queried with `history: true`.
          *
          * @param collectionId - Collection context
          * @param containerId - AdminContainer UUID
-         * @param data - `ids` array of `AdminContainerItem` UUIDs to remove
+         * @param data - `ids` array of `ContainerItem` UUIDs to remove
          * @returns `{ success: true, removedCount: number }`
          *
          * @example

@@ -49,13 +49,6 @@ import type {
   AgentStreamEvent,
   AiToolResultMap,
   AiToolFailure,
-  // Voice types
-  TtsInput,
-  // Podcast types
-  GeneratePodcastInput,
-  PodcastScript,
-  GeneratePodcastResult,
-  PodcastStatus,
   // Images
   AiGenerateImageInput,
   AiGenerateImageResult,
@@ -96,11 +89,6 @@ export type {
   AiSession,
   AiSessionCreate,
   AiUsageReport,
-  TtsInput,
-  GeneratePodcastInput,
-  PodcastScript,
-  GeneratePodcastResult,
-  PodcastStatus,
   AiGenerateImageInput,
   AiGenerateImageResult,
   AiGeneratedImage,
@@ -403,51 +391,6 @@ namespace aiInternal {
     const { collectionId, userId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/rate-limit/${encodeURIComponent(userId)}/reset`
       return post<{ success: boolean; userId: string }>(path, {})
-    }
-  }
-
-  // ============================================================================
-  // Podcast API
-  // ============================================================================
-
-  export namespace podcast {
-    /**
-     * Generate a NotebookLM-style conversational podcast from product documents
-     */
-    export async function generate(params: { collectionId: string } & GeneratePodcastInput
-    ): Promise<GeneratePodcastResult> {
-    checkArgs("ai.podcasts.admin.generate({ collectionId, … })", arguments, false)
-    const { collectionId, ...request } = params
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/generatePodcast`
-      return post<GeneratePodcastResult>(path, request)
-    }
-
-    /**
-     * Get podcast generation status
-     */
-    export async function getStatus(podcastId: string, params: { collectionId: string }): Promise<PodcastStatus> {
-    checkArgs("ai.podcasts.admin.getStatus(podcastId, { collectionId })", arguments, true)
-    const { collectionId } = params
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/podcast/${encodeURIComponent(podcastId)}`
-      return request<PodcastStatus>(path)
-    }
-  }
-
-  // ============================================================================
-  // TTS API
-  // ============================================================================
-
-  export namespace tts {
-    /**
-     * Generate text-to-speech audio
-     */
-    export async function generate(params: { collectionId: string } & TtsInput
-    ): Promise<Blob> {
-    checkArgs("ai.tts.admin.generate({ collectionId, … })", arguments, false)
-    const { collectionId, ...request } = params
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/tts`
-      // Note: This would need special handling for binary response
-      return post<Blob>(path, request)
     }
   }
 
@@ -829,21 +772,6 @@ export const ai = {
     /** The calls that need an admin sign-in. */
     admin: {
       reset: aiInternal.rateLimit.reset,
-    },
-  },
-  /** Turn content into a spoken, two-voice podcast, and follow the job. */
-  podcasts: {
-    /** The calls that need an admin sign-in. */
-    admin: {
-      generate: aiInternal.podcast.generate,
-      getStatus: aiInternal.podcast.getStatus,
-    },
-  },
-  /** Text to speech. */
-  tts: {
-    /** The calls that need an admin sign-in. */
-    admin: {
-      generate: aiInternal.tts.generate,
     },
   },
   /** A visitor's earlier, unsaved conversation by its id: read it. `ai.sessions` replaces it for saved ones. */

@@ -6,15 +6,20 @@ import type { AssetAccess, AdminAssetLink } from './asset'
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless'
 import type { RealtimeChannelDeclaration } from './realtime'
 import type { AppManifestAdminCards } from './adminCards'
-import type { AppManifestConversations } from './conversationExtensions'
+import type { AppManifestConversations, PersonPanelDeclaration } from './conversationExtensions'
 import type { PaginatedResult } from './appObjects'
 import type { TypedMessage, AboutTarget, EmailAttachmentSpec } from './comms'
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations'
 import type { CompaniesApi } from './companies'
 import type {
+  ServerFunctionAllContacts, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations,
+  ServerFunctionReplies, ServerFunctionTeam, ServerFunctionThreads, ServerFunctionUserGroups,
+} from './functionCalls'
+import type {
   Booking, BookingSlot, BookingAllocation, BookingInput, BookingCheckoutInput, BookingCheckoutResult, BookingUpdateInput, MoveBookingInput,
   BookingListFilters, SlotInput, SlotUpdateInput, SlotListFilters, BlockInput,
   BlockListFilters, FreeBusyOptions, FreeBusyResult, MessageBookersInput, MessageBookersResult,
+  BookingDoorOptions, BookingDoorList, BookingArrivalsInput, BookingArrivalsResult, BookingTickets,
 } from './bookings'
 // src/types/appManifest.ts
 
@@ -293,7 +298,11 @@ export type AppFunctionTriggerType = 'http' | 'event' | 'cron';
 
 export interface AppFunctionTrigger {
   type: AppFunctionTriggerType;
-  /** `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`. */
+  /**
+   * `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`, or
+   * `['message.replied:thread']` for replies to this app's messages about a `thread` (needs `sl:replies:read`;
+   * the event is a `ServerFunctionReplyEvent`).
+   */
   eventTypes?: string[];
   /**
    * `cron`: standard 5-field crontab expression (`"0,30 * * * *"`, `"0 9 * * MON-FRI"`, or `@hourly` /
@@ -356,6 +365,9 @@ export interface AppFunctionDef {
    * consent and capped at runtime — even for `collection`-authority functions.
    * e.g. `['sl:records:write', 'network:api.example.com', 'secrets:syndigo-key']`.
    * Grammar: `sl:<resource>:<read|write>`, `network` (or `network:<host>`), `secrets:<ref>`.
+   * `sl:replies:read` lets the app ask for, hear and read replies to its messages; `sl:messages:write` does not
+   * include it. `sl:allcontacts:read` is every contact; `sl:contacts:write` is only the details you are given.
+   * `sl:cases:erase` is its own too: `sl:cases:write` does not include it.
    */
   capabilities?: string[];
   /**
@@ -498,6 +510,16 @@ export interface ServerFunctionInteractionEvent {
   variantId?: string;
   batchId?: string;
   eventType?: string;
+  /**
+   * What the event happened in, as a label of your own (`'lot-4'`, `'round-2'`), 1 to 200 characters. Count or
+   * list one scope's events apart from the rest.
+   */
+  scope?: string;
+  /**
+   * The record this is about: `{ type: 'booking', id, view, params, label }`. Emails the type's flow sends
+   * carry it, so a reply opens in Messages against that record, and your `message.replied:<type>` function hears it.
+   */
+  about?: AboutTarget;
 }
 
 /**
@@ -535,17 +557,25 @@ export interface ServerFunctionBookings {
   /**
    * Hand a held / pending / confirmed booking to someone else in one step, never empty in between: a shift
    * swapped, an appointment moved to another stylist. `replace` swaps exclusive resources ("type:id" or
-   * `{ type, id }`); the new one must be free. docs/workforce.md.
+   * `{ type, id }`); the new one must be free. docs/server-functions.md.
    */
   reassign(bookingId: string, input: { contactId?: string | null; replace?: Array<{ from: string | { type: string; id: string }; to: string | { type: string; id: string } }> }): Promise<Booking>;
   extendHold(bookingId: string, holdMinutes: number): Promise<Booking>;
   complete(bookingId: string): Promise<Booking>;
   noShow(bookingId: string): Promise<Booking>;
+  /** Take a mistaken outcome back: completed / no_show → confirmed. No confirmation goes again. */
+  reopen(bookingId: string): Promise<Booking>;
+  /** The door list: who is booked, their ticket codes and who has arrived (docs/bookings.md, "At the door"). */
+  door(q: BookingDoorOptions): Promise<BookingDoorList>;
+  /** What happened at the door: people let in, marked absent, or a tap taken back. Each item has its own answer. */
+  arrivals(input: BookingArrivalsInput): Promise<BookingArrivalsResult>;
+  /** One booking's ticket codes: the party's and one for each place. */
+  tickets(bookingId: string): Promise<BookingTickets>;
   /** Busy intervals per resource — feed them to `utils.freeTimes` with your schedule. */
   freebusy(q: FreeBusyOptions): Promise<FreeBusyResult>;
   /**
    * How busy: slots, capacity and places booked per app and time bucket across the collection's apps, no
-   * names (covers in the restaurant, places at an event). At most 92 days. docs/workforce.md.
+   * names (covers in the restaurant, places at an event). At most 92 days. docs/server-functions.md.
    */
   demand(q: { from: string; to: string; bucket?: '15m' | '1h' | 'day'; apps?: string[]; timezone?: string }): Promise<{
     from: string; to: string; bucket: '15m' | '1h' | 'day'; timezone: string;
@@ -618,10 +648,18 @@ export interface ServerFunctionMessage {
   /** A label for the log (`'booking-cancelled'`). */
   ref?: string;
   attach?: EmailAttachmentSpec[];
+  /**
+   * `'app'`: what they write back to an email, a text or a WhatsApp message comes to Messages and to this app
+   * (the `message.replied` event), not to the business's own mailbox. Needs `about`, naming this app's own
+   * record, and `sl:replies:read`.
+   */
+  replies?: 'app';
 }
 
 export type ServerFunctionMessageResult =
-  | { ok: true; channel: 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet'; messageId?: string; attachmentsLeftOut?: string[] }
+  | { ok: true; channel: 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet'; messageId?: string; attachmentsLeftOut?: string[];
+      /** Only when you asked with `replies: 'app'`: `null` = sent, but replies can't come back to the app (a push or wallet message, a sender nobody can reply to, or replies are off). */
+      repliesTo?: 'app' | null }
   | { ok: false; reason: 'opted_out' | 'no_channel' | 'no_contact' | 'template_not_found' };
 
 export interface ServerFunctionSl {
@@ -647,7 +685,7 @@ export interface ServerFunctionSl {
    * `:write`). The business's shared customer list, so it needs `authority: 'collection'`. A function
    * can't delete or merge them. See docs/companies.md.
    */
-  companies: CompaniesApi;
+  companies: CompaniesApi & ServerFunctionCompanyReads;
   /** THIS app's bookings, slots and blocks (`sl:bookings:read` / `sl:bookings:write`). */
   bookings: ServerFunctionBookings;
   /**
@@ -688,13 +726,11 @@ export interface ServerFunctionSl {
     get(source: string, opts?: { q?: string; version?: string }): Promise<import('./appOptions').AppOptionsResult>;
   };
   /**
-   * Who is in the collection's user groups, by key (all keyed groups when `keys` is empty): staff lists,
-   * and addressing a team. Needs `sl:usergroups:read` and collection authority. At most 500 people,
-   * sorted by name; members whose account is gone are left out. docs/user-groups.md
+   * The collection's user groups: who is in them, the groups themselves, and putting people in and out
+   * (`sl:usergroups:read` / `:write`, and collection authority). `members(keys)` is for staff lists and
+   * addressing a team: at most 500 people, sorted by name. docs/user-groups.md
    */
-  userGroups: {
-    members(keys?: string[]): Promise<Array<{ userId: string; name: string | null; email: string | null; userGroups: string[] }>>;
-  };
+  userGroups: ServerFunctionUserGroups;
   /**
    * Several record writes that land together or not at all (take 5 from bin A AND add 5 to order line B
    * AND log the move). Needs `sl:records:write`; THIS app's records in THIS collection only. A failing op
@@ -731,11 +767,31 @@ export interface ServerFunctionSl {
    * caller's own contact with its tags and custom fields (null when anonymous) — check a member's level
    * (`customFields.level`) here before returning member-only content. It includes staff-only fields:
    * return only what the caller may see. Never return contact ids to public callers.
+   *
+   * The rest (`get`, `search`, `query`, `update`…) reach every contact the business has, and need
+   * `sl:allcontacts:read` / `:write` and collection authority. docs/server-functions.md, "People and conversations".
    */
   contacts: {
     upsert(details: ContactUpsertDetails): Promise<{ contactId: string; created: boolean }>;
     forCaller(): Promise<CallerContact | null>;
-  };
+  } & ServerFunctionAllContacts;
+  /** What a person agreed to receive, and how they can be reached (`sl:consent:read`, collection authority). Read only. */
+  comms: ServerFunctionComms;
+  /** Email the business's own staff (`sl:team:write`): the team address, a user group, or one member of staff. */
+  team: ServerFunctionTeam;
+  /** THIS app's cases and their history (`sl:cases:read` / `:write` / `:erase`, collection authority). */
+  cases: ServerFunctionCases;
+  /** THIS app's threads and the replies under them (`sl:threads:read` / `:write`), under any authority. */
+  threads: ServerFunctionThreads;
+  /** The business's Messages, to read (`sl:conversations:read`, collection authority). */
+  conversations: ServerFunctionConversations;
+  /** What people wrote back to this app's messages, and the files they sent (`sl:replies:read`, collection authority). */
+  replies: ServerFunctionReplies;
+  /**
+   * Files of this app's own, private and temporary unless kept (`sl:files:read` / `:write`): `create`, `fetch`,
+   * `get`, `read`, `link`, `extract`, `keep`, `remove`, `list`. docs/server-functions.md, "Temporary and fetched files".
+   */
+  files: any;
   /**
    * Interactions (`sl:interactions:write`). `record` stores an event of one of THIS app's interaction
    * types (refused if the type doesn't exist), runs the type's effects and emits `interaction.submitted`.
@@ -746,7 +802,8 @@ export interface ServerFunctionSl {
    * message, on their preferred channel (or one you name), logged with this app and what it's `about`, so
    * it shows in Messages and on the contact's Activity and a reply finds its way back. Service messages
    * only (confirmations, reminders, cancellations, updates); the person's opt-outs are respected. Someone
-   * who can't be reached is an answer — `{ ok: false, reason }` — not an error. docs/comms.md.
+   * who can't be reached is an answer — `{ ok: false, reason }` — not an error. `replies: 'app'` brings what
+   * they write back to this app. docs/comms.md.
    */
   messages: { send(input: ServerFunctionMessage): Promise<ServerFunctionMessageResult> };
   /**
@@ -793,7 +850,7 @@ export interface ServerFunctionSl {
    * Attestations, scoped by caller authority + declared capability: `create(fields)` (a correction:
    * `correctsId` + `reason`), `list({ subjectType, subjectId } | { attestationType }, recordedAfter?,
    * recordedBefore?, withCorrected?, limit? })` → an array, and `summary({ subjects, attestationType,
-   * groupBy, bySubject? })`. docs/attestations.md, docs/workforce.md.
+   * groupBy, bySubject? })`. docs/attestations.md, docs/server-functions.md.
    */
   attestations: any;
   /**
@@ -957,7 +1014,8 @@ export interface ServerFunctionContext {
 /** What a function asks to have prefetched (`AppFunctionDef.inputs`). */
 export interface AppFunctionInputs {
   /** Event triggers: the record the event is about — product (needs `sl:products:read`), app record of
-   *  this app (`sl:records:read`), or the interaction event itself. On by default; `false` opts out. */
+   *  this app (`sl:records:read`), the interaction event itself, or a reply to this app's email
+   *  (`sl:replies:read`). On by default; `false` opts out. */
   entity?: boolean;
   /** The collection's public record. */
   collection?: boolean;
@@ -976,6 +1034,59 @@ export interface ServerFunctionInputs {
   /** This app's own config: the shape is the app's. */
   appConfig?: Record<string, any> | null;
   product?: Product | null;
+}
+
+/**
+ * What a function listening for `message.replied` (or `message.replied:<about.type>`) is handed as `event`:
+ * somebody replied to a message this app sent. Ids only; the words are in `ctx.inputs.entity`
+ * (`ServerFunctionReply`). A run that throws is tried again (up to 10 tries over about three and a half
+ * hours), so act once per `messageId`. Return `{ handled: true }` to close the conversation.
+ * See server-functions.md → "Hearing replies to your messages".
+ */
+export interface ServerFunctionReplyEvent {
+  /** `message.replied` or `message.replied:<about.type>`, whichever the function listens for. */
+  type: string;
+  entityType: 'message';
+  /** The reply's id, the same as `context.messageId`. */
+  entityId: string;
+  context: {
+    /** This app. */
+    appId: string;
+    /** The reply. */
+    messageId: string;
+    /** Its conversation in Messages. */
+    conversationId: string;
+    /** Who replied: the person the message was sent to. */
+    contactId: string;
+    channel: 'email' | 'sms' | 'whatsapp';
+    /** The message of this app's that it answers. */
+    inReplyTo: string;
+    /** What that message was about: this app's own record. */
+    about: { type: string; id: string };
+    /**
+     * Texts and WhatsApp only. `'quoted'`: they answered that very message. `'latest'`: it is taken to answer the
+     * last message they were sent, which is a good guess and no more. Before showing their words to anyone
+     * else, act on `'quoted'` only.
+     */
+    matchedBy?: 'quoted' | 'latest';
+  };
+}
+
+/** The reply itself: `ctx.inputs.entity` in a function listening for `message.replied`. Needs `sl:replies:read`. */
+export interface ServerFunctionReply {
+  /** The `messageId` in the event. */
+  id: string;
+  conversationId: string;
+  contactId: string;
+  channel: 'email' | 'sms' | 'whatsapp';
+  inReplyTo: string;
+  subject: string | null;
+  /** What they wrote, without the quoted email and signature. `null` when it can't be read; can be empty. */
+  text: string | null;
+  /** What came with it. Open one with `ctx.sl.replies.file(id, index)`. */
+  attachments: Array<{ filename: string; contentType: string; size: number }>;
+  /** When it was sent. Read it with `new Date(createdAt)`: text or a date, depending on where the function runs. */
+  createdAt: string | Date;
 }
 
 /** The HTTP request handed to an `http`-trigger function as `event`. */
@@ -1155,9 +1266,11 @@ export interface AdminView {
    * - `main` (default): an area in the side menu, in declared order;
    * - `settings`: pinned at the bottom of the menu;
    * - `record`: inside one record (a campaign, a product). Not in the main menu: opening the record
-   *   swaps the menu for the record's own views, headed by "← back to" its `within` area.
+   *   swaps the menu for the record's own views, headed by "← back to" its `within` area;
+   * - `report`: a report for someone who reads and does not change things. Studio lists every
+   *   installed app's reports in one place, Reports. See docs/reports.md.
    */
-  group?: 'main' | 'settings' | 'record';
+  group?: 'main' | 'settings' | 'record' | 'report';
   /**
    * The view this one sits inside. A record's first view names its area (`campaign` within
    * `campaigns`); the record's other views name the record's first view (`campaign.results` within
@@ -1174,6 +1287,59 @@ export interface AdminView {
    * and travels as a query param. Platform context (collectionId, appId, …) is never listed.
    */
   params?: Record<string, string>;
+  /**
+   * For a `report`: the `id` of one of the app's home cards (`adminCards.cards`), its headline
+   * figure. Reports shows it above the list, and it opens this report.
+   */
+  card?: string;
+  /**
+   * For a `report`: what the reader may choose and the report reacts to (a period, a product, a
+   * status, an order). The host draws the controls and hands each choice to the report as a param.
+   * @see ReportResponds
+   */
+  responds?: ReportResponds;
+}
+
+/** A named period of time a report can cover. A reader's own dates arrive as `from` and `to` instead. */
+export type ReportPeriodName =
+  | 'today' | 'yesterday' | 'last-7-days' | 'last-30-days' | 'last-90-days'
+  | 'this-week' | 'last-week' | 'this-month' | 'last-month'
+  | 'this-quarter' | 'last-quarter' | 'this-year' | 'last-year' | 'last-12-months';
+
+/**
+ * What a report responds to. The host (Studio's Reports) draws one control for each and hands the
+ * reader's choice to the report as params on its path; `reports.conditions` reads them. A report
+ * declares only what it really reacts to: a control that changes nothing is worse than none.
+ */
+export interface ReportResponds {
+  /** It covers a period of time: `true`, or the period it opens on (default `last-30-days`). Params: `period`, or `from` and `to` (`2026-12-01`). */
+  period?: boolean | { default?: ReportPeriodName };
+  /** It can be set against the period before, or the same dates a year before. Param: `compare` (`before`, `year-before`, `none`). */
+  compare?: boolean;
+  /** The cuts of time its lines can be drawn by. With two or more, the reader chooses. Param: `by`. */
+  by?: Array<'day' | 'week' | 'month' | 'year'>;
+  /** Everything else it can be narrowed or ordered by. Each arrives as the param named by its `key`. */
+  filters?: ReportFilter[];
+}
+
+/** One thing a report can be narrowed or ordered by, besides time. */
+export interface ReportFilter {
+  /** The param's name: `productId`, `status`, `sort`. Never a name the platform uses (`period`, `from`, `to`, `compare`, `by`, `timeZone`, `app`, `report`, `path`, `collectionId`, `appId`, `lang`, `chrome`). */
+  key: string;
+  /**
+   * What it is, which decides the control: `product` (a product picker; the value is its id),
+   * `choice` (one of `options`, or several with `many`), `text` (words to search for),
+   * `toggle` (on or off). An order to sort by is a `choice` with the key `sort`.
+   */
+  kind: 'product' | 'choice' | 'text' | 'toggle';
+  /** The control's label, in the business's words ("Product", "Status", "Order by"). */
+  label: string;
+  /** `choice`: what can be chosen. */
+  options?: Array<{ value: string; label: string }>;
+  /** `choice`: several can be chosen at once. They arrive separated by commas. */
+  many?: boolean;
+  /** The value when the reader has chosen nothing (`choice`: one of the option values; `toggle`: `"true"`). */
+  default?: string;
 }
 
 export interface AppManifest {
@@ -1377,6 +1543,16 @@ export interface AppManifest {
    * ```
    */
   conversations?: AppManifestConversations;
+
+  /**
+   * What this app shows about a PERSON, on the CRM's contact page and beside their emails in Messages: an
+   * ADMIN server function returning an `AdminCardPayload`. @see PersonPanelDeclaration · docs/person-panels.md
+   *
+   * ```json
+   * "panels": [{ "id": "bookings", "title": "Bookings", "on": "contact", "function": "panelBookings" }]
+   * ```
+   */
+  panels?: PersonPanelDeclaration[];
 
   /**
    * The app's public data model: its data types, how each is stored, fields, examples and read

@@ -1,8 +1,8 @@
 import { guide as guideApi, content as contentApi, startLive } from "./aiGuide.js";
-import type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AiModel, AiModelListOptions, AiModelListResult, AgentRunInput, AgentRunResult, AgentToolsOptions, AgentToolDefinition, ToolRunResult, AiToolName, AiToolArgsMap, PublicAgentRunInput, ClientTool, RunWithClientToolsOptions, SkillDescriptor, CatalogResult, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, AiUsageOptions, AgentStreamEvent, AiToolResultMap, AiToolFailure, TtsInput, GeneratePodcastInput, PodcastScript, GeneratePodcastResult, PodcastStatus, AiGenerateImageInput, AiGenerateImageResult, AiGeneratedImage, AiSearchPhotosInput, AiSearchPhotosPhoto, AiSearchPhotosResult, AiUploadedFile, AiCacheRef } from "../types/ai.js";
+import type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AiModel, AiModelListOptions, AiModelListResult, AgentRunInput, AgentRunResult, AgentToolsOptions, AgentToolDefinition, ToolRunResult, AiToolName, AiToolArgsMap, PublicAgentRunInput, ClientTool, RunWithClientToolsOptions, SkillDescriptor, CatalogResult, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, AiUsageOptions, AgentStreamEvent, AiToolResultMap, AiToolFailure, AiGenerateImageInput, AiGenerateImageResult, AiGeneratedImage, AiSearchPhotosInput, AiSearchPhotosPhoto, AiSearchPhotosResult, AiUploadedFile, AiCacheRef } from "../types/ai.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
-export type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AiModel, AiModelListOptions, AiModelListResult, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, TtsInput, GeneratePodcastInput, PodcastScript, GeneratePodcastResult, PodcastStatus, AiGenerateImageInput, AiGenerateImageResult, AiGeneratedImage, AiSearchPhotosInput, AiSearchPhotosPhoto, AiSearchPhotosResult, AiUploadedFile, AiCacheRef, };
+export type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AiModel, AiModelListOptions, AiModelListResult, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, AiGenerateImageInput, AiGenerateImageResult, AiGeneratedImage, AiSearchPhotosInput, AiSearchPhotosPhoto, AiSearchPhotosResult, AiUploadedFile, AiCacheRef, };
 declare namespace aiInternal {
     namespace chat {
         namespace responses {
@@ -189,28 +189,6 @@ declare namespace aiInternal {
             success: boolean;
             userId: string;
         }>;
-    }
-    namespace podcast {
-        /**
-         * Generate a NotebookLM-style conversational podcast from product documents
-         */
-        function generate(params: {
-            collectionId: string;
-        } & GeneratePodcastInput): Promise<GeneratePodcastResult>;
-        /**
-         * Get podcast generation status
-         */
-        function getStatus(podcastId: string, params: {
-            collectionId: string;
-        }): Promise<PodcastStatus>;
-    }
-    namespace tts {
-        /**
-         * Generate text-to-speech audio
-         */
-        function generate(params: {
-            collectionId: string;
-        } & TtsInput): Promise<Blob>;
     }
     namespace publicClient {
         /**
@@ -437,21 +415,6 @@ export declare const ai: {
         /** The calls that need an admin sign-in. */
         admin: {
             reset: typeof aiInternal.rateLimit.reset;
-        };
-    };
-    /** Turn content into a spoken, two-voice podcast, and follow the job. */
-    podcasts: {
-        /** The calls that need an admin sign-in. */
-        admin: {
-            generate: typeof aiInternal.podcast.generate;
-            getStatus: typeof aiInternal.podcast.getStatus;
-        };
-    };
-    /** Text to speech. */
-    tts: {
-        /** The calls that need an admin sign-in. */
-        admin: {
-            generate: typeof aiInternal.tts.generate;
         };
     };
     /** A visitor's earlier, unsaved conversation by its id: read it. `ai.sessions` replaces it for saved ones. */

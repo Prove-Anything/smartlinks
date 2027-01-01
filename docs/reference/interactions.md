@@ -10,15 +10,15 @@ Things people do that a business wants to count: votes, entries, sign-ups.
 ### interactions
 
 - `interactions.submitPublicEvent`: POST /api/v1/public/collection/:collectionId/interactions/submit
-  `submitPublicEvent(params: { collectionId: string } & InteractionEventBase): Promise<SubmitInteractionResult | SubmitInteractionError>`
+  `submitPublicEvent(params: { collectionId: string } & InteractionEventBase): Promise<SubmitInteractionResult>`
 - `interactions.countsByOutcome`: How many events an interaction has had, by outcome: the votes for each option, for example (public).
   `countsByOutcome(params: { collectionId: string; body: PublicInteractionsCountsByOutcomeInput; authToken?: string }): Promise<OutcomeCount[]>`
 - `interactions.myInteractions`: The signed-in person's own interaction events (where the type allows it), a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /public/collection/:collectionId/interactions/by-user
   `myInteractions(params: { collectionId: string; body: PublicInteractionsByUserInput; authToken?: string }): Promise<ListResult<InteractionEventRow>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `interactions.list`: Public: list the collection's interaction types, optionally only one app's. GET /public/collection/:collectionId/interactions
   `list(params: { collectionId: string } & InteractionTypeListOptions): Promise<ListResult<InteractionType>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `interactions.get`: One interaction type by id, as a visitor sees it (public).
   `get(id: string, params: { collectionId: string }): Promise<InteractionType>`
 - `interactions.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `interactions.adminIf(isAdmin).get(…)`. Always admin is `interactions.admin.get(…)`; always public is `interactions.get(…)`. Only functions both have can be called through it. It makes no request.
@@ -32,10 +32,10 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `interactions.admin.listEvents`: POST /admin/collection/:collectionId/interactions/query Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. Sort with `orderBy: [{ timestamp: 'asc' }]`; bring each event's interaction type along with `expand: ['interaction']`.
   `listEvents(params: { collectionId: string } & InteractionEventListOptions): Promise<ListResult<InteractionEventRow>>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `interactions.admin.countsByOutcome`: POST /admin/collection/:collectionId/interactions/counts-by-outcome Returns array of { outcome, count }.
   `countsByOutcome(params: { collectionId: string } & AdminInteractionsCountsByOutcomeInput): Promise<OutcomeCount[]>`
-  Uses [IdField](shared-types.md#idfield).
+  Uses [IdField](shared-types-2.md#idfield).
 - `interactions.admin.aggregate`: POST /admin/collection/:collectionId/interactions/aggregate Returns grouped numeric aggregates (sum, avg, min, max, count).
   `aggregate(params: { collectionId: string } & AdminInteractionsAggregateInput): Promise<AdminInteractionsAggregateResult>`
 - `interactions.admin.aggregateByOutcome`: Legacy-friendly alias for aggregate().
@@ -48,7 +48,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `create(params: { collectionId: string } & InteractionTypeInput): Promise<AdminInteractionType>`
 - `interactions.admin.list`: List the collection's interaction types (admin), optionally only one app's. GET /admin/collection/:collectionId/interactions
   `list(params: { collectionId: string } & InteractionTypeListOptions): Promise<ListResult<AdminInteractionType>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `interactions.admin.ensureType`: Find this app's interaction type by its readable `key` (data.interactionType), or create it. Returns the type record — its `id` is the server-minted UUID every event must use. ADMIN only (run it in your admin/setup screen), then store the id in your app config so public code can read it: `interactionIds: { vote: type.id }`. Safe to run on every setup.
   `ensureType(params: { collectionId: string } & EnsureInteractionTypeInput): Promise<AdminInteractionType>`
 - `interactions.admin.get`: One interaction type by id, as the business sees it (admin only). A visitor's view is `interactions.get`.
@@ -57,7 +57,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `update(id: string, params: { collectionId: string } & InteractionTypeUpdateInput): Promise<AdminInteractionType>`
 - `interactions.admin.remove`: Delete an interaction type (admin only).
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 
@@ -217,7 +217,6 @@ interface InteractionEffect {
 ```ts
 interface InteractionEventBase {
     collectionId: string;
-    orgId?: string;
     userId?: string;
     contactId?: string;
     interactionId: string;
@@ -266,7 +265,6 @@ interface InteractionEventListOptions extends ListOptions {
 
 ```ts
 interface InteractionEventRow {
-    orgId: string;
     collectionId: string;
     timestamp: string;
     appId?: string;
@@ -436,15 +434,6 @@ interface SegmentEffectConfig {
     segmentId: string;
     /** Default: 'add' */
     action?: 'add' | 'remove';
-}
-```
-
-### SubmitInteractionError
-
-```ts
-interface SubmitInteractionError {
-    error: 'FORBIDDEN';
-    reason: 'not_public' | 'auth_required' | 'duplicate' | 'duplicate_anon' | 'disabled' | 'before_start' | 'after_end' | 'origin_forbidden';
 }
 ```
 

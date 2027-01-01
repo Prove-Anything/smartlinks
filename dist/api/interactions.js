@@ -29,6 +29,19 @@ export var interactions;
      * When the interaction has `allowAnonymousSubmit: true`, neither `userId` nor
      * `contactId` is required. Pass `anonId` inside `metadata` to enable
      * device-level deduplication via `uniquePerAnonId`.
+     *
+     * A refused event (already voted, not open yet, sign-in needed) throws: `error.details` says why, as
+     * `SubmitInteractionError`.
+     *
+     * @example
+     * ```typescript
+     * try {
+     *   await interactions.submitPublicEvent({ collectionId: 'coll_123', appId: 'votes', interactionId, outcome: 'a' })
+     * } catch (error) {
+     *   if (error instanceof SmartlinksApiError && error.details?.reason === 'duplicate') showAlreadyVoted()
+     *   else throw error
+     * }
+     * ```
      */
     async function submitPublicEvent(params) {
         checkArgs("interactions.submitPublicEvent({ collectionId, … })", arguments, false);
@@ -175,7 +188,7 @@ export var interactions;
             if (!body.userId && !body.contactId) {
                 throw new Error("InteractionEventBase must include one of userId or contactId");
             }
-            const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/events/update`;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/event/update`;
             return post(path, body);
         }
         admin.updateEvent = updateEvent;

@@ -30,13 +30,13 @@ The business's payments account: its status, connecting and disconnecting it, an
   `cancelSetupRequest(params: { collectionId: string }): Promise<PaymentSetupInput | null>`
 - `payments.admin.intents`: An app's in-page payments on the business's account, newest first (for reconciling): 100 a page unless you say, at most 500. Follow `nextCursor` for the rest.
   `intents(named: { collectionId: string } & PaymentListOptions): Promise<ListResult<PaymentRecord>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `payments.admin.sync`: Bring the app's payment records up to date from Stripe (payments made before payment records existed, or whose events never arrived). One Stripe page per call; call again with `next` while `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
   `sync(params: { collectionId: string } & PaymentSyncInput): Promise<PaymentSyncResult>`
 - `payments.admin.methods`: Every way to pay in the business's own Stripe settings: on, off or still switching on, and whether the business may change it. Also on `status().methods`.
   `methods(params: { collectionId: string }): Promise<PaymentMethodsResult>`
 - `payments.admin.setMethods`: Switch ways to pay on the business's Stripe account, from SmartLinks (nobody needs the business's Stripe login). Use it when an app's admin offers a method: switch it on in Stripe too. Turning Apple Pay or Google Pay on turns cards on as well. Check `notChanged`: Stripe can keep a method off (one SmartLinks' settings decide, or one the account can't use yet), with the reason to show.
-  `setMethods(params: { collectionId: string } & PaymentMethodChoices): Promise<PaymentMethodsChangeResult>`
+  `setMethods(params: { collectionId: string; methods: PaymentMethodChoices }): Promise<PaymentMethodsChangeResult>`
 - `payments.admin.registerDomain`: Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing).
   `registerDomain(params: { collectionId: string; domain: string }): Promise<PaymentDomainResult>`
 

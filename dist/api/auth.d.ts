@@ -20,14 +20,6 @@ export type VerifyTokenResult = {
  */
 export declare namespace auth {
     /**
-     * Login with email and password.
-     * Sets the bearerToken for subsequent API calls.
-     */
-    function login(params: {
-        email: string;
-        password: string;
-    }): Promise<LoginResult>;
-    /**
      * Logout (clears bearerToken for future API calls).
      */
     function logout(): void;
@@ -36,14 +28,6 @@ export declare namespace auth {
      * Returns user/account info if valid.
      */
     function verifyToken(token?: string): Promise<VerifyTokenResult>;
-    /**
-     * Requests a JWT for the current user and a specific collection/product/proof
-     * Validates if the user has access to the resource, and returns a JWT
-     */
-    function requestPublicJWT(proofId: string, params: {
-        collectionId: string;
-        productId: string;
-    }): Promise<string>;
     /**
      * Tries to register a new user account. Can return a bearer token, or a Firebase token
      */

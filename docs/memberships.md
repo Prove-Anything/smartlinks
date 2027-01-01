@@ -175,7 +175,7 @@ const friends = await memberships.admin.createPlan({
 })
 await memberships.admin.setPrice(friends.id, { collectionId, amount: 6000 })   // no interval: paid once
 // Ending in the next 30 days, and renewing one paid at the desk
-const ending = await memberships.admin.list({ collectionId, live: true, endsBefore: new Date(Date.now() + 30 * 86400000).toISOString() })
+const ending = await memberships.admin.list({ collectionId, live: true, endsAt: { lte: new Date(Date.now() + 30 * 86400000) } })
 await memberships.admin.extend(subscriptionId, { collectionId, note: 'Paid cash at the desk' })
 ```
 

@@ -1,3 +1,14 @@
+/**
+ * Conversation extensions — what an app adds beside a conversation in Messages' Inbox
+ * (docs/conversation-extensions.md). The conversation stays core: an app adds its own way of working on
+ * top (a panel, an action, a suggested reply) and never keeps its own copy of the messages.
+ *
+ * - **Panels** are drawn by Messages from what the app's ADMIN server function returns: the same
+ *   {@link AdminCardPayload} as a dashboard card. No app code runs in Messages.
+ * - **Actions** open one of the app's admin views with the conversation as params.
+ * - **suggestReply** asks the app's function for a reply; a person always reads and sends it.
+ */
+import type { AdminCardActionInput, AdminCardPayload } from './adminCards.js';
 /** The channels a conversation can be on. `chat` is a website chat handed to the team. */
 export type ConversationExtensionChannel = 'email' | 'sms' | 'whatsapp' | 'chat';
 /** Keeps an extension to the conversations it is for. Every condition given must hold. */
@@ -79,6 +90,8 @@ export interface ConversationForApp {
 export interface ConversationPanelInput {
     panel: string;
     conversation: ConversationForApp;
+    /** Somebody pressed a button that has `run`. Do it, then return the panel as it now stands. */
+    action?: AdminCardActionInput;
 }
 /** One turn of the thread, oldest first. Notes for the team are left out. */
 export interface ConversationTurn {
@@ -108,4 +121,39 @@ export interface ConversationSuggestion {
     why?: string;
     /** True when a person must look at it before anything is promised. */
     needsPerson?: boolean;
+}
+/**
+ * `app.manifest.json` → `panels`: what this app shows about a person, wherever they are shown. Declared once;
+ * the CRM's contact page and Messages (beside their emails) both draw it. At most 2 per app. docs/person-panels.md
+ */
+export interface PersonPanelDeclaration {
+    /** Unique within the app: letters, digits, `-` and `_`, up to 40. */
+    id: string;
+    /** The panel's heading ("Bookings"). The payload's `title` may override it. */
+    title: string;
+    /** What it is about. `contact` is the only one today. */
+    on: 'contact' | 'contact'[];
+    /** The ADMIN http server function that returns the panel's {@link AdminCardPayload}. */
+    function: string;
+}
+/** The body a person panel's function is called with (POST). It returns an {@link AdminCardPayload}. */
+export interface PersonPanelInput {
+    panel: string;
+    /** The person. `userId` is their sign-in, when they have one. */
+    contact: {
+        id: string;
+        userId: string | null;
+    };
+    /** The conversation open beside the panel in Messages; null on the contact page. */
+    conversation: ConversationForApp | null;
+    /** Somebody pressed a button that has `run`. Do it, then return the panel as it now stands. */
+    action?: AdminCardActionInput;
+}
+/** One panel as a screen receives it: `payload`, or the `problem` that stopped it. */
+export interface PersonPanel {
+    appId: string;
+    id: string;
+    title: string;
+    payload?: AdminCardPayload;
+    problem?: 'slow' | 'failed';
 }

@@ -59,6 +59,8 @@ export declare namespace proofs {
      * merge field-by-field), so you can change one field without wiping the rest.
      * Business-only zones (`data`/`admin`/`private`) are not writable here — use the
      * admin `update` for those.
+     *
+     * **Merges:** `owner` and `personal` inside `values` are merged into the stored ones, key by key (one level). Any other key in `values` replaces the stored value for that key, and keys you leave out are kept.
      */
     function updateValues(proofId: string, params: {
         collectionId: string;

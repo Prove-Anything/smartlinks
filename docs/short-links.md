@@ -30,7 +30,7 @@ const promo = await shortLinks.admin.create({
 })
 
 const free = await shortLinks.admin.checkCode({ collectionId, code: 'spring27' })   // { available, reason }
-const where = await shortLinks.admin.domains({ collectionId })                       // prv.bz, gtin.app, its own
+const { items: where } = await shortLinks.admin.domains({ collectionId })            // prv.bz, gtin.app, its own
 ```
 
 Web addresses are checked with Google Web Risk: a known phishing or malware address is refused

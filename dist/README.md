@@ -80,9 +80,6 @@ Admin flows:
 ```ts
 // Request an admin JWT for a collection (requires prior auth)
 const jwt = await auth.requestAdminJWT('collectionId')
-
-// Or request a public JWT authorized for a collection/product/proof
-const publicJwt = await auth.requestPublicJWT('collectionId', 'productId', 'proofId')
 ```
 
 ## Error Handling

@@ -27,7 +27,8 @@ or serial there is `orders.admin.search`.
 
 Each resource says what its query can use with `queryFields` beside its `query`: `proofs.admin.queryFields`,
 `orders.admin.queryFields`, `app.cases.admin.queryFields` and so on (a `GET` on the same address). It returns the
-fields, what each can be used for, and the links. Ask it before writing a query for a resource you
+fields, what each can be used for, and the links; for an app's records, cases and threads it also
+returns `declared`, the fields the installed app says it keeps, by path. Ask it before writing a query for a resource you
 have not queried before: the field names below are examples, `queryFields` is the list. The same list for every resource, written
 out with what each field means, is on [query-fields.md](query-fields.md).
 
@@ -191,7 +192,8 @@ await proofs.admin.query({
 - `aggregates` without `groupBy` gives one group: the totals over everything matched.
 - Groups come ordered by the first total, largest first, unless `orderBy` names a group field or a
   total. `more: true` means there were more groups than `limit`.
-- A grouped query has no pages, no `select` and no `expand`.
+- A grouped query has no pages and no `select`. Its `expand` names what a group is grouped by (see
+  [the name beside a total](#the-name-beside-a-total)).
 
 ### Several numbers in one call
 
@@ -231,6 +233,24 @@ The group is text: `"2026-12-27"` for a day, the Monday's date for a week, `"202
 `"2026"` for a year. Any date that can be filtered can be grouped this way; a date named plainly in
 `groupBy` is refused. Without `timeZone` the periods are cut in UTC.
 
+A date an app keeps **inside a record** as ISO text is grouped the same way, by `day`, `month` or
+`year`:
+
+```typescript
+// Claims by the month they were made, from the app's own field
+await app.records.admin.query({
+  collectionId, appId,
+  where: { recordType: 'claim' },
+  groupBy: [{ field: 'data.openedAt', by: 'month' }],
+  aggregates: { claims: { count: true } },
+  orderBy: [{ 'data.openedAt': 'asc' }],
+})
+// → { groups: [{ 'data.openedAt': '2026-11', claims: 14 }, { 'data.openedAt': '2026-12', claims: 9 }], more: false }
+```
+
+It is grouped as it is written: no time zone is applied and there is no `week`. A record whose value
+is missing or is not a date is in the group `null`, so nothing is lost from the count.
+
 ### A list field: one count per value
 
 ```typescript
@@ -242,6 +262,27 @@ await contacts.admin.query({ collectionId, groupBy: ['tags'], aggregates: { n: {
 A row counts under each value it holds, so the counts can add up to more than the rows; a row with an
 empty list is not counted. For the list fields whose `can` includes `group` (tags on contacts and
 companies), one list in a query.
+
+### The name beside a total
+
+A group holds an id (`productId: 'kettle'`). Add `expand` and it holds the thing as well, so the
+answer can be shown as it is:
+
+```typescript
+// Best sellers, with each product's name
+await orders.items.admin.query({
+  collectionId,
+  where: { orderStatus: { in: ['paid', 'fulfilled', 'partly-refunded'] } },
+  groupBy: ['productId'],
+  aggregates: { units: { sum: 'quantity' } },
+  expand: { product: ['name'] },
+})
+// → { groups: [{ productId: 'kettle', units: 212, product: { name: 'Dualit Kettle' } }, …], more: false }
+```
+
+Only a link that starts at a field in `groupBy` (group by `productId` to expand `product`, by
+`contactId` to expand `contact`). It is null where the thing is gone, as in a row. A total may not
+carry a link's name.
 
 ## Following a link: `expand`
 
@@ -267,7 +308,8 @@ await proofs.admin.query({
 
 `expand: ['product']` returns the linked thing's usual fields. A link is null when there is nothing
 linked, and also when the linked thing would not be returned by its own query (a deleted product, an
-erased contact). Up to 3 links, one level deep, rows only.
+erased contact). Up to 3 links, one level deep. In a grouped query a link names what a group is
+grouped by: see [the name beside a total](#the-name-beside-a-total).
 
 ## Money, sales and what is waiting
 

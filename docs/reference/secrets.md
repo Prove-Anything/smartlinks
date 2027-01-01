@@ -11,13 +11,13 @@ Sealed secrets: credentials kept on the server for integration flows and server 
   `setValue(name: string, params: { collectionId: string; value: string } & AppSecretOptions): Promise<SetSecretResult>`
 - `secrets.admin.listOwn`: This app's secrets on the collection: names + masked hints (never values). Returns `{ items, nextCursor }`: the secrets are in `items`, each `ref` being the name you saved it under. The list is not paged, so `nextCursor` is always `null`. GET /app/:appId/secrets
   `listOwn(params: { collectionId: string } & AppSecretOptions): Promise<ListResult<SecretMeta>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `secrets.admin.removeOwn`: Delete this app's secret `name`. DELETE /app/:appId/secrets/:name
   `removeOwn(name: string, params: { collectionId: string } & AppSecretOptions): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `secrets.admin.list`: List secrets as refs + masked hints + metadata (never values). Returns `{ items, nextCursor }`: the secrets are in `items`, newest first. The list is not paged, so `nextCursor` is always `null`. `purpose` narrows it to one purpose. GET /secrets
   `list(params: { collectionId: string } & SecretListOptions): Promise<ListResult<SecretMeta>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `secrets.admin.create`: Create a collection secret with a GENERATED ref. POST /secrets → { ref, hint }. Store the ref on a flow. For a secret your app's server functions read by name, use `put` instead.
   `create(params: { collectionId: string } & SetSecretInput): Promise<SetSecretResult>`
 - `secrets.admin.get`: Metadata for one secret (never the value). GET /secrets/:ref
@@ -26,7 +26,7 @@ Sealed secrets: credentials kept on the server for integration flows and server 
   `rotate(ref: string, params: { collectionId: string } & SetSecretInput): Promise<SetSecretResult>`
 - `secrets.admin.remove`: Soft-delete a secret. DELETE /secrets/:ref
   `remove(ref: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 

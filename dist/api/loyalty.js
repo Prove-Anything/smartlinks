@@ -12,7 +12,7 @@ var __rest = (this && this.__rest) || function (s, e) {
 // src/api/loyalty.ts
 import { checkArgs } from "../args.js";
 import { pickAdmin } from "../adminIf.js";
-import { request, post, patch, del } from "../http.js";
+import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
 /** Loyalty schemes: points, the rules that earn them, and members' balances. */
 export var loyalty;
@@ -149,11 +149,15 @@ export var loyalty;
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme`, body);
         }
         admin.create = create;
-        /** Change a loyalty scheme: only the fields given (admin only). */
+        /**
+         * Change a loyalty scheme: only the fields given (admin only).
+         *
+         * **Merges:** `data`, `owner` and `admin` are each merged into the stored one, key by key (one level); a list inside them, such as `data.levels`, is replaced whole.
+         */
         async function update(schemeId, params) {
             checkArgs("loyalty.admin.update(schemeId, { collectionId, … })", arguments, true);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
-            return patch(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}`, body);
+            return put(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}`, body);
         }
         admin.update = update;
         /** Delete a loyalty scheme (admin only). */
@@ -194,11 +198,15 @@ export var loyalty;
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule`, body);
         }
         admin.createEarningRule = createEarningRule;
-        /** Change an earning rule: only the fields given (admin only). */
+        /**
+         * Change an earning rule: only the fields given (admin only).
+         *
+         * **Merges:** `data` is merged into the stored one, key by key (one level). `conditions` is replaced whole.
+         */
         async function updateEarningRule(ruleId, params) {
             checkArgs("loyalty.admin.updateEarningRule(ruleId, { collectionId, schemeId, … })", arguments, true);
             const { collectionId, schemeId } = params, body = __rest(params, ["collectionId", "schemeId"]);
-            return patch(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule/${encodeURIComponent(ruleId)}`, body);
+            return put(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule/${encodeURIComponent(ruleId)}`, body);
         }
         admin.updateEarningRule = updateEarningRule;
         /** Delete an earning rule (admin only). */

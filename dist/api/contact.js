@@ -38,7 +38,11 @@ export var contacts;
     }
     contacts.getMine = getMine;
     // Public: Update "my" contact (requires auth bearer token)
-    /** Change the signed-in person's own contact: only the fields given (public). */
+    /**
+     * Change the signed-in person's own contact: only the fields given (public).
+     *
+     * **Merges:** `customFields` is merged into the stored one, key by key (one level).
+     */
     async function updateMine(params) {
         checkArgs("contacts.updateMine({ collectionId, … })", arguments, false);
         const { collectionId } = params, data = __rest(params, ["collectionId"]);
@@ -91,7 +95,7 @@ export var contacts;
          * The standard query on contacts (admin only): filter, sort, page, count and total in one call.
          * POST /admin/collection/:collectionId/contacts/query
          *
-         * Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source,
+         * Fields: id, userId, firstName, lastName, displayName, company, email, phone, tags, source,
          * locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased
          * contacts are never returned. `company` is the name they typed; the company they are linked to is
          * `companyId` and `companyName`, which come when you name them in `select`, and `expand: ['company']`
@@ -101,7 +105,7 @@ export var contacts;
          * await contacts.admin.query({
          *   collectionId,
          *   where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } },
-         *   select: ['contactId', 'firstName', 'email'], count: true,
+         *   select: ['id', 'firstName', 'email'], count: true,
          * })
          * await contacts.admin.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } })
          * ```
@@ -229,7 +233,11 @@ export var contacts;
             return request(path);
         }
         admin.get = get;
-        /** Change a contact: only the fields given (admin only). */
+        /**
+         * Change a contact: only the fields given (admin only).
+         *
+         * **Merges:** `customFields` is merged into the stored one, key by key (one level). `tags` and `externalIds` are replaced whole.
+         */
         async function update(contactId, params) {
             checkArgs("contacts.admin.update(contactId, { collectionId, … })", arguments, true);
             const { collectionId } = params, data = __rest(params, ["collectionId"]);
@@ -312,6 +320,28 @@ export var contacts;
             return request(path);
         }
         admin.listDuplicates = listDuplicates;
+        /**
+         * Admin: what the business's apps show about one person (their person panels), filled now. A panel that
+         * was slow or failed has a `problem` and no `payload`. docs/person-panels.md
+         * GET /admin/collection/:collectionId/contacts/:contactId/panels
+         */
+        async function listPanels(params) {
+            checkArgs("contacts.admin.listPanels({ collectionId, contactId })", arguments, false);
+            const { collectionId, contactId } = params;
+            return request(`/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/panels`);
+        }
+        admin.listPanels = listPanels;
+        /**
+         * Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the
+         * panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md
+         * POST /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/action
+         */
+        async function runPanelAction(panelId, params) {
+            checkArgs("contacts.admin.runPanelAction(panelId, { collectionId, contactId, appId, action, … })", arguments, true);
+            const { collectionId, contactId, appId } = params, body = __rest(params, ["collectionId", "contactId", "appId"]);
+            return post(`/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/panels/${encodeURIComponent(appId)}/${encodeURIComponent(panelId)}/action`, body);
+        }
+        admin.runPanelAction = runPanelAction;
         /**
          * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
          * POST /admin/collection/:collectionId/contacts/:keepContactId/merge

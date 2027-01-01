@@ -126,11 +126,11 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "product.createClaimWindow",
-      "to": "products.admin.createClaimWindow",
-      "mechanical": true,
-      "note": ""
+      "to": null,
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "renamed",
@@ -168,18 +168,18 @@
       "note": "A serial number reads one record: `getBySerial`."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "product.publicCreateClaim",
-      "to": "products.createClaim",
-      "mechanical": true,
-      "note": ""
+      "to": null,
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "product.publicLookupClaim",
-      "to": "products.getByClaim",
-      "mechanical": true,
-      "note": "It reads one thing by a code, like `getBySerial`."
+      "to": null,
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "renamed",
@@ -203,11 +203,11 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "product.updateClaimWindow",
-      "to": "products.admin.updateClaimWindow",
-      "mechanical": true,
-      "note": ""
+      "to": null,
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "renamed",
@@ -773,31 +773,103 @@
     },
     {
       "kind": "renamed",
+      "name": "asset.suggest",
+      "to": "assets.admin.suggest",
+      "mechanical": true,
+      "note": "The business's asset calls are in `assets.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.decideSuggestions",
+      "to": "assets.admin.decideSuggestions",
+      "mechanical": true,
+      "note": "The business's asset calls are in `assets.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.getSettings",
+      "to": "assets.library.admin.getSettings",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.updateSettings",
+      "to": "assets.library.admin.updateSettings",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.suggest",
+      "to": "assets.library.admin.suggest",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.library.stop",
+      "to": "assets.library.admin.stop",
+      "mechanical": true,
+      "note": "The Media library's calls need an admin sign-in, so they are in `assets.library.admin`.",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.sizedUrl",
+      "to": "assets.sizedUrl",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.srcSet",
+      "to": "assets.srcSet",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.SIZED_WIDTHS",
+      "to": "assets.SIZED_WIDTHS",
+      "mechanical": true,
+      "note": "",
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "removed",
       "name": "asset.get",
-      "to": "assets.get",
-      "mechanical": true,
-      "note": ""
+      "to": "assets.list",
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "asset.getForCollection",
-      "to": "assets.getForCollection",
-      "mechanical": true,
-      "note": ""
+      "to": "assets.listForCollection",
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "asset.getForProduct",
-      "to": "assets.getForProduct",
-      "mechanical": true,
-      "note": ""
+      "to": "assets.listForProduct",
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "asset.getForProof",
-      "to": "assets.getForProof",
-      "mechanical": true,
-      "note": ""
+      "to": "assets.listForProof",
+      "mechanical": false,
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
     },
     {
       "kind": "renamed",
@@ -2658,6 +2730,15 @@
     },
     {
       "kind": "admin",
+      "name": "bookings.tickets",
+      "to": "bookings.admin.tickets",
+      "argument": 3,
+      "of": 5,
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "admin",
       "name": "bookings.slots.list",
       "to": "bookings.slots.admin.list",
       "argument": 3,
@@ -4515,11 +4596,9 @@
       "was": "items",
       "paged": true,
       "optionsRemoved": [
-        "limit",
         "offset"
       ],
       "optionsAdded": [
-        "limit",
         "cursor"
       ],
       "note": "publicListItems(collectionId, containerId, options?). Now paged (50 at a time): follow nextCursor.",
@@ -6723,39 +6802,6 @@
     },
     {
       "kind": "arguments",
-      "name": "products.admin.createClaimWindow",
-      "from": [
-        "collectionId",
-        "productId",
-        "body"
-      ],
-      "own": null,
-      "spread": null,
-      "as": {
-        "body": "data"
-      },
-      "usage": "products.admin.createClaimWindow({ collectionId, productId, data })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "products.admin.updateClaimWindow",
-      "from": [
-        "collectionId",
-        "productId",
-        "claimId",
-        "body"
-      ],
-      "own": "claimId",
-      "spread": null,
-      "as": {
-        "body": "data"
-      },
-      "usage": "products.admin.updateClaimWindow(claimId, { collectionId, productId, data })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
       "name": "products.admin.refresh",
       "from": [
         "collectionId",
@@ -6791,32 +6837,6 @@
       "own": "codeId",
       "spread": null,
       "usage": "products.admin.getBySerial(codeId, { collectionId, productId })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "products.getByClaim",
-      "from": [
-        "collectionId",
-        "productId",
-        "claimId"
-      ],
-      "own": "claimId",
-      "spread": null,
-      "usage": "products.getByClaim(claimId, { collectionId, productId })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "products.createClaim",
-      "from": [
-        "collectionId",
-        "productId",
-        "body"
-      ],
-      "own": null,
-      "spread": "body",
-      "usage": "products.createClaim({ collectionId, productId, … })",
       "mechanical": true
     },
     {
@@ -7208,7 +7228,7 @@
     {
       "kind": "behaviour",
       "name": "public answer types",
-      "note": "A public call now answers a type without the business-only fields (`Product`, `Collection`, `Proof`, `Asset`, `AppCase`/`AppThread`/`AppRecord`, `Booking`, `SettingsGroup`, and `Public<T>` for app config). The admin call answers `AdminX extends X`. Code that reads an admin-only field (`.admin`, `roles`, `orgId`, `assignedTo`, the uploader fields) from a public call stops type-checking: read it through `.admin`, or after `adminIf(isAdmin)` check it is there (`'admin' in product`). Session-dependent fields (`owner`, `contactId`, `proofId`, `authorId`) are optional on the public type."
+      "note": "A public call now answers a type without the business-only fields (`Product`, `Collection`, `Proof`, `Asset`, `AppCase`/`AppThread`/`AppRecord`, `Booking`, `SettingsGroup`, and `Public<T>` for app config). The admin call answers `AdminX extends X`. Code that reads an admin-only field (`.admin`, `roles`, `assignedTo`, the uploader fields) from a public call stops type-checking: read it through `.admin`, or after `adminIf(isAdmin)` check it is there (`'admin' in product`). Session-dependent fields (`owner`, `contactId`, `proofId`, `authorId`) are optional on the public type."
     },
     {
       "kind": "option",
@@ -7751,18 +7771,6 @@
     },
     {
       "kind": "arguments",
-      "name": "assets.getForCollection",
-      "from": [
-        "collectionId",
-        "assetId"
-      ],
-      "own": "assetId",
-      "spread": null,
-      "usage": "assets.getForCollection(assetId, { collectionId })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
       "name": "assets.listForCollection",
       "from": [
         "collectionId",
@@ -7771,19 +7779,6 @@
       "own": null,
       "spread": "options",
       "usage": "assets.listForCollection({ collectionId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "assets.getForProduct",
-      "from": [
-        "collectionId",
-        "productId",
-        "assetId"
-      ],
-      "own": "assetId",
-      "spread": null,
-      "usage": "assets.getForProduct(assetId, { collectionId, productId })",
       "mechanical": true
     },
     {
@@ -7797,20 +7792,6 @@
       "own": null,
       "spread": "options",
       "usage": "assets.listForProduct({ collectionId, productId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "assets.getForProof",
-      "from": [
-        "collectionId",
-        "productId",
-        "proofId",
-        "assetId"
-      ],
-      "own": "assetId",
-      "spread": null,
-      "usage": "assets.getForProof(assetId, { collectionId, productId, proofId })",
       "mechanical": true
     },
     {
@@ -7839,6 +7820,83 @@
       "spread": null,
       "usage": "assets.admin.ensureAssetUrl(assetId, { collectionId })",
       "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.admin.suggest",
+      "from": [
+        "collectionId",
+        "assetId"
+      ],
+      "own": "assetId",
+      "spread": null,
+      "usage": "assets.admin.suggest(assetId, { collectionId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.admin.decideSuggestions",
+      "from": [
+        "collectionId",
+        "assetId",
+        "decision"
+      ],
+      "own": "assetId",
+      "spread": "decision",
+      "usage": "assets.admin.decideSuggestions(assetId, { collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.getSettings",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "assets.library.admin.getSettings({ collectionId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.updateSettings",
+      "from": [
+        "collectionId",
+        "settings"
+      ],
+      "own": null,
+      "spread": "settings",
+      "usage": "assets.library.admin.updateSettings({ collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.suggest",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "assets.library.admin.suggest({ collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.library.admin.stop",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "assets.library.admin.stop({ collectionId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.37"
     },
     {
       "kind": "arguments",
@@ -9439,6 +9497,77 @@
     },
     {
       "kind": "arguments",
+      "name": "bookings.tickets",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "opts",
+      "usage": "bookings.tickets(bookingId, { collectionId, appId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.tickets",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId"
+      ],
+      "own": "bookingId",
+      "spread": null,
+      "usage": "bookings.admin.tickets(bookingId, { collectionId, appId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.reopen",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId"
+      ],
+      "own": "bookingId",
+      "spread": null,
+      "usage": "bookings.admin.reopen(bookingId, { collectionId, appId })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.door",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "bookings.admin.door({ collectionId, appId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.arrivals",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "bookings.admin.arrivals({ collectionId, appId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "arguments",
       "name": "memberships.plans",
       "from": [
         "collectionId",
@@ -9819,19 +9948,6 @@
       "own": "clientId",
       "spread": null,
       "usage": "authKit.googleLogin(clientId, { idToken, trustedDeviceToken })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "authKit.googleCodeLogin",
-      "from": [
-        "clientId",
-        "code",
-        "redirectUri"
-      ],
-      "own": "clientId",
-      "spread": null,
-      "usage": "authKit.googleCodeLogin(clientId, { code, redirectUri })",
       "mechanical": true
     },
     {
@@ -12241,31 +12357,6 @@
     },
     {
       "kind": "arguments",
-      "name": "auth.login",
-      "from": [
-        "email",
-        "password"
-      ],
-      "own": null,
-      "spread": null,
-      "usage": "auth.login({ email, password })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "auth.requestPublicJWT",
-      "from": [
-        "collectionId",
-        "productId",
-        "proofId"
-      ],
-      "own": "proofId",
-      "spread": null,
-      "usage": "auth.requestPublicJWT(proofId, { collectionId, productId })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
       "name": "forms.get",
       "from": [
         "collectionId",
@@ -12565,18 +12656,6 @@
       "own": null,
       "spread": "body",
       "usage": "comms.admin.listRecipientsWithInteraction({ collectionId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "comms.admin.logBulkCommunicationEvents",
-      "from": [
-        "collectionId",
-        "body"
-      ],
-      "own": null,
-      "spread": "body",
-      "usage": "comms.admin.logBulkCommunicationEvents({ collectionId, … })",
       "mechanical": true
     },
     {
@@ -13563,8 +13642,11 @@
       ],
       "own": "tagId",
       "spread": null,
-      "usage": "tags.getByCollection(tagId, { collectionId, embed })",
-      "mechanical": true
+      "usage": "tags.getByCollection(tagId, { collectionId, expand })",
+      "mechanical": true,
+      "as": {
+        "embed": "expand"
+      }
     },
     {
       "kind": "arguments",
@@ -14019,9 +14101,12 @@
         "choices"
       ],
       "own": null,
-      "spread": "choices",
-      "usage": "payments.admin.setMethods({ collectionId, … })",
-      "mechanical": true
+      "spread": null,
+      "usage": "payments.admin.setMethods({ collectionId, methods })",
+      "mechanical": true,
+      "as": {
+        "choices": "methods"
+      }
     },
     {
       "kind": "arguments",
@@ -14361,18 +14446,6 @@
       "own": null,
       "spread": "body",
       "usage": "comms.admin.sendTransactional({ collectionId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "comms.admin.logCommunicationEvent",
-      "from": [
-        "collectionId",
-        "body"
-      ],
-      "own": null,
-      "spread": "body",
-      "usage": "comms.admin.logCommunicationEvent({ collectionId, … })",
       "mechanical": true
     },
     {
@@ -15461,6 +15534,20 @@
       "option": "status",
       "ignored": true,
       "note": "The public list always returns active records, and refuses `status` (400 UNKNOWN_PARAMETER). SDK 2 sent it and the API never read it, so the answer is the same without it. To list records by status, as the business, use `app.records.admin.list`."
+    },
+    {
+      "kind": "option",
+      "name": "products.search",
+      "option": "includeDeleted",
+      "ignored": true,
+      "note": "Admin only: the public search never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `products.admin.search`."
+    },
+    {
+      "kind": "option",
+      "name": "facets.counts",
+      "option": "includeDeleted",
+      "ignored": true,
+      "note": "Admin only: the public counts never read it, and refuses it now (400 UNKNOWN_PARAMETER). As the business, use `facets.admin.counts`."
     },
     {
       "kind": "option",
@@ -17087,42 +17174,6 @@
     },
     {
       "kind": "arguments",
-      "name": "ai.podcasts.admin.generate",
-      "from": [
-        "collectionId",
-        "request"
-      ],
-      "own": null,
-      "spread": "request",
-      "usage": "ai.podcasts.admin.generate({ collectionId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "ai.podcasts.admin.getStatus",
-      "from": [
-        "collectionId",
-        "podcastId"
-      ],
-      "own": "podcastId",
-      "spread": null,
-      "usage": "ai.podcasts.admin.getStatus(podcastId, { collectionId })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
-      "name": "ai.tts.admin.generate",
-      "from": [
-        "collectionId",
-        "request"
-      ],
-      "own": null,
-      "spread": "request",
-      "usage": "ai.tts.admin.generate({ collectionId, … })",
-      "mechanical": true
-    },
-    {
-      "kind": "arguments",
       "name": "ai.agent.run",
       "from": [
         "collectionId",
@@ -17448,6 +17499,7 @@
         "data"
       ],
       "own": null,
+      "ownNow": "contactId",
       "spread": "data",
       "usage": "companies.contacts.admin.add(contactId, { collectionId, companyId, … })",
       "mechanical": false,
@@ -17554,13 +17606,13 @@
       "mechanical": true
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "products.publicLookupClaim",
-      "to": "products.getByClaim",
-      "mechanical": true,
-      "note": "It reads one thing by a code, like `getBySerial`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.15",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "behaviour",
@@ -17588,6 +17640,16 @@
       "kind": "behaviour",
       "name": "products.admin.refresh",
       "note": "Typed as what it answers, `{ success: true }`, not the product. It never returned the product; read it with `products.admin.get` if you need it."
+    },
+    {
+      "kind": "behaviour",
+      "name": "interactions.submitPublicEvent",
+      "note": "A refused event (already voted, not open yet, sign-in needed) throws, as it always did: `error.details.reason` says why (`duplicate` for a signed-in person, `duplicate_anon` for the same browser). The type used to say the refusal came back as the answer, so code that reads `result.success === false` or `result.reason` never ran: read it in a `catch`."
+    },
+    {
+      "kind": "behaviour",
+      "name": "broadcasts.admin.preview",
+      "note": "It can answer `{ channel: 'whatsapp', body }`, and every answer has `ok: true`. The API always did; the types now say so, and `BroadcastChannel` has `whatsapp` (a broadcast can go by it, and a contact's consent is kept for it). Where the type-check stops (a `Record<BroadcastChannel, …>` with three keys, a `switch` with no default), add the fourth."
     },
     {
       "kind": "behaviour",
@@ -17955,22 +18017,22 @@
       "alpha": true
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "products.createClaimWindow",
-      "to": "products.admin.createClaimWindow",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "products.updateClaimWindow",
-      "to": "products.admin.updateClaimWindow",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "renamed",
@@ -18000,22 +18062,22 @@
       "alpha": true
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "products.publicGetByClaim",
-      "to": "products.getByClaim",
-      "mechanical": true,
-      "note": "The plain call is the public one; the admin one is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "products.publicCreateClaim",
-      "to": "products.createClaim",
-      "mechanical": true,
-      "note": "The plain call is the public one; the admin one is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "renamed",
@@ -19143,31 +19205,31 @@
       "alpha": true
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ai.podcast.generate",
-      "to": "ai.podcasts.admin.generate",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ai.podcast.getStatus",
-      "to": "ai.podcasts.admin.getStatus",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ai.tts.generate",
-      "to": "ai.tts.admin.generate",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": "ai.voice.speak",
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud."
     },
     {
       "kind": "renamed",
@@ -19323,22 +19385,22 @@
       "alpha": true
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "comms.logCommunicationEvent",
-      "to": "comms.admin.logCommunicationEvent",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": "broadcasts.admin.append",
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "comms.logBulkCommunicationEvents",
-      "to": "comms.admin.logBulkCommunicationEvents",
-      "mechanical": true,
-      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "to": "broadcasts.admin.appendBulk",
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.16",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`."
     },
     {
       "kind": "renamed",
@@ -21286,6 +21348,30 @@
     },
     {
       "kind": "renamed",
+      "name": "bookings.reopen",
+      "to": "bookings.admin.reopen",
+      "mechanical": true,
+      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "renamed",
+      "name": "bookings.door",
+      "to": "bookings.admin.door",
+      "mechanical": true,
+      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "renamed",
+      "name": "bookings.arrivals",
+      "to": "bookings.admin.arrivals",
+      "mechanical": true,
+      "note": "It needs an admin sign-in, so it is in `.admin`.",
+      "since": "3.0.0-alpha.38"
+    },
+    {
+      "kind": "renamed",
       "name": "bookings.message",
       "to": "bookings.admin.message",
       "mechanical": true,
@@ -22768,22 +22854,22 @@
       "note": "A second name for `send`."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ai.podcast.admin.generate",
-      "to": "ai.podcasts.admin.generate",
-      "mechanical": true,
-      "note": "The group is plural, as every group that holds stored things is.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.17",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ai.podcast.admin.getStatus",
-      "to": "ai.podcasts.admin.getStatus",
-      "mechanical": true,
-      "note": "The group is plural, as every group that holds stored things is.",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
       "since": "3.0.0-alpha.17",
-      "alpha": true
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
     },
     {
       "kind": "object",
@@ -22923,19 +23009,6 @@
       "mechanical": true,
       "since": "3.0.0-alpha.18",
       "note": "Where the assets belong is written flat, with no `scope`."
-    },
-    {
-      "kind": "object",
-      "name": "assets.get",
-      "lift": "assetId",
-      "flatten": "scope",
-      "drop": [
-        "type"
-      ],
-      "usage": "assets.get(assetId, { collectionId, productId?, proofId? })",
-      "mechanical": true,
-      "since": "3.0.0-alpha.18",
-      "note": "The asset's id comes first; where it belongs is written flat."
     },
     {
       "kind": "object",
@@ -23669,22 +23742,22 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "LogCommunicationEventBody",
-      "to": "LogCommunicationEventInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: `comms.admin.logCommunicationEvent` is gone."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "LogBulkCommunicationEventsBody",
-      "to": "LogBulkCommunicationEventsInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: `comms.admin.logBulkCommunicationEvents` is gone."
     },
     {
       "kind": "renamed",
@@ -23903,22 +23976,22 @@
       "note": ""
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ProductClaimCreateInput",
-      "to": "ProductClaimInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: the product claim calls are gone."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "ProductClaimCreateRequestBody",
-      "to": "ProductClaimDetails",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: the product claim calls are gone."
     },
     {
       "kind": "renamed",
@@ -26225,31 +26298,31 @@
       "note": "No call returned it."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "TTSRequest",
-      "to": "TtsInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: `ai.tts.admin.generate` is gone."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "GeneratePodcastRequest",
-      "to": "GeneratePodcastInput",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call takes it: the podcast calls are gone."
     },
     {
-      "kind": "renamed",
+      "kind": "removed",
       "name": "GeneratePodcastResponse",
-      "to": "GeneratePodcastResult",
-      "mechanical": true,
+      "to": "",
+      "mechanical": false,
       "what": "type",
       "since": "3.0.0-alpha.22",
-      "note": ""
+      "note": "No call answers it: the podcast calls are gone."
     },
     {
       "kind": "removed",
@@ -27091,11 +27164,11 @@
     {
       "kind": "removed",
       "name": "Container.orgId",
-      "to": "AdminContainer.orgId",
+      "to": "",
       "mechanical": false,
       "what": "field",
-      "since": "3.0.0-alpha.22",
-      "note": "Only `containers.admin` calls answer it."
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
     },
     {
       "kind": "removed",
@@ -27109,11 +27182,11 @@
     {
       "kind": "removed",
       "name": "ContainerItem.orgId",
-      "to": "AdminContainerItem.orgId",
+      "to": "",
       "mechanical": false,
       "what": "field",
-      "since": "3.0.0-alpha.22",
-      "note": "Only `containers.admin` calls answer it."
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
     },
     {
       "kind": "removed",
@@ -27294,6 +27367,493 @@
       "what": "type",
       "since": "3.0.0-alpha.23",
       "note": "It was only another name for `string`."
+    },
+    {
+      "kind": "removed",
+      "name": "assets.get",
+      "to": "assets.list",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. List the assets (`assets.list`, or `listForCollection` / `listForProduct` / `listForProof`) and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
+    },
+    {
+      "kind": "removed",
+      "name": "assets.getForCollection",
+      "to": "assets.listForCollection",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForCollection` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
+    },
+    {
+      "kind": "removed",
+      "name": "assets.getForProduct",
+      "to": "assets.listForProduct",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForProduct` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
+    },
+    {
+      "kind": "removed",
+      "name": "assets.getForProof",
+      "to": "assets.listForProof",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. List with `assets.listForProof` and take the one you want from `items`; as the business, `assets.admin.get(assetId, { collectionId })` reads one."
+    },
+    {
+      "kind": "removed",
+      "name": "products.getByClaim",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "products.createClaim",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "products.admin.createClaimWindow",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "products.admin.updateClaimWindow",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "ai.podcasts.admin.generate",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "ai.podcasts.admin.getStatus",
+      "to": null,
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "ai.tts.admin.generate",
+      "to": "ai.voice.speak",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. In a browser, `ai.voice.speak()` reads text aloud."
+    },
+    {
+      "kind": "removed",
+      "name": "auth.login",
+      "to": null,
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. A business's customers sign in with `authKit.login(clientId, { email, password })`."
+    },
+    {
+      "kind": "removed",
+      "name": "auth.requestPublicJWT",
+      "to": null,
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "The API route behind it is retired and answers `410 ENDPOINT_RETIRED`; it never answered a signed-in caller. Nothing replaces it: take the call out. `auth.admin.requestAdminJWT` is a different call and is unchanged."
+    },
+    {
+      "kind": "removed",
+      "name": "authKit.googleCodeLogin",
+      "to": "authKit.googleLogin",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. Sign in with Google with `authKit.googleLogin(clientId, { idToken })`."
+    },
+    {
+      "kind": "removed",
+      "name": "comms.admin.logCommunicationEvent",
+      "to": "broadcasts.admin.append",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. To record an event against a broadcast, use `broadcasts.admin.append`."
+    },
+    {
+      "kind": "removed",
+      "name": "comms.admin.logBulkCommunicationEvents",
+      "to": "broadcasts.admin.appendBulk",
+      "mechanical": false,
+      "alpha": true,
+      "since": "3.0.0-alpha.40",
+      "note": "The API has no such address, so the call always failed with a 404. To record events against a broadcast, use `broadcasts.admin.appendBulk`."
+    },
+    {
+      "kind": "removed",
+      "name": "PodcastStatus",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call answers it: the podcast calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "PodcastScript",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call answers it: the podcast calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "GeneratePodcastInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: the podcast calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "GeneratePodcastResult",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call answers it: the podcast calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "TtsInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: `ai.tts.admin.generate` is gone."
+    },
+    {
+      "kind": "removed",
+      "name": "LogCommunicationEventInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: `comms.admin.logCommunicationEvent` is gone."
+    },
+    {
+      "kind": "removed",
+      "name": "LogBulkCommunicationEventsInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: `comms.admin.logBulkCommunicationEvents` is gone."
+    },
+    {
+      "kind": "option",
+      "name": "tags.resolve",
+      "option": "embed",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "option",
+      "name": "tags.byRef",
+      "option": "embed",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "option",
+      "name": "tags.byRefPost",
+      "option": "embed",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`. A call that still sends `embed` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "option",
+      "name": "tags.getByCollection",
+      "option": "embed",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `expand`, a list of names like every other `expand`: `embed: 'product,proof'` is `expand: ['product', 'proof']`."
+    },
+    {
+      "kind": "option",
+      "name": "memberships.admin.list",
+      "option": "endsAfter",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `endsAt: { gte: … }`, a date range like every other. A call that still sends `endsAfter` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "option",
+      "name": "memberships.admin.list",
+      "option": "endsBefore",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `endsAt: { lte: … }`, a date range like every other. A call that still sends `endsBefore` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "option",
+      "name": "shortLinks.admin.list",
+      "option": "sort",
+      "mechanical": false,
+      "since": "3.0.0-alpha.40",
+      "note": "Now `orderBy`, like every other list: `sort: 'opens'` is `orderBy: [{ opens: 'desc' }]`. `sort: 'newest'` is the order you get anyway: drop it. A call that still sends `sort` is refused (400 UNKNOWN_PARAMETER)."
+    },
+    {
+      "kind": "list",
+      "name": "shortLinks.admin.domains",
+      "before": "ShortDomain[]",
+      "after": "ListResult<ShortDomain>",
+      "was": "array",
+      "paged": false,
+      "optionsRemoved": [],
+      "optionsAdded": [],
+      "since": "3.0.0-alpha.40",
+      "note": "The domains are in `items`, as for every list. A fixed set: always returned whole, with no `limit` or `cursor`."
+    },
+    {
+      "kind": "removed",
+      "name": "ProductClaimInput",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: the product claim calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "ProductClaimDetails",
+      "to": "",
+      "mechanical": false,
+      "what": "type",
+      "since": "3.0.0-alpha.40",
+      "note": "No call takes it: the product claim calls are gone."
+    },
+    {
+      "kind": "removed",
+      "name": "AppCase.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "AppThread.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "AppRecord.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "Attestation.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "CommunicationEvent.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "FacetDefinition.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "FacetValue.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "IntegrationFlow.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "EventEnvelope.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "InteractionEventRow.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyScheme.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyMember.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyTransaction.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyEarningRule.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "Order.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "Product.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "Tag.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "The same as `collectionId` unless a group of businesses shares its customers, and nothing to do with this thing. Use `collectionId`. Only a `Contact` has `orgId`."
+    },
+    {
+      "kind": "removed",
+      "name": "InteractionEventBase.orgId",
+      "to": "",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "Drop it from what you send: the server never read it."
+    },
+    {
+      "kind": "behaviour",
+      "name": "one code for each plain failure",
+      "since": "3.0.0-alpha.41",
+      "note": "`NOT_SIGNED_IN` (401), `FORBIDDEN` (403), `INVALID_REQUEST` and `INVALID_CURSOR` (400) replace the many names the server used: `UNAUTHORIZED`, `NOT_AUTHORIZED`, `NOT_AUTHENTICATED`, `AUTH_REQUIRED`, `UNAUTHORIZED_ACCESS`, `BAD_REQUEST`, `BAD_CURSOR`. Look for those names in comparisons with `errorCode`. `NOT_AUTHORIZED` had two meanings: nobody is signed in is now 401 `NOT_SIGNED_IN`, and signed in but not allowed (an item someone else has) is 403 `FORBIDDEN`. Errors from `ctx.sl` inside a server function keep their old names."
+    },
+    {
+      "kind": "removed",
+      "name": "AdminContainerItem",
+      "to": "ContainerItem",
+      "mechanical": false,
+      "alpha": true,
+      "what": "type",
+      "since": "3.0.0-alpha.41",
+      "note": "It added only `orgId`, which is gone."
+    },
+    {
+      "kind": "removed",
+      "name": "AdminContainer.orgId",
+      "to": "",
+      "mechanical": false,
+      "alpha": true,
+      "what": "field",
+      "since": "3.0.0-alpha.41",
+      "note": "Use `collectionId`."
+    },
+    {
+      "kind": "renamed",
+      "name": "PersonPanelRequest",
+      "to": "PersonPanelInput",
+      "mechanical": true,
+      "what": "type",
+      "since": "3.0.0-alpha.41",
+      "note": "The same type under SDK 3's naming rule."
     }
   ]
 }

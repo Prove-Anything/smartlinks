@@ -177,7 +177,7 @@ describe('companies in a server function', () => {
     const ctx = createFunctionTestContext({ def: def(['sl:companies:read', 'sl:companies:write']) })
     assert.equal((ctx.sl.companies as any).remove, undefined)
     assert.equal((ctx.sl.companies as any).merge, undefined)
-    assert.deepEqual(Object.keys(ctx.sl.companies).sort(), ['byDomain', 'contacts', 'create', 'forContact', 'get', 'list', 'update'])
+    assert.deepEqual(Object.keys(ctx.sl.companies).sort(), ['byDomain', 'contacts', 'create', 'forContact', 'get', 'list', 'query', 'queryFields', 'suggestions', 'update'])
     assert.deepEqual(Object.keys(ctx.sl.companies.contacts).sort(), ['add', 'list', 'remove', 'update'])
   })
 })

@@ -55,7 +55,7 @@ export declare function has(key: string): boolean;
 export declare function subscribe(fn: () => void): () => void;
 /** Changes on every language or catalog change. (The snapshot for useSyncExternalStore.) */
 export declare function snapshot(): number;
-/** Dates and numbers in the current language. */
+/** Dates and numbers in the current language, the way the visitor's region writes them (see visitorLocale). */
 export declare const format: {
     number: (n: number, opts?: Intl.NumberFormatOptions) => string;
     date: (d: Date | string | number, opts?: Intl.DateTimeFormatOptions) => string;
@@ -71,6 +71,10 @@ export interface AppWordsOptions {
      * the bundle (a page chunk under `assets/` looks one folder up), so a container mounted in Portal reads
      * its own `fr.json`, not Portal's. In a dev server, where the code isn't in a bundle, the page's own
      * `i18n/` folder is tried next.
+     *
+     * A UMD build has no `import.meta.url` (Vite compiles it to `undefined`). When a host loads that build
+     * with a script tag, the script's own address is used instead, as long as `forApp` is called while the
+     * bundle first runs (at the top of a module, not inside a component).
      */
     moduleUrl?: string;
     /** Where the catalogs are, when you know exactly (overrides moduleUrl). */

@@ -1,4 +1,6 @@
 import type { ContactCompany } from "../types/companies.js";
+import type { AdminCardActionResult } from "../types/adminCards.js";
+import type { PersonPanel } from "../types/conversationExtensions.js";
 import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult, ContactExportOptions, ContactExportResult, ContactBulkInput, ContactBulkResult } from "../types/index.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
@@ -16,7 +18,11 @@ export declare namespace contacts {
     function getMine(params: {
         collectionId: string;
     }): Promise<PublicGetMyContactResult>;
-    /** Change the signed-in person's own contact: only the fields given (public). */
+    /**
+     * Change the signed-in person's own contact: only the fields given (public).
+     *
+     * **Merges:** `customFields` is merged into the stored one, key by key (one level).
+     */
     function updateMine(params: {
         collectionId: string;
     } & ContactPatch): Promise<PublicUpdateMyContactResult>;
@@ -60,7 +66,7 @@ export declare namespace contacts {
          * The standard query on contacts (admin only): filter, sort, page, count and total in one call.
          * POST /admin/collection/:collectionId/contacts/query
          *
-         * Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source,
+         * Fields: id, userId, firstName, lastName, displayName, company, email, phone, tags, source,
          * locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased
          * contacts are never returned. `company` is the name they typed; the company they are linked to is
          * `companyId` and `companyName`, which come when you name them in `select`, and `expand: ['company']`
@@ -70,7 +76,7 @@ export declare namespace contacts {
          * await contacts.admin.query({
          *   collectionId,
          *   where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } },
-         *   select: ['contactId', 'firstName', 'email'], count: true,
+         *   select: ['id', 'firstName', 'email'], count: true,
          * })
          * await contacts.admin.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } })
          * ```
@@ -162,7 +168,11 @@ export declare namespace contacts {
         } & {
             includeDeleted?: boolean;
         }): Promise<Contact>;
-        /** Change a contact: only the fields given (admin only). */
+        /**
+         * Change a contact: only the fields given (admin only).
+         *
+         * **Merges:** `customFields` is merged into the stored one, key by key (one level). `tags` and `externalIds` are replaced whole.
+         */
         function update(contactId: string, params: {
             collectionId: string;
         } & ContactInput): Promise<Contact>;
@@ -219,6 +229,27 @@ export declare namespace contacts {
         function listDuplicates(named: {
             collectionId: string;
         } & ListOptions): Promise<ContactDuplicatesResult>;
+        /**
+         * Admin: what the business's apps show about one person (their person panels), filled now. A panel that
+         * was slow or failed has a `problem` and no `payload`. docs/person-panels.md
+         * GET /admin/collection/:collectionId/contacts/:contactId/panels
+         */
+        function listPanels(params: {
+            collectionId: string;
+            contactId: string;
+        }): Promise<ListResult<PersonPanel>>;
+        /**
+         * Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the
+         * panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md
+         * POST /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/action
+         */
+        function runPanelAction(panelId: string, params: {
+            collectionId: string;
+            contactId: string;
+            appId: string;
+            action: string;
+            input?: Record<string, unknown>;
+        }): Promise<AdminCardActionResult>;
         /**
          * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
          * POST /admin/collection/:collectionId/contacts/:keepContactId/merge

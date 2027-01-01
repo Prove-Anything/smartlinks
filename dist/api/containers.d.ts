@@ -1,4 +1,4 @@
-import type { Container, AdminContainer, AdminContainerItem, ContainerItem, ContainerInput, ContainerUpdateInput, AddContainerItemsInput, RemoveContainerItemsInput, ContainerListOptions, PublicListContainersOptions, ContainerGetOptions, ContainerItemListOptions, AddContainerItemsResult, RemoveContainerItemsResult, FindContainersForItemOptions, FindContainersForItemResult } from "../types/containers.js";
+import type { Container, AdminContainer, ContainerItem, ContainerInput, ContainerUpdateInput, AddContainerItemsInput, RemoveContainerItemsInput, ContainerListOptions, PublicListContainersOptions, ContainerGetOptions, ContainerItemListOptions, AddContainerItemsResult, RemoveContainerItemsResult, FindContainersForItemOptions, FindContainersForItemResult } from "../types/containers.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -230,7 +230,7 @@ export declare namespace containers {
          * @param collectionId - Collection context
          * @param containerId - AdminContainer UUID
          * @param params - `history`, plus `limit` and `cursor`
-         * @returns `{ items: AdminContainerItem[], nextCursor: string | null }`
+         * @returns `{ items: ContainerItem[], nextCursor: string | null }`
          *
          * @example
          * ```typescript
@@ -244,7 +244,7 @@ export declare namespace containers {
         function listItems(named: {
             collectionId: string;
             containerId: string;
-        } & ContainerItemListOptions): Promise<ListResult<AdminContainerItem>>;
+        } & ContainerItemListOptions): Promise<ListResult<ContainerItem>>;
         /**
          * Add one or more items to a container (admin).
          *
@@ -254,7 +254,7 @@ export declare namespace containers {
          * @param collectionId - Collection context
          * @param containerId - AdminContainer UUID
          * @param data - Items to add
-         * @returns `{ items: AdminContainerItem[] }` — the newly created membership records
+         * @returns `{ items: ContainerItem[] }` — the newly created membership records
          *
          * @example
          * ```typescript
@@ -273,12 +273,12 @@ export declare namespace containers {
         /**
          * Soft-remove items from a container (admin).
          *
-         * Sets `removedAt` on the specified `AdminContainerItem` records.  The records
+         * Sets `removedAt` on the specified `ContainerItem` records.  The records
          * are retained in the history log and can be queried with `history: true`.
          *
          * @param collectionId - Collection context
          * @param containerId - AdminContainer UUID
-         * @param data - `ids` array of `AdminContainerItem` UUIDs to remove
+         * @param data - `ids` array of `ContainerItem` UUIDs to remove
          * @returns `{ success: true, removedCount: number }`
          *
          * @example

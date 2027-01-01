@@ -88,7 +88,7 @@ const { methods } = await payments.admin.methods({ collectionId })
 // [{ id: 'google_pay', name: 'Google Pay', state: 'off', canChange: true, choice: 'default', needs: 'card' }, …]
 
 // The admin ticks "Offer Google Pay" in your app: switch it on in Stripe too.
-const r = await payments.admin.setMethods({ collectionId, google_pay: 'on' })
+const r = await payments.admin.setMethods({ collectionId, methods: { google_pay: 'on' } })
 for (const m of r.notChanged) showProblem(`${m.name}: ${m.reason}`)
 ```
 

@@ -205,6 +205,10 @@ Declare the minimum you need.
 | Capability | Grants |
 |---|---|
 | `sl:<resource>:read` / `sl:<resource>:write` | SDK access to that resource, e.g. `sl:products:read`, `sl:records:write`, `sl:attestations:write`, `sl:contacts:write`, `sl:bookings:write`. |
+| `sl:allcontacts:read` / `:write` | Every contact the business has. `sl:contacts:write` is only the details you are given. See [People and conversations](#people-and-conversations). |
+| `sl:cases:erase` | Erase a customer from your app's cases, for good. `sl:cases:write` does not include it. |
+| `sl:conversations:read` | Read the business's Messages. Shown to the business as high risk. |
+| `sl:replies:read` | Read what people write back to the messages your app sends, with the files they send: ask for replies, hear them and read them (see [Hearing replies to your messages](#hearing-replies-to-your-messages)). `sl:messages:write` does not include it. |
 | `network` | `ctx.fetch` to any host. |
 | `network:<host>` | `ctx.fetch` to that host only (repeat for several). Prefer this over blanket `network`. |
 | `network:*.<domain>` | `ctx.fetch` to any subdomain of `<domain>` (not `<domain>` itself), for a customer's own endpoint at a provider, e.g. `network:*.servicebus.windows.net`. `<domain>` needs at least two labels (`*.com` is not honoured). |
@@ -253,10 +257,21 @@ interface ServerFunctionContext {
 }
 ```
 
-**Use `ctx.sl` for anything SmartLinks** — it is the same SDK surface you use client-side,
-already authenticated as your declared authority and scoped to the collection. Do **not** try
+**Use `ctx.sl` for anything SmartLinks.** It is already authenticated as your declared authority and scoped
+to the collection. Do **not** try
 to construct your own SDK client or carry your own key; that's what `ctx.sl` is for, and it's
 the only way authority stays correct.
+
+**`ctx.sl` is not SDK 3 under another name.** The calls have familiar names, but they are their own contract, and
+the API version your app's pages ask for (`2027-01`) does not reach them:
+
+- **Lists come in more than one shape.** Older calls answer `{ data, pagination }`, a few answer
+  `{ items, total, limit, offset }` or a plain array, and newer ones the standard `{ items, nextCursor }`. Go by the
+  type of the call you make.
+- **Errors keep the platform's own codes.** A bad request is `BAD_REQUEST` here and `INVALID_REQUEST` from the API.
+
+When these calls move to the standard, a function will ask for it in its own declaration, so one you have
+already released keeps the answers it was written for.
 
 ### Calling a function from your app (client side)
 
@@ -391,7 +406,7 @@ export async function onProductChanged(ctx, event) {
 
 | Input | What you get | Needs | Triggers |
 |---|---|---|---|
-| `entity` | The record the event is about: the product, your app's record, or the interaction event. **On by default**; `"entity": false` opts out. | read on that resource (`sl:products:read`, `sl:records:read`) | event |
+| `entity` | The record the event is about: the product, your app's record, the interaction event, or [a reply to your message](#hearing-replies-to-your-messages). **On by default**; `"entity": false` opts out. | read on that resource (`sl:products:read`, `sl:records:read`, `sl:replies:read`) | event |
 | `collection` | The collection's public record | — | all |
 | `appConfig` | Your app's config for this collection (where setup like `interactionIds` lives) | `sl:data:read` | all |
 | `product` | A product named by the request: `{ "from": "body.productId" }`, `"query.<field>"` or `"path"` | `sl:products:read` | http |
@@ -567,7 +582,9 @@ Prefer the platform primitives above over a dependency; when you do need one, pi
 | Check a tapped tag is real | `ctx.sl.tags.resolve(proofId)` → `{ id, claimSetId, code }` or `null` | `sl:tags:read` |
 | Put a visitor's details on a contact | `ctx.sl.contacts.upsert({ email, firstName, … })` → `{ contactId, created }` (fills empty fields only) | `sl:contacts:write` |
 | Record "they did X" | `ctx.sl.interactions.record({ interactionId, contactId, outcome, metadata })` | `sl:interactions:write` |
-| Message one person: a confirmation, a reminder, a cancellation, an update | `ctx.sl.messages.send({ to: 'caller' \| contactId, templateId \| message: { subject, body }, about: { type, id, view?, params? } })` → `{ ok, channel }` or `{ ok: false, reason }` — their preferred channel, their opt-outs respected, logged with your app and what it's about; see [comms.md](comms.md#messaging-one-person-from-an-app) | `sl:messages:write` |
+| Message one person: a confirmation, a reminder, a cancellation, an update | `ctx.sl.messages.send({ to: 'caller' \| contactId, templateId \| message: { subject, body, languages? }, about: { type, id, view?, params? } })` → `{ ok, channel }` or `{ ok: false, reason }` — their preferred channel, their opt-outs respected, logged with your app and what it's about; see [comms.md](comms.md#messaging-one-person-from-an-app) | `sl:messages:write` |
+| Hear what they write back | Send with `replies: 'app'` and `about`, and listen for `message.replied:<about.type>`; see [Hearing replies to your messages](#hearing-replies-to-your-messages) | `sl:replies:read` |
+| Find, add or change any contact; put people in user groups; email staff; work with your app's cases and threads; read Messages | See [People and conversations](#people-and-conversations) | each its own |
 | Land a loyalty / CRM provider's view of a person (member id, tier, points, tags, external ids) | `ctx.sl.members.apply({ identity, contact?, loyalty?, tags?, externalIds? }, { provider })` → `{ contactId, op }` — matches by id, external id, email or phone; profile fields fill-empty only; see [connectors.md](connectors.md#loyalty-and-crm-connectors) | `sl:members:write` |
 | Invoke a connector's action — redeem, enrol, issue a coupon, raise a ticket — with the connector's credentials | `ctx.sl.connectors.call('acme-loyalty', 'redeem', { rewardId })` → the action's result; `ctx.sl.connectors.actions(appId)` lists them; see [connectors.md](connectors.md#actions-provider-operations-on-demand) | `sl:connectors:write` |
 | Ask "is this person gold or above?" without holding their member record | `ctx.sl.entitlements.check('tier>=gold')` → `{ allowed, basis, asOf, attributes }` for the signed-in caller (or `{ identity, token, fallback }`); see [entitlements.md](entitlements.md) | `sl:entitlements:read` |
@@ -725,13 +742,21 @@ A tap hands your app the virtual-proof id `<claimSetId>-<code>`. `resolve` retur
 `{ id, claimSetId, code }` when that code exists in a claim set of **this** collection, else `null`.
 Key records to the returned canonical `id`, and refuse `null` — otherwise anyone can invent ids.
 
+`tags.verifyTap({ claimSetId, code, d, c, purpose })` answers "this phone touched that tag just now"
+(`sl:tags:read`): pass what the tap's address carried and a purpose such as `'clock'`. It returns
+`{ valid, fresh, reason?, secure, tag, counter }`. `fresh` means a secure tag, not replayed, and this
+tap not used for this purpose before: refuse the action unless it is both `valid` and `fresh`, and
+keep `tag.id` on what you record.
+
 ### `contacts.admin.upsert(details)` / `contacts.forCaller()`
 
 `upsert` finds the contact by `email` or `phone` (one is required) or creates it, and only **fills
 empty fields** — it never overwrites a name or field the contact already has, because a visitor's typed
 details are unverified. It's race-safe: two simultaneous entries with one email end on one contact.
 Returns `{ contactId, created }`. `forCaller()` is the signed-in caller's own contact (`null` when
-anonymous): `{ contactId, email, phone, firstName, lastName, displayName, tags, customFields }`. Use it
+anonymous): `{ id, email, phone, firstName, lastName, displayName, tags, customFields }`. It needs
+`sl:contacts:write` even when you only read with it, because it makes the caller a contact when they
+have none. Use it
 to check what a member is before returning member-only content — a level the staff set
 (`customFields.level`), a tag. It includes staff-only fields, so return only what the caller may see
 (see members.md). **Never return contact ids to public callers** — keep them on your records.
@@ -751,9 +776,17 @@ await ctx.sl.interactions.record({
   interactionId: config.interactionIds.entered,
   contactId,                         // optional
   outcome: 'entered',
+  scope: 'raffle-2027',              // optional: a label to count or list these events by
   metadata: { number, consent: true },
+  about: { type: 'entry', id: entryId, view: 'entry', params: { entryId }, label: `Entry ${number}` }, // optional
 })
 ```
+
+`about` is the record it concerns, one of your own. An email the type's flow sends then carries it: a reply
+opens in Messages with a link to that record, and a function listening for `message.replied:entry` hears it.
+The platform's own events (a booking, an order, a membership, a case) carry theirs already: types `booking`,
+`order`, `subscription` and `case`, opening your admin views `booking` (`bookingId`), `order` (`orderId`),
+`member` (`subscriptionId`) and `case` (`caseId`) where you declare them.
 
 ### `bookings.*` — places and time that can't be oversold
 
@@ -791,8 +824,39 @@ export async function remind(ctx) {
 }
 ```
 
+`ctx.sl.bookings.reassign(bookingId, { contactId?, replace? })` hands a held, pending or confirmed
+booking to someone else in one step, so it is never empty in between (a shift swapped, an appointment
+moved to another stylist). `replace: [{ from, to }]` swaps exclusive resources (`'type:id'` or
+`{ type, id }`); the new one must be free, or it throws `RESOURCE_TAKEN`.
+
+`ctx.sl.bookings.demand({ from, to, bucket?, apps?, timezone? })` says how busy the business will be:
+places booked on slots per app and time bucket (`'15m'`, `'1h'` or `'day'`) across the collection's
+apps, with no names. At most 92 days.
+
+Two things differ from the client SDK:
+
+- **Lists.** `bookings.query` and `slots.query` answer `{ data, pagination: { hasMore, … } }` and page
+  with `limit` + `offset`, not `{ items, nextCursor }`.
+- **`bookings.mine()`** is the caller's own bookings in a function with `authority: 'caller'`. With
+  `authority: 'collection'` there is no caller to ask for, and it answers an empty list: find the
+  person with `contacts.forCaller()` and `query` by their contact or resource.
+
 The local harness runs bookings in memory with the same rules (capacity, per-person limits, no
 overlaps, idempotency, holds): `ctx.memory.bookings`.
+
+### `attestations.*` — facts that can't be edited
+
+`ctx.sl.attestations` (`sl:attestations:read` / `write`) records and reads facts about a subject: a
+clock-in, a reading, a sign-off ([attestations.md](attestations.md)).
+
+- `create(fields)`: **`visibility` is `'public'` unless you set it.** Give anything about staff or
+  customers `visibility: 'admin'`. A correction is a new record with `correctsId` and a `reason`.
+- `list({ subjectType, subjectId } | { attestationType }, plus recordedAfter?, recordedBefore?,
+  withCorrected?, limit?, offset? })` answers a plain array, newest first, 1000 at most a call.
+  Corrected records are left out unless you ask.
+- `summary({ subjects, attestationType, valueField?, groupBy, bySubject? })` counts and totals a number
+  in `value` per period. Name the `valueField`: left out, it looks for a number called after the type.
+  Its weeks are UTC weeks and it answers 200 rows unless you ask for more.
 
 ---
 
@@ -1100,6 +1164,246 @@ Each run is logged like any other function run, and a failure shows in the colle
 
 ---
 
+## People and conversations
+
+A function can work with the business's people, and with what is said to them and by them.
+
+| Call | What it does | Needs |
+|---|---|---|
+| `contacts.get`, `list`, `search`, `lookup`, `query`, `queryFields` | Find any contact | `sl:allcontacts:read`, collection authority |
+| `contacts.create`, `update`, `remove` | Add, change or hide one contact | `sl:allcontacts:write`, collection authority |
+| `companies.query`, `queryFields` | Search companies | `sl:companies:read`, collection authority |
+| `companies.suggestions` | Contacts who look like one company | `sl:allcontacts:read`, collection authority |
+| `userGroups.list`, `get`, `members`, `ofUser`, `history` | See groups and who is in them | `sl:usergroups:read`, collection authority |
+| `userGroups.addMember`, `removeMember` | Put a person in a group, or take them out | `sl:usergroups:write`, collection authority |
+| `comms.preferences`, `channels` | What a person agreed to receive, and how they can be reached | `sl:consent:read`, collection authority |
+| `team.notify` | Email the business's own staff | `sl:team:write` |
+| `cases.create`, `get`, `update`, `query`, `entries`, `addEntry`, `aggregate`, `summary` | Your app's own cases and their history | `sl:cases:read` / `:write`, collection authority |
+| `cases.erase` | Erase the customer from a case, for good | `sl:cases:erase`, collection authority |
+| `threads.create`, `get`, `list`, `update`, `reply`, `removeReply` | Your app's own threads and the replies under them | `sl:threads:read` / `:write` |
+| `threads.query`, `queryFields`, `aggregate`, `remove` | Search, count and take down your app's threads | the same, and collection authority |
+| `conversations.query`, `queryFields`, `about` | Read the business's Messages | `sl:conversations:read`, collection authority |
+| `replies.get`, `list` | Read what people wrote back to your app's messages | `sl:replies:read`, collection authority |
+| `replies.file` | Open a file that came with one | the same, and `sl:files:write` |
+
+Collection authority means `"authority": "collection"`, or a function that runs on a schedule or an event.
+An id that isn't this business's answers `null` (or `false`), not an error. Lists answer
+`{ items, nextCursor }`: pass `nextCursor` back as `cursor`. `query` takes the
+[standard query](standard-query.md); `expand` also needs the permission to read what it brings in.
+
+### Contacts
+
+```js
+// capabilities: ["sl:allcontacts:write"], authority: "collection"
+const c = await ctx.sl.contacts.lookup({ email: 'ana@example.com' })
+if (c) await ctx.sl.contacts.update(c.id, { tags: [...(c.tags || []), 'vip'], customFields: { level: 'gold' } })
+```
+
+- **Two permissions.** `sl:contacts:write` takes the details a visitor typed (`upsert`) and reads the
+  caller's own contact (`forCaller`). `sl:allcontacts` is the whole list. Ask for it only if you need it:
+  the business sees it as its own line.
+- `update` changes only the fields you give. `customFields` and `externalIds` are merged, `tags` are replaced,
+  an email or phone is added beside those they have, and `null` clears a text field.
+- `create` throws `IDENTITY_CONFLICT` when somebody has that email or phone already. `details.contactId` says who.
+- `remove` hides one contact, and staff can bring them back. Erasing, merging and exporting stay with a person.
+- **Never return a contact, or a contact id, to a public caller.**
+
+### What people agreed to receive
+
+`comms.preferences(contactId)` says what they said yes and no to; one that is missing was never asked.
+`comms.channels(contactId)` says how they can be reached now, and why not. You don't need either before
+`messages.send`, which checks for itself. A function can't set them: the yes is the person's own to give.
+
+### Telling the business's staff
+
+```js
+// capabilities: ["sl:team:write"]
+const out = await ctx.sl.team.notify({
+  to: { userGroup: 'warehouse' },       // or 'team' (the default), or { userId }
+  message: { subject: 'Low on labels', body: 'Two rolls left.' },
+})
+if (!out.ok) ctx.log('nobody told', { reason: out.reason })   // 'no_group', 'no_email', 'daily_limit' …
+```
+
+It can't write to an email address, so it can't reach anybody but staff. Each app has a daily limit per business.
+
+### Cases
+
+```js
+const c = await ctx.sl.cases.create({ category: 'repair', contactId, data: { item }, once: submitId })
+await ctx.sl.cases.update(c.id, { status: 'waiting' }, { ifRev: c.rev, entries: [{ kind: 'update', text: 'We have your kettle.' }] })
+```
+
+`once` makes a repeat answer the first case, with `existing: true`. `ifRev` refuses the save
+(`CONDITION_FAILED`) if somebody saved since you read it; the case as it is now comes in `details.current`.
+In a case's history a `note` is for the team and an `update` is for the customer to see.
+
+### Threads
+
+```js
+// capabilities: ["sl:threads:write"]: runs as whoever calls it
+const t = await ctx.sl.threads.create({ title, body: { text }, visibility: 'public' })
+await ctx.sl.threads.reply(t.id, { text: 'Welcome!' })
+```
+
+- **Running as the caller** (the default), a function sees public threads and that person's own, and always
+  writes as them. It changes only their own thread and removes only a reply they wrote. Changing somebody
+  else's throws `FORBIDDEN`. `list()` gives their own; `list({ visibility: 'public' })` gives everybody's public ones.
+- **With collection authority** it sees and changes all of your app's threads, so check who is asking yourself.
+- Your app's `ownerEdit.threads` setting says when people may change their own thread directly from the
+  browser. `{ "whileStatus": [] }` closes that, so every change goes through your function.
+
+### The business's Messages
+
+`conversations.about({ type, id })` lists everything said about one of your app's records: what you and staff
+sent, and what the person wrote. It leaves out the team's notes and spam. `conversations.query` reaches every
+conversation the business has.
+
+The business sees `sl:conversations:read` marked as high risk. If you only need the answers to what your app
+sent, use `replies` instead.
+
+### Testing them
+
+The [test context](#testing--preview) enforces the permissions and authority above. It has no store for these
+calls: give your own (`sl: { threads: { get: async () => thread } }`), or get a stub back.
+
+## Hearing replies to your messages
+
+Your app emails or texts somebody and they write back. A function that listens for `message.replied` gets what
+they wrote, so your app can act on it: post it in the forum thread, add it to the repair, answer the
+question.
+
+**1. Ask for replies when you send** ([comms.md](comms.md#replies-that-come-back-to-your-app)):
+
+```js
+await ctx.sl.messages.send({
+  contactId,
+  message: { subject: 'Your repair is ready', body: 'Reply to this email if you have a question.' },
+  about: { type: 'repair', id: repairId },   // your app's own record: a reply says which one it answers
+  replies: 'app',
+})
+```
+
+**2. Declare a function that listens.** Both the sending function and this one need `sl:replies:read`.
+
+```jsonc
+{
+  "name": "onEmailReply",
+  "trigger": { "type": "event", "eventTypes": ["message.replied:repair"] },
+  "capabilities": ["sl:replies:read", "sl:records:write"]
+}
+```
+
+`message.replied:<about.type>` hears replies about one kind of record; plain `message.replied` hears them
+all. Listening without `sl:replies:read` is refused when you publish (`EVENT_CAPABILITY`). The business sees
+the permission as "Read what people reply to the messages this app sends", with the files they send, and a
+third-party app hears nothing until the business has approved it.
+
+**3. Act on the reply:**
+
+```js
+export async function onEmailReply(ctx, event) {
+  const { messageId, contactId, about } = event.context
+  const reply = ctx.inputs.entity
+  if (!reply) throw new Error('reply not available')   // tried again later
+  if (!reply.text) return                              // nothing to post: leave it in Messages for a person
+
+  // The message id is the record's unique key, so a second run adds nothing.
+  await ctx.sl.appRecords.claim({
+    recordType: 'repair-note',
+    customId: messageId,
+    data: { repairId: about.id, contactId, text: reply.text },
+  })
+  return { handled: true }                             // done: close the conversation
+}
+```
+
+**The event** (`event`) carries ids only:
+
+```ts
+{
+  type: 'message.replied:repair',
+  entityType: 'message', entityId: '<messageId>',
+  context: {
+    appId,                    // your app
+    messageId,                // the reply
+    conversationId,           // its conversation in Messages
+    contactId,                // who replied: the person you wrote to
+    channel,                  // 'email', 'sms' or 'whatsapp'
+    inReplyTo,                // the message of yours it answers
+    about: { type, id },      // what that message was about
+    matchedBy,                // texts and WhatsApp only: 'quoted' or 'latest' (see below)
+  },
+}
+```
+
+**The reply** (`ctx.inputs.entity`) is on by default, like any event's record:
+
+| Field | What it is |
+|---|---|
+| `id`, `conversationId`, `contactId`, `channel`, `inReplyTo` | The same ids as in `event.context` (`id` is the `messageId`) |
+| `subject` | The email's subject, or `null` (a text has none) |
+| `text` | What they wrote, without the quoted email and signature, up to 50,000 characters. **It can be `null`** (a long reply whose stored email can't be read) or empty (only a photo, say). If they wrote nothing above the quoted email, it is the quoted email |
+| `attachments` | `[{ filename, contentType, size }]`: what came with it. Open one with `ctx.sl.replies.file(reply.id, index)` (below) |
+| `createdAt` | When it was sent. Read it with `new Date(reply.createdAt)` |
+
+- **Act once per `messageId`.** The same reply can run your function twice. Return `{ handled: true }` the
+  second time too.
+- **Throw to be tried again.** Unlike other events, a run that throws is tried again: up to 10 tries over
+  about three and a half hours. After that the reply is still in Messages, waiting for a person.
+- **Return `{ handled: true }` when you have dealt with it.** That closes the conversation, which staff can
+  still read under Closed. It stays open if a member of staff has taken it, staff wrote last, or another
+  message in it still waits for a person. Without it, every reply waits in Messages as needing an answer.
+- **Only your app hears it.** The event goes to the app that sent the email, never to other apps or to
+  integration flows, even those listening for `*`.
+- **Without `replies: 'app'`** you still hear the reply if the email had an `about` and the business has
+  chosen to have every reply come to Messages.
+- **Test it** by passing the reply in: `createFunctionTestContext({ def, inputs: { entity: { id: 'm1', text: 'Thanks!' } } })`.
+
+### Opening what they sent
+
+```js
+// capabilities: ["sl:replies:read", "sl:files:write"]
+const file = await ctx.sl.replies.file(reply.id, 0, { ttl: '7d' })   // the first attachment
+if (file) { const { url } = await ctx.sl.files.link(file.id, { minutes: 15 }) }
+```
+
+It is saved as a private file of your app's, for a day unless you give a `ttl` (`1h` to `30d`). `null` means
+there is no such file, or it is gone. `ctx.sl.files.keep` makes it permanent **and public**, so look before you
+keep what a stranger sent. `ctx.sl.replies.list({ type, id })` lists the replies about one record, for a
+function that wasn't listening.
+
+### Texts and WhatsApp
+
+An email says which message it answers. A text doesn't, so `event.context.matchedBy` says how sure we are:
+
+- **`'quoted'`**: they pressed Reply on your WhatsApp message. It is certain.
+- **`'latest'`**: yours was the last message they were sent on that channel, within the last three days. It is a
+  good guess: they may be writing about something else. If staff or another app has written since, you are not told.
+
+**Before you show their words to anyone else** (posting them in a forum, say), act on `'quoted'` only. They may
+not know they are answering in public. Use `'latest'` for what only the business sees.
+
+### When you are not told
+
+These replies raise no event. They wait in Messages for a person:
+
+- **Somebody else answered.** The sender's address is not one we hold for the person you wrote to (a
+  forwarded email, for example). Another address of the same contact is fine.
+- **Spam,** or an email whose sender is forged.
+- **Automatic answers,** such as an out-of-office.
+- **Too many.** More than 20 in an hour from one person about one record: the rest wait.
+- **It answers staff.** A reply to something a member of staff wrote in the conversation is between them.
+
+- **It can't be matched.** A text or WhatsApp message that answers nothing of yours, by the rules above.
+- **STOP** and the other words that opt a person out.
+
+An email carrying a virus is dropped and is not kept at all.
+
+So never tell people your app has seen every reply, and don't use a missing reply as a "no".
+
+---
+
 ## Invoking an http function
 
 An `http` function is called by POSTing to the app-scoped functions endpoint on the
@@ -1199,10 +1503,14 @@ const ctx = createFunctionTestContext({
 
 const res = await submitCompetitionEntry(ctx, { method: 'POST', body: { email: 'a@b.com', answer: '42' } })
 // ctx.sl.appRecords.create(...) throws CapabilityError unless `def` declares sl:records:write
-// With no `sl` impl, records / counters / contacts / interactions run in memory with the platform's
+// With no `sl` impl, records / counters / contacts / interactions / messages run in memory with the platform's
 // uniqueness rules — assert on ctx.memory. Share createFunctionTestMemory() between contexts to
 // simulate concurrent callers; restrict ids with knownTags / knownInteractionTypes.
 ```
+
+Nothing is really sent: `ctx.sl.messages.send` makes the platform's main checks and keeps each message in
+`ctx.memory.messages`. To test somebody who can't be reached, pass
+`sl: { messages: { send: () => ({ ok: false, reason: 'opted_out' }) } }`.
 
 Pass the **`def`** (not a hand-typed capability list) so "tested" can't drift from
 "declared". By default `ctx.sl` methods return a stub result (pure unit test — no network);

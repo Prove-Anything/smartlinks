@@ -11,20 +11,16 @@ The products in a collection: read them (public), and create, change, search and
 
 - `products.get`: One product, as a visitor sees it (public). The business's own view, with the fields visitors don't get, is `products.admin.get`.
   `get(productId: string, params: { collectionId: string }): Promise<Product>`
-  Uses [Product](shared-types.md#product).
+  Uses [Product](shared-types-2.md#product).
 - `products.list`: The products in a collection, a page at a time. For searching, filtering and sorting use `products.search`.
   `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<Product>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Product](shared-types-2.md#product).
 - `products.search`: Search products in a collection: free text, the product filters, sorting and paging. Public by default; `products.admin.search` is the same call as the business. POST /public/collection/:collectionId/products/search
-  `search(params: { collectionId: string } & ProductSearchOptions): Promise<ListResult<Product> & { meta?: ProductSearchMeta }>`
-  Uses [ProductSearchOptions](shared-types.md#productsearchoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
+  `search(params: { collectionId: string } & Omit<ProductSearchOptions, 'includeDeleted'>): Promise<ListResult<Product> & { meta?: ProductSearchMeta }>`
+  Uses [ProductSearchOptions](shared-types-2.md#productsearchoptions), [ListResult](shared-types-2.md#listresult), [Product](shared-types-2.md#product).
 - `products.listAssets`: A product's assets (images, documents), a page at a time.
   `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<Asset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
-- `products.getByClaim`: Look up a claim on a product by the claim's id (public).
-  `getByClaim(claimId: string, params: { collectionId: string; productId: string }): Promise<unknown>`
-- `products.createClaim`: Create a claim on a product (public).
-  `createClaim(params: { collectionId: string; productId: string } & ProductClaimDetails): Promise<unknown>`
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Asset](shared-types.md#asset).
 - `products.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `products.adminIf(isAdmin).get(…)`. Always admin is `products.admin.get(…)`; always public is `products.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof products`
@@ -36,40 +32,34 @@ The same calls through the admin route: the business's own view and actions (Stu
 
 - `products.admin.get`: {@link products.get} through the admin route.
   `get(productId: string, params: { collectionId: string }): Promise<AdminProduct>`
-  Uses [Product](shared-types.md#product), [JsonValue](shared-types.md#jsonvalue).
+  Uses [Product](shared-types-2.md#product), [JsonValue](shared-types-2.md#jsonvalue).
 - `products.admin.list`: {@link products.list} through the admin route.
   `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<AdminProduct>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product), [JsonValue](shared-types.md#jsonvalue).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Product](shared-types-2.md#product), [JsonValue](shared-types-2.md#jsonvalue).
 - `products.admin.search`: {@link products.search} through the admin route.
   `search(params: { collectionId: string } & ProductSearchOptions): Promise<ListResult<AdminProduct> & { meta?: ProductSearchMeta }>`
-  Uses [ProductSearchOptions](shared-types.md#productsearchoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product), [JsonValue](shared-types.md#jsonvalue).
+  Uses [ProductSearchOptions](shared-types-2.md#productsearchoptions), [ListResult](shared-types-2.md#listresult), [Product](shared-types-2.md#product), [JsonValue](shared-types-2.md#jsonvalue).
 - `products.admin.listAssets`: {@link products.listAssets} through the admin route.
   `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AdminAsset>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [AdminAsset](shared-types.md#adminasset).
 - `products.admin.create`: Create a product (admin only).
   `create(params: { collectionId: string } & ProductInput): Promise<AdminProduct>`
-  Uses [AdditionalGtin](shared-types.md#additionalgtin), [AssetRef](shared-types.md#assetref), [ProductFacetMap](shared-types.md#productfacetmap), [JsonValue](shared-types.md#jsonvalue), [Product](shared-types.md#product).
+  Uses [AdditionalGtin](shared-types.md#additionalgtin), [AssetRef](shared-types.md#assetref), [ProductFacetMap](shared-types-2.md#productfacetmap), [JsonValue](shared-types-2.md#jsonvalue), [Product](shared-types-2.md#product).
 - `products.admin.update`: Change a product (admin only).
   `update(productId: string, params: { collectionId: string } & ProductUpdateInput): Promise<AdminProduct>`
-  Uses [Product](shared-types.md#product), [JsonValue](shared-types.md#jsonvalue).
+  Uses [Product](shared-types-2.md#product), [JsonValue](shared-types-2.md#jsonvalue).
 - `products.admin.remove`: Delete a product (admin only).
   `remove(productId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `products.admin.query`: The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`, `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md). For free text and the product filters visitors use, see `products.search`. POST /admin/collection/:collectionId/products/query
   `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `products.admin.queryFields`: What a products standard query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/products/query
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 - `products.admin.clone`: Make a new product as a copy of this one, without its GTINs; `data.newProductId` chooses the copy's id (admin only).
   `clone(productId: string, params: { collectionId: string; data?: Record<string, JsonValue> }): Promise<AdminProduct>`
-  Uses [JsonValue](shared-types.md#jsonvalue), [Product](shared-types.md#product).
-- `products.admin.createClaimWindow`: Create a claim window on a product (admin only).
-  `createClaimWindow(params: { collectionId: string; productId: string; data: Record<string, JsonValue> }): Promise<unknown>`
-  Uses [JsonValue](shared-types.md#jsonvalue).
-- `products.admin.updateClaimWindow`: Change a claim window on a product (admin only).
-  `updateClaimWindow(claimId: string, params: { collectionId: string; productId: string; data: Record<string, JsonValue> }): Promise<unknown>`
-  Uses [JsonValue](shared-types.md#jsonvalue).
+  Uses [JsonValue](shared-types-2.md#jsonvalue), [Product](shared-types-2.md#product).
 - `products.admin.refresh`: Does nothing now (admin only). It used to re-read who owns the product's items from a blockchain, and that look-up is switched off, so the route only answers `{ success: true }`. It never returned the product.
   `refresh(productId: string, params: { collectionId: string }): Promise<{ success: true }>`
 - `products.admin.listSerials`: Serial codes for a product: `count` of them, starting at `startIndex` (admin only).
@@ -86,25 +76,6 @@ A product as the business sees it (`products.admin.*`): the public product, plus
 interface AdminProduct extends Product {
     /** Business-only custom data, never in public reads. */
     admin?: Record<string, JsonValue>;
-}
-```
-
-### ProductClaimDetails
-
-```ts
-type ProductClaimDetails = Omit<ProductClaimInput, 'collectionId' | 'id'>;
-```
-
-### ProductClaimInput
-
-```ts
-interface ProductClaimInput extends ProductKey {
-    claimId: string;
-    email?: string;
-    name?: string;
-    emailConfirmation?: boolean;
-    data?: Record<string, JsonValue>;
-    options?: Record<string, JsonValue>;
 }
 ```
 

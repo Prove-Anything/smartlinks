@@ -13,10 +13,10 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `orders.items.admin.query`: The standard query on order lines (admin only): what sold, how many and for how much, across every order of the collection in one call (docs/standard-query.md). To read one order's lines, use `orders.admin.listItems`. POST /admin/collection/:collectionId/orders/items/query
   `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `orders.items.admin.queryFields`: What an order lines query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/orders/items/query
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 
 ### orders.admin
 
@@ -30,13 +30,13 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `update(orderId: string, params: { collectionId: string } & OrderUpdateInput): Promise<Order>`
 - `orders.admin.remove`: Delete an order and all its items (cascade delete).
   `remove(orderId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `orders.admin.list`: List orders for a collection with optional filters, a page at a time (default 100). Orders are returned in descending order by createdAt (newest first).
   `list(named: { collectionId: string } & OrderListOptions): Promise<ListResult<Order>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `orders.admin.listItems`: Get items from an order with pagination support. Use this for orders with many items instead of `expand: ['items']`.
   `listItems(named: { collectionId: string; orderId: string } & ListOptions): Promise<ListResult<OrderItem>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `orders.admin.addItems`: Add additional items to an existing order.
   `addItems(orderId: string, params: { collectionId: string } & AddItemsInput): Promise<Order>`
 - `orders.admin.lineDone`: Add to (or take from) how much of a line has been shipped or received. Atomic, so two receipts at once both count; it can't go below zero.
@@ -45,23 +45,23 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `removeItems(orderId: string, params: { collectionId: string } & RemoveItemsInput): Promise<Order>`
 - `orders.admin.search`: Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function.
   `search(params: { collectionId: string } & OrderSearchOptions): Promise<ListResult<Order>>`
-  Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [DateRange](shared-types.md#daterange), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [OrderBy](shared-types-2.md#orderby), [DateRange](shared-types-2.md#daterange), [ListResult](shared-types-2.md#listresult).
 - `orders.admin.query`: The standard query on orders (admin only): filter, sort, page, count and total in one call, the same as on every resource that has `query` (docs/standard-query.md). For the order search (an order holding a given tag, proof or serial), see `orders.admin.search`. POST /admin/collection/:collectionId/orders/query
   `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `orders.admin.queryFields`: What an orders query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/orders/query
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 - `orders.admin.reports`: Get reports and aggregations for orders. Provides analytics grouped by status, customer, product, date, etc.
   `reports(named: { collectionId: string } & ReportsOptions): Promise<ReportsResult>`
 - `orders.admin.getAnalytics`: Get comprehensive scan analytics for all tags in an order. Returns scan counts, timestamps, locations, devices, and per-tag summaries.
   `getAnalytics(orderId: string, params: { collectionId: string }): Promise<OrderAnalyticsResult>`
 - `orders.admin.listTimeline`: Get chronological timeline of all scan events for an order's tags. Supports filtering by date range and admin/customer scans.
   `listTimeline(named: { collectionId: string; orderId: string } & TimelineInput): Promise<ListResult<TagScanEvent> & { orderRef: string; orderId: string }>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `orders.admin.listLocationHistory`: Get location-based scan history for an order's tags. Shows where the order's tags have been scanned.
   `listLocationHistory(named: { collectionId: string; orderId: string } & ListOptions): Promise<ListResult<TagScanEvent> & { orderRef: string; orderId: string }>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `orders.admin.getBulkAnalytics`: Get analytics summary for multiple orders at once. Efficient way to retrieve scan data for many orders.
   `getBulkAnalytics(params: { collectionId: string } & BulkAnalyticsInput): Promise<BulkAnalyticsResult>`
 - `orders.admin.getCollectionSummary`: Get collection-wide analytics summary across all orders. Returns daily scan counts and admin activity overview.
@@ -144,7 +144,6 @@ Represents an order containing multiple items.
 ```ts
 interface Order {
     id: string; // UUID
-    orgId: string; // Organization ID
     collectionId: string; // Collection ID
     orderRef?: string; // Customer's own order reference/ID (e.g., "ORD-12345")
     customerId?: string; // Customer's own customer ID (can map to CRM/contacts)

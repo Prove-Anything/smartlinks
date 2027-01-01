@@ -45,6 +45,13 @@ Site builders (the Forge agent included) read these declarations to decide "inst
 }
 ```
 
+**For reports.** The declared fields of records, cases and threads are what `queryFields` answers
+as `declared`, by the path a query reaches them with (`data.<key>`), so a report is written against
+real field names. Four optional marks on a field help it: `"unit"` on a number (`money`, `minutes`,
+`hours`, `days`, `percent`), `"currencyField"` beside a money amount (the key of the field holding its
+currency), `"personal": true` on personal data, and `"report": false` to leave a field out. See
+[reports.md](reports.md).
+
 **Storage kinds:**
 
 | `storage.kind` | The app keeps items in | Read with |

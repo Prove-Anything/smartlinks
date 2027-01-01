@@ -13,28 +13,28 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `companies.admin.query`: The standard query on companies: filter, sort, page, count and total in one call. POST /admin/collection/:collectionId/companies/query
   `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `companies.admin.queryFields`: What a companies query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/companies/query
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 - `companies.admin.list`: The collection's companies, newest first, a page at a time. Narrow it with `q` (part of the name or a domain), `tag`, `assignedTo` or `domain` (the company that owns an email domain: none or one). For anything more, use `companies.admin.query`. GET /admin/collection/:collectionId/companies
   `list(named: { collectionId: string } & CompanyListOptions): Promise<ListResult<Company>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Company](shared-types.md#company).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Company](shared-types-2.md#company).
 - `companies.admin.get`: One company. Rejects with a 404 `NOT_FOUND` when there is none; pass `includeDeleted: true` to read one that was deleted or merged (its `customFields.mergedInto` says where it went). GET /admin/collection/:collectionId/companies/:companyId
   `get(companyId: string, named: { collectionId: string; includeDeleted?: boolean }): Promise<Company>`
-  Uses [Company](shared-types.md#company).
+  Uses [Company](shared-types-2.md#company).
 - `companies.admin.create`: Make a company. Give it `domains` and the contacts with an address there, and no company yet, are linked to it straight away: `linked` says how many. POST /admin/collection/:collectionId/companies
   `create(params: { collectionId: string } & CompanyInput): Promise<CompanySaved>`
-  Uses [Company](shared-types.md#company).
+  Uses [Company](shared-types-2.md#company).
 - `companies.admin.update`: Change the fields given, and only those. `domains` replaces the whole list; a domain that is new links the contacts at it, and one taken away leaves the people who were already linked. `customFields` are merged with the ones it has: pass a field as `null` to take it off. PATCH /admin/collection/:collectionId/companies/:companyId
   `update(companyId: string, params: { collectionId: string } & Partial<CompanyInput>): Promise<CompanySaved>`
-  Uses [Company](shared-types.md#company).
+  Uses [Company](shared-types-2.md#company).
 - `companies.admin.remove`: Delete a company. It gives up its domains and its people's links end; they stay as contacts, and whichever other company each is at becomes their primary one. To join two records of the same company, use `companies.admin.merge`. DELETE /admin/collection/:collectionId/companies/:companyId
   `remove(companyId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `companies.admin.merge`: Fold company `fromCompanyId` INTO company `keepCompanyId`. POST /admin/collection/:collectionId/companies/:keepCompanyId/merge
   `merge(keepCompanyId: string, params: { collectionId: string; fromCompanyId: string }): Promise<CompanyMergeResult>`
-  Uses [Company](shared-types.md#company).
+  Uses [Company](shared-types-2.md#company).
 
 ### companies.contacts.admin
 
@@ -42,16 +42,16 @@ Who is at a company: needs an admin sign-in.
 
 - `companies.contacts.admin.list`: The people at a company, newest link first, a page at a time. People who have left are left out unless you pass `includeEnded: true`. GET /admin/collection/:collectionId/companies/:companyId/contacts
   `list(named: { collectionId: string; companyId: string; includeEnded?: boolean } & ListOptions): Promise<ListResult<CompanyPerson>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [CompanyContact](shared-types.md#companycontact).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [CompanyContact](shared-types-2.md#companycontact).
 - `companies.contacts.admin.add`: Put a contact at a company. Their first company becomes their primary one; pass `isPrimary: true` to make this one primary instead. Adding someone who is already there changes that link. POST /admin/collection/:collectionId/companies/:companyId/contacts
   `add(contactId: string, params: { collectionId: string; companyId: string } & Omit<CompanyContactInput, 'contactId'>): Promise<CompanyContact>`
-  Uses [CompanyContact](shared-types.md#companycontact).
+  Uses [CompanyContact](shared-types-2.md#companycontact).
 - `companies.contacts.admin.update`: Change a person's link to a company: their `role`, whether it is their primary company, or `ended: true` when they have left (the link is kept, and another of their companies becomes primary). PATCH /admin/collection/:collectionId/companies/:companyId/contacts/:contactId
   `update(contactId: string, params: { collectionId: string; companyId: string } & CompanyContactUpdate): Promise<CompanyContact>`
-  Uses [CompanyContact](shared-types.md#companycontact).
+  Uses [CompanyContact](shared-types-2.md#companycontact).
 - `companies.contacts.admin.remove`: Take a link away altogether, because it was a mistake. For someone who has left, keep the history: `companies.contacts.admin.update(contactId, { collectionId, companyId, ended: true })`. DELETE /admin/collection/:collectionId/companies/:companyId/contacts/:contactId
   `remove(contactId: string, params: { collectionId: string; companyId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ### companies.suggestions.admin
 
@@ -59,7 +59,7 @@ Suggested companies, and making them: needs an admin sign-in.
 
 - `companies.suggestions.admin.list`: Groups of contacts with no company that look like one, biggest first: by work email domain, then by the company name they typed. A group needs `minPeople` contacts (2 unless you say). GET /admin/collection/:collectionId/companies/suggestions
   `list(named: { collectionId: string; minPeople?: number } & ListOptions): Promise<ListResult<CompanySuggestion>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Company](shared-types.md#company).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [Company](shared-types-2.md#company).
 - `companies.suggestions.admin.accept`: Make the companies someone ticked, up to 100 at a time. Each item is a suggestion's `key`, with a `name` to call the company something else or a `companyId` to put the group in one that exists. Each stands alone: one that can't be done comes back with `error`, and the rest go ahead. POST /admin/collection/:collectionId/companies/suggestions/accept
   `accept(params: { collectionId: string; items: CompanySuggestionChoice[] }): Promise<{ items: CompanySuggestionOutcome[] }>`
 

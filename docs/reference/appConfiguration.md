@@ -17,7 +17,7 @@ Collection/Product-scoped app configuration.
   `listWidgetInstances(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>`
 - `appConfiguration.listData`: Get all keyed data items for an app within a scope. Best for a small set of standalone documents such as FAQs, menus, lookup tables, or content fragments where the caller typically knows the item IDs.
   `listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `appConfiguration.getDataItem`: Get a single keyed data item by ID within a scope. This is ideal when you already know the exact ID of a simple scoped document.
   `getDataItem<T = any>(opts: AppConfigOptions): Promise<Public<T>>`
 - `appConfiguration.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `appConfiguration.adminIf(isAdmin).get(…)`. Always admin is `appConfiguration.admin.get(…)`; always public is `appConfiguration.get(…)`. Only functions both have can be called through it. It makes no request.
@@ -26,10 +26,10 @@ Collection/Product-scoped app configuration.
   `adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration`
 - `appConfiguration.listWidgets`: Fetches ALL widget data (manifests + bundle files) for a collection in one call. Returns everything needed to render widgets with zero additional requests.
   `listWidgets(params: { collectionId: string } & CollectionWidgetsGetOptions): Promise<CollectionWidgetsResult>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `appConfiguration.resolveFeature`: Resolve whether a feature flag is on, applying the `accountType` default: `enterprise` accounts default every flag to **on** unless `features[flag]` is explicitly `false`; `standard` accounts (or missing `accountType`) default every flag to **off** unless `features[flag]` is explicitly `true`. An explicit value always wins over the default either way.
   `resolveFeature(system: SystemBlock | undefined, flag: string): boolean`
-  Uses [SystemBlock](shared-types.md#systemblock).
+  Uses [SystemBlock](shared-types-2.md#systemblock).
 - `appConfiguration.getAppConfig`: Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings.
   `getAppConfig(params: { collectionId: string } & { force?: boolean }): Promise<AppsConfigResult>`
   Uses [AppsConfigResult](shared-types.md#appsconfigresult).
@@ -56,19 +56,19 @@ The business's reads of app configuration: the admin route, which also returns t
   `listWidgetInstances(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>`
 - `appConfiguration.admin.listData`: The app's data items as the business sees them. Takes what {@link listData} takes.
   `listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `appConfiguration.admin.getDataItem`: One data item as the business sees it. Takes what {@link getDataItem} takes.
   `getDataItem<T = any>(opts: AppConfigOptions): Promise<T>`
 - `appConfiguration.admin.setConfig`: Save an app's config for a collection or a narrower scope (admin only). It MERGES into what is saved: keys you leave out are kept, objects merge key by key, and arrays and plain values are replaced. So there is no need to read first, and sending one key changes one key. Returns the whole config. Only the top-level `admin` and `owner` blocks are kept from visitors: `getConfig` returns every other key.
   `setConfig<T = any>(opts: AppConfigOptions): Promise<T>`
 - `appConfiguration.admin.removeConfig`: Delete app configuration for a collection/product scope. Requires admin authentication.
   `removeConfig(opts: AppConfigOptions): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `appConfiguration.admin.setDataItem`: Set/create a keyed data item within a scope. Requires admin authentication.
   `setDataItem<T = any>(opts: AppConfigOptions): Promise<T>`
 - `appConfiguration.admin.removeDataItem`: Delete a keyed data item by ID within a scope. Requires admin authentication.
   `removeDataItem(opts: AppConfigOptions): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 
@@ -261,7 +261,7 @@ What a function asks to have prefetched (`AppFunctionDef.inputs`).
 
 ```ts
 interface AppFunctionInputs {
-    /** Event triggers: the record the event is about — product (needs `sl:products:read`), app record of this app (`sl:records:read`), or the interaction event itself. */
+    /** Event triggers: the record the event is about — product (needs `sl:products:read`), app record of this app (`sl:records:read`), the interaction event itself, or */
     entity?: boolean;
     /** The collection's public record. */
     collection?: boolean;
@@ -279,7 +279,7 @@ interface AppFunctionInputs {
 ```ts
 interface AppFunctionTrigger {
     type: AppFunctionTriggerType;
-    /** `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`. */
+    /** `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`, or `['message.replied:thread']` for replies to this app's message */
     eventTypes?: string[];
     /** `cron`: standard 5-field crontab expression (`"0,30 * * * *"`, `"0 9 * * MON-FRI"`, or `@hourly` / `@daily` / `@weekly` / `@monthly`), evaluated in UTC unless ` */
     schedule?: string;
@@ -376,6 +376,8 @@ interface AppManifest {
     adminCards?: AppManifestAdminCards;
     /** What this app adds beside a conversation in Messages' Inbox: panels (an ADMIN server function returning an `AdminCardPayload`, drawn by Messages), actions (open */
     conversations?: AppManifestConversations;
+    /** What this app shows about a PERSON, on the CRM's contact page and beside their emails in Messages: an ADMIN server function returning an `AdminCardPayload`. */
+    panels?: PersonPanelDeclaration[];
     /** The app's public data model: its data types, how each is stored, fields, examples and read recipes. */
     data?: AppDataDeclaration;
     /** Opt-in: other sites and apps may install this app and use its content (a headless content provider). */
@@ -648,6 +650,22 @@ interface DeepLinkEntry {
     accepts?: PublicViewOptions;
     /** When `true`, this entry is also available as a dynamic data context for widgets (in addition to being a navigable page / container route). */
     widget?: true;
+}
+```
+
+### PersonPanelDeclaration
+`app.manifest.json` → `panels`: what this app shows about a person, wherever they are shown.
+
+```ts
+interface PersonPanelDeclaration {
+    /** Unique within the app: letters, digits, `-` and `_`, up to 40. */
+    id: string;
+    /** The panel's heading ("Bookings"). */
+    title: string;
+    /** What it is about. */
+    on: 'contact' | 'contact'[];
+    /** The ADMIN http server function that returns the panel's {@link AdminCardPayload}. */
+    function: string;
 }
 ```
 

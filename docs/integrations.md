@@ -110,6 +110,10 @@ Events on the spine today: `product.created / updated / deleted`, `record.<verb>
 `tag.scanned[:<eventType>]` (a scan resolves in the redirect, before any page could run a tag),
 `proof.created / transferred`, `attestation.created[:type]`, `booking.*`, `slot.*`.
 
+One event is not for flows: `message.replied[:<about.type>]`, a reply to an email an app sent, goes only to that
+app's server functions ([server-functions.md](server-functions.md#hearing-replies-to-your-messages)). A flow never
+gets it, even one listening for `*`.
+
 ---
 
 ## Event-sourced flows and the envelope
@@ -125,7 +129,7 @@ mapped with the flow's field mappings (or handed to a connector's `serialize`):
   "type": "interaction.submitted:quiz-1",
   "entityType": "interaction", "entityId": "0b2b…",
   "occurredAt": "2026-11-08T10:00:00.000Z",
-  "collectionId": "…", "orgId": "…", "appId": "quiz",
+  "collectionId": "…", "appId": "quiz",
   "identity": {
     "contactId": "…", "userId": "…",
     "externalIds": { "acme-loyalty": "M-9", "crm": "C-1" },     // ids other systems know this person by

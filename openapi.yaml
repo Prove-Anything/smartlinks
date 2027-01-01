@@ -26,10 +26,6 @@ tags:
     description: Available AI models and their metadata.
   - name: sessions
     description: Conversation session management.
-  - name: podcast
-    description: Podcast generation.
-  - name: tts
-    description: Text-to-speech synthesis.
   - name: publicClient
     description: Public client-side helpers.
   - name: voice
@@ -80,8 +76,6 @@ tags:
     description: Loyalty programs and points.
   - name: nfc
     description: NFC tag encoding and lookup.
-  - name: products
-    description: Product collections and bulk operations.
   - name: proofs
     description: proofs API
   - name: publicAccess
@@ -162,7 +156,7 @@ paths:
     get:
       tags:
         - admin
-      summary: List assets for a collection with full filtering options (admin).
+      summary: admin.list
       operationId: admin_list
       security:
         - bearerAuth: []
@@ -198,6 +192,11 @@ paths:
               - Audio
               - Document
         - name: labels
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: q
           in: query
           required: false
           schema:
@@ -903,39 +902,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AiGenerateImageInput"
-  /admin/collection/{collectionId}/ai/generatePodcast:
-    post:
-      tags:
-        - podcast
-      summary: Generate a NotebookLM-style conversational podcast from product documents
-      operationId: podcast_generate
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GeneratePodcastResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/GeneratePodcastInput"
   /admin/collection/{collectionId}/ai/models:
     get:
       tags:
@@ -989,38 +955,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AiModel"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /admin/collection/{collectionId}/ai/podcast/{podcastId}:
-    get:
-      tags:
-        - podcast
-      summary: Get podcast generation status
-      operationId: podcast_getStatus
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: podcastId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PodcastStatus"
         400:
           description: Bad request
         401:
@@ -1287,40 +1221,6 @@ paths:
             schema:
               type: object
               additionalProperties: true
-  /admin/collection/{collectionId}/ai/tts:
-    post:
-      tags:
-        - tts
-      summary: Generate text-to-speech audio
-      operationId: tts_generate
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: string
-                format: binary
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/TtsInput"
   /admin/collection/{collectionId}/ai/uploadFile:
     post:
       tags:
@@ -1501,7 +1401,7 @@ paths:
     put:
       tags:
         - admin
-      summary: Update asset metadata (admin).
+      summary: "Update asset metadata (admin): its name, tags (`labels`), `description` and `metadata`."
       operationId: admin_update
       security:
         - bearerAuth: []
@@ -1658,6 +1558,83 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /admin/collection/{collectionId}/asset/{assetId}/suggest:
+    post:
+      tags:
+        - admin
+      summary: Have an AI model look at one library picture now and suggest tags and a one-line description, also when it was looked at before.
+      operationId: admin_suggest
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /admin/collection/{collectionId}/asset/{assetId}/suggestions:
+    post:
+      tags:
+        - admin
+      summary: Accept or dismiss what was suggested for a file.
+      operationId: admin_decideSuggestions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecideSuggestionsInput"
   /admin/collection/{collectionId}/assignSN/{codeId}:
     post:
       tags:
@@ -2999,72 +2976,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/CommsSettings"
-  /admin/collection/{collectionId}/comm/log:
-    post:
-      tags:
-        - admin
-      summary: "Logging: Append a single communication event."
-      operationId: admin_logCommunicationEvent
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppendResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LogCommunicationEventInput"
-  /admin/collection/{collectionId}/comm/log/bulk:
-    post:
-      tags:
-        - admin
-      summary: "Logging: Append many communication events for a list of IDs."
-      operationId: admin_logBulkCommunicationEvents
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppendBulkResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LogBulkCommunicationEventsInput"
   /admin/collection/{collectionId}/comm/query/by-user:
     post:
       tags:
@@ -3455,7 +3366,7 @@ paths:
     post:
       tags:
         - admin
-      summary: admin.query
+      summary: "The standard query on contacts (admin only): filter, sort, page, count and total in one call."
       operationId: admin_query
       security:
         - bearerAuth: []
@@ -3709,6 +3620,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Contact"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /admin/collection/{collectionId}/contacts/{contactId}/panels/{appId}/{panelId}/action:
+    post:
+      tags:
+        - admin
+      summary: "Admin: run one of a person panel's actions (a button that has `run`)."
+      operationId: admin_runPanelAction
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: contactId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: appId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: panelId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCardActionResult"
         400:
           description: Bad request
         401:
@@ -5682,7 +5642,7 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-    patch:
+    put:
       tags:
         - admin
       summary: "Change a loyalty scheme: only the fields given (admin only)."
@@ -5825,7 +5785,7 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-    patch:
+    put:
       tags:
         - admin
       summary: "Change an earning rule: only the fields given (admin only)."
@@ -5983,6 +5943,133 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/RecordLoyaltyTransactionInput"
+  /admin/collection/{collectionId}/media-library:
+    get:
+      tags:
+        - admin
+      summary: "The switch and the language, how many pictures wait (`counts`), the run under way or the last one (`run`), and what a run costs (`estimate`)."
+      operationId: admin_getSettings
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaLibraryStatus"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+    put:
+      tags:
+        - admin
+      summary: Switch suggestions on or off, or set the language they are written in.
+      operationId: admin_updateSettings
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaLibraryStatus"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MediaLibrarySettings"
+  /admin/collection/{collectionId}/media-library/suggest:
+    post:
+      tags:
+        - admin
+      summary: "Start a run over the pictures never looked at, newest first, in the background: at most `limit` of them (500 unless you say, at most 5,000)."
+      operationId: admin_suggest
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaLibraryStatus"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /admin/collection/{collectionId}/media-library/suggest/stop:
+    post:
+      tags:
+        - admin
+      summary: Stop the run under way.
+      operationId: admin_stop
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaLibraryStatus"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/orders:
     get:
       tags:
@@ -7155,87 +7242,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /admin/collection/{collectionId}/products/{productId}/claimWindow:
-    post:
-      tags:
-        - admin
-      summary: Create a claim window on a product (admin only).
-      operationId: admin_createClaimWindow
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-  /admin/collection/{collectionId}/products/{productId}/claimWindow/{claimId}:
-    put:
-      tags:
-        - admin
-      summary: Change a claim window on a product (admin only).
-      operationId: admin_updateClaimWindow
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: claimId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
   /admin/collection/{collectionId}/products/{productId}/clone:
     post:
       tags:
@@ -7346,7 +7352,7 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /admin/collection/{collectionId}/products/{productId}/proofs/{proofId}/migrate:
+  /admin/collection/{collectionId}/products/{productId}/proof/{proofId}/migrate:
     post:
       tags:
         - admin
@@ -8629,6 +8635,32 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AggregateInput"
+  /arrivals:
+    post:
+      tags:
+        - admin
+      summary: "What happened at the door (admin): people let in, marked absent, or a tap taken back."
+      operationId: admin_arrivals
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingArrivalsResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingArrivalsInput"
   /assign:
     post:
       tags:
@@ -8968,39 +9000,6 @@ paths:
         - authKit
       summary: Google OAuth login via ID token (public).
       operationId: authKit_googleLogin
-      security: []
-      parameters:
-        - name: clientId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuthLoginResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-  /authkit/{clientId}/auth/google-code:
-    post:
-      tags:
-        - authKit
-      summary: Google OAuth login via server-side authorization code (public).
-      operationId: authKit_googleCodeLogin
       security: []
       parameters:
         - name: clientId
@@ -10298,6 +10297,78 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /door:
+    get:
+      tags:
+        - admin
+      summary: "The door list a staff phone keeps (admin): the bookings on some slots, or in a time window, each with its ticket codes and who has arrived."
+      operationId: admin_door
+      security: []
+      parameters:
+        - name: slotIds
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: object
+            additionalProperties: true
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: object
+            additionalProperties: true
+        - name: resourceType
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: resourceId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: since
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: data
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingDoorList"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /export:
     get:
       tags:
@@ -10675,34 +10746,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /public/auth/login:
-    post:
-      tags:
-        - auth
-      summary: Login with email and password.
-      operationId: auth_login
-      security:
-        - bearerAuth: []
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/LoginResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
   /public/auth/register:
     post:
       tags:
@@ -10730,34 +10773,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UserAccountRegistrationInput"
-  /public/auth/requestJWT:
-    post:
-      tags:
-        - auth
-      summary: Requests a JWT for the current user and a specific collection/product/proof Validates if the user has access to the reso
-      operationId: auth_requestPublicJWT
-      security:
-        - bearerAuth: []
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: string
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
   /public/auth/verify:
     post:
       tags:
@@ -11334,37 +11349,6 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /public/collection/{collectionId}/asset/{assetId}:
-    get:
-      tags:
-        - assets
-      summary: "One of a collection's own assets, as a visitor sees it (public)."
-      operationId: assets_getForCollection
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: assetId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Asset"
         400:
           description: Bad request
         401:
@@ -12658,9 +12642,7 @@ paths:
           content:
             application/json:
               schema:
-                anyOf:
-                  - $ref: "#/components/schemas/SubmitInteractionResult"
-                  - $ref: "#/components/schemas/SubmitInteractionError"
+                $ref: "#/components/schemas/SubmitInteractionResult"
         400:
           description: Bad request
         401:
@@ -12891,42 +12873,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /public/collection/{collectionId}/product/{productId}/asset/{assetId}:
-    get:
-      tags:
-        - assets
-      summary: "One of a product's assets, as a visitor sees it (public)."
-      operationId: assets_getForProduct
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: assetId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Asset"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
   /public/collection/{collectionId}/product/{productId}/proof/claim:
     put:
       tags:
@@ -12995,47 +12941,6 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /public/collection/{collectionId}/product/{productId}/proof/{proofId}/asset/{assetId}:
-    get:
-      tags:
-        - assets
-      summary: "One of a proof's assets, as a visitor sees it (public)."
-      operationId: assets_getForProof
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: proofId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: assetId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Asset"
         400:
           description: Bad request
         401:
@@ -13325,77 +13230,6 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /public/collection/{collectionId}/products/{productId}/createClaim:
-    post:
-      tags:
-        - products
-      summary: Create a claim on a product (public).
-      operationId: products_createClaim
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ProductClaimDetails"
-  /public/collection/{collectionId}/products/{productId}/lookupClaim/{claimId}:
-    get:
-      tags:
-        - products
-      summary: "Look up a claim on a product by the claim's id (public)."
-      operationId: products_getByClaim
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: claimId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
         400:
           description: Bad request
         401:
@@ -14512,6 +14346,39 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /{bookingId}/reopen:
+    post:
+      tags:
+        - admin
+      summary: "Take a mistaken outcome back: completed / no_show → confirmed (admin)."
+      operationId: admin_reopen
+      security: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /{caseId}:
     delete:
       tags:
@@ -15138,8 +15005,80 @@ components:
           type: string
         url:
           type: string
+        run:
+          type: string
+        input:
+          type: object
+          additionalProperties: true
+        confirm:
+          type: string
+        danger:
+          type: boolean
       required:
         - label
+    AdminCardActionInput:
+      type: object
+      properties:
+        id:
+          type: string
+        input:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - input
+    AdminCardActionResult:
+      type: object
+      properties:
+        payload:
+          $ref: "#/components/schemas/AdminCardPayload"
+        message:
+          type: string
+      required:
+        - payload
+        - message
+    AdminCardStatus:
+      type: object
+      properties:
+        tone:
+          type: string
+          enum:
+            - ok
+            - attention
+            - neutral
+            - error
+        text:
+          type: string
+      required:
+        - tone
+        - text
+    AdminCardItem:
+      type: object
+      properties:
+        title:
+          type: string
+        subtitle:
+          type: string
+        meta:
+          type: string
+        date:
+          type: string
+        amount:
+          type: string
+        status:
+          $ref: "#/components/schemas/AdminCardStatus"
+        image:
+          type: string
+        path:
+          type: string
+        url:
+          type: string
+        menu:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCardAction"
+      required:
+        - title
     AdminCardPayload:
       type: object
       properties:
@@ -15156,16 +15095,30 @@ components:
           type: object
           additionalProperties: true
         status:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/AdminCardStatus"
         progress:
           type: object
           additionalProperties: true
-        items:
+        chart:
+          type: object
+          additionalProperties: true
+        details:
           type: array
           items:
             type: object
             additionalProperties: true
+        layout:
+          type: string
+          enum:
+            - list
+            - pictures
+            - dates
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCardItem"
+        more:
+          $ref: "#/components/schemas/AdminCardAction"
         todo:
           type: array
           items:
@@ -15263,6 +15216,8 @@ components:
     AdminCardRefreshOn:
       type: object
       additionalProperties: true
+    AdminCardAnswer:
+      $ref: "#/components/schemas/AdminCardPayload"
     AdminCardState:
       type: string
       enum:
@@ -15425,10 +15380,8 @@ components:
         type:
           type: string
         content:
-          type: array
-          items:
-            type: object
-            additionalProperties: true
+          type: object
+          additionalProperties: true
         name:
           type: string
         function_call:
@@ -15999,149 +15952,6 @@ components:
         - totalTokens
         - requests
         - images
-    TtsInput:
-      type: object
-      properties:
-        text:
-          type: string
-        voice:
-          type: string
-          enum:
-            - alloy
-            - echo
-            - fable
-            - onyx
-            - nova
-            - shimmer
-        speed:
-          type: number
-        format:
-          type: string
-          enum:
-            - mp3
-            - opus
-            - aac
-            - flac
-      required:
-        - text
-    GeneratePodcastInput:
-      type: object
-      properties:
-        productId:
-          type: string
-        documentText:
-          type: string
-        duration:
-          type: number
-        style:
-          type: string
-          enum:
-            - casual
-            - professional
-            - educational
-            - entertaining
-        voices:
-          type: object
-          additionalProperties: true
-        host1:
-          type: string
-        host2:
-          type: string
-        includeAudio:
-          type: boolean
-        language:
-          type: string
-        customInstructions:
-          type: string
-      required:
-        - productId
-    PodcastScript:
-      type: object
-      properties:
-        title:
-          type: string
-        description:
-          type: string
-        segments:
-          type: object
-          additionalProperties: true
-        speaker:
-          type: string
-          enum:
-            - host1
-            - host2
-        text:
-          type: string
-        timestamp:
-          type: number
-        duration:
-          type: number
-      required:
-        - title
-        - description
-        - segments
-        - speaker
-        - text
-    GeneratePodcastResult:
-      type: object
-      properties:
-        success:
-          type: boolean
-        podcastId:
-          type: string
-        script:
-          $ref: "#/components/schemas/PodcastScript"
-        audio:
-          type: object
-          additionalProperties: true
-        host1Url:
-          type: string
-        host2Url:
-          type: string
-        mixedUrl:
-          type: string
-        metadata:
-          type: object
-          additionalProperties: true
-        duration:
-          type: number
-        wordCount:
-          type: number
-        generatedAt:
-          type: string
-      required:
-        - success
-        - podcastId
-        - script
-        - metadata
-        - duration
-        - wordCount
-        - generatedAt
-    PodcastStatus:
-      type: object
-      properties:
-        podcastId:
-          type: string
-        status:
-          type: string
-          enum:
-            - generating_script
-            - generating_audio
-            - mixing
-            - completed
-            - failed
-        progress:
-          type: number
-        estimatedTimeRemaining:
-          type: number
-        error:
-          type: string
-        result:
-          $ref: "#/components/schemas/GeneratePodcastResult"
-      required:
-        - podcastId
-        - status
-        - progress
     AiGenerateImageInput:
       type: object
       properties:
@@ -17558,6 +17368,9 @@ components:
           additionalProperties: true
       required:
         - type
+    ResponseInputPart:
+      type: object
+      additionalProperties: true
     AiSessionScope:
       type: string
       enum:
@@ -18965,6 +18778,10 @@ components:
           type: string
         eventType:
           type: string
+        scope:
+          type: string
+        about:
+          $ref: "#/components/schemas/AboutTarget"
       required:
         - interactionId
     ServerFunctionBookings:
@@ -19078,6 +18895,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/EmailAttachmentSpec"
+        replies:
+          type: string
+          enum:
+            - app
     ServerFunctionSl:
       type: object
       properties:
@@ -19102,8 +18923,7 @@ components:
           type: object
           additionalProperties: true
         userGroups:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/ServerFunctionUserGroups"
         history:
           type: object
           additionalProperties: true
@@ -19115,6 +18935,19 @@ components:
         contacts:
           type: object
           additionalProperties: true
+        comms:
+          $ref: "#/components/schemas/ServerFunctionComms"
+        team:
+          $ref: "#/components/schemas/ServerFunctionTeam"
+        cases:
+          $ref: "#/components/schemas/ServerFunctionCases"
+        threads:
+          $ref: "#/components/schemas/ServerFunctionThreads"
+        conversations:
+          $ref: "#/components/schemas/ServerFunctionConversations"
+        replies:
+          $ref: "#/components/schemas/ServerFunctionReplies"
+        files: {}
         interactions:
           type: object
           additionalProperties: true
@@ -19147,6 +18980,13 @@ components:
         - counters
         - tags
         - contacts
+        - comms
+        - team
+        - cases
+        - threads
+        - conversations
+        - replies
+        - files
         - interactions
         - messages
         - memberships
@@ -19356,6 +19196,95 @@ components:
           additionalProperties: true
         product:
           $ref: "#/components/schemas/Product"
+    ServerFunctionReplyEvent:
+      type: object
+      properties:
+        type:
+          type: string
+        entityType:
+          type: string
+          enum:
+            - message
+        entityId:
+          type: string
+        context:
+          type: object
+          additionalProperties: true
+        appId:
+          type: string
+        messageId:
+          type: string
+        conversationId:
+          type: string
+        contactId:
+          type: string
+        channel:
+          type: string
+          enum:
+            - email
+            - sms
+            - whatsapp
+        inReplyTo:
+          type: string
+        about:
+          type: object
+          additionalProperties: true
+        matchedBy:
+          type: string
+          enum:
+            - quoted
+            - latest
+      required:
+        - type
+        - entityType
+        - entityId
+        - context
+        - appId
+        - messageId
+        - conversationId
+        - contactId
+        - channel
+        - inReplyTo
+        - about
+    ServerFunctionReply:
+      type: object
+      properties:
+        id:
+          type: string
+        conversationId:
+          type: string
+        contactId:
+          type: string
+        channel:
+          type: string
+          enum:
+            - email
+            - sms
+            - whatsapp
+        inReplyTo:
+          type: string
+        subject:
+          type: string
+        text:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        createdAt:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - conversationId
+        - contactId
+        - channel
+        - inReplyTo
+        - subject
+        - text
+        - attachments
+        - createdAt
     ServerFunctionHttpEvent:
       type: object
       properties:
@@ -19507,6 +19436,7 @@ components:
             - main
             - settings
             - record
+            - report
         within:
           type: string
         icon:
@@ -19517,10 +19447,62 @@ components:
           type: object
           additionalProperties:
             type: string
+        card:
+          type: string
+        responds:
+          $ref: "#/components/schemas/ReportResponds"
       required:
         - id
         - title
         - path
+    ReportResponds:
+      type: object
+      properties:
+        period:
+          type: object
+          additionalProperties: true
+        compare:
+          type: boolean
+        by:
+          type: array
+          items:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+              - year
+        filters:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportFilter"
+    ReportFilter:
+      type: object
+      properties:
+        key:
+          type: string
+        kind:
+          type: string
+          enum:
+            - product
+            - choice
+            - text
+            - toggle
+        label:
+          type: string
+        options:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        many:
+          type: boolean
+        default:
+          type: string
+      required:
+        - key
+        - kind
+        - label
     AppManifest:
       type: object
       properties:
@@ -19633,6 +19615,10 @@ components:
           $ref: "#/components/schemas/AppManifestAdminCards"
         conversations:
           $ref: "#/components/schemas/AppManifestConversations"
+        panels:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonPanelDeclaration"
         data:
           $ref: "#/components/schemas/AppDataDeclaration"
         headless:
@@ -20198,6 +20184,23 @@ components:
     ServerFunctionMessageResult:
       type: object
       additionalProperties: true
+    ReportPeriodName:
+      type: string
+      enum:
+        - today
+        - yesterday
+        - last-7-days
+        - last-30-days
+        - last-90-days
+        - this-week
+        - last-week
+        - this-month
+        - last-month
+        - this-quarter
+        - last-quarter
+        - this-year
+        - last-year
+        - last-12-months
     AppDocsAudience:
       type: string
       enum:
@@ -20384,13 +20387,10 @@ components:
     AdminAppObject:
       type: object
       properties:
-        orgId:
-          type: string
         admin:
           type: object
           additionalProperties: true
       required:
-        - orgId
         - admin
     AppCase:
       type: object
@@ -21514,6 +21514,8 @@ components:
           type: array
           items:
             type: string
+        description:
+          type: string
         metadata:
           type: object
           additionalProperties: true
@@ -21571,6 +21573,7 @@ components:
         - height
         - hash
         - labels
+        - description
         - metadata
         - versions
         - status
@@ -21588,6 +21591,8 @@ components:
           type: string
         uploaderIp:
           type: string
+        suggested:
+          $ref: "#/components/schemas/AssetSuggestions"
         reviewState:
           $ref: "#/components/schemas/AssetReviewState"
         rightsUntil:
@@ -21606,6 +21611,7 @@ components:
         - uploaderContactId
         - uploadTokenId
         - uploaderIp
+        - suggested
     AssetPlace:
       type: object
       properties:
@@ -21678,6 +21684,8 @@ components:
             - Document
         labels:
           type: string
+        q:
+          type: string
         orderBy:
           type: string
           enum:
@@ -21716,6 +21724,8 @@ components:
           type: array
           items:
             type: string
+        description:
+          type: string
         metadata:
           type: object
           additionalProperties: true
@@ -22095,6 +22105,121 @@ components:
         - attestationType
         - value
         - createdAt
+    AssetSuggestions:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+        at:
+          type: string
+      required:
+        - tags
+        - at
+    AssetSuggestionChoice:
+      type: object
+      properties:
+        tags:
+          type: string
+          enum:
+            - all
+        description:
+          type: object
+          additionalProperties: true
+    DecideSuggestionsInput:
+      type: object
+      properties:
+        accept:
+          $ref: "#/components/schemas/AssetSuggestionChoice"
+        dismiss:
+          $ref: "#/components/schemas/AssetSuggestionChoice"
+    MediaLibrarySettings:
+      type: object
+      properties:
+        suggestions:
+          type: boolean
+        language:
+          type: string
+      required:
+        - suggestions
+        - language
+    MediaLibraryRun:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - running
+            - done
+            - stopped
+        asked:
+          type: number
+        done:
+          type: number
+        failed:
+          type: number
+        startedAt:
+          type: string
+        endedAt:
+          type: string
+        reason:
+          type: string
+          enum:
+            - finished
+            - nothing_left
+            - stopped
+            - switched_off
+            - allowance
+        maxUsd:
+          type: number
+      required:
+        - state
+        - asked
+        - done
+        - failed
+        - startedAt
+        - maxUsd
+    MediaLibraryStatus:
+      type: object
+      properties:
+        settings:
+          $ref: "#/components/schemas/MediaLibrarySettings"
+        counts:
+          type: object
+          additionalProperties: true
+        pictures:
+          type: number
+        waiting:
+          type: number
+        toReview:
+          type: number
+        run:
+          $ref: "#/components/schemas/MediaLibraryRun"
+        estimate:
+          type: object
+          additionalProperties: true
+        usdPerPicture:
+          type: number
+        maxPerRun:
+          type: number
+      required:
+        - settings
+        - counts
+        - pictures
+        - waiting
+        - toReview
+        - run
+        - estimate
+        - usdPerPicture
+        - maxPerRun
+    SizedUrlOptions:
+      type: object
+      properties:
+        apiBase:
+          type: string
     AssetStatus:
       type: string
       enum:
@@ -22171,8 +22296,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         collectionId:
           type: string
         subjectType:
@@ -22215,7 +22338,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - collectionId
         - subjectType
         - subjectId
@@ -22269,6 +22391,8 @@ components:
           $ref: "#/components/schemas/AttestationSubjectType"
         subjectId:
           type: string
+        productId:
+          type: string
         attestationType:
           type: string
         recordedAt:
@@ -22303,6 +22427,8 @@ components:
         subjectType:
           $ref: "#/components/schemas/AttestationSubjectType"
         subjectId:
+          type: string
+        productId:
           type: string
         attestationType:
           type: string
@@ -22465,6 +22591,11 @@ components:
         - latest
         - audience
         - subjectCount
+    AttestationItemOptions:
+      type: object
+      properties:
+        productId:
+          type: string
     AttestationListOptions:
       type: object
       properties:
@@ -22590,6 +22721,8 @@ components:
         - month
     AttestationListResult:
       $ref: "#/components/schemas/ListResult"
+    AdminAttestationListOptions:
+      $ref: "#/components/schemas/AttestationListOptions"
     UserAccountRegistrationInput:
       type: object
       properties:
@@ -24368,6 +24501,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BookingAllocation"
+        arrived:
+          type: number
         editToken:
           type: string
         payment:
@@ -24926,6 +25061,217 @@ components:
       properties:
         editToken:
           type: string
+    BookingTicket:
+      type: object
+      properties:
+        id:
+          type: string
+        number:
+          type: number
+        code:
+          type: string
+        label:
+          type: string
+        seat:
+          type: string
+        link:
+          type: string
+      required:
+        - id
+        - number
+        - code
+    BookingTickets:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingTicket"
+        nextCursor:
+          nullable: true
+      required:
+        - items
+        - nextCursor
+    BookingArrival:
+      type: object
+      properties:
+        id:
+          type: string
+        itemId:
+          type: string
+        mark:
+          type: string
+          enum:
+            - in
+            - absent
+        counted:
+          type: boolean
+        place:
+          type: number
+        ticketId:
+          type: string
+        quantity:
+          type: number
+        session:
+          type: string
+        at:
+          type: string
+        device:
+          type: string
+        by:
+          type: string
+        problem:
+          $ref: "#/components/schemas/BookingArrivalProblem"
+      required:
+        - id
+        - itemId
+        - mark
+        - counted
+        - at
+    BookingDoorOptions:
+      type: object
+      properties:
+        slotIds:
+          type: array
+          items:
+            type: string
+        from:
+          type: object
+          additionalProperties: true
+        to:
+          type: object
+          additionalProperties: true
+        resourceType:
+          type: string
+        resourceId:
+          type: string
+        since:
+          type: string
+        cursor:
+          type: string
+        limit:
+          type: number
+        data:
+          type: array
+          items:
+            type: string
+    BookingDoorItem:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: true
+        dataFields:
+          type: array
+          items:
+            type: string
+        tickets:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingTicket"
+        arrivals:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingArrival"
+        arrived:
+          type: number
+        course:
+          type: object
+          additionalProperties: true
+      required:
+        - data
+        - dataFields
+        - tickets
+        - arrivals
+    BookingDoorList:
+      type: object
+      properties:
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingSlot"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingDoorItem"
+        gone:
+          type: array
+          items:
+            type: string
+        reload:
+          type: object
+          additionalProperties: true
+        nextCursor:
+          type: string
+        since:
+          type: string
+      required:
+        - slots
+        - items
+        - gone
+        - nextCursor
+        - since
+    BookingArrivalsInput:
+      type: object
+      properties:
+        device:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingArrivalInput"
+      required:
+        - items
+    BookingArrivalResult:
+      type: object
+      properties:
+        id:
+          type: string
+        result:
+          $ref: "#/components/schemas/BookingArrivalOutcome"
+        counted:
+          type: number
+        bookingId:
+          type: string
+        ticketIds:
+          type: array
+          items:
+            type: string
+        arrived:
+          type: number
+        places:
+          type: number
+        first:
+          type: object
+          additionalProperties: true
+        status:
+          $ref: "#/components/schemas/BookingStatus"
+        slot:
+          type: object
+          additionalProperties: true
+        message:
+          type: string
+      required:
+        - id
+        - result
+        - counted
+    BookingArrivalsResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingArrivalResult"
+        now:
+          type: string
+      required:
+        - items
+        - now
+    BookingArrivalsConfig:
+      type: object
+      properties:
+        complete:
+          type: boolean
     ScheduleHours:
       type: object
       properties:
@@ -25197,7 +25543,32 @@ components:
         - CUTOFF_PASSED
         - FORBIDDEN
         - NOT_FOUND
+        - INVALID_REQUEST
         - BAD_REQUEST
+    BookingArrivalProblem:
+      type: string
+      enum:
+        - already_in
+        - count_needed
+        - too_many
+        - wrong_slot
+        - not_confirmed
+        - session_needed
+    BookingDoorWho:
+      type: object
+      additionalProperties: true
+    BookingArrivalInput:
+      $ref: "#/components/schemas/BookingDoorWho"
+    BookingArrivalOutcome:
+      type: string
+      enum:
+        - in
+        - absent
+        - undone
+        - nothing_to_undo
+        - unknown
+        - invalid
+        - try_again
     ScheduleDay:
       type: string
       enum:
@@ -25426,6 +25797,7 @@ components:
         - email
         - push
         - sms
+        - whatsapp
     BroadcastPreviewResult:
       type: object
       additionalProperties: true
@@ -26477,6 +26849,8 @@ components:
             $ref: "#/components/schemas/CollectionVersion"
         allowAutoGenerateClaims:
           type: boolean
+        homepageApp:
+          type: string
         defaultAuthKitId:
           type: string
       required:
@@ -26780,8 +27154,6 @@ components:
     CommunicationEvent:
       type: object
       properties:
-        orgId:
-          type: string
         broadcastId:
           type: string
         journeyId:
@@ -26801,7 +27173,6 @@ components:
         templateId:
           type: string
       required:
-        - orgId
         - timestamp
         - eventType
     CommsQueryByUser:
@@ -26882,44 +27253,6 @@ components:
           type: number
         cursor:
           type: string
-    LogCommunicationEventInput:
-      type: object
-      properties:
-        broadcastId:
-          type: string
-        journeyId:
-          type: string
-        userId:
-          type: string
-        contactId:
-          type: string
-        channel:
-          type: string
-        eventType:
-          type: string
-        outcome:
-          type: string
-        templateId:
-          type: string
-        timestamp:
-          type: string
-      required:
-        - eventType
-    LogBulkCommunicationEventsInput:
-      type: object
-      properties:
-        params:
-          type: object
-          additionalProperties: true
-        ids:
-          type: array
-          items:
-            type: string
-        idField:
-          $ref: "#/components/schemas/IdField"
-      required:
-        - params
-        - ids
     AppendResult:
       type: object
       properties:
@@ -27245,6 +27578,8 @@ components:
           type: string
         message:
           $ref: "#/components/schemas/TypedMessage"
+        language:
+          type: string
         channel:
           type: string
           enum:
@@ -27321,6 +27656,13 @@ components:
         body:
           type: string
         sms:
+          type: string
+        languages:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+        language:
           type: string
       required:
         - body
@@ -27822,6 +28164,8 @@ components:
         createdAt:
           type: string
         updatedAt:
+          type: string
+        lastActivityAt:
           type: string
         deletedAt:
           type: string
@@ -28423,8 +28767,6 @@ components:
     AdminContainer:
       type: object
       properties:
-        orgId:
-          type: string
         deletedAt:
           type: string
         children:
@@ -28434,9 +28776,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/AdminContainerItem"
-      required:
-        - orgId
+            $ref: "#/components/schemas/ContainerItem"
     ContainerItem:
       type: object
       properties:
@@ -28469,13 +28809,6 @@ components:
         - itemType
         - itemId
         - addedAt
-    AdminContainerItem:
-      type: object
-      properties:
-        orgId:
-          type: string
-      required:
-        - orgId
     ContainerInput:
       type: object
       properties:
@@ -28563,7 +28896,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/AdminContainerItem"
+            $ref: "#/components/schemas/ContainerItem"
       required:
         - items
     RemoveContainerItemsResult:
@@ -28758,6 +29091,8 @@ components:
           type: string
         conversation:
           $ref: "#/components/schemas/ConversationForApp"
+        action:
+          $ref: "#/components/schemas/AdminCardActionInput"
       required:
         - panel
         - conversation
@@ -28817,6 +29152,62 @@ components:
           type: boolean
       required:
         - text
+    PersonPanelDeclaration:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        on:
+          type: array
+          items:
+            type: string
+            enum:
+              - contact
+        function:
+          type: string
+      required:
+        - id
+        - title
+        - on
+        - function
+    PersonPanelInput:
+      type: object
+      properties:
+        panel:
+          type: string
+        contact:
+          type: object
+          additionalProperties: true
+        conversation:
+          $ref: "#/components/schemas/ConversationForApp"
+        action:
+          $ref: "#/components/schemas/AdminCardActionInput"
+      required:
+        - panel
+        - contact
+        - conversation
+    PersonPanel:
+      type: object
+      properties:
+        appId:
+          type: string
+        id:
+          type: string
+        title:
+          type: string
+        payload:
+          $ref: "#/components/schemas/AdminCardPayload"
+        problem:
+          type: string
+          enum:
+            - slow
+            - failed
+      required:
+        - appId
+        - id
+        - title
     ConversationExtensionChannel:
       type: string
       enum:
@@ -29372,8 +29763,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         collectionId:
           type: string
         key:
@@ -29419,8 +29808,6 @@ components:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         collectionId:
           type: string
@@ -29791,6 +30178,380 @@ components:
         - updatedAt
     Form:
       $ref: "#/components/schemas/FormEnvelope"
+    ServerFunctionPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        nextCursor:
+          type: string
+      required:
+        - items
+        - nextCursor
+    ServerFunctionContactInput:
+      type: object
+      properties:
+        email:
+          type: string
+        phone:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        displayName:
+          type: string
+        company:
+          type: string
+        locale:
+          type: string
+        timezone:
+          type: string
+        avatarUrl:
+          type: string
+        notes:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        customFields:
+          type: object
+          additionalProperties: true
+        externalIds:
+          type: object
+          additionalProperties: true
+    ServerFunctionContactSearch:
+      type: object
+      properties:
+        q:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        userId:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        tagsAll:
+          type: array
+          items:
+            type: string
+        source:
+          type: string
+        limit:
+          type: number
+        cursor:
+          type: string
+    ServerFunctionAllContacts:
+      type: object
+      properties: {}
+    ServerFunctionCompanyReads:
+      type: object
+      properties: {}
+    ServerFunctionUserGroup:
+      type: object
+      properties:
+        id:
+          type: string
+        key:
+          type: string
+        name:
+          type: string
+        members:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - key
+        - name
+        - members
+    ServerFunctionUserGroups:
+      type: object
+      properties: {}
+    ServerFunctionChannel:
+      type: object
+      properties:
+        channel:
+          type: string
+          enum:
+            - email
+            - sms
+            - whatsapp
+        to:
+          type: string
+        ok:
+          type: boolean
+        why:
+          type: string
+          enum:
+            - no_address
+            - opted_out
+            - blocked
+            - not_set_up
+            - no_opt_in
+        templateOnly:
+          type: boolean
+        window:
+          type: object
+          additionalProperties: true
+      required:
+        - channel
+        - to
+        - ok
+        - why
+    ServerFunctionComms:
+      type: object
+      properties:
+        channels:
+          type: object
+          additionalProperties:
+            type: boolean
+        topics:
+          type: object
+          additionalProperties:
+            type: boolean
+        topicsByChannel:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: boolean
+        updatedAt:
+          type: string
+      required:
+        - channels
+        - topics
+        - updatedAt
+    ServerFunctionTeamMessage:
+      type: object
+      properties:
+        to:
+          type: object
+          additionalProperties: true
+        message:
+          type: object
+          additionalProperties: true
+        templateId:
+          type: string
+        props:
+          type: object
+          additionalProperties: true
+        ref:
+          type: string
+    ServerFunctionTeam:
+      type: object
+      properties: {}
+    ServerFunctionCaseEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        caseId:
+          type: string
+        kind:
+          type: string
+          enum:
+            - change
+            - note
+            - update
+        visibility:
+          type: string
+          enum:
+            - staff
+            - customer
+        byType:
+          type: string
+          enum:
+            - staff
+            - customer
+            - app
+            - system
+        by:
+          type: string
+        appId:
+          type: string
+        key:
+          type: string
+        createdAt:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        existing:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - caseId
+        - kind
+        - visibility
+        - byType
+        - createdAt
+        - data
+    ServerFunctionCaseEntryInput:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - note
+            - update
+        text:
+          type: string
+        files:
+          type: array
+          items: {}
+        data:
+          type: object
+          additionalProperties: true
+        key:
+          type: string
+        by:
+          type: string
+        byType:
+          type: string
+          enum:
+            - staff
+            - customer
+            - app
+      required:
+        - kind
+    ServerFunctionCases:
+      type: object
+      properties:
+        caseId:
+          type: string
+        patch:
+          $ref: "#/components/schemas/CaseUpdateInput"
+        opts:
+          type: object
+          additionalProperties: true
+      required:
+        - caseId
+        - patch
+        - caseId
+    ServerFunctionThreadFilters:
+      type: object
+      properties:
+        visibility:
+          type: string
+          enum:
+            - public
+            - owner
+            - admin
+        status:
+          type: string
+        slug:
+          type: string
+        authorId:
+          type: string
+        productId:
+          type: string
+        proofId:
+          type: string
+        parentType:
+          type: string
+        parentId:
+          type: string
+        parentIds:
+          type: array
+          items:
+            type: string
+        tag:
+          type: string
+        contactId:
+          type: string
+        companyId:
+          type: string
+        includeDeleted:
+          type: boolean
+        sort:
+          type: string
+        limit:
+          type: number
+        cursor:
+          type: string
+    ServerFunctionThreads:
+      type: object
+      properties: {}
+    ServerFunctionConversationMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        conversationId:
+          type: string
+        contactId:
+          type: string
+        direction:
+          type: string
+          enum:
+            - in
+            - out
+        channel:
+          type: string
+        author:
+          type: object
+          additionalProperties: true
+        appId:
+          type: string
+        subject:
+          type: string
+        snippet:
+          type: string
+        text:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        status:
+          type: string
+        createdAt:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - conversationId
+        - contactId
+        - direction
+        - channel
+        - author
+        - appId
+        - subject
+        - snippet
+        - text
+        - attachments
+        - status
+        - createdAt
+    ServerFunctionConversations:
+      type: object
+      properties: {}
+    ServerFunctionReplies:
+      type: object
+      properties: {}
+    ServerFunctionContact:
+      $ref: "#/components/schemas/Contact"
+    ServerFunctionTeamResult:
+      type: object
+      additionalProperties: true
+    ServerFunctionCase:
+      $ref: "#/components/schemas/AdminAppCase"
+    ServerFunctionThread:
+      $ref: "#/components/schemas/AdminAppThread"
     AppDataField:
       type: object
       properties:
@@ -29820,6 +30581,20 @@ components:
             type: string
         list:
           type: string
+        unit:
+          type: string
+          enum:
+            - money
+            - minutes
+            - hours
+            - days
+            - percent
+        currencyField:
+          type: string
+        personal:
+          type: boolean
+        report:
+          type: boolean
       required:
         - type
     AppValueListValue:
@@ -30506,8 +31281,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         collectionId:
           type: string
         appId:
@@ -30562,7 +31335,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - collectionId
         - appId
         - direction
@@ -31119,8 +31891,6 @@ components:
           type: string
         collectionId:
           type: string
-        orgId:
-          type: string
         appId:
           type: string
         identity:
@@ -31178,7 +31948,6 @@ components:
         - entityId
         - occurredAt
         - collectionId
-        - orgId
         - appId
         - identity
         - contactId
@@ -31749,8 +32518,6 @@ components:
     InteractionEventRow:
       type: object
       properties:
-        orgId:
-          type: string
         collectionId:
           type: string
         timestamp:
@@ -31773,7 +32540,6 @@ components:
           type: object
           additionalProperties: true
       required:
-        - orgId
         - collectionId
         - timestamp
     OutcomeCount:
@@ -31788,8 +32554,6 @@ components:
       type: object
       properties:
         collectionId:
-          type: string
-        orgId:
           type: string
         userId:
           type: string
@@ -31992,13 +32756,7 @@ components:
         - eventId
     SubmitInteractionError:
       type: object
-      properties:
-        error:
-          type: string
-          enum:
-            - FORBIDDEN
-      required:
-        - error
+      properties: {}
     InteractionEffect:
       type: object
       properties:
@@ -33043,8 +33801,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         collectionId:
           type: string
         name:
@@ -33063,7 +33819,6 @@ components:
           $ref: "#/components/schemas/DataBlock"
       required:
         - id
-        - orgId
         - collectionId
         - name
         - type
@@ -33083,8 +33838,6 @@ components:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         collectionId:
           type: string
@@ -33110,7 +33863,6 @@ components:
           $ref: "#/components/schemas/DataBlock"
       required:
         - id
-        - orgId
         - collectionId
         - schemeId
         - contactId
@@ -33124,8 +33876,6 @@ components:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         collectionId:
           type: string
@@ -33145,7 +33895,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - collectionId
         - schemeId
         - memberId
@@ -33158,8 +33907,6 @@ components:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         collectionId:
           type: string
@@ -33185,7 +33932,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - collectionId
         - schemeId
         - interactionId
@@ -33782,10 +34528,8 @@ components:
           type: string
         userId:
           type: string
-        endsAfter:
-          type: string
-        endsBefore:
-          type: string
+        endsAt:
+          $ref: "#/components/schemas/DateRange"
     SubscriptionUpdate:
       type: object
       properties:
@@ -34403,6 +35147,111 @@ components:
         - horizonDays
         - asOf
         - sources
+    StockMovementSide:
+      type: object
+      properties:
+        containerId:
+          type: object
+          additionalProperties: true
+      required:
+        - containerId
+    StockMovementRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+        kind:
+          type: object
+          additionalProperties: true
+        productId:
+          type: string
+        variantId:
+          type: string
+        batchId:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        by:
+          type: number
+        from:
+          $ref: "#/components/schemas/StockMovementSide"
+        to:
+          $ref: "#/components/schemas/StockMovementSide"
+        reason:
+          type: string
+        note:
+          type: string
+        byApp:
+          type: string
+        actor:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - at
+        - kind
+        - productId
+        - variantId
+        - batchId
+        - quantity
+        - unit
+        - by
+        - from
+        - to
+        - reason
+        - note
+        - byApp
+        - actor
+    StockMinimums:
+      type: object
+      properties:
+        minimums:
+          type: object
+          additionalProperties:
+            type: number
+        notify:
+          type: boolean
+        appId:
+          type: string
+      required:
+        - minimums
+        - notify
+        - appId
+    StockLowItem:
+      type: object
+      properties:
+        productId:
+          type: string
+        variantId:
+          type: string
+        name:
+          type: string
+        option:
+          type: string
+        available:
+          type: number
+        minimum:
+          type: number
+        short:
+          type: number
+        soldOut:
+          type: boolean
+        unit:
+          type: string
+      required:
+        - productId
+        - variantId
+        - name
+        - option
+        - available
+        - minimum
+        - short
+        - soldOut
+        - unit
     StockApi:
       type: object
       properties: {}
@@ -34750,8 +35599,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         collectionId:
           type: string
         orderRef:
@@ -34807,7 +35654,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - collectionId
         - status
         - direction
@@ -35824,6 +36670,24 @@ components:
           type: string
         gtin:
           type: string
+        schemaType:
+          type: array
+          items:
+            type: string
+        type:
+          type: array
+          items:
+            type: string
+        category:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        groupKey:
+          type: string
         facetEquals:
           type: object
           additionalProperties:
@@ -35834,8 +36698,6 @@ components:
       type: object
       properties:
         uid:
-          type: string
-        orgId:
           type: string
         name:
           type: string
@@ -35999,27 +36861,6 @@ components:
           type: array
           items:
             type: string
-    ProductClaimInput:
-      type: object
-      properties:
-        claimId:
-          type: string
-        email:
-          type: string
-        name:
-          type: string
-        emailConfirmation:
-          type: boolean
-        data:
-          type: object
-          additionalProperties:
-            $ref: "#/components/schemas/JsonValue"
-        options:
-          type: object
-          additionalProperties:
-            $ref: "#/components/schemas/JsonValue"
-      required:
-        - claimId
     ScopedFieldDef:
       type: object
       properties:
@@ -36072,8 +36913,6 @@ components:
         type: array
         items:
           type: string
-    ProductClaimDetails:
-      $ref: "#/components/schemas/ProductClaimInput"
     ProductUpdateInput:
       $ref: "#/components/schemas/ProductInput"
     ScopedFieldType:
@@ -36729,6 +37568,60 @@ components:
           type: string
         timeZone:
           type: string
+    QueryDeclaredField:
+      type: object
+      properties:
+        type:
+          type: string
+        label:
+          type: string
+        options:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        list:
+          type: string
+        to:
+          type: string
+        unit:
+          type: string
+          enum:
+            - money
+            - minutes
+            - hours
+            - days
+            - percent
+        currencyField:
+          type: string
+        personal:
+          type: boolean
+        can:
+          type: array
+          items:
+            type: string
+      required:
+        - type
+        - can
+    QueryDeclaredType:
+      type: object
+      properties:
+        type:
+          type: string
+        recordType:
+          type: string
+        label:
+          type: string
+        about:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/QueryDeclaredField"
+      required:
+        - type
+        - label
+        - fields
     QueryDescription:
       type: object
       properties:
@@ -36755,6 +37648,10 @@ components:
           additionalProperties: true
         shape:
           type: string
+        declared:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueryDeclaredType"
       required:
         - name
         - fields
@@ -38677,7 +39574,7 @@ components:
         status:
           type: object
           additionalProperties: true
-        sort:
+        orderBy:
           type: object
           additionalProperties: true
     ShortDomain:
@@ -38694,12 +39591,15 @@ components:
           type: boolean
         takesLinks:
           type: boolean
+        choosesNames:
+          type: boolean
       required:
         - host
         - kind
         - isDefault
         - active
         - takesLinks
+        - choosesNames
     ShortLinkCodeCheck:
       type: object
       properties:
@@ -38886,8 +39786,6 @@ components:
       properties:
         id:
           type: string
-        orgId:
-          type: string
         tagId:
           type: string
         collectionId:
@@ -38917,7 +39815,6 @@ components:
           type: string
       required:
         - id
-        - orgId
         - tagId
         - collectionId
         - productId
@@ -38960,6 +39857,10 @@ components:
         refs:
           type: object
           additionalProperties: true
+        places:
+          type: object
+          additionalProperties:
+            type: string
     TagInput:
       type: object
       properties:
@@ -39085,8 +39986,10 @@ components:
           type: array
           items:
             type: string
-        embed:
-          type: string
+        expand:
+          type: array
+          items:
+            $ref: "#/components/schemas/TagExpand"
       required:
         - tagIds
     ByRefOptions:
@@ -39096,8 +39999,10 @@ components:
           type: string
         refId:
           type: string
-        embed:
-          type: string
+        expand:
+          type: array
+          items:
+            $ref: "#/components/schemas/TagExpand"
       required:
         - refType
         - refId
@@ -39128,6 +40033,24 @@ components:
           $ref: "#/components/schemas/TagEmbedded"
       required:
         - embedded
+    TagExpand:
+      type: string
+      enum:
+        - product
+        - proof
+        - container
+        - ref
+        - place
+    TemplateLanguages:
+      type: object
+      properties:
+        language:
+          type: string
+        languages:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
     TemplateBase:
       type: object
       properties:
@@ -39163,14 +40086,11 @@ components:
           type: object
           additionalProperties: true
         email:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/TemplateLanguages"
         sms:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/TemplateLanguages"
         push:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/TemplateLanguages"
         wallet:
           type: object
           additionalProperties: true
@@ -39220,6 +40140,17 @@ components:
         props:
           type: object
           additionalProperties: true
+        channel:
+          type: string
+          enum:
+            - email
+            - sms
+            - push
+            - whatsapp
+        language:
+          type: string
+        contactId:
+          type: string
       required:
         - props
     TemplateRenderResult:

@@ -11,14 +11,14 @@ Automated sequences of messages and steps that contacts are taken through.
   `create(params: { collectionId: string } & JourneyInput): Promise<JourneyRecord>`
 - `journeys.admin.list`: List the collection's journeys (admin). GET /admin/collection/:collectionId/journeys
   `list(params: { collectionId: string } & JourneyListOptions): Promise<ListResult<JourneyRecord>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `journeys.admin.get`: One journey by id (admin only).
   `get(id: string, params: { collectionId: string }): Promise<JourneyRecord>`
 - `journeys.admin.update`: Change a journey: only the fields given (admin only).
   `update(id: string, params: { collectionId: string } & JourneyUpdateInput): Promise<JourneyRecord>`
 - `journeys.admin.remove`: Delete a journey (admin only).
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 

@@ -43,14 +43,14 @@ Saved assistant conversations.
   `create(params: { collectionId: string } & (AiSessionCreate & { scope?: 'owner' | 'public' })): Promise<AiSession>`
 - `ai.sessions.list`: List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer.
   `list(named: { collectionId: string } & ({ appId?: string } & ListOptions)): Promise<ListResult<AiSession>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `ai.sessions.get`: One of the visitor's own assistant sessions (public).
   `get(id: string, params: { collectionId: string }): Promise<AiSession>`
 - `ai.sessions.append`: Add items to a visitor's assistant session (public).
   `append(id: string, params: { collectionId: string; items: ResponseInputItem[] } & { usage?: Record<string, any> }): Promise<AiSession>`
 - `ai.sessions.remove`: Archive one of the visitor's own sessions. An `owner` session needs that person's sign-in; a `public` one needs only its id. An archived session no longer appears in `list` and `get` answers not found.
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `ai.sessions.adminIf`: The admin session calls or the public ones, by the `isAdmin` the host passed in. Only functions both have can be called through it. It makes no request.
   `sessionsAdminIf(isAdmin: true): typeof sessionsAdmin`
   `sessionsAdminIf(isAdmin: false): typeof sessionsPublic`
@@ -66,14 +66,14 @@ Every conversation, as the business sees them.
   `create(params: { collectionId: string } & AiSessionCreate): Promise<AiSession>`
 - `ai.sessions.admin.list`: List sessions, most-recently-active first (optionally filtered by app): 50 a page, at most 200.
   `list(named: { collectionId: string } & ({ appId?: string } & ListOptions)): Promise<ListResult<AiSession>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `ai.sessions.admin.get`: Get one session, including its full transcript.
   `get(id: string, params: { collectionId: string }): Promise<AiSession>`
 - `ai.sessions.admin.append`: Append Responses items (input/output/tool) to a session — the manual-persistence path.
   `append(id: string, params: { collectionId: string; items: ResponseInputItem[] } & { usage?: Record<string, any> }): Promise<AiSession>`
 - `ai.sessions.admin.remove`: Admin. Archive a session. It no longer appears in `list`, and `get` answers not found.
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ### ai.rateLimit
 
@@ -89,29 +89,13 @@ The calls that need an admin sign-in.
 - `ai.rateLimit.admin.reset`: Reset rate limit for a user
   `reset(params: { collectionId: string; userId: string }): Promise<{ success: boolean; userId: string }>`
 
-### ai.podcasts.admin
-
-The calls that need an admin sign-in.
-
-- `ai.podcasts.admin.generate`: Generate a NotebookLM-style conversational podcast from product documents
-  `generate(params: { collectionId: string } & GeneratePodcastInput): Promise<GeneratePodcastResult>`
-- `ai.podcasts.admin.getStatus`: Get podcast generation status
-  `getStatus(podcastId: string, params: { collectionId: string }): Promise<PodcastStatus>`
-
-### ai.tts.admin
-
-The calls that need an admin sign-in.
-
-- `ai.tts.admin.generate`: Generate text-to-speech audio
-  `generate(params: { collectionId: string } & TtsInput): Promise<Blob>`
-
 ### ai
 
 - `ai.getSession`: Get session history
   `getSession(sessionId: string, params: { collectionId: string }): Promise<Session>`
 - `ai.clearSession`: Clear session history
   `clearSession(sessionId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `ai.defineClientTool`: Declare a client tool + its browser-side handler. The `declaration` (name/description/input) is sent to the model; the `handler` runs in the page when the model calls it — so it can touch the DOM, the user's session, local state, etc. Pair with `runWithClientTools`.
   `defineClientTool(name: string, spec: { description?: string; input?: Record<string, any> }, handler: (args: Record<string, any>) => any | Promise<any>): ClientTool`
 - `ai.runWithClientTools`: Run an agent conversation that can call CLIENT tools, resolving them in the browser automatically. Drives the suspend/resume loop: call the agent → if it suspends on a client tool (`status:'requires_action'`), run the matching handler(s), append their outputs, and resubmit — until a final answer. Built-ins + app functions ride along via `toolbelt`.
@@ -175,7 +159,7 @@ The server-side agent, with every tool the business allows.
   `run(params: { collectionId: string } & AgentRunInput): Promise<AgentRunResult>`
 - `ai.agent.admin.listTools`: List the tools the agent can use (optionally scoped by capability / name). Returns `{ items, nextCursor }`: the tools are in `items`. The list is not paged, so `nextCursor` is always `null`. GET /admin/collection/:collectionId/ai/agent/tools
   `listTools(params: { collectionId: string } & AgentToolsOptions): Promise<ListResult<AgentToolDefinition>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 
 ### ai.tools.admin
 
@@ -191,7 +175,7 @@ The calls that need an admin sign-in.
 
 - `ai.skills.admin.list`: List the skills apps can invoke (name, description, input/output schema). Returns `{ items, nextCursor }`: the skills are in `items`. The list is not paged, so `nextCursor` is always `null`.
   `list(params: { collectionId: string }): Promise<ListResult<SkillDescriptor>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `ai.skills.admin.run`: Invoke a skill by name with structured input — the app-facing verb; no prompt-shaping. POST /admin/collection/:collectionId/ai/skills/:name/run
   `run<T = any>(name: string, params: { collectionId: string; input?: Record<string, any> }): Promise<T>`
 

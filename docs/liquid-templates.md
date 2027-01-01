@@ -195,7 +195,7 @@ A **Contact** represents a customer or user in the system. Contacts are associat
 | Field | Type | Description |
 |-------|------|-------------|
 | `contact.contactId` | string | Unique identifier |
-| `contact.orgId` | string | Organization/collection ID |
+| `contact.orgId` | string | The organisation that holds this customer (not always the collection) |
 | `contact.userId` | string | Linked user ID (if authenticated) |
 | `contact.email` | string | Primary email address |
 | `contact.phone` | string | Primary phone number |
@@ -463,20 +463,26 @@ The {{ collection.title }} Team
 {% endif %}
 ```
 
-### Multilingual Content
+### More than one language
 
-```liquid
-{% case contact.locale %}
-  {% when "de" %}
-    Vielen Dank für Ihre Registrierung!
-  {% when "fr" %}
-    Merci pour votre inscription!
-  {% when "es" %}
-    ¡Gracias por registrarte!
-  {% else %}
-    Thank you for registering!
-{% endcase %}
+Don't put several languages in one body. Write each beside the main words, in `languages`, and every person
+gets theirs, subject included:
+
+```json
+{
+  "channels": {
+    "email": {
+      "subject": "Thank you for registering",
+      "body": "<p>Welcome, {{ contact.firstName }}</p>",
+      "languages": {
+        "de": { "subject": "Vielen Dank für Ihre Registrierung", "body": "<p>Willkommen, {{ contact.firstName }}</p>" }
+      }
+    }
+  }
+}
 ```
+
+The rules are in [comms.md](comms.md#more-than-one-language).
 
 ---
 

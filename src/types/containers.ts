@@ -65,12 +65,11 @@ export interface Container {
   updatedAt: string
 }
 
-/** What the business gets: the container with its organisation and, when deleted, when. */
+/** What the business gets: the container and, when deleted, when. */
 export interface AdminContainer extends Container {
-  orgId: string
   deletedAt?: string
   children?: AdminContainer[]
-  items?: AdminContainerItem[]
+  items?: ContainerItem[]
 }
 
 /**
@@ -99,11 +98,6 @@ export interface ContainerItem {
   removedAt?: string
   /** Arbitrary extra metadata */
   metadata?: Record<string, any>
-}
-
-/** What the business gets: the item with its organisation. */
-export interface AdminContainerItem extends ContainerItem {
-  orgId: string
 }
 
 // ─── Input / request shapes ───────────────────────────────────────────────────
@@ -166,12 +160,12 @@ export interface RemoveContainerItemsInput {
  * What listForItem answers: the item's current membership rows in `items` (each has `containerId`) and
  * those containers. All of them in one answer: `nextCursor` is always null.
  */
-export interface FindContainersForItemResult extends ListResult<AdminContainerItem> {
+export interface FindContainersForItemResult extends ListResult<ContainerItem> {
   containers: AdminContainer[]
 }
 
 export interface AddContainerItemsResult {
-  items: AdminContainerItem[]
+  items: ContainerItem[]
 }
 
 export interface RemoveContainerItemsResult {

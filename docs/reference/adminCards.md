@@ -9,10 +9,13 @@ A collection's admin dashboard, built from cards its apps contribute: read the c
 
 - `adminCards.admin.list`: The collection's dashboard: every card, in display order, with its cached payload and how fresh it is (`state`). Never waits on slow cards — those come back `stale` / `pending` and arrive later as a realtime `cards` change.
   `list(params: { collectionId: string }): Promise<AdminCardsResult>`
-  Uses [ListResult](shared-types.md#listresult), [AdminCard](shared-types.md#admincard).
+  Uses [ListResult](shared-types-2.md#listresult), [AdminCard](shared-types.md#admincard).
 - `adminCards.admin.refresh`: Recompute one card now (the card's "refresh" button). Rate-limited per card.
   `refresh(cardId: string, params: { collectionId: string; appId: string }): Promise<AdminCard>`
   Uses [AdminCard](shared-types.md#admincard).
+- `adminCards.admin.runAction`: Run one of a card's actions (a button that has `run`): the app does it, and answers with the card as it now stands. Ask the person first; the SDK's card view does. An app that says no throws with its own words. POST /admin/collection/:collectionId/cards/:appId/:cardId/action
+  `runAction(cardId: string, params: { collectionId: string; appId: string; action: string; input?: Record<string, unknown> }): Promise<AdminCardActionResult>`
+  Uses [AdminCardActionResult](shared-types.md#admincardactionresult).
 - `adminCards.admin.setLayout`: Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it.
   `setLayout(params: { collectionId: string } & StudioHomeLayout): Promise<StudioHomeLayout>`
   Uses [AdminCardSize](shared-types.md#admincardsize).

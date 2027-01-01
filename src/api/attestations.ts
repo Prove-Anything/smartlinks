@@ -7,6 +7,7 @@ import type {
   Attestation,
   AttestationInput,
   AttestationListOptions,
+  AdminAttestationListOptions,
   AttestationListResult,
   AttestationSummaryOptions,
   AttestationSummaryResult,
@@ -14,6 +15,7 @@ import type {
   AttestationLatestOptions,
   AttestationLatestResult,
   PublicAttestationLatestResult,
+  AttestationItemOptions,
   AttestationVerifyOptions,
   ChainVerifyResult,
   AttestationTreeSummaryOptions,
@@ -85,12 +87,13 @@ export namespace attestations {
    *   collectionId: 'coll_123',
    *   subjectType: 'proof',
    *   subjectId:   'proof-uuid',
+   *   productId:   'prod_abc', // item ids repeat between products
    *   recordedAt:  { gte: '2025-01-01T00:00:00Z', lte: '2025-12-31T23:59:59Z' },
    *   limit: 50,
    * })
    * ```
    */
-  export async function list(named: { collectionId: string } & AttestationListOptions
+  export async function list(named: { collectionId: string } & AttestationListOptions & AttestationItemOptions
   ): Promise<PublicListAttestationsResult> {
     checkArgs("attestations.list({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
@@ -118,7 +121,7 @@ export namespace attestations {
    * // Owner:
    * await attestations.create({
    *   collectionId: 'coll_123',
-   *   subjectType: 'proof', subjectId: 'proof_1',
+   *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
    *   attestationType: 'condition-report',
    *   value: { grade: 'excellent' }, visibility: 'public',
    * })
@@ -126,7 +129,7 @@ export namespace attestations {
    * setGrantToken(shareToken)
    * await attestations.create({
    *   collectionId: 'coll_123',
-   *   subjectType: 'proof', subjectId: 'proof_1',
+   *   subjectType: 'proof', subjectId: 'proof_1', productId: 'prod_abc',
    *   attestationType: 'photo', value: { url }, visibility: 'public',
    *   guestName: 'Sam',
    * })
@@ -169,7 +172,7 @@ export namespace attestations {
    *   `attestationType` are required
    * @returns `{ summary: AttestationSummaryBucket[], audience: 'public' }`
    */
-  export async function summary(named: { collectionId: string } & AttestationSummaryOptions
+  export async function summary(named: { collectionId: string } & AttestationSummaryOptions & AttestationItemOptions
   ): Promise<PublicAttestationSummaryResult> {
     checkArgs("attestations.summary({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
@@ -187,7 +190,7 @@ export namespace attestations {
    * @param params - `subjectType` and `subjectId` are required
    * @returns `{ latest: LatestAttestation[], audience: AttestationAudience }`
    */
-  export async function latest(named: { collectionId: string } & AttestationLatestOptions
+  export async function latest(named: { collectionId: string } & AttestationLatestOptions & AttestationItemOptions
   ): Promise<PublicAttestationLatestResult> {
     checkArgs("attestations.latest({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
@@ -426,7 +429,7 @@ export namespace attestations {
      * if (page.nextCursor) page = await attestations.admin.list({ collectionId: 'coll_123', ...filters, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    export async function list(named: { collectionId: string } & AttestationListOptions
+    export async function list(named: { collectionId: string } & AdminAttestationListOptions
     ): Promise<AttestationListResult> {
       checkArgs("attestations.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...params } = named

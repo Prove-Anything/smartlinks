@@ -13,15 +13,15 @@ User-specific app data storage.
   `setConfig<T = any>(appId: string, params: { config: any }): Promise<T>`
 - `userAppData.removeConfig`: Delete user's config blob for an app.
   `removeConfig(appId: string): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `userAppData.list`: List the user's data items for an app, a page at a time.
   `list(params: { appId: string } & ListOptions): Promise<ListResult<any>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `userAppData.get`: Get a specific user data item by ID.
   `get<T = any>(itemId: string, params: { appId: string }): Promise<T>`
 - `userAppData.set`: Create or update a user data item. The item object must include an `id` field.
   `set<T = any>(params: { appId: string; item: any }): Promise<T>`
 - `userAppData.remove`: Delete a user data item by ID.
   `remove(itemId: string, params: { appId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 

@@ -1,7 +1,7 @@
 // Short links: a business's own short addresses (prv.bz/Ab3x9Kq, gtin.app/summer, go.brand.com/menu) to
 // anywhere on the web or to anything in SmartLinks. See docs/short-links.md.
 
-import type { ListOptions } from "./list"
+import type { ListOptions, OrderBy } from "./list"
 
 /** Where a short link goes. Things in SmartLinks are kept as what they are, so the link follows them. */
 export type ShortLinkTarget =
@@ -92,8 +92,11 @@ export interface ShortLinkListOptions extends ListOptions {
   host?: string
   campaign?: string
   status?: "active" | "paused" | "blocked"
-  /** `newest` (default) or `opens` (most opened first). */
-  sort?: "newest" | "opens"
+  /**
+   * Newest first unless you say: `orderBy: [{ opens: 'desc' }]` is most opened first. One key, and only
+   * `desc`: the list has no oldest-first or least-opened order.
+   */
+  orderBy?: OrderBy<"createdAt" | "opens">
 }
 
 export interface ShortDomain {
@@ -106,6 +109,8 @@ export interface ShortDomain {
   active: boolean
   /** Takes new links (some domains only carry moved ones). */
   takesLinks: boolean
+  /** Whether a link on it can have a code you choose: only on the business's own domains. On the others the code is random. */
+  choosesNames: boolean
 }
 
 export interface ShortLinkCodeCheck {

@@ -9,7 +9,7 @@ QR namespace for public short code lookups.
 
 - `qr.resolveShortCode`: Resolve a short code to related resource identifiers.
   `resolveShortCode(params: { shortId: string; code: string }): Promise<QrShortCodeLookupResult>`
-  Uses [ScanAccess](shared-types.md#scanaccess).
+  Uses [ScanAccess](shared-types-2.md#scanaccess).
 
 ## Types
 

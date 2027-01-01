@@ -1,4 +1,4 @@
-import type { CommunicationEvent, CommsQueryByUser, CommsRecipientIdsOptions, CommsRecipientsWithoutInteractionOptions, CommsRecipientsWithInteractionOptions, RecipientId, RecipientWithOutcome, LogCommunicationEventInput, LogBulkCommunicationEventsInput, AppendResult, AppendBulkResult, TransactionalSendInput, TransactionalSendResult } from "../types/comms.js";
+import type { CommunicationEvent, CommsQueryByUser, CommsRecipientIdsOptions, CommsRecipientsWithoutInteractionOptions, CommsRecipientsWithInteractionOptions, RecipientId, RecipientWithOutcome, TransactionalSendInput, TransactionalSendResult } from "../types/comms.js";
 import type { ListResult } from "../types/list.js";
 /**
  * Communications namespace for sending notifications and managing user communications.
@@ -225,24 +225,5 @@ export declare namespace comms {
         function sendTransactional(params: {
             collectionId: string;
         } & TransactionalSendInput): Promise<TransactionalSendResult>;
-        /**
-         * Logging: Append a single communication event.
-         * POST /admin/collection/:collectionId/comm/log
-         */
-        function logCommunicationEvent(params: {
-            collectionId: string;
-        } & LogCommunicationEventInput): Promise<AppendResult>;
-        /**
-         * Logging: Append many communication events for a list of IDs.
-         * POST /admin/collection/:collectionId/comm/log/bulk
-         */
-        function logBulkCommunicationEvents(params: {
-            collectionId: string;
-        } & (LogBulkCommunicationEventsInput | ({
-            sourceId: string;
-            ids: string[];
-            idField?: 'userId' | 'contactId';
-            [k: string]: any;
-        }))): Promise<AppendBulkResult>;
     }
 }

@@ -1582,7 +1582,7 @@ Anonymous token updates may only modify the **`data` zone**. The following are i
 
 | HTTP | `errorCode`            | Meaning                                          |
 |------|------------------------|--------------------------------------------------|
-| 401  | `UNAUTHORIZED`         | No auth token and no `X-Edit-Token` header       |
+| 401  | `NOT_SIGNED_IN`        | No auth token and no `X-Edit-Token` header       |
 | 403  | `FORBIDDEN`            | `editToken` policy not enabled for this app      |
 | 403  | `FORBIDDEN`            | Token does not match                             |
 | 403  | `EDIT_WINDOW_EXPIRED`  | `windowMinutes` elapsed since record creation    |

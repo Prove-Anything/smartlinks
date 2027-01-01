@@ -18,6 +18,7 @@ import { ROWS_A } from './listContract.rows.a'
 import { ROWS_B } from './listContract.rows.b'
 import { ROWS_C } from './listContract.rows.c'
 import { ROWS_D } from './listContract.rows.dd'
+import { ROWS_E } from './listContract.rows.e'
 
 export interface Row {
   name: string
@@ -44,4 +45,5 @@ export const ROWS: Row[] = [
   ...ROWS_B,
   ...ROWS_C,
   ...ROWS_D,
+  ...ROWS_E,
 ]

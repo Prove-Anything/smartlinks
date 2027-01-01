@@ -18,7 +18,6 @@ import type { Container } from './containers'
  */
 export interface Tag {
   id:           string                // Internal UUID
-  orgId:        string                // Organisation ID
   tagId:        string                // Physical tag identifier (NFC UID, QR code, etc.)
   collectionId: string                // Owning collection
   productId:    string | null         // Linked product
@@ -60,29 +59,33 @@ export interface TagIndexEntry {
 
 /**
  * Deduplicated embedded objects attached to collection-scoped tag lookup
- * responses.  Which fields are populated depends on the `embed` parameter.
+ * responses.  Which fields are populated depends on the `expand` option.
  *
- * Supported `embed` values: `'product'`, `'proof'`, `'container'`, `'ref'`
- * (`embed=collection` is not supported on collection-scoped endpoints).
+ * `expand` takes `'product'`, `'proof'`, `'container'`, `'ref'` and `'place'` (see `TagExpand`).
  */
 export interface TagEmbedded {
-  /** `productId → the product` (when `embed` includes `'product'`) */
+  /** `productId → the product` (when `expand` includes `'product'`) */
   products?:   Record<string, Product>
   /**
    * `proofId → proof record or virtual serial-number proof`
-   * (when `embed` includes `'proof'`)
+   * (when `expand` includes `'proof'`)
    */
   proofs?:     Record<string, Proof>
   /**
    * `containerId → Container row`
-   * (for tags where `refType === 'container'`, when `embed` includes `'container'`)
+   * (for tags where `refType === 'container'`, when `expand` includes `'container'`)
    */
   containers?: Record<string, Container>
   /**
    * `refId → app_record | app_case | app_thread | container`
-   * (when `embed` includes `'ref'`)
+   * (when `expand` includes `'ref'`)
    */
   refs?:       Record<string, any>
+  /**
+   * `tagId → containerId`: where each tag's thing is now (when `expand` includes `'place'`, and only for an
+   * admin of the collection). The containers themselves are in `containers`.
+   */
+  places?:     Record<string, string>
 }
 
 // ─── Admin request bodies ─────────────────────────────────────────────────────
@@ -163,32 +166,39 @@ export interface TagListOptions extends ListOptions {
 // ─── Public request bodies ────────────────────────────────────────────────────
 
 /**
+ * What a public tag read can bring along with the tags, in `embedded`: the `product`, the `proof`, the
+ * `container`, the `ref` (whatever the tag points at) and the `place` (where the tag's thing is; only an
+ * admin of the collection is told).
+ */
+export type TagExpand = 'product' | 'proof' | 'container' | 'ref' | 'place'
+
+/**
  * Request body / params for the collection-scoped batch lookup.
  *
- * `embed` — comma-separated: `'product'`, `'proof'`, `'container'`, `'ref'`
+ * `expand` — what to bring along (see `TagExpand`), as a list: `expand: ['product', 'proof']`.
  * Every tag found comes back in the one answer: a look-up by ids is never paged.
  */
 export interface LookupTagsInput {
   tagIds: string[]
-  embed?: string
+  expand?: TagExpand[]
 }
 
 /**
- * POST body for the collection-scoped public by-ref lookup.
- * `embed` — comma-separated: `'product'`, `'proof'`, `'container'`, `'ref'`
+ * Options for the collection-scoped public by-ref lookup.
+ * `expand` — what to bring along (see `TagExpand`), as a list: `expand: ['container']`.
  * The linked tags come back a page at a time: `limit` (default 50) and `cursor`.
  */
 export interface ByRefOptions extends ListOptions {
   refType: string
   refId:   string
-  embed?:  string
+  expand?: TagExpand[]
 }
 
 // ─── Public response types ────────────────────────────────────────────────────
 
 /**
  * Response from the collection-scoped single-tag public endpoint.
- * `GET /public/collection/:collectionId/tags/:tagId?embed=product,proof,ref`
+ * `GET /public/collection/:collectionId/tags/:tagId?expand=product,proof,ref`
  */
 export interface PublicGetTagResult {
   tag:      Tag
@@ -207,8 +217,8 @@ export interface TagLookupResult extends ListResult<Tag> {
 }
 
 /**
- * Response from the public by-ref endpoints (supports `embed`).
- * `GET  /public/collection/:collectionId/tags/by-ref?refType=&refId=&embed=`
+ * Response from the public by-ref endpoints (supports `expand`).
+ * `GET  /public/collection/:collectionId/tags/by-ref?refType=&refId=&expand=`
  * `POST /public/collection/:collectionId/tags/by-ref`
  */
 export interface ByRefResult extends ListResult<Tag> {

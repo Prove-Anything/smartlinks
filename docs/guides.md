@@ -47,6 +47,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 - [portal-request-action](portal-request-action.md): Asking the Portal to do a built-in action (share, scan, open a page).
 - [portal-request-login](portal-request-login.md): Asking the Portal to sign a visitor in.
 - [admin-views](admin-views.md): An app's admin screens by name, so Studio and other apps can open them. Reference: [adminViews](reference/adminViews.md).
+- [person-panels](person-panels.md): What your app knows about a person, on the CRM's contact page and beside their emails in Messages.
 - [conversation-extensions](conversation-extensions.md): Panels, actions and suggested replies an app adds beside a conversation in Messages.
 - [admin-cards](admin-cards.md): Cards an app shows on a collection's Studio dashboard. Reference: [adminCards](reference/adminCards.md).
 - [admin-lists-and-pickers](admin-lists-and-pickers.md): Lists an admin edits: value lists, set-up types and pickers. Reference: [app](reference/app.md).
@@ -65,6 +66,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 - [app-data-storage](app-data-storage.md): Where an app keeps data: per-user, per-collection and per-item storage. Reference: [userAppData](reference/userAppData.md), [appConfiguration](reference/appConfiguration.md).
 - [standard-query](standard-query.md): The standard query: filter, sort, count, total and follow links, the same on every resource that has `query`. Reference: [conversations](reference/conversations.md).
 - [query-fields](query-fields.md): Every field each standard query can filter, sort, group or total on, and what it means.
+- [reports](reports.md): Building a report page: let the platform count, lines over time, names not ids, money, downloads. Reference: [reports](reference/reports.md).
 - [PRODUCT_FACETS_SDK](PRODUCT_FACETS_SDK.md): Facets: the attributes products are grouped and filtered by. Reference: [facets](reference/facets.md).
 - [versions](versions.md): Versions: more than one GS1 Digital Link for one product (`?v=`). Reference: [products](reference/products.md).
 - [lots](lots.md): Lots: production runs of a product, with their own data. Reference: [lots](reference/lots.md).
@@ -106,14 +108,12 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 
 ## Business features
 
-- [business-tools](business-tools.md): Which object to use for what: business tools built from a few standard objects.
 - [bookings](bookings.md): Bookings: slots, bookings and allocations. Reference: [bookings](reference/bookings.md).
 - [shop](shop.md): Shop: products for sale, checkout and orders. Reference: [shop](reference/shop.md).
 - [payments](payments.md): Payments: one Stripe account per business, for every app. Reference: [payments](reference/payments.md).
 - [wallet-passes](wallet-passes.md): Wallet passes for Apple and Google Wallet. Reference: [walletPasses](reference/walletPasses.md).
 - [loyalty](loyalty.md): Loyalty: points, members and earning rules. Reference: [loyalty](reference/loyalty.md).
 - [operations](operations.md): Operations: work orders, stock and what things are made of. Reference: [operations](reference/operations.md), [places](reference/places.md).
-- [workforce](workforce.md): Workforce: rotas, clock-in and timesheets.
 - [comms](comms.md): Messages and broadcasts: email, SMS and push to contacts. Reference: [comms](reference/comms.md), [broadcasts](reference/broadcasts.md), [segments](reference/segments.md), [journeys](reference/journeys.md).
 - [interactions](interactions.md): Interactions: recording what people do, and counting it. Reference: [interactions](reference/interactions.md).
 - [analytics](analytics.md): Analytics: page and scan tracking, and dashboard reports. Reference: [analytics](reference/analytics.md).

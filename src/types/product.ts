@@ -65,12 +65,23 @@ export interface ProductSearchOptions extends ListOptions {
   updatedAt?: DateRange
   /** Related things to bring along: `'facets'` gives each product's facets as full values. */
   expand?: Array<'facets'>
-  /** The other filters. */
+  /** The other filters. A product has to match every one you give. Text is compared ignoring case. */
   filter?: {
     status?: string[]
     productIds?: string[]
     sku?: string
     gtin?: string
+    /** Only products of one of these kinds: the product's `schemaType`, for example `['exhibit']`. */
+    schemaType?: string[]
+    /** Only products of one of these types: the product's `type`, which is its `schemaType` when it has none of its own. */
+    type?: string[]
+    /** Only products in one of these categories. */
+    category?: string[]
+    /** Only products that carry all of these tags. */
+    tags?: string[]
+    /** Only the products of this group. */
+    groupKey?: string
+    /** Only products with these facet values, by facet key. Give several values and a product must have them all. */
     facetEquals?: Record<string, JsonValue>
   }
   includeDeleted?: boolean
@@ -82,7 +93,6 @@ export interface Product extends ProductKey {
    * address: links keep using `id`. Accepted wherever a product id goes in a path. Ids can't start with prd_ / itm_.
    */
   uid?: string | null
-  orgId?: string | null
   name: string
   description?: string | null
   gtin?: string | null
@@ -162,16 +172,6 @@ export interface ProductSearchMeta {
   supportedSortFields?: string[]
 }
 
-export interface ProductClaimInput extends ProductKey {
-  claimId: string
-  email?: string
-  name?: string
-  emailConfirmation?: boolean
-  data?: Record<string, JsonValue>
-  options?: Record<string, JsonValue>
-}
-
-export type ProductClaimDetails = Omit<ProductClaimInput, 'collectionId' | 'id'>
 export type ProductUpdateInput = Partial<Omit<ProductInput, 'id'>>
 
 // ─── Collection settings: `productFields` / `proofFields` field-config ────────

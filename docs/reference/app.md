@@ -13,7 +13,7 @@ Pickers: the small, cached list behind "pick a machine" or "pick a hold reason".
 
 - `app.options.list`: `source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`app.options.admin.list`) see every entry; the public API lists public records and lists the app declares public. Hold on to `version` and pass it back to get `{ unchanged: true }` when nothing changed.
   `list(params: { collectionId: string; appId: string; source: string } & (ListOptions & { q?: string; version?: string })): Promise<import('../types/appOptions').AppOptionsList>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `app.options.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.options.adminIf(isAdmin).get(…)`. Always admin is `app.options.admin.get(…)`; always public is `app.options.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof options`
@@ -25,7 +25,7 @@ The business's reads of value lists: every value, retired ones included.
 
 - `app.options.admin.list`: A value list as the business sees it. Takes what {@link list} takes.
   `list(params: { collectionId: string; appId: string; source: string } & (ListOptions & { q?: string; version?: string })): Promise<import('../types/appOptions').AppOptionsList>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `app.options.admin.setList`: Save a value list's values, in order (admins). Codes never change and are never lost: a value left out stays, switched off, at the end. → the list as saved.
   `setList(listId: string, params: { collectionId: string; appId: string; values: import('../types/appOptions').AppOptionValueInput[] }): Promise<import('../types/appOptions').AppOptionsResult>`
 
@@ -38,7 +38,7 @@ An app's cases: things to be worked through to a close, such as a repair or a su
   Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.cases.list`: List cases with optional query parameters GET /cases
   `list(named: { collectionId: string; appId: string } & CaseListOptions): Promise<ListResult<AppCase>>`
-  Uses [DateRange](shared-types.md#daterange), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [DateRange](shared-types-2.md#daterange), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `app.cases.get`: Get a single case by ID GET /cases/:caseId
   `get(caseId: string, params: { collectionId: string; appId: string }): Promise<AppCase>`
 - `app.cases.update`: Update a case PATCH /cases/:caseId Admin can update any field, public (owner) can only update data and owner zones
@@ -59,7 +59,7 @@ The same calls through the admin route: the business's own view and actions (Stu
   `create(params: { collectionId: string; appId: string } & CaseInput): Promise<AdminAppCase>`
 - `app.cases.admin.list`: {@link cases.list} through the admin route.
   `list(named: { collectionId: string; appId: string } & CaseListOptions): Promise<ListResult<AdminAppCase>>`
-  Uses [DateRange](shared-types.md#daterange), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [DateRange](shared-types-2.md#daterange), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `app.cases.admin.get`: {@link cases.get} through the admin route.
   `get(caseId: string, params: { collectionId: string; appId: string }): Promise<AdminAppCase>`
 - `app.cases.admin.update`: {@link cases.update} through the admin route.
@@ -76,13 +76,13 @@ The same calls through the admin route: the business's own view and actions (Stu
   `erase(caseId: string, params: { collectionId: string; appId: string } & EraseCaseInput): Promise<AppCase>`
 - `app.cases.admin.query`: The standard query on an app's cases (admin only): filter, sort, page, count and total in one call, reaching into a case's own fields by path (docs/standard-query.md). POST /admin/collection/:collectionId/app/:appId/cases/query
   `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `app.cases.admin.queryFields`: What a cases query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/app/:appId/cases/query
   `queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 - `app.cases.admin.remove`: Soft delete a case DELETE /cases/:caseId
   `remove(caseId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `app.cases.admin.aggregate`: Get aggregate statistics for cases POST /cases/aggregate
   `aggregate(params: { collectionId: string; appId: string } & AggregateInput): Promise<AggregateResult>`
 - `app.cases.admin.summary`: Get case summary (admin only) POST /cases/summary
@@ -101,7 +101,7 @@ An app's threads: conversations made of replies, such as comments or Q&A.
   Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.threads.list`: List threads with optional query parameters GET /threads
   `list(named: { collectionId: string; appId: string } & ThreadListOptions): Promise<ListResult<AppThread>>`
-  Uses [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `app.threads.get`: Get a single thread by ID GET /threads/:threadId
   `get(threadId: string, params: { collectionId: string; appId: string }): Promise<AppThread>`
 - `app.threads.update`: Update a thread PATCH /threads/:threadId Admin can update any field, public (owner) can only update body, tags, data, owner
@@ -124,7 +124,7 @@ The same calls through the admin route: the business's own view and actions (Stu
   `create(params: { collectionId: string; appId: string } & ThreadInput): Promise<AdminAppThread>`
 - `app.threads.admin.list`: {@link threads.list} through the admin route.
   `list(named: { collectionId: string; appId: string } & ThreadListOptions): Promise<ListResult<AdminAppThread>>`
-  Uses [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `app.threads.admin.get`: {@link threads.get} through the admin route.
   `get(threadId: string, params: { collectionId: string; appId: string }): Promise<AdminAppThread>`
 - `app.threads.admin.update`: {@link threads.update} through the admin route.
@@ -133,13 +133,13 @@ The same calls through the admin route: the business's own view and actions (Stu
   `reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput): Promise<AdminAppThread>`
 - `app.threads.admin.query`: The standard query on an app's threads (admin only): filter, sort, page, count and total in one call, reaching into a thread's own fields by path (docs/standard-query.md). POST /admin/collection/:collectionId/app/:appId/threads/query
   `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `app.threads.admin.queryFields`: What a threads query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/app/:appId/threads/query
   `queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 - `app.threads.admin.remove`: Soft delete a thread DELETE /threads/:threadId
   `remove(threadId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `app.threads.admin.aggregate`: Get aggregate statistics for threads POST /threads/aggregate
   `aggregate(params: { collectionId: string; appId: string } & AggregateInput): Promise<AggregateResult>`
 
@@ -152,7 +152,7 @@ An app's records: its own data, one document each, optionally tied to a product,
   Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.records.list`: List records with optional query parameters GET /records
   `list(named: { collectionId: string; appId: string } & PublicRecordListOptions): Promise<ListResult<AppRecord>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `app.records.get`: Get a single record by ID GET /records/:recordId
   `get(recordId: string, params: { collectionId: string; appId: string }): Promise<AppRecord>`
 - `app.records.update`: Change a record: only the top-level fields given. `data` is one field, so giving `data` REPLACES the whole document: to change one key, read the record and send all of `data` back. This is the route a record's owner uses, and they may change only `data` and `owner`; `app.records.admin.update` may change any field. PATCH /records/:recordId
@@ -161,10 +161,10 @@ An app's records: its own data, one document each, optionally tied to a product,
   `updateWithToken(recordId: string, params: { collectionId: string; appId: string; data: Record<string, unknown>; editToken: string }): Promise<AppRecord>`
 - `app.records.match`: Match records against a runtime target scope. Returns `{ items, nextCursor, count, strategy }`: `items` are the records whose scope is satisfied by the target, most specific first, and `count` is how many matched. Without a `limit` it answers up to 100. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/match
   `match(params: { collectionId: string; appId: string } & MatchRecordsInput): Promise<MatchResult>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `app.records.resolveAll`: Resolve every applicable record for a product context in one call. Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all tiers, deduplicated and in the order proof, batch, variant, product, rule, collection (within one tier, highest `specificity` first), each as `{ record, matchedAt, specificity }`. Without a `limit` it answers up to 500. Give a `limit` (in `input`) to page:
   `resolveAll(params: { collectionId: string; appId: string } & ResolveAllOptions): Promise<ResolveAllResult>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `app.records.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.records.adminIf(isAdmin).get(…)`. Always admin is `app.records.admin.get(…)`; always public is `app.records.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof records`
@@ -178,7 +178,7 @@ The same calls through the admin route: the business's own view and actions (Stu
   `create(params: { collectionId: string; appId: string } & RecordInput): Promise<AdminAppRecord>`
 - `app.records.admin.list`: {@link records.list} through the admin route.
   `list(named: { collectionId: string; appId: string } & RecordListOptions): Promise<ListResult<AdminAppRecord>>`
-  Uses [DateRange](shared-types.md#daterange), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
+  Uses [DateRange](shared-types-2.md#daterange), [OrderBy](shared-types-2.md#orderby), [ListResult](shared-types-2.md#listresult).
 - `app.records.admin.get`: {@link records.get} through the admin route.
   `get(recordId: string, params: { collectionId: string; appId: string }): Promise<AdminAppRecord>`
 - `app.records.admin.update`: `records.update` through the admin route: any field may change. `data`, if given, replaces the whole document.
@@ -189,13 +189,13 @@ The same calls through the admin route: the business's own view and actions (Stu
   `resolveAll(params: { collectionId: string; appId: string } & ResolveAllOptions): Promise<AdminResolveAllResult>`
 - `app.records.admin.query`: The standard query on an app's records (admin only): filter, sort, page, count and total in one call, reaching into a record's own fields by path, and following a record to its `product` and its `contact`. POST /admin/collection/:collectionId/app/:appId/records/query
   `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
-  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+  Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
 - `app.records.admin.queryFields`: What a records query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/app/:appId/records/query
   `queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription>`
-  Uses [QueryDescription](shared-types.md#querydescription).
+  Uses [QueryDescription](shared-types-2.md#querydescription).
 - `app.records.admin.remove`: Soft delete a record DELETE /records/:recordId
   `remove(recordId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `app.records.admin.aggregate`: Get aggregate statistics for records POST /records/aggregate
   `aggregate(params: { collectionId: string; appId: string } & AggregateInput): Promise<AggregateResult>`
 - `app.records.admin.restore`: Restore a soft-deleted record. POST /records/:recordId/restore (admin only)
@@ -237,7 +237,6 @@ What the business gets on top, on an `.admin` read of any app object.
 
 ```ts
 interface AdminAppObject {
-    orgId: string;
     /** Business only. */
     admin: Record<string, unknown>;
 }

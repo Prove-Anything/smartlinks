@@ -1,4 +1,4 @@
-import type { AdminCard, AdminCardsResult, StudioHomeLayout } from "../types/adminCards.js";
+import type { AdminCard, AdminCardActionResult, AdminCardsResult, StudioHomeLayout } from "../types/adminCards.js";
 /**
  * A collection's admin dashboard, built from cards its apps contribute: read the cards, refresh them and set
  * the layout.
@@ -30,6 +30,17 @@ export declare namespace adminCards {
             collectionId: string;
             appId: string;
         }): Promise<AdminCard>;
+        /**
+         * Run one of a card's actions (a button that has `run`): the app does it, and answers with the card as it now
+         * stands. Ask the person first; the SDK's card view does. An app that says no throws with its own words.
+         * POST /admin/collection/:collectionId/cards/:appId/:cardId/action
+         */
+        function runAction(cardId: string, params: {
+            collectionId: string;
+            appId: string;
+            action: string;
+            input?: Record<string, unknown>;
+        }): Promise<AdminCardActionResult>;
         /** Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it. */
         function setLayout(params: {
             collectionId: string;

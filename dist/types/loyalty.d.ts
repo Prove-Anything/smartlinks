@@ -1,7 +1,6 @@
 export type DataBlock = Record<string, unknown>;
 export interface LoyaltyScheme {
     id: string;
-    orgId: string;
     collectionId: string;
     name: string;
     /** Open string — e.g. "points" | "stamps" */
@@ -19,7 +18,6 @@ export interface AdminLoyaltyScheme extends LoyaltyScheme {
 }
 export interface LoyaltyMember {
     id: string;
-    orgId: string;
     collectionId: string;
     schemeId: string;
     contactId: string;
@@ -38,7 +36,6 @@ export interface LoyaltyMember {
 }
 export interface LoyaltyTransaction {
     id: string;
-    orgId: string;
     collectionId: string;
     schemeId: string;
     memberId: string;
@@ -52,7 +49,6 @@ export interface LoyaltyTransaction {
 }
 export interface LoyaltyEarningRule {
     id: string;
-    orgId: string;
     collectionId: string;
     schemeId: string;
     /** ID of the Interaction definition that triggers this rule */

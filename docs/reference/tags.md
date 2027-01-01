@@ -11,18 +11,18 @@ Tag Management API Manages mappings between physical tag identifiers (NFC UIDs, 
 
 - `tags.resolveTag`: Global tag resolve — returns `{ tagId, collectionId }` only.
   `resolveTag(params: { tagId: string }): Promise<TagIndexEntry>`
-  Uses [ScanAccess](shared-types.md#scanaccess).
+  Uses [ScanAccess](shared-types-2.md#scanaccess).
 - `tags.getByCollection`: Single tag lookup with optional embedded data (public).
-  `getByCollection(tagId: string, params: { collectionId: string; embed?: string }): Promise<PublicGetTagResult>`
+  `getByCollection(tagId: string, params: { collectionId: string; expand?: TagExpand[] }): Promise<PublicGetTagResult>`
 - `tags.resolve`: Batch tag lookup via POST (public).
   `resolve(params: { collectionId: string } & LookupTagsInput): Promise<TagLookupResult>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `tags.byRef`: Reverse lookup by ref via GET (public).
   `byRef(named: { collectionId: string } & ByRefOptions): Promise<ByRefResult>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `tags.byRefPost`: Reverse lookup by ref via POST (public).
   `byRefPost(params: { collectionId: string } & ByRefOptions): Promise<ByRefResult>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `tags.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `tags.adminIf(isAdmin).byRef(…)`. Always admin is `tags.admin.byRef(…)`; always public is `tags.byRef(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof tags`
@@ -42,13 +42,13 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `update(tagId: string, params: { collectionId: string } & TagUpdateInput): Promise<Tag>`
 - `tags.admin.remove`: Delete a tag (admin).
   `remove(tagId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `tags.admin.list`: List tags with optional filters, a page at a time (admin).
   `list(named: { collectionId: string } & TagListOptions): Promise<ListResult<Tag>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `tags.admin.byRef`: Reverse lookup — find all tags linked to a given object (admin).
   `byRef(named: { collectionId: string } & ByRefOptions): Promise<ListResult<Tag>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 
 ## Types
 
@@ -93,18 +93,18 @@ interface BatchCreateTagInput {
 ```
 
 ### ByRefOptions
-POST body for the collection-scoped public by-ref lookup.
+Options for the collection-scoped public by-ref lookup.
 
 ```ts
 interface ByRefOptions extends ListOptions {
     refType: string;
     refId: string;
-    embed?: string;
+    expand?: TagExpand[];
 }
 ```
 
 ### ByRefResult
-Response from the public by-ref endpoints (supports `embed`).
+Response from the public by-ref endpoints (supports `expand`).
 
 ```ts
 interface ByRefResult extends ListResult<Tag> {
@@ -118,7 +118,7 @@ Request body / params for the collection-scoped batch lookup.
 ```ts
 interface LookupTagsInput {
     tagIds: string[];
-    embed?: string;
+    expand?: TagExpand[];
 }
 ```
 
@@ -138,7 +138,6 @@ Full tag record, stored on the per-org shard.
 ```ts
 interface Tag {
     id: string; // Internal UUID
-    orgId: string; // Organisation ID
     tagId: string; // Physical tag identifier (NFC UID, QR code, etc.)
     collectionId: string; // Owning collection
     productId: string | null; // Linked product
@@ -173,15 +172,24 @@ Deduplicated embedded objects attached to collection-scoped tag lookup responses
 
 ```ts
 interface TagEmbedded {
-    /** `productId → the product` (when `embed` includes `'product'`) */
+    /** `productId → the product` (when `expand` includes `'product'`) */
     products?: Record<string, Product>;
-    /** `proofId → proof record or virtual serial-number proof` (when `embed` includes `'proof'`) */
+    /** `proofId → proof record or virtual serial-number proof` (when `expand` includes `'proof'`) */
     proofs?: Record<string, Proof>;
-    /** `containerId → Container row` (for tags where `refType === 'container'`, when `embed` includes `'container'`) */
+    /** `containerId → Container row` (for tags where `refType === 'container'`, when `expand` includes `'container'`) */
     containers?: Record<string, Container>;
-    /** `refId → app_record | app_case | app_thread | container` (when `embed` includes `'ref'`) */
+    /** `refId → app_record | app_case | app_thread | container` (when `expand` includes `'ref'`) */
     refs?: Record<string, any>;
+    /** `tagId → containerId`: where each tag's thing is now (when `expand` includes `'place'`, and only for an admin of the collection). */
+    places?: Record<string, string>;
 }
+```
+
+### TagExpand
+What a public tag read can bring along with the tags, in `embedded`: the `product`, the `proof`, the `container`, the `ref` (whatever the tag points at) and the `place` (where the tag's thing is; only an admin of the col
+
+```ts
+type TagExpand = 'product' | 'proof' | 'container' | 'ref' | 'place';
 ```
 
 ### TagIndexEntry

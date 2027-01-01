@@ -11,19 +11,19 @@ Saved rules that pick out contacts (everyone who bought in the last month, say),
   `create(params: { collectionId: string } & (Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>)): Promise<SegmentRecord>`
 - `segments.admin.list`: The collection's segments, a page at a time. Filter by the app that owns them (`appId`) or by `filterType`.
   `list(params: { collectionId: string } & SegmentListOptions): Promise<ListResult<SegmentRecord>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `segments.admin.get`: One segment by id (admin only).
   `get(id: string, params: { collectionId: string }): Promise<SegmentRecord>`
 - `segments.admin.update`: Change a segment: only the fields given (admin only).
   `update(id: string, params: { collectionId: string } & (Partial<Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>>)): Promise<SegmentRecord>`
 - `segments.admin.remove`: Delete a segment (admin only).
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 - `segments.admin.calculate`: Work out afresh which contacts a segment matches (admin only).
   `calculate(id: string, params: { collectionId: string }): Promise<SegmentCalculateResult>`
 - `segments.admin.recipients`: The contacts in a segment, a page at a time. `count` is how many there are in all.
   `recipients(params: { collectionId: string; id: string } & ListOptions): Promise<RecipientsResult>`
-  Uses [ListOptions](shared-types.md#listoptions), [RecipientsResult](shared-types.md#recipientsresult).
+  Uses [ListOptions](shared-types-2.md#listoptions), [RecipientsResult](shared-types-2.md#recipientsresult).
 
 ## Types
 
@@ -123,6 +123,11 @@ type SegmentFilterRule = {
     olderThanDays?: number;
     withinDays?: number;
     includeDeleted?: boolean;
+}
+ | {
+    type: 'filter';
+    where?: QueryWhere;
+    q?: string;
 } | {
     type: 'interaction';
     interactionId: string;

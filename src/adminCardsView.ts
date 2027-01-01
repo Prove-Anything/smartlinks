@@ -20,7 +20,7 @@
  * Styling: plain classes (`slc-*`) injected once, coloured by CSS variables that default to the SDK
  * theme tokens (`--sl-color-*`) — set `--slc-*` on a parent to fit any host.
  */
-import type { AdminCard, AdminCardAction, AdminCardPayload } from './types/adminCards'
+import type { AdminCard, AdminCardAction, AdminCardActionResult, AdminCardItem, AdminCardPayload, AdminCardStatus } from './types/adminCards'
 
 // The few React APIs the views use — the host's React satisfies this. Elements are the host's own
 // (any), so the components drop straight into a host's JSX.
@@ -29,12 +29,31 @@ export interface ReactLike {
   createElement: (type: any, props?: any, ...children: any[]) => Node
   Fragment: any
   useEffect: (fn: () => void | (() => void), deps?: unknown[]) => void
+  useState: (initial: any) => [any, (next: any) => void]
 }
+
+/** The few words the cards say themselves, for a host that isn't in English. */
+export interface AdminCardWords {
+  cancel: string
+  /** The name of a row's "…" button. */
+  options: string
+  working: string
+  failed: string
+}
+
+const WORDS: AdminCardWords = { cancel: 'Cancel', options: 'Options', working: 'Working…', failed: "That didn't work. Try again in a moment." }
 
 export interface AdminCardViewProps {
   card: Pick<AdminCard, 'title' | 'size' | 'state' | 'payload' | 'computedAt'> & Partial<AdminCard>
   /** A card button or list row was clicked: `path` = open the app's admin there; `url` = open it. */
   onAction?: (action: AdminCardAction, card: AdminCardViewProps['card']) => void
+  /**
+   * A button with `run` was pressed and the person said yes: ask the app, and answer with what it said
+   * (`adminCards.admin.runAction`, `contacts.admin.runPanelAction`). The card draws the new payload and the message.
+   * Without this, buttons that `run` something aren't drawn.
+   */
+  onRun?: (action: AdminCardAction, card: AdminCardViewProps['card']) => Promise<Partial<AdminCardActionResult> | void>
+  words?: Partial<AdminCardWords>
   /** Show a refresh button that calls this. */
   onRefresh?: (card: AdminCardViewProps['card']) => void
   /** The refresh is running (spins the button). */
@@ -125,6 +144,51 @@ const CSS = `
 .slc-btn:hover{background:color-mix(in srgb,var(--_muted) 10%,transparent)}
 .slc-btn.slc-primary{background:var(--_accent);border-color:var(--_accent);color:var(--slc-on-accent,var(--sl-color-on-accent,#fff))}
 .slc-btn:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
+.slc-btn:disabled{opacity:.6;cursor:default}
+.slc-btn.slc-danger{color:var(--_err);border-color:color-mix(in srgb,var(--_err) 40%,transparent)}
+.slc-btn.slc-primary.slc-danger{background:var(--_err);border-color:var(--_err);color:#fff}
+.slc-item-end{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;max-width:45%}
+.slc-amount{font-weight:600;white-space:nowrap}
+.slc-badge{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--_muted) 12%,transparent);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+.slc-badge .slc-dot{width:6px;height:6px;margin-top:0}
+.slc-day{flex:none;width:42px;padding:4px 0;border-radius:8px;text-align:center;line-height:1.15;background:color-mix(in srgb,var(--_accent) 10%,transparent)}
+.slc-day b{display:block;font-size:1.05rem}
+.slc-day span{display:block;font-size:.6875rem;color:var(--_muted)}
+.slc-pics{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.slc-pic{position:relative;min-width:0;font-size:.8125rem}
+.slc-pic .slc-link{display:block;width:100%}
+.slc-pic-img{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;margin-bottom:6px;background:color-mix(in srgb,var(--_muted) 12%,transparent);color:var(--_muted);font-size:1.5rem;font-weight:600}
+.slc-pic .slc-badge{margin-top:3px}
+.slc-pic .slc-menu{position:absolute;top:4px;right:4px}
+.slc-pic .slc-dots{background:var(--_bg);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+.slc-menu{position:relative;flex:none}
+.slc-dots{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--_muted)}
+.slc-dots:hover,.slc-dots[aria-expanded=true]{background:color-mix(in srgb,var(--_muted) 14%,var(--_bg));color:var(--_fg)}
+.slc-dots:focus-visible,.slc-menu-list button:focus-visible,.slc-more:focus-visible{outline:2px solid var(--_accent)}
+.slc-menu-list{position:absolute;right:0;top:100%;z-index:20;margin-top:4px;min-width:160px;padding:4px;border:1px solid var(--_border);border-radius:10px;background:var(--_bg);box-shadow:0 8px 24px rgb(0 0 0/.14)}
+.slc-menu-list button{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;padding:8px 10px;border-radius:6px;font-size:.8125rem;white-space:nowrap}
+.slc-menu-list button:hover{background:color-mix(in srgb,var(--_muted) 12%,transparent)}
+.slc-menu-list button.slc-danger{color:var(--_err)}
+.slc-more{all:unset;cursor:pointer;align-self:flex-start;font-size:.8125rem;font-weight:600;color:var(--_accent)}
+.slc-more:hover{text-decoration:underline}
+.slc-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--_muted) 10%,transparent);font-size:.875rem}
+.slc-ask p{margin:0;flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+.slc-details{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0;font-size:.875rem}
+.slc-details dt{color:var(--_muted)}
+.slc-details dd{margin:0;overflow-wrap:anywhere}
+.slc-chart{display:flex;flex-direction:column;gap:6px;font-size:.75rem;color:var(--_muted)}
+.slc-chart-read b{color:var(--_fg);font-size:.875rem;margin-right:6px}
+.slc-plot{position:relative;display:flex;height:88px}
+.slc-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.slc-plot polyline{fill:none;stroke:var(--_accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.slc-col{position:relative;flex:1 1 0;min-width:0;outline:none}
+.slc-col i{position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 2px);max-width:24px;border-radius:4px 4px 0 0;background:var(--_accent)}
+.slc-col i.slc-neg{border-radius:0 0 4px 4px}
+.slc-col em{position:absolute;left:50%;width:8px;height:8px;border-radius:50%;transform:translate(-50%,50%);background:var(--_accent);box-shadow:0 0 0 2px var(--_bg)}
+.slc-plot.slc-live .slc-col:not(.slc-on) i{opacity:.45}
+.slc-col:focus-visible{background:color-mix(in srgb,var(--_accent) 12%,transparent);border-radius:4px}
+.slc-zero{position:absolute;left:0;right:0;height:1px;background:var(--_border)}
+.slc-axis{display:flex;justify-content:space-between;gap:8px}
 .slc-note{font-size:.75rem;color:var(--_muted)}
 .slc-note.slc-err{color:var(--_err)}
 .slc-skel{height:12px;border-radius:6px;background:color-mix(in srgb,var(--_muted) 16%,transparent);animation:slc-pulse 1.4s ease-in-out infinite}
@@ -153,6 +217,28 @@ export const ADMIN_CARD_CSS = CSS
 
 const ITEMS_FOR_SIZE: Record<string, number> = { small: 0, medium: 3, wide: 5, full: 5 }
 
+/** Picture tiles show more than rows do, where the card is wide enough for them. */
+const PICTURES_FOR_SIZE: Record<string, number> = { small: 0, medium: 6, wide: 12, full: 12 }
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
+const MONTH_RE = /^\d{4}-\d{2}$/
+const MOMENT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
+
+/** An ISO moment, day or month in the reader's language; anything else as given. A whole day never moves with the time zone. */
+function formatDate(v: string, options: Intl.DateTimeFormatOptions, lang?: string): string {
+  const whole = DAY_RE.test(v) || MONTH_RE.test(v)
+  if (!whole && !MOMENT_RE.test(v)) return v
+  const d = new Date(v)
+  if (Number.isNaN(d.getTime())) return v
+  try { return new Intl.DateTimeFormat(lang, whole ? { ...options, timeZone: 'UTC' } : options).format(d) } catch { return v }
+}
+
+/** Why an action failed, in words for a person: the server's own (without "Error 422:"), or the host's. Not a browser fault's. */
+function reasonOf(e: any): string {
+  const told = e && e.errorResponse && e.errorResponse.message
+  return typeof told === 'string' && told ? told : e && e.name === 'Error' && typeof e.message === 'string' ? e.message : ''
+}
+
 /** The card views, bound to the host's React. Call once per app (module scope). */
 export function createAdminCardViews(React: ReactLike) {
   const h = React.createElement
@@ -163,10 +249,7 @@ export function createAdminCardViews(React: ReactLike) {
 
   /** A row's meta: an ISO timestamp reads as a short date ("12 Nov"); anything else as given. */
   function formatMeta(meta: string, lang?: string): string {
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(meta)) return meta
-    const d = new Date(meta)
-    if (Number.isNaN(d.getTime())) return meta
-    try { return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }).format(d) } catch { return meta }
+    return MOMENT_RE.test(meta) ? formatDate(meta, { day: 'numeric', month: 'short' }, lang) : meta
   }
 
   function formatValue(v: AdminCardPayload['value'], lang?: string): string {
@@ -176,8 +259,105 @@ export function createAdminCardViews(React: ReactLike) {
     return v == null ? '' : String(v)
   }
 
-  function ActionButton({ action, primary, onClick }: { action: AdminCardAction; primary: boolean; onClick: () => void }) {
-    return h('button', { type: 'button', className: `slc-btn${primary ? ' slc-primary' : ''}`, onClick }, action.label)
+  function ActionButton({ action, primary, disabled, onClick }: { action: AdminCardAction; primary: boolean; disabled?: boolean; onClick: () => void }) {
+    return h('button', { type: 'button', className: `slc-btn${primary ? ' slc-primary' : ''}${action.danger ? ' slc-danger' : ''}`, disabled, onClick }, action.label)
+  }
+
+  function Badge({ status }: { status: AdminCardStatus }) {
+    return h('span', { className: `slc-badge slc-tone-${status.tone}` }, h('span', { className: 'slc-dot', 'aria-hidden': true }), status.text)
+  }
+
+  /** A row's "…" menu. Closes on a choice, a click elsewhere or Escape. */
+  function RowMenu({ of, menu, name, act }: { of: string; menu: AdminCardAction[]; name: string; act: (a: AdminCardAction) => void }) {
+    const [open, setOpen] = React.useState(false)
+    React.useEffect(() => {
+      if (!open || typeof document === 'undefined') return
+      const close = () => setOpen(false)
+      const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+      // Not until the click that opened it has finished: React runs this while that click is still on its way up.
+      const wait = setTimeout(() => document.addEventListener('click', close), 0)
+      document.addEventListener('keydown', key)
+      return () => { clearTimeout(wait); document.removeEventListener('click', close); document.removeEventListener('keydown', key) }
+    }, [open])
+    return h('div', { className: 'slc-menu' },
+      h('button', { type: 'button', className: 'slc-dots', 'aria-label': `${name}: ${of}`, title: name, 'aria-expanded': !!open, onClick: () => setOpen(!open) },
+        h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'currentColor', 'aria-hidden': true },
+          ...[5, 12, 19].map((x) => h('circle', { key: x, cx: x, cy: 12, r: 2 })))),
+      open
+        ? h('div', { className: 'slc-menu-list' }, ...menu.map((a, i) =>
+            h('button', { key: i, type: 'button', className: a.danger ? 'slc-danger' : undefined, onClick: () => { setOpen(false); act(a) } }, a.label)))
+        : null)
+  }
+
+  /** One thing over time or across groups. The point you are on is read out above it; until then, the last one. */
+  function Chart({ chart, title, lang }: { chart: NonNullable<AdminCardPayload['chart']>; title: string; lang?: string }) {
+    const [on, setOn] = React.useState(null)
+    const { points, unit } = chart
+    const top = Math.max(0, ...points.map((p) => p.value))
+    const low = Math.min(0, ...points.map((p) => p.value))
+    const range = top - low || 1
+    const at = (v: number) => ((v - low) / range) * 100
+    const name = (l: string) => (DAY_RE.test(l) ? formatDate(l, { day: 'numeric', month: 'short' }, lang) : MONTH_RE.test(l) ? formatDate(l, { month: 'short', year: 'numeric' }, lang) : formatMeta(l, lang))
+    const amount = (v: number) => `${formatValue(v, lang)}${unit ? ` ${unit}` : ''}`
+    const read = points[on ?? points.length - 1] || points[points.length - 1]
+    const line = chart.type === 'line'
+    return h('div', { className: 'slc-chart', role: 'group', 'aria-label': title },
+      h('div', { className: 'slc-chart-read' }, h('b', null, amount(read.value)), name(read.label)),
+      h('div', { className: `slc-plot${on != null ? ' slc-live' : ''}`, onMouseLeave: () => setOn(null) },
+        h('div', { className: 'slc-zero', style: { bottom: `${at(0)}%` } }),
+        line ? h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': true },
+          h('polyline', { points: points.map((p, i) => `${((i + 0.5) / points.length) * 100},${100 - at(p.value)}`).join(' ') })) : null,
+        ...points.map((p, i) => h('div', {
+          key: i, className: `slc-col${on === i ? ' slc-on' : ''}`, role: 'img', tabIndex: 0, 'aria-label': `${name(p.label)}: ${amount(p.value)}`,
+          onMouseEnter: () => setOn(i), onFocus: () => setOn(i), onBlur: () => setOn(null),
+        }, line
+          ? (i === (on ?? points.length - 1) ? h('em', { style: { bottom: `${at(p.value)}%` } }) : null)
+          : h('i', { className: p.value < 0 ? 'slc-neg' : undefined, style: { bottom: `${at(Math.min(0, p.value))}%`, height: `${(Math.abs(p.value) / range) * 100}%` } })))),
+      points.length > 1 ? h('div', { className: 'slc-axis', 'aria-hidden': true }, h('span', null, name(points[0].label)), h('span', null, name(points[points.length - 1].label))) : null)
+  }
+
+  /** The rows, as a list, as picture tiles or led by a calendar day. */
+  function Items({ items, layout, lang, act, canOpen, options }: { items: AdminCardItem[]; layout: AdminCardPayload['layout']; lang?: string; act: (a: AdminCardAction) => void; canOpen: boolean; options: string }) {
+    const target = (it: AdminCardItem): AdminCardAction | null =>
+      !canOpen ? null : it.path ? { label: it.title, path: it.path } : it.url ? { label: it.title, url: it.url } : null
+    const menuOf = (it: AdminCardItem) => (it.menu && it.menu.length ? h(RowMenu, { of: it.title, menu: it.menu, name: options, act }) : null)
+
+    if (layout === 'pictures') {
+      return h('ul', { className: 'slc-pics' }, ...items.map((it, i) => {
+        const go = target(it)
+        const inner = h(React.Fragment, null,
+          it.image ? h('img', { className: 'slc-pic-img', src: it.image, alt: '', loading: 'lazy' }) : h('span', { className: 'slc-pic-img', 'aria-hidden': true }, it.title.trim().slice(0, 1).toUpperCase()),
+          h('span', { className: 'slc-item-title' }, it.title),
+          it.subtitle ? h('span', { className: 'slc-item-sub' }, it.subtitle) : null,
+          it.amount ? h('span', { className: 'slc-amount' }, it.amount) : null,
+          it.date || it.meta ? h('span', { className: 'slc-item-sub' }, it.date ? formatDate(it.date, { day: 'numeric', month: 'short', year: 'numeric' }, lang) : formatMeta(it.meta!, lang)) : null,
+          it.status ? h(Badge, { status: it.status }) : null)
+        return h('li', { key: i, className: 'slc-pic' }, go ? h('button', { type: 'button', className: 'slc-link', onClick: () => act(go) }, inner) : inner, menuOf(it))
+      }))
+    }
+
+    return h('ul', { className: 'slc-items' }, ...items.map((it, i) => {
+      const go = target(it)
+      const day = layout === 'dates' && it.date
+      const time = day && MOMENT_RE.test(it.date!) ? formatDate(it.date!, { hour: 'numeric', minute: '2-digit' }, lang) : ''
+      const meta = day ? it.meta && formatMeta(it.meta, lang) : it.date ? formatDate(it.date, { day: 'numeric', month: 'short' }, lang) : it.meta && formatMeta(it.meta, lang)
+      const sub = [time, it.subtitle].filter(Boolean).join(' · ')
+      const inner = h(React.Fragment, null,
+        day ? h('span', { className: 'slc-day' }, h('b', null, formatDate(it.date!, { day: 'numeric' }, lang)), h('span', null, formatDate(it.date!, { month: 'short' }, lang))) : null,
+        it.image ? h('img', { className: 'slc-item-img', src: it.image, alt: '', loading: 'lazy' }) : null,
+        h('span', { className: 'slc-item-main' },
+          h('span', { className: 'slc-item-title' }, it.title),
+          sub ? h('span', { className: 'slc-item-sub' }, sub) : null),
+        it.amount || it.status || meta
+          ? h('span', { className: 'slc-item-end' },
+              it.amount ? h('span', { className: 'slc-amount' }, it.amount) : null,
+              it.status ? h(Badge, { status: it.status }) : null,
+              meta ? h('span', { className: 'slc-item-meta' }, meta) : null)
+          : null)
+      return h('li', { key: i, className: 'slc-item' },
+        go ? h('button', { type: 'button', className: 'slc-link', style: { display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }, onClick: () => act(go) }, inner) : inner,
+        menuOf(it))
+    }))
   }
 
   function RefreshIcon({ spinning }: { spinning: boolean }) {
@@ -188,10 +368,36 @@ export function createAdminCardViews(React: ReactLike) {
   /** One card: header (title, age, refresh) and a body drawn from its payload. */
   function AdminCardView(props: AdminCardViewProps) {
     useStyles()
-    const { card, onAction, onRefresh, refreshing = false, renderComponent, lang, now } = props
-    const p = card.payload
+    const { card, onAction, onRun, onRefresh, refreshing = false, renderComponent, lang, now } = props
+    const words = { ...WORDS, ...props.words }
+    // What the last action answered with, until the host gives the card something newer.
+    const [own, setOwn] = React.useState(null)
+    const [asking, setAsking] = React.useState(null)
+    const [busy, setBusy] = React.useState(false)
+    const [said, setSaid] = React.useState(null)
+    const p: AdminCardPayload | null = own && own.from === card.payload ? own.payload : card.payload
     const size = card.size || 'medium'
-    const act = (a: AdminCardAction) => onAction && onAction(a, card)
+    const act = (a: AdminCardAction) => {
+      if (!a.run) { if (onAction) onAction(a, card); return }
+      setSaid(null)
+      setAsking(a)
+    }
+    const run = async (a: AdminCardAction) => {
+      if (!onRun || busy) return
+      setBusy(true)
+      try {
+        const out = (await onRun(a, card)) || {}
+        if (out.payload) setOwn({ from: card.payload, payload: out.payload })
+        setSaid(out.message ? { text: out.message } : null)
+      } catch (e) {
+        setSaid({ text: reasonOf(e) || words.failed, bad: true })
+      } finally {
+        setBusy(false)
+        setAsking(null)
+      }
+    }
+    // A button this host can't follow isn't drawn.
+    const usable = (list?: AdminCardAction[]) => (list || []).filter((a) => (a.run ? !!onRun : true))
     const title = (p && p.title) || card.title
     const age = card.state === 'pending' ? 'loading…' : card.state === 'stale' ? 'updating…' : adminCardAge(card.computedAt, now)
 
@@ -210,10 +416,11 @@ export function createAdminCardViews(React: ReactLike) {
         : h('div', { 'aria-busy': true, style: { display: 'flex', flexDirection: 'column', gap: 8 } },
             h('div', { className: 'slc-skel', style: { width: '40%', height: 28 } }), h('div', { className: 'slc-skel', style: { width: '70%' } }))
     } else {
-      const showEmpty = !!p.empty && (p.value == null || p.value === 0) && !(p.items || []).length
-      const maxItems = ITEMS_FOR_SIZE[size] ?? 3
-      const items = (p.items || []).slice(0, maxItems)
-      const actions = (size === 'small' ? (p.actions || []).slice(0, 1) : p.actions || [])
+      const showEmpty = !!p.empty && (p.value == null || p.value === 0) && !(p.items || []).length && !p.details && !p.chart
+      const maxItems = (p.layout === 'pictures' ? PICTURES_FOR_SIZE : ITEMS_FOR_SIZE)[size] ?? 3
+      const items = (p.items || []).slice(0, maxItems).map((it) => ({ ...it, menu: usable(it.menu) }))
+      const actions = usable(p.actions).slice(0, size === 'small' ? 1 : 2)
+      const emptyAction = p.empty && usable(p.empty.action ? [p.empty.action] : [])[0]
       const trendClass = p.trend && p.trend.good != null ? (p.trend.good ? ' slc-good' : ' slc-bad') : ''
       const arrow = p.trend ? (p.trend.direction === 'up' ? '▲ ' : p.trend.direction === 'down' ? '▼ ' : '') : ''
       body = h(React.Fragment, null,
@@ -225,7 +432,7 @@ export function createAdminCardViews(React: ReactLike) {
           : null,
         showEmpty
           ? h('div', { className: 'slc-empty' }, p.empty!.text,
-              p.empty!.action ? h('div', { className: 'slc-actions', style: { marginTop: 10 } }, h(ActionButton, { action: p.empty!.action, primary: true, onClick: () => act(p.empty!.action!) })) : null)
+              emptyAction ? h('div', { className: 'slc-actions', style: { marginTop: 10 } }, h(ActionButton, { action: emptyAction, primary: true, disabled: busy, onClick: () => act(emptyAction) })) : null)
           : null,
         p.status ? h('div', { className: `slc-status slc-tone-${p.status.tone}` }, h('span', { className: 'slc-dot', 'aria-hidden': true }), h('span', null, p.status.text)) : null,
         p.progress
@@ -234,22 +441,21 @@ export function createAdminCardViews(React: ReactLike) {
                 h('span', { style: { width: `${Math.min(100, Math.round((p.progress.done / p.progress.total) * 100))}%` } })),
               h('span', null, p.progress.label || `${p.progress.done} of ${p.progress.total}`))
           : null,
-        items.length && !showEmpty
-          ? h('ul', { className: 'slc-items' }, ...items.map((it, i) => {
-              const inner = h(React.Fragment, null,
-                it.image ? h('img', { className: 'slc-item-img', src: it.image, alt: '', loading: 'lazy' }) : null,
-                h('span', { className: 'slc-item-main' },
-                  h('span', { className: 'slc-item-title' }, it.title),
-                  it.subtitle ? h('span', { className: 'slc-item-sub' }, it.subtitle) : null),
-                it.meta ? h('span', { className: 'slc-item-meta' }, formatMeta(it.meta, lang)) : null)
-              return h('li', { key: i, className: 'slc-item' },
-                it.path && onAction
-                  ? h('button', { type: 'button', className: 'slc-link', style: { display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }, onClick: () => act({ label: it.title, path: it.path! }) }, inner)
-                  : inner)
-            }))
+        p.chart && size !== 'small' ? h(Chart, { chart: p.chart, title, lang }) : null,
+        p.details && size !== 'small'
+          ? h('dl', { className: 'slc-details' }, ...p.details.map((d, i) => h(React.Fragment, { key: i }, h('dt', null, d.label), h('dd', null, formatDate(d.value, { day: 'numeric', month: 'short', year: 'numeric' }, lang)))))
           : null,
-        actions.length && !showEmpty
-          ? h('div', { className: 'slc-actions' }, ...actions.map((a, i) => h(ActionButton, { key: i, action: a, primary: i === 0, onClick: () => act(a) })))
+        items.length && !showEmpty ? h(Items, { items, layout: p.layout, lang, act, canOpen: !!onAction, options: words.options }) : null,
+        p.more && onAction ? h('button', { type: 'button', className: 'slc-more', onClick: () => act(p.more!) }, p.more.label) : null,
+        said ? h('p', { className: `slc-note${said.bad ? ' slc-err' : ''}`, role: 'status', style: { margin: 0 } }, said.text) : null,
+        asking
+          ? h('div', { className: 'slc-ask', role: 'group', 'aria-label': asking.label },
+              h('p', null, busy ? words.working : asking.confirm || `${asking.label}?`),
+              h(ActionButton, { action: { label: asking.label, danger: asking.danger }, primary: true, disabled: busy, onClick: () => { void run(asking) } }),
+              h(ActionButton, { action: { label: words.cancel }, primary: false, disabled: busy, onClick: () => setAsking(null) }))
+          : null,
+        actions.length && !showEmpty && !asking
+          ? h('div', { className: 'slc-actions' }, ...actions.map((a, i) => h(ActionButton, { key: i, action: a, primary: i === 0 && !a.danger, onClick: () => act(a) })))
           : null,
         card.state === 'error' && card.error ? h('p', { className: 'slc-note slc-err' }, `Couldn't refresh: ${card.error}`) : null,
       )

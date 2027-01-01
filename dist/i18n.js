@@ -34,6 +34,7 @@
 //   form for the language is picked (`_one`, `_other`, …; Chinese has only `_other`).
 import { readContext } from './context.js';
 import { formatMinor } from './utils/money.js';
+import { visitorLocale } from './utils/visitorLocale.js';
 let source = 'en';
 let current = 'en';
 let base = null;
@@ -278,7 +279,7 @@ export function t(key, values) {
         const v = values[name];
         if (v === undefined || v === null)
             return m;
-        return typeof v === 'number' ? v.toLocaleString(current) : String(v);
+        return typeof v === 'number' ? v.toLocaleString(visitorLocale(current)) : String(v);
     });
 }
 /** Is there a translation for `key` in the current language (not just the English fallback)? */
@@ -294,11 +295,11 @@ export function subscribe(fn) {
 export function snapshot() {
     return version;
 }
-/** Dates and numbers in the current language. */
+/** Dates and numbers in the current language, the way the visitor's region writes them (see visitorLocale). */
 export const format = {
     number: (n, opts) => {
         try {
-            return new Intl.NumberFormat(current, opts).format(n);
+            return new Intl.NumberFormat(visitorLocale(current), opts).format(n);
         }
         catch (_a) {
             return String(n);
@@ -306,7 +307,7 @@ export const format = {
     },
     date: (d, opts) => {
         try {
-            return new Intl.DateTimeFormat(current, opts !== null && opts !== void 0 ? opts : { dateStyle: 'medium' }).format(new Date(d));
+            return new Intl.DateTimeFormat(visitorLocale(current), opts !== null && opts !== void 0 ? opts : { dateStyle: 'medium' }).format(new Date(d));
         }
         catch (_a) {
             return String(d);
@@ -314,30 +315,54 @@ export const format = {
     },
     dateTime: (d, opts) => {
         try {
-            return new Intl.DateTimeFormat(current, opts !== null && opts !== void 0 ? opts : { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d));
+            return new Intl.DateTimeFormat(visitorLocale(current), opts !== null && opts !== void 0 ? opts : { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d));
         }
         catch (_a) {
             return String(d);
         }
     },
     /** Minor units as money in the current language: `money(129950, 'EUR')` → "1.299,50 €" in German. */
-    money: (minor, currency) => formatMinor(minor, currency, current),
+    money: (minor, currency) => formatMinor(minor, currency, visitorLocale(current)),
 };
 const appSets = new Set();
 const withSlash = (u) => (u.endsWith('/') ? u : `${u}/`);
+/** The classic script running right now. Null in a module, after an `await`, in an event, or with no page. */
+function runningScript() {
+    try {
+        return document.currentScript || null;
+    }
+    catch (_a) {
+        return null;
+    }
+}
+/** The script this SDK itself arrived in, when that was a classic script: the host's own, never an app's. */
+const sdkScript = runningScript();
+/**
+ * The address of the bundle calling us, for a UMD build that can't say (its `import.meta.url` is undefined).
+ * A bundle loaded with a script tag is `document.currentScript` while it first runs. The script the SDK
+ * came in is the host's, so an app whose source the host runs from there is not mistaken for it.
+ */
+function callingBundleUrl() {
+    const script = runningScript();
+    if (!script || script === sdkScript)
+        return undefined;
+    const src = script.src; // an inline script has '', an SVG one has none
+    return typeof src === 'string' && src ? src : undefined;
+}
 /** Where an app's catalogs may be, in order: an exact base, else beside its bundle, else beside the page. */
 function appBases(options) {
     if (options.baseUrl)
         return [withSlash(options.baseUrl)];
     const out = [];
-    if (options.moduleUrl) {
+    const moduleUrl = options.moduleUrl || callingBundleUrl();
+    if (moduleUrl) {
         try {
-            const folder = new URL('.', options.moduleUrl);
+            const folder = new URL('.', moduleUrl);
             // Vite puts a page's chunks in assets/; the catalogs are beside the page, one folder up.
             const home = /\/assets\/$/.test(folder.pathname) ? new URL('..', folder) : folder;
             out.push(new URL('i18n/', home).toString());
         }
-        catch ( /* not a URL */_a) { /* not a URL */ }
+        catch ( /* not a URL with a folder (a blob: or data: script) */_a) { /* not a URL with a folder (a blob: or data: script) */ }
     }
     try {
         out.push(new URL('i18n/', document.baseURI).toString());
@@ -403,7 +428,7 @@ function fill(text, values) {
         const v = values[name];
         if (v === undefined || v === null)
             return m;
-        return typeof v === 'number' ? v.toLocaleString(current) : String(v);
+        return typeof v === 'number' ? v.toLocaleString(visitorLocale(current)) : String(v);
     });
 }
 /**

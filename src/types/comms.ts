@@ -8,7 +8,6 @@ import type { ListResult, ListOptions } from './list'
 // Analytics & logging (communication events)
 
 export interface CommunicationEvent {
-  orgId: string
   broadcastId?: string
   journeyId?: string
   userId?: string
@@ -71,25 +70,6 @@ export interface CommsRecipientsWithInteractionOptions {
   limit?: number
   /** A `nextCursor` from the previous page. */
   cursor?: string
-}
-
-export interface LogCommunicationEventInput {
-  broadcastId?: string
-  journeyId?: string
-  userId?: string
-  contactId?: string
-  channel?: string
-  eventType: string
-  outcome?: string
-  templateId?: string
-  timestamp?: string
-  [k: string]: any
-}
-
-export interface LogBulkCommunicationEventsInput {
-  params: { broadcastId?: string; journeyId?: string; [k: string]: any }
-  ids: string[]
-  idField?: IdField
 }
 
 export interface AppendResult { success: true }
@@ -273,6 +253,11 @@ export interface TransactionalSendInput {
    */
   message?: TypedMessage
   /**
+   * Send the words written in this language, whatever the contact's own. For a test, or when the person has
+   * just told you. Leave it out otherwise: the platform picks (docs/comms.md, "More than one language").
+   */
+  language?: string
+  /**
    * Channel to send on. Defaults to 'preferred', which auto-selects the
    * contact's best available channel respecting consent, suppression, and
     * template availability.
@@ -350,6 +335,13 @@ export interface TypedMessage {
   body: string
   /** The shorter text for SMS and WhatsApp (defaults to `body`). */
   sms?: string
+  /**
+   * The same words in other languages, by code (`de`, `fr-CA`, `zh-Hans`): `{ de: { subject, body } }`. Each
+   * person gets the one they read; anyone else gets the main words. See "More than one language" in docs/comms.md.
+   */
+  languages?: Record<string, { subject?: string; body?: string; sms?: string }>
+  /** What `subject` and `body` are written in. Default: the business's main language. */
+  language?: string
 }
 
 /**

@@ -796,6 +796,8 @@ export namespace records {
    * whole document: to change one key, read the record and send all of `data` back. This is the route a
    * record's owner uses, and they may change only `data` and `owner`; `app.records.admin.update` may
    * change any field. PATCH /records/:recordId
+   *
+   * **Replaces:** `data` is replaced whole by the one you send: `data: { stage: 'packed' }` drops every other key in `data`. To change one key, send the whole object back: `data: { ...record.data, stage: 'packed' }`.
    */
   export async function update(recordId: string, params: { collectionId: string; appId: string } & RecordUpdateInput): Promise<AppRecord> {
     checkArgs("app.records.update(recordId, { collectionId, appId, … })", arguments, true)
@@ -852,7 +854,7 @@ export namespace records {
    * ### Error codes
    * | HTTP | `errorCode`           | Meaning                                           |
    * |------|-----------------------|---------------------------------------------------|
-   * | 401  | `UNAUTHORIZED`        | No auth token and no `X-Edit-Token` header        |
+   * | 401  | `NOT_SIGNED_IN`       | No auth token and no `X-Edit-Token` header        |
    * | 403  | `FORBIDDEN`           | Policy not enabled, or token does not match       |
    * | 403  | `EDIT_WINDOW_EXPIRED` | `windowMinutes` elapsed since record creation     |
    * | 404  | `NOT_FOUND`           | Record does not exist                             |
@@ -971,7 +973,11 @@ export namespace records {
       return _get(true, collectionId, appId, recordId)
     }
 
-    /** `records.update` through the admin route: any field may change. `data`, if given, replaces the whole document. */
+    /**
+     * `records.update` through the admin route: any field may change. `data`, if given, replaces the whole document.
+     *
+     * **Replaces:** `data`, `owner` and `admin` are each replaced whole by the one you send: `data: { stage: 'packed' }` drops every other key in `data`. To change one key, send the whole object back: `data: { ...record.data, stage: 'packed' }`.
+     */
     export async function update(recordId: string, params: { collectionId: string; appId: string } & RecordUpdateInput): Promise<AdminAppRecord> {
       checkArgs("app.records.admin.update(recordId, { collectionId, appId, … })", arguments, true)
       const { collectionId, appId, ...input } = params

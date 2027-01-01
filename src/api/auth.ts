@@ -111,19 +111,6 @@ function clearCachedLocationInternal(storageKey: string): void {
  */
 export namespace auth {
   /**
-   * Login with email and password.
-   * Sets the bearerToken for subsequent API calls.
-   */
-  export async function login(params: { email: string; password: string }): Promise<LoginResult> {
-    checkArgs("auth.login({ email, password })", arguments, false)
-    const { email, password } = params
-    const res = await post<LoginResult>("/public/auth/login", { email, password })
-    setBearerToken(res.bearerToken)
-    invalidateCache()
-    return res
-  }
-
-  /**
    * Logout (clears bearerToken for future API calls).
    */
   export function logout(): void {
@@ -147,18 +134,6 @@ export namespace auth {
       invalidateCache()
     }
     return result
-  }
-
-
-  /**
-   * Requests a JWT for the current user and a specific collection/product/proof
-   * Validates if the user has access to the resource, and returns a JWT
-   */
-  export async function requestPublicJWT(proofId: string, params: { collectionId: string; productId: string }): Promise<string> {
-    checkArgs("auth.requestPublicJWT(proofId, { collectionId, productId })", arguments, true)
-    const { collectionId, productId } = params
-    // Use the provided token, or the one from getApiHeaders
-    return post<string>("/public/auth/requestJWT", {collectionId, productId, proofId})
   }
 
 
@@ -237,7 +212,7 @@ export namespace auth {
       throw new SmartlinksApiError(
         'Not authenticated: no bearer token or API key is set.',
         401,
-        { code: 401, errorCode: 'NOT_AUTHENTICATED', message: 'Not authenticated: no bearer token or API key is set.', details: { local: true } },
+        { code: 401, errorCode: 'NOT_SIGNED_IN', message: 'Not authenticated: no bearer token or API key is set.', details: { local: true } },
       )
     }
     return request<AccountInfoResult>("/public/auth/account")

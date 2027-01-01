@@ -79,19 +79,6 @@ function clearCachedLocationInternal(storageKey) {
 export var auth;
 (function (auth) {
     /**
-     * Login with email and password.
-     * Sets the bearerToken for subsequent API calls.
-     */
-    async function login(params) {
-        checkArgs("auth.login({ email, password })", arguments, false);
-        const { email, password } = params;
-        const res = await post("/public/auth/login", { email, password });
-        setBearerToken(res.bearerToken);
-        invalidateCache();
-        return res;
-    }
-    auth.login = login;
-    /**
      * Logout (clears bearerToken for future API calls).
      */
     function logout() {
@@ -117,17 +104,6 @@ export var auth;
         return result;
     }
     auth.verifyToken = verifyToken;
-    /**
-     * Requests a JWT for the current user and a specific collection/product/proof
-     * Validates if the user has access to the resource, and returns a JWT
-     */
-    async function requestPublicJWT(proofId, params) {
-        checkArgs("auth.requestPublicJWT(proofId, { collectionId, productId })", arguments, true);
-        const { collectionId, productId } = params;
-        // Use the provided token, or the one from getApiHeaders
-        return post("/public/auth/requestJWT", { collectionId, productId, proofId });
-    }
-    auth.requestPublicJWT = requestPublicJWT;
     /**
      * Tries to register a new user account. Can return a bearer token, or a Firebase token
      */
@@ -198,7 +174,7 @@ export var auth;
      */
     async function getAccount() {
         if (!hasAuthCredentials() && !isProxyEnabled()) {
-            throw new SmartlinksApiError('Not authenticated: no bearer token or API key is set.', 401, { code: 401, errorCode: 'NOT_AUTHENTICATED', message: 'Not authenticated: no bearer token or API key is set.', details: { local: true } });
+            throw new SmartlinksApiError('Not authenticated: no bearer token or API key is set.', 401, { code: 401, errorCode: 'NOT_SIGNED_IN', message: 'Not authenticated: no bearer token or API key is set.', details: { local: true } });
         }
         return request("/public/auth/account");
     }

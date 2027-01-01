@@ -4,6 +4,7 @@ import type {
   ShortLinkOpens, ShortLinkOpensOptions, ShortLinkOpensDay, ShortLinkOpensRow,
 } from "../types/shortLinks"
 import type { ListResult } from "../types/list"
+import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
 
 const enc = encodeURIComponent
@@ -36,10 +37,13 @@ export namespace shortLinks {
    * screens, server functions). They fail for anyone else.
    */
   export namespace admin {
-    /** The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time. */
+    /**
+     * The business's links, newest first (or most opened, `orderBy: [{ opens: 'desc' }]`), 50 at a time unless
+     * you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page.
+     */
     export async function list(params: { collectionId: string } & ShortLinkListOptions): Promise<ListResult<ShortLink>> {
       const { collectionId, ...opts } = params
-      return request<ListResult<ShortLink>>(`${adm(collectionId)}${query(opts)}`)
+      return request<ListResult<ShortLink>>(`${adm(collectionId)}${listQuery(opts)}`)
     }
 
     /** One link. */
@@ -59,6 +63,8 @@ export namespace shortLinks {
 
     /**
      * Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
+     *
+     * **Replaces:** `target` and `utm` are each replaced whole by the one you send.
      * @throws `shortLinks.blocked` (403) for a link SmartLinks switched off
      */
     export async function update(linkId: string, params: { collectionId: string } & ShortLinkUpdateInput): Promise<ShortLink> {
@@ -92,10 +98,12 @@ export namespace shortLinks {
       return request<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>(`${adm(collectionId)}/opens${query(q)}`)
     }
 
-    /** The short domains the business can make links on. A small fixed set: it always comes back whole. */
-    export async function domains(params: { collectionId: string }): Promise<ShortDomain[]> {
-      const r = await request<ListResult<ShortDomain>>(`${adm(params.collectionId)}/domains`)
-      return r.items
+    /**
+     * The short domains the business can make links on, in `items`. A small fixed set: it always comes back
+     * whole, so there is no `limit` or `cursor` and `nextCursor` is always `null`.
+     */
+    export async function domains(params: { collectionId: string }): Promise<ListResult<ShortDomain>> {
+      return request<ListResult<ShortDomain>>(`${adm(params.collectionId)}/domains`)
     }
   }
 }

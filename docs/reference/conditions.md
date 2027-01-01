@@ -11,10 +11,10 @@ Saved conditions: named rule sets kept per collection (e.g. "UK only", "In the s
 
 - `conditions.list`: The collection's saved conditions (removed ones left out), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `list(params: { collectionId: string } & ListOptions): Promise<ListResult<SavedCondition>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ConditionSet](shared-types.md#conditionset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [ConditionSet](shared-types-2.md#conditionset).
 - `conditions.get`: One saved condition. Public reads 404 for a removed one; an admin read returns it with `deleted: true`.
   `get(conditionId: string, params: { collectionId: string }): Promise<SavedCondition>`
-  Uses [ConditionSet](shared-types.md#conditionset).
+  Uses [ConditionSet](shared-types-2.md#conditionset).
 - `conditions.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `conditions.adminIf(isAdmin).get(…)`. Always admin is `conditions.admin.get(…)`; always public is `conditions.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof conditions`
@@ -26,19 +26,19 @@ The same calls through the admin route: the business's own view and actions (Stu
 
 - `conditions.admin.list`: {@link conditions.list} through the admin route.
   `list(params: { collectionId: string } & ListOptions): Promise<ListResult<SavedCondition>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ConditionSet](shared-types.md#conditionset).
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [ConditionSet](shared-types-2.md#conditionset).
 - `conditions.admin.get`: {@link conditions.get} through the admin route.
   `get(conditionId: string, params: { collectionId: string }): Promise<SavedCondition>`
-  Uses [ConditionSet](shared-types.md#conditionset).
+  Uses [ConditionSet](shared-types-2.md#conditionset).
 - `conditions.admin.create`: Save a new condition (admin).
   `create(params: { collectionId: string } & SaveConditionInput): Promise<SavedCondition>`
-  Uses [ConditionSet](shared-types.md#conditionset).
+  Uses [ConditionSet](shared-types-2.md#conditionset).
 - `conditions.admin.update`: Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole.
   `update(conditionId: string, params: { collectionId: string } & Partial<SaveConditionInput>): Promise<SavedCondition>`
-  Uses [ConditionSet](shared-types.md#conditionset).
+  Uses [ConditionSet](shared-types-2.md#conditionset).
 - `conditions.admin.remove`: Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on.
   `remove(conditionId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
+  Uses [Deleted](shared-types-2.md#deleted).
 
 ## Types
 
