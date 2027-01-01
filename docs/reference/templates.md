@@ -78,16 +78,25 @@ interface TemplateBase {
         email?: {
             subject: string;
             body: string;
-        };
+        } & TemplateLanguages<{
+            subject: string;
+            body: string;
+        }>;
         sms?: {
             body: string;
-        };
+        } & TemplateLanguages<{
+            body: string;
+        }>;
         push: {
             title: string;
             body: string;
             url?: string;
             iconUrl?: string;
-        };
+        } & TemplateLanguages<{
+            title: string;
+            body: string;
+            url: string;
+        }>;
         wallet?: {
             header: string;
             body: string;
@@ -113,11 +122,28 @@ interface TemplateBase {
 type TemplateInput = Omit<TemplateBase, 'id' | 'collectionId'>;
 ```
 
+### TemplateLanguages
+A channel's words in other languages, beside the main ones: `languages.de` has the same fields.
+
+```ts
+interface TemplateLanguages<Words> {
+    /** What the main words are written in. */
+    language?: string;
+    /** The other languages, by code: `de`, `fr-CA`, `zh-Hans`. */
+    languages?: Record<string, Partial<Words>>;
+}
+```
+
 ### TemplateRenderInput
 
 ```ts
 interface TemplateRenderInput {
     props: Record<string, any>;
+    /** With a channel, the answer is that channel's words as they would be sent. */
+    channel?: 'email' | 'sms' | 'push' | 'whatsapp';
+    /** Show it in this language. */
+    language?: string;
+    contactId?: string;
 }
 ```
 
