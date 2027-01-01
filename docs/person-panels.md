@@ -55,14 +55,23 @@ export async function panelBookings(ctx, event): Promise<AdminCardPayload> {
   bookings.sort((a, b) => Number(b.id === about) - Number(a.id === about))
   return {
     value: bookings.length, label: bookings.length === 1 ? 'booking' : 'bookings',
-    items: bookings.slice(0, 5).map((b) => ({ title: b.title, subtitle: b.paid ? 'Paid' : 'Not paid', path: `/bookings/${b.id}` })),
+    layout: 'dates',
+    items: bookings.map((b) => ({
+      title: b.title, date: b.startsAt, path: `/bookings/${b.id}`,
+      ...(b.paid ? {} : { status: { tone: 'attention', text: 'Unpaid' } }),
+      menu: [{ label: 'Change booking', path: `/bookings/${b.id}/change` }, { label: 'Resend ticket', run: 'resend', input: { bookingId: b.id } }],
+    })),
+    more: { label: 'See all', path: `/bookings?contact=${contact.id}` },
   }
 }
 ```
 
+- **Pick the layout that fits:** rows, pictures, dates, details, a chart ([Rows](admin-cards.md#rows)).
+- **Buttons that do something here** (`run`) call this same function again with `action` in the body, beside `contact` and
+  `conversation` ([Actions](admin-cards.md#actions)). Check the record is this person's before you change it.
 - **Nothing to say:** return `empty`. The contact page leaves an empty panel out.
 - **Paths are paths in your own admin.** The business's screen opens your app there.
-- **Budgets:** about 2 seconds and 8KB. A slow or failing panel says so and holds up nothing.
+- **Budgets:** about 2 seconds and 16KB. A slow or failing panel says so and holds up nothing.
 - **It runs as the admin who is looking.**
 
 ## Which one to use
@@ -80,3 +89,5 @@ only the person panel.
 ## Reading them
 
 `GET /admin/collection/:collectionId/contacts/:contactId/panels` → `{ items: PersonPanel[], nextCursor: null }`.
+
+`POST …/contacts/:contactId/panels/:appId/:panelId/action` with `{ action, input }` runs one of its actions → `{ payload, message }`.

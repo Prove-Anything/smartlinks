@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.63  |  Generated: 2026-12-31T17:11:59.201Z
+Version: 2.2.63  |  Generated: 2027-01-01T11:05:39.630Z
 
 This is a concise summary of all available API functions and types.
 
@@ -607,6 +607,50 @@ interface AdminCardAction {
   label: string
   path?: string
   url?: string
+  run?: string
+  input?: Record<string, unknown>
+  confirm?: string
+  danger?: boolean
+}
+```
+
+**AdminCardActionInput** (interface)
+```typescript
+interface AdminCardActionInput {
+  id: string
+  input: Record<string, unknown>
+}
+```
+
+**AdminCardActionResult** (interface)
+```typescript
+interface AdminCardActionResult {
+  payload: AdminCardPayload | null
+  message: string | null
+}
+```
+
+**AdminCardStatus** (interface)
+```typescript
+interface AdminCardStatus {
+  tone: 'ok' | 'attention' | 'neutral' | 'error'
+  text: string
+}
+```
+
+**AdminCardItem** (interface)
+```typescript
+interface AdminCardItem {
+  title: string
+  subtitle?: string
+  meta?: string
+  date?: string
+  amount?: string
+  status?: AdminCardStatus
+  image?: string
+  path?: string
+  url?: string
+  menu?: AdminCardAction[]
 }
 ```
 
@@ -618,9 +662,13 @@ interface AdminCardPayload {
   label?: string
   unit?: string
   trend?: { direction: 'up' | 'down' | 'flat'; label?: string; good?: boolean }
-  status?: { tone: 'ok' | 'attention' | 'neutral' | 'error'; text: string }
+  status?: AdminCardStatus
   progress?: { done: number; total: number; label?: string }
-  items?: Array<{ title: string; subtitle?: string; meta?: string; path?: string; image?: string }>
+  chart?: { type?: 'bar' | 'line'; points: Array<{ label: string; value: number }>; unit?: string }
+  details?: Array<{ label: string; value: string }>
+  layout?: 'list' | 'pictures' | 'dates'
+  items?: AdminCardItem[]
+  more?: AdminCardAction
   todo?: Array<{ text: string; action?: AdminCardAction }>
   actions?: AdminCardAction[]
   empty?: { text: string; action?: AdminCardAction }
@@ -667,6 +715,8 @@ interface AdminCardsResponse {
 **AdminCardSize** = `'small' | 'medium' | 'wide' | 'full'`
 
 **AdminCardRefreshOn** = ``
+
+**AdminCardAnswer** = `AdminCardPayload & { message?: string }`
 
 **AdminCardState** = ``
 
@@ -8736,6 +8786,7 @@ interface ConversationForApp {
 interface ConversationPanelRequest {
   panel: string
   conversation: ConversationForApp
+  action?: AdminCardActionInput
 }
 ```
 
@@ -8785,6 +8836,7 @@ interface PersonPanelRequest {
   panel: string
   contact: { id: string; userId: string | null }
   conversation: ConversationForApp | null
+  action?: AdminCardActionInput
 }
 ```
 
