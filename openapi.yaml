@@ -18779,6 +18779,8 @@ components:
           type: string
         eventType:
           type: string
+        scope:
+          type: string
         about:
           $ref: "#/components/schemas/AboutTarget"
       required:
@@ -18922,8 +18924,7 @@ components:
           type: object
           additionalProperties: true
         userGroups:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/ServerFunctionUserGroups"
         history:
           type: object
           additionalProperties: true
@@ -18935,6 +18936,19 @@ components:
         contacts:
           type: object
           additionalProperties: true
+        comms:
+          $ref: "#/components/schemas/ServerFunctionComms"
+        team:
+          $ref: "#/components/schemas/ServerFunctionTeam"
+        cases:
+          $ref: "#/components/schemas/ServerFunctionCases"
+        threads:
+          $ref: "#/components/schemas/ServerFunctionThreads"
+        conversations:
+          $ref: "#/components/schemas/ServerFunctionConversations"
+        replies:
+          $ref: "#/components/schemas/ServerFunctionReplies"
+        files: {}
         interactions:
           type: object
           additionalProperties: true
@@ -18967,6 +18981,13 @@ components:
         - counters
         - tags
         - contacts
+        - comms
+        - team
+        - cases
+        - threads
+        - conversations
+        - replies
+        - files
         - interactions
         - messages
         - memberships
@@ -19202,11 +19223,18 @@ components:
           type: string
           enum:
             - email
+            - sms
+            - whatsapp
         inReplyTo:
           type: string
         about:
           type: object
           additionalProperties: true
+        matchedBy:
+          type: string
+          enum:
+            - quoted
+            - latest
       required:
         - type
         - entityType
@@ -19232,6 +19260,8 @@ components:
           type: string
           enum:
             - email
+            - sms
+            - whatsapp
         inReplyTo:
           type: string
         subject:
@@ -30140,6 +30170,380 @@ components:
         - updatedAt
     Form:
       $ref: "#/components/schemas/FormEnvelope"
+    ServerFunctionPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        nextCursor:
+          type: string
+      required:
+        - items
+        - nextCursor
+    ServerFunctionContactInput:
+      type: object
+      properties:
+        email:
+          type: string
+        phone:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        displayName:
+          type: string
+        company:
+          type: string
+        locale:
+          type: string
+        timezone:
+          type: string
+        avatarUrl:
+          type: string
+        notes:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        customFields:
+          type: object
+          additionalProperties: true
+        externalIds:
+          type: object
+          additionalProperties: true
+    ServerFunctionContactSearch:
+      type: object
+      properties:
+        q:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        userId:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        tagsAll:
+          type: array
+          items:
+            type: string
+        source:
+          type: string
+        limit:
+          type: number
+        cursor:
+          type: string
+    ServerFunctionAllContacts:
+      type: object
+      properties: {}
+    ServerFunctionCompanyReads:
+      type: object
+      properties: {}
+    ServerFunctionUserGroup:
+      type: object
+      properties:
+        id:
+          type: string
+        key:
+          type: string
+        name:
+          type: string
+        members:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - key
+        - name
+        - members
+    ServerFunctionUserGroups:
+      type: object
+      properties: {}
+    ServerFunctionChannel:
+      type: object
+      properties:
+        channel:
+          type: string
+          enum:
+            - email
+            - sms
+            - whatsapp
+        to:
+          type: string
+        ok:
+          type: boolean
+        why:
+          type: string
+          enum:
+            - no_address
+            - opted_out
+            - blocked
+            - not_set_up
+            - no_opt_in
+        templateOnly:
+          type: boolean
+        window:
+          type: object
+          additionalProperties: true
+      required:
+        - channel
+        - to
+        - ok
+        - why
+    ServerFunctionComms:
+      type: object
+      properties:
+        channels:
+          type: object
+          additionalProperties:
+            type: boolean
+        topics:
+          type: object
+          additionalProperties:
+            type: boolean
+        topicsByChannel:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: boolean
+        updatedAt:
+          type: string
+      required:
+        - channels
+        - topics
+        - updatedAt
+    ServerFunctionTeamMessage:
+      type: object
+      properties:
+        to:
+          type: object
+          additionalProperties: true
+        message:
+          type: object
+          additionalProperties: true
+        templateId:
+          type: string
+        props:
+          type: object
+          additionalProperties: true
+        ref:
+          type: string
+    ServerFunctionTeam:
+      type: object
+      properties: {}
+    ServerFunctionCaseEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        caseId:
+          type: string
+        kind:
+          type: string
+          enum:
+            - change
+            - note
+            - update
+        visibility:
+          type: string
+          enum:
+            - staff
+            - customer
+        byType:
+          type: string
+          enum:
+            - staff
+            - customer
+            - app
+            - system
+        by:
+          type: string
+        appId:
+          type: string
+        key:
+          type: string
+        createdAt:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        existing:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - caseId
+        - kind
+        - visibility
+        - byType
+        - createdAt
+        - data
+    ServerFunctionCaseEntryInput:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - note
+            - update
+        text:
+          type: string
+        files:
+          type: array
+          items: {}
+        data:
+          type: object
+          additionalProperties: true
+        key:
+          type: string
+        by:
+          type: string
+        byType:
+          type: string
+          enum:
+            - staff
+            - customer
+            - app
+      required:
+        - kind
+    ServerFunctionCases:
+      type: object
+      properties:
+        caseId:
+          type: string
+        patch:
+          $ref: "#/components/schemas/CaseUpdateInput"
+        opts:
+          type: object
+          additionalProperties: true
+      required:
+        - caseId
+        - patch
+        - caseId
+    ServerFunctionThreadFilters:
+      type: object
+      properties:
+        visibility:
+          type: string
+          enum:
+            - public
+            - owner
+            - admin
+        status:
+          type: string
+        slug:
+          type: string
+        authorId:
+          type: string
+        productId:
+          type: string
+        proofId:
+          type: string
+        parentType:
+          type: string
+        parentId:
+          type: string
+        parentIds:
+          type: array
+          items:
+            type: string
+        tag:
+          type: string
+        contactId:
+          type: string
+        companyId:
+          type: string
+        includeDeleted:
+          type: boolean
+        sort:
+          type: string
+        limit:
+          type: number
+        cursor:
+          type: string
+    ServerFunctionThreads:
+      type: object
+      properties: {}
+    ServerFunctionConversationMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        conversationId:
+          type: string
+        contactId:
+          type: string
+        direction:
+          type: string
+          enum:
+            - in
+            - out
+        channel:
+          type: string
+        author:
+          type: object
+          additionalProperties: true
+        appId:
+          type: string
+        subject:
+          type: string
+        snippet:
+          type: string
+        text:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        status:
+          type: string
+        createdAt:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - conversationId
+        - contactId
+        - direction
+        - channel
+        - author
+        - appId
+        - subject
+        - snippet
+        - text
+        - attachments
+        - status
+        - createdAt
+    ServerFunctionConversations:
+      type: object
+      properties: {}
+    ServerFunctionReplies:
+      type: object
+      properties: {}
+    ServerFunctionContact:
+      $ref: "#/components/schemas/Contact"
+    ServerFunctionTeamResult:
+      type: object
+      additionalProperties: true
+    ServerFunctionCase:
+      $ref: "#/components/schemas/AdminAppCase"
+    ServerFunctionThread:
+      $ref: "#/components/schemas/AdminAppThread"
     AppDataField:
       type: object
       properties:

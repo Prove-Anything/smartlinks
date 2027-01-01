@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.41  |  Generated: 2027-01-01T11:35:26.743Z
+Version: 3.0.0-alpha.41  |  Generated: 2027-01-01T13:34:03.473Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2497,6 +2497,7 @@ interface ServerFunctionInteractionEvent {
   variantId?: string;
   batchId?: string;
   eventType?: string;
+  scope?: string;
   about?: AboutTarget;
 }
 ```
@@ -2594,7 +2595,7 @@ interface ServerFunctionSl {
   boms: BomsApi;
   madeFrom: MadeFromApi;
   operations: OperationsApi;
-  companies: CompaniesApi;
+  companies: CompaniesApi & ServerFunctionCompanyReads;
   bookings: ServerFunctionBookings;
   appRecords: {
   claim(fields: Record<string, any>): Promise<AppRecordClaimResult>;
@@ -2606,9 +2607,7 @@ interface ServerFunctionSl {
   appOptions: {
   get(source: string, opts?: { q?: string; version?: string }): Promise<import('./appOptions').AppOptionsResult>;
   };
-  userGroups: {
-  members(keys?: string[]): Promise<Array<{ userId: string; name: string | null; email: string | null; userGroups: string[] }>>;
-  };
+  userGroups: ServerFunctionUserGroups;
   transaction(ops: RecordTransactionOp[], opts?: { idempotencyKey?: string }): Promise<{ results: any[]; replayed: boolean }>;
   history: {
   log(type: string, data?: Record<string, any>, opts?: { entityId?: string }): Promise<{ id: string }>;
@@ -2622,7 +2621,14 @@ interface ServerFunctionSl {
   contacts: {
   upsert(details: ContactUpsertDetails): Promise<{ contactId: string; created: boolean }>;
   forCaller(): Promise<CallerContact | null>;
-  };
+  } & ServerFunctionAllContacts;
+  comms: ServerFunctionComms;
+  team: ServerFunctionTeam;
+  cases: ServerFunctionCases;
+  threads: ServerFunctionThreads;
+  conversations: ServerFunctionConversations;
+  replies: ServerFunctionReplies;
+  files: any;
   interactions: { record(event: ServerFunctionInteractionEvent): Promise<{ eventId: string }> };
   messages: { send(input: ServerFunctionMessage): Promise<ServerFunctionMessageResult> };
   memberships: {
@@ -2779,9 +2785,10 @@ interface ServerFunctionReplyEvent {
   messageId: string;
   conversationId: string;
   contactId: string;
-  channel: 'email';
+  channel: 'email' | 'sms' | 'whatsapp';
   inReplyTo: string;
   about: { type: string; id: string };
+  matchedBy?: 'quoted' | 'latest';
   };
 }
 ```
@@ -2792,7 +2799,7 @@ interface ServerFunctionReply {
   id: string;
   conversationId: string;
   contactId: string;
-  channel: 'email';
+  channel: 'email' | 'sms' | 'whatsapp';
   inReplyTo: string;
   subject: string | null;
   text: string | null;
@@ -8872,6 +8879,278 @@ interface FormEnvelope {
   deletedAt?: string
 }
 ```
+
+### functionCalls
+
+**ServerFunctionPage<T>** (interface)
+```typescript
+interface ServerFunctionPage<T> {
+  items: T[]
+  nextCursor: string | null
+}
+```
+
+**ServerFunctionContactInput** (interface)
+```typescript
+interface ServerFunctionContactInput {
+  email?: string
+  phone?: string
+  firstName?: string | null
+  lastName?: string | null
+  displayName?: string | null
+  company?: string | null
+  locale?: string | null
+  timezone?: string | null
+  avatarUrl?: string | null
+  notes?: string | null
+  tags?: string[]
+  customFields?: Record<string, unknown>
+  externalIds?: Record<string, unknown>
+}
+```
+
+**ServerFunctionContactSearch** (interface)
+```typescript
+interface ServerFunctionContactSearch {
+  q?: string
+  email?: string
+  phone?: string
+  userId?: string
+  tags?: string[]
+  tagsAll?: string[]
+  source?: string
+  limit?: number
+  cursor?: string
+}
+```
+
+**ServerFunctionAllContacts** (interface)
+```typescript
+interface ServerFunctionAllContacts {
+  get(contactId: string): Promise<ServerFunctionContact | null>
+  list(params?: { limit?: number; cursor?: string }): Promise<ServerFunctionPage<ServerFunctionContact>>
+  search(params?: ServerFunctionContactSearch): Promise<ServerFunctionPage<ServerFunctionContact>>
+  lookup(by: { email: string } | { phone: string }): Promise<ServerFunctionContact | null>
+  query<T = Record<string, unknown>>(query?: StandardQuery): Promise<QueryResult<T>>
+  queryFields(): Promise<QueryDescription>
+  create(input: ServerFunctionContactInput): Promise<ServerFunctionContact>
+  update(contactId: string, patch: ServerFunctionContactInput): Promise<ServerFunctionContact | null>
+  remove(contactId: string): Promise<boolean>
+}
+```
+
+**ServerFunctionCompanyReads** (interface)
+```typescript
+interface ServerFunctionCompanyReads {
+  query<T = Record<string, unknown>>(query?: StandardQuery): Promise<QueryResult<T>>
+  queryFields(): Promise<QueryDescription>
+  suggestions(params?: { limit?: number; cursor?: string; minPeople?: number }): Promise<ServerFunctionPage<CompanySuggestion>>
+}
+```
+
+**ServerFunctionUserGroup** (interface)
+```typescript
+interface ServerFunctionUserGroup {
+  id: string
+  key: string | null
+  name: string | null
+  members: string[]
+  createdAt?: string
+  updatedAt?: string
+}
+```
+
+**ServerFunctionUserGroups** (interface)
+```typescript
+interface ServerFunctionUserGroups {
+  members(keys?: string[]): Promise<Array<{ userId: string; name: string | null; email: string | null; userGroups: string[] }>>
+  list(params?: { limit?: number; cursor?: string }): Promise<ServerFunctionPage<ServerFunctionUserGroup>>
+  get(idOrKey: string): Promise<ServerFunctionUserGroup | null>
+  ofUser(userId: string): Promise<UserGroupRef[]>
+  history(params?: Omit<UserGroupHistoryOptions, 'cursor'>): Promise<UserGroupChange[]>
+  addMember(idOrKey: string, userId: string): Promise<ServerFunctionUserGroup | null>
+  removeMember(idOrKey: string, userId: string): Promise<ServerFunctionUserGroup | null>
+}
+```
+
+**ServerFunctionChannel** (interface)
+```typescript
+interface ServerFunctionChannel {
+  channel: 'email' | 'sms' | 'whatsapp'
+  to: string | null
+  ok: boolean
+  why: 'no_address' | 'opted_out' | 'blocked' | 'not_set_up' | 'no_opt_in' | null
+  templateOnly?: boolean
+  window?: { open: boolean; until: string | null }
+}
+```
+
+**ServerFunctionComms** (interface)
+```typescript
+interface ServerFunctionComms {
+  preferences(contactId: string): Promise<{
+  channels: Record<string, boolean>
+  topics: Record<string, boolean>
+  topicsByChannel?: Record<string, Record<string, boolean>>
+  updatedAt: string | null
+  } | null>
+  channels(contactId: string): Promise<{ channels: ServerFunctionChannel[]; pick: 'email' | 'sms' | 'whatsapp' | null } | null>
+}
+```
+
+**ServerFunctionTeamMessage** (interface)
+```typescript
+interface ServerFunctionTeamMessage {
+  to?: 'team' | { userGroup: string } | { userId: string }
+  message?: { subject: string; body: string }
+  templateId?: string
+  props?: Record<string, unknown>
+  ref?: string
+}
+```
+
+**ServerFunctionTeam** (interface)
+```typescript
+interface ServerFunctionTeam {
+  notify(input: ServerFunctionTeamMessage): Promise<ServerFunctionTeamResult>
+}
+```
+
+**ServerFunctionCaseEntry** (interface)
+```typescript
+interface ServerFunctionCaseEntry {
+  id: string
+  caseId: string
+  kind: 'change' | 'note' | 'update'
+  visibility: 'staff' | 'customer'
+  byType: 'staff' | 'customer' | 'app' | 'system' | null
+  by?: string | null
+  appId?: string
+  key?: string
+  createdAt: string
+  data: Record<string, unknown>
+  existing?: true
+}
+```
+
+**ServerFunctionCaseEntryInput** (interface)
+```typescript
+interface ServerFunctionCaseEntryInput {
+  kind: 'note' | 'update'
+  text?: string
+  files?: unknown[]
+  data?: Record<string, unknown>
+  key?: string
+  by?: string
+  byType?: 'staff' | 'customer' | 'app'
+}
+```
+
+**ServerFunctionCases** (interface)
+```typescript
+interface ServerFunctionCases {
+  create(input: CaseInput & { once?: string; dueAt?: string; firstResponseDueAt?: string }): Promise<ServerFunctionCase>
+  get(caseId: string): Promise<ServerFunctionCase | null>
+  update(
+  caseId: string,
+  patch: CaseUpdateInput & { dueAt?: string | null; firstResponseDueAt?: string | null; firstResponseAt?: string | true },
+  opts?: { ifRev?: number; entries?: ServerFunctionCaseEntryInput[] },
+  ): Promise<ServerFunctionCase | null>
+  query(params?: { limit?: number; cursor?: string; [filter: string]: unknown }): Promise<ServerFunctionPage<ServerFunctionCase> & { count: number }>
+  entries(caseId: string, params?: { kind?: 'change' | 'note' | 'update'; limit?: number; cursor?: string }): Promise<ServerFunctionPage<ServerFunctionCaseEntry> | null>
+  addEntry(caseId: string, entry: ServerFunctionCaseEntryInput): Promise<ServerFunctionCaseEntry | null>
+  aggregate(params?: AggregateInput): Promise<AggregateResult>
+  summary(params?: CaseSummaryInput): Promise<CaseSummaryResult>
+  erase(
+  caseId: string,
+  opts?: { keep?: { data?: Record<string, unknown>; owner?: Record<string, unknown>; admin?: Record<string, unknown> }; ifRev?: number },
+  ): Promise<ServerFunctionCase | null>
+}
+```
+
+**ServerFunctionThreadFilters** (interface)
+```typescript
+interface ServerFunctionThreadFilters {
+  visibility?: 'public' | 'owner' | 'admin'
+  status?: string
+  slug?: string
+  authorId?: string
+  productId?: string
+  proofId?: string
+  parentType?: string
+  parentId?: string
+  parentIds?: string[]
+  tag?: string
+  contactId?: string
+  companyId?: string
+  includeDeleted?: boolean
+  sort?: string
+  limit?: number
+  cursor?: string
+}
+```
+
+**ServerFunctionThreads** (interface)
+```typescript
+interface ServerFunctionThreads {
+  create(input: ThreadInput): Promise<ServerFunctionThread>
+  get(threadId: string): Promise<ServerFunctionThread | null>
+  list(params?: ServerFunctionThreadFilters): Promise<ServerFunctionPage<ServerFunctionThread> & { count: number }>
+  update(threadId: string, patch: ThreadUpdateInput): Promise<ServerFunctionThread | null>
+  reply(threadId: string, reply: ReplyInput): Promise<ServerFunctionThread | null>
+  removeReply(threadId: string, replyId: string): Promise<ServerFunctionThread | null>
+  query<T = Record<string, unknown>>(query?: StandardQuery): Promise<QueryResult<T>>
+  queryFields(): Promise<QueryDescription>
+  aggregate(params?: AggregateInput): Promise<AggregateResult>
+  remove(threadId: string): Promise<boolean>
+}
+```
+
+**ServerFunctionConversationMessage** (interface)
+```typescript
+interface ServerFunctionConversationMessage {
+  id: string
+  conversationId: string | null
+  contactId: string | null
+  direction: 'in' | 'out'
+  channel: string
+  author: { type: string; id: string | null }
+  appId: string | null
+  subject: string | null
+  snippet: string | null
+  text: string | null
+  attachments: Array<{ filename: string; contentType: string; size: number | null }>
+  status: string | null
+  createdAt: string | Date
+  [field: string]: unknown
+}
+```
+
+**ServerFunctionConversations** (interface)
+```typescript
+interface ServerFunctionConversations {
+  query<T = Record<string, unknown>>(query?: StandardQuery): Promise<QueryResult<T>>
+  queryFields(): Promise<QueryDescription>
+  about(record: { type: string; id: string; limit?: number; cursor?: string }): Promise<ServerFunctionPage<ServerFunctionConversationMessage>>
+}
+```
+
+**ServerFunctionReplies** (interface)
+```typescript
+interface ServerFunctionReplies {
+  get(messageId: string): Promise<ServerFunctionReply | null>
+  list(record: { type: string; id: string; limit?: number; cursor?: string }): Promise<ServerFunctionPage<ServerFunctionReply>>
+  file(messageId: string, index: number, opts?: { ttl?: string | number }): Promise<({ id: string } & Record<string, any>) | null>
+}
+```
+
+**ServerFunctionContact** = `Omit<Contact, 'comms'> & { id: string`
+
+**ServerFunctionTeamResult** = ``
+
+**ServerFunctionCase** = `AdminAppCase & {`
+
+**ServerFunctionThread** = `Omit<AdminAppThread, 'admin' | 'owner' | 'authorId'> & Partial<Pick<AdminAppThread, 'admin' | 'owner' | 'authorId'>>`
 
 ### headless
 
