@@ -44,6 +44,7 @@ In `app.manifest.json`:
 | `title` | The heading. |
 | `on` | What it is about: `"contact"`. |
 | `function` | An **admin** http server function. |
+| `tab` | Optional. `true`, or a short title ("Classes"): also a tab on the customer's page with the whole list. |
 
 At most 2 per app. Shown only while the app is installed and switched on. A website can have them too.
 
@@ -91,6 +92,32 @@ export async function panelBookings(ctx, event): Promise<AdminCardPayload> {
 - **Budgets:** about 2 seconds and 16KB. A slow or failing panel says so and holds up nothing.
 - **It runs as the admin who is looking.**
 
+## A tab with the whole list
+
+On the customer's page a panel is a **short summary**: the number, the status, and three rows or one strip of small
+pictures. So put what matters first. When there can be more than that, add `"tab"`: the panel's "See all" then opens a
+tab beside Profile and Activity, with every row and the same menus and buttons.
+
+Your same function fills it, a page at a time, with `list` in the body:
+
+```json
+{ "panel": "bookings", "contact": { "id": "…", "userId": null }, "conversation": null, "list": { "limit": 30, "cursor": null } }
+```
+
+Answer `{ items, nextCursor }` (`PersonPanelListPage`): the same rows as the card's, drawn in the card's `layout`.
+`nextCursor` is any string you like and comes back as `list.cursor`; leave it out on the last page.
+
+```ts
+const { contact, list } = event.body as PersonPanelInput
+if (list) {
+  const page = await allBookingsOf(ctx, contact.id, list)      // newest first, list.limit at most
+  return { items: page.rows.map(asRow), nextCursor: page.next }
+}
+```
+
+About 8 seconds and 128KB a page. The tab shows only while the panel has something to show. Messages shows the panel, not the
+tab.
+
 ## Which one to use
 
 | You want | Use |
@@ -106,5 +133,8 @@ only the person panel.
 ## Reading them
 
 `GET /admin/collection/:collectionId/contacts/:contactId/panels` → `{ items: PersonPanel[], nextCursor: null }`.
+
+`GET …/contacts/:contactId/panels/:appId/:panelId/items?limit=&cursor=` → `{ items, nextCursor }`: the whole list, for one with a
+`tab`. Draw the first with the card view's `view: 'summary'` and the second with `view: 'full'`.
 
 `POST …/contacts/:contactId/panels/:appId/:panelId/action` with `{ action, input }` runs one of its actions → `{ payload, message }`.

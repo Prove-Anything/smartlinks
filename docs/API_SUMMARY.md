@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.65  |  Generated: 2027-01-01T14:39:26.861Z
+Version: 2.2.65  |  Generated: 2027-01-01T19:08:23.661Z
 
 This is a concise summary of all available API functions and types.
 
@@ -8849,6 +8849,7 @@ interface PersonPanelDeclaration {
   title: string
   on: 'contact' | 'contact'[]
   function: string
+  tab?: boolean | string
 }
 ```
 
@@ -8859,6 +8860,15 @@ interface PersonPanelRequest {
   contact: { id: string; userId: string | null }
   conversation: ConversationForApp | null
   action?: AdminCardActionInput
+  list?: { limit: number; cursor: string | null }
+}
+```
+
+**PersonPanelListPage** (interface)
+```typescript
+interface PersonPanelListPage {
+  items: AdminCardItem[]
+  nextCursor?: string | null
 }
 ```
 
@@ -8868,6 +8878,7 @@ interface PersonPanel {
   appId: string
   id: string
   title: string
+  tab?: string
   payload?: AdminCardPayload
   problem?: 'slow' | 'failed'
 }
