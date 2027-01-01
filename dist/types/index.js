@@ -50,6 +50,7 @@ export * from "./authKit.js";
 export * from "./iframeResponder.js";
 export * from "./ai.js";
 export * from "./appManifest.js";
+export * from "./functionCalls.js";
 export * from "./appObjects.js";
 export * from "./bookings.js";
 export * from "./shop.js";
