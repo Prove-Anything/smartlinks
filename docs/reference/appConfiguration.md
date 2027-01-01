@@ -666,6 +666,8 @@ interface PersonPanelDeclaration {
     on: 'contact' | 'contact'[];
     /** The ADMIN http server function that returns the panel's {@link AdminCardPayload}. */
     function: string;
+    /** Also give the panel a tab of its own on the customer's page, with the whole list: `true`, or a short title for the tab ("Classes"). */
+    tab?: boolean | string;
 }
 ```
 

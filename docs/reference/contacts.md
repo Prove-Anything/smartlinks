@@ -72,6 +72,9 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `contacts.admin.listPanels`: Admin: what the business's apps show about one person (their person panels), filled now. A panel that was slow or failed has a `problem` and no `payload`. docs/person-panels.md GET /admin/collection/:collectionId/contacts/:contactId/panels
   `listPanels(params: { collectionId: string; contactId: string }): Promise<ListResult<PersonPanel>>`
   Uses [ListResult](shared-types-2.md#listresult), [AdminCardPayload](shared-types.md#admincardpayload).
+- `contacts.admin.listPanelItems`: Admin: the whole list behind one person panel that has a `tab`, a page at a time. docs/person-panels.md GET /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/items
+  `listPanelItems(named: { collectionId: string; contactId: string; appId: string; panelId: string } & ListOptions): Promise<ListResult<AdminCardItem>>`
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult), [AdminCardItem](shared-types.md#admincarditem).
 - `contacts.admin.runPanelAction`: Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md POST /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/action
   `runPanelAction(panelId: string, params: { collectionId: string; contactId: string; appId: string; action: string; input?: Record<string, unknown> }): Promise<AdminCardActionResult>`
   Uses [AdminCardActionResult](shared-types.md#admincardactionresult).
@@ -383,6 +386,8 @@ interface PersonPanel {
     appId: string;
     id: string;
     title: string;
+    /** The title of its tab, when it has one: read the whole list with `contacts.admin.listPanelItems`. */
+    tab?: string;
     payload?: AdminCardPayload;
     problem?: 'slow' | 'failed';
 }

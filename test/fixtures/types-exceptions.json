@@ -753,6 +753,12 @@
   },
   {
    "rule": "unused",
+   "name": "PersonPanelListPage",
+   "status": "allowed",
+   "reason": "The person panels contract (docs/person-panels.md): what a panel function answers with for its tab. Apps return it from their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
    "name": "DestinationInfo",
    "status": "allowed",
    "reason": "The type of the exported DESTINATIONS list."

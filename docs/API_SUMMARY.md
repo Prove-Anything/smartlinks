@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.44  |  Generated: 2027-01-01T16:45:34.053Z
+Version: 3.0.0-alpha.44  |  Generated: 2027-01-01T19:08:24.610Z
 
 This is a concise summary of all available API functions and types.
 
@@ -8397,6 +8397,7 @@ interface PersonPanelDeclaration {
   title: string
   on: 'contact' | 'contact'[]
   function: string
+  tab?: boolean | string
 }
 ```
 
@@ -8407,6 +8408,15 @@ interface PersonPanelInput {
   contact: { id: string; userId: string | null }
   conversation: ConversationForApp | null
   action?: AdminCardActionInput
+  list?: { limit: number; cursor: string | null }
+}
+```
+
+**PersonPanelListPage** (interface)
+```typescript
+interface PersonPanelListPage {
+  items: AdminCardItem[]
+  nextCursor?: string | null
 }
 ```
 
@@ -8416,6 +8426,7 @@ interface PersonPanel {
   appId: string
   id: string
   title: string
+  tab?: string
   payload?: AdminCardPayload
   problem?: 'slow' | 'failed'
 }
@@ -16537,6 +16548,9 @@ Admin: pairs of contacts that look like one person. GET /admin/collection/:colle
 
 **listPanels**(params: { collectionId: string; contactId: string }) → `Promise<ListResult<PersonPanel>>`
 Admin: what the business's apps show about one person (their person panels), filled now. A panel that was slow or failed has a `problem` and no `payload`. docs/person-panels.md GET /admin/collection/:collectionId/contacts/:contactId/panels
+
+**listPanelItems**(named: { collectionId: string; contactId: string; appId: string; panelId: string } & ListOptions) → `Promise<ListResult<AdminCardItem>>`
+Admin: the whole list behind one person panel that has a `tab`, a page at a time. docs/person-panels.md GET /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/items
 
 **runPanelAction**(panelId: string, params: { collectionId: string; contactId: string; appId: string; action: string; input?: Record<string, unknown> }) → `Promise<AdminCardActionResult>`
 Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md POST /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/action

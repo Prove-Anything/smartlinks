@@ -127,6 +127,22 @@ describe('createAdminCardViews', () => {
   }
   const press = (tree: any, label: string) => find(tree, 'slc-btn').find((b) => text(b) === label).props.onClick()
 
+  test('a summary is always short, and a full view draws every row', () => {
+    const draw = (payload: any, view?: string) => AdminCardView({ card: { title: 'T', size: 'wide', state: 'fresh', computedAt: 1, payload } as any, view: view as any, onAction: () => {}, lang: 'en-GB' }) as any
+    const many = Array.from({ length: 40 }, (_, i) => ({ title: `Item ${i}`, path: '/i', ...(i ? {} : { status: { tone: 'attention', text: 'Waiting' } }) }))
+    assert.equal(find(draw({ items: many }, 'summary'), 'slc-item').length, 3)
+    assert.equal(find(draw({ items: many }, 'full'), 'slc-item').length, 40)
+    const said = draw({ value: 2, status: { tone: 'attention', text: '1 unpaid' }, more: { label: 'See all', path: '/all' } }, 'summary')
+    assert.equal(text(said).split('1 unpaid').length, 2)
+    assert.equal(find(said, 'slc-more').length, 1)
+    assert.equal(find(draw({ items: many }), 'slc-item').length, 5)
+    const strip = draw({ layout: 'pictures', items: many }, 'summary')
+    assert.equal(find(strip, 'slc-pic').length, 0)
+    assert.equal(find(strip, 'slc-link').length, 8)
+    assert.equal(find(strip, 'slc-link')[0].props['aria-label'], 'Item 0, Waiting')
+    assert.equal(find(draw({ layout: 'pictures', items: many }, 'full'), 'slc-pic').length, 40)
+  })
+
   test('pictures, dates, details, a chart and "See all" each draw their own way', () => {
     const draw = (payload: any, size = 'wide') => AdminCardView({ card: { title: 'T', size, state: 'fresh', computedAt: 1, payload } as any, onAction: () => {}, lang: 'en-GB' }) as any
     const pics = draw({ layout: 'pictures', items: Array.from({ length: 9 }, (_, i) => ({ title: `Item ${i}`, path: '/i' })), more: { label: 'See all', path: '/all' } })

@@ -2,7 +2,7 @@ import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, del, patch } from "../http"
 import type { ContactCompany } from "../types/companies"
-import type { AdminCardActionResult } from "../types/adminCards"
+import type { AdminCardActionResult, AdminCardItem } from "../types/adminCards"
 import type { PersonPanel } from "../types/conversationExtensions"
 import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPublic, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult, ContactExportOptions, ContactExportResult, ContactBulkInput, ContactBulkResult } from "../types"
 
@@ -341,6 +341,16 @@ export namespace contacts {
       checkArgs("contacts.admin.listPanels({ collectionId, contactId })", arguments, false)
       const { collectionId, contactId } = params
       return request<ListResult<PersonPanel>>(`/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/panels`)
+    }
+
+    /**
+     * Admin: the whole list behind one person panel that has a `tab`, a page at a time. docs/person-panels.md
+     * GET /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/items
+     */
+    export async function listPanelItems(named: { collectionId: string; contactId: string; appId: string; panelId: string } & ListOptions): Promise<ListResult<AdminCardItem>> {
+      checkArgs("contacts.admin.listPanelItems({ collectionId, contactId, appId, panelId, … })", arguments, false)
+      const { collectionId, contactId, appId, panelId, ...params } = named
+      return request<ListResult<AdminCardItem>>(`/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/panels/${encodeURIComponent(appId)}/${encodeURIComponent(panelId)}/items${listQuery(params)}`)
     }
 
     /**

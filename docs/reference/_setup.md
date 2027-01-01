@@ -135,6 +135,8 @@ interface AdminCardViewProps {
     refreshing?: boolean;
     /** Component cards: mount the app's component (the host loads its bundle). */
     renderComponent?: (card: AdminCardViewProps['card']) => Node;
+    /** How much of it to draw. */
+    view?: 'summary' | 'full';
     /** For number formatting. */
     lang?: string;
     /** "Now", for the "updated 5 min ago" line (tests, server render). */
