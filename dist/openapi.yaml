@@ -32453,6 +32453,9 @@ components:
               - contact
         function:
           type: string
+        tab:
+          type: object
+          additionalProperties: true
       required:
         - id
         - title
@@ -32470,10 +32473,24 @@ components:
           $ref: "#/components/schemas/ConversationForApp"
         action:
           $ref: "#/components/schemas/AdminCardActionInput"
+        list:
+          type: object
+          additionalProperties: true
       required:
         - panel
         - contact
         - conversation
+    PersonPanelListPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCardItem"
+        nextCursor:
+          type: string
+      required:
+        - items
     PersonPanel:
       type: object
       properties:
@@ -32482,6 +32499,8 @@ components:
         id:
           type: string
         title:
+          type: string
+        tab:
           type: string
         payload:
           $ref: "#/components/schemas/AdminCardPayload"

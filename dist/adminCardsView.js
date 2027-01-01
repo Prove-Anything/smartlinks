@@ -91,6 +91,16 @@ const CSS = `
 .slc-pic .slc-badge{margin-top:3px}
 .slc-pic .slc-menu{position:absolute;top:4px;right:4px}
 .slc-pic .slc-dots{background:var(--_bg);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+.slc-strip{list-style:none;margin:0;padding:0;display:flex;gap:8px;height:52px;overflow:hidden;flex-wrap:wrap}
+.slc-strip .slc-link{display:block}
+.slc-strip .slc-pic-img{width:52px;height:52px;margin:0;border-radius:8px;font-size:1.125rem}
+.slc-summary{min-height:0;gap:8px;padding:14px 16px}
+.slc-summary .slc-item{padding:4px 0}
+.slc-summary .slc-item-img{width:32px;height:32px}
+.slc-summary .slc-day{padding:2px 0}
+.slc-summary .slc-day b{font-size:.95rem}
+.slc-summary .slc-value{font-size:1.5rem}
+.slc-summary .slc-value.slc-text{font-size:1.25rem}
 .slc-menu{position:relative;flex:none}
 .slc-dots{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--_muted)}
 .slc-dots:hover,.slc-dots[aria-expanded=true]{background:color-mix(in srgb,var(--_muted) 14%,var(--_bg));color:var(--_fg)}
@@ -146,6 +156,8 @@ export const ADMIN_CARD_CSS = CSS;
 const ITEMS_FOR_SIZE = { small: 0, medium: 3, wide: 5, full: 5 };
 /** Picture tiles show more than rows do, where the card is wide enough for them. */
 const PICTURES_FOR_SIZE = { small: 0, medium: 6, wide: 12, full: 12 };
+const SUMMARY_ROWS = 3;
+const SUMMARY_PICTURES = 8;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_RE = /^\d{4}-\d{2}$/;
 const MOMENT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
@@ -234,9 +246,20 @@ export function createAdminCardViews(React) {
             : h('i', { className: p.value < 0 ? 'slc-neg' : undefined, style: { bottom: `${at(Math.min(0, p.value))}%`, height: `${(Math.abs(p.value) / range) * 100}%` } })))), points.length > 1 ? h('div', { className: 'slc-axis', 'aria-hidden': true }, h('span', null, name(points[0].label)), h('span', null, name(points[points.length - 1].label))) : null);
     }
     /** The rows, as a list, as picture tiles or led by a calendar day. */
-    function Items({ items, layout, lang, act, canOpen, options }) {
+    function Items({ items, layout, lang, act, canOpen, options, strip }) {
         const target = (it) => !canOpen ? null : it.path ? { label: it.title, path: it.path } : it.url ? { label: it.title, url: it.url } : null;
         const menuOf = (it) => (it.menu && it.menu.length ? h(RowMenu, { of: it.title, menu: it.menu, name: options, act }) : null);
+        // One line of small pictures: as many as fit, each named for a screen reader and on hover.
+        if (layout === 'pictures' && strip) {
+            return h('ul', { className: 'slc-strip' }, ...items.map((it, i) => {
+                const go = target(it);
+                const name = [it.title, it.subtitle, it.status && it.status.text].filter(Boolean).join(', ');
+                const inner = it.image
+                    ? h('img', { className: 'slc-pic-img', src: it.image, alt: go ? '' : name, title: name, loading: 'lazy' })
+                    : h('span', { className: 'slc-pic-img', title: name, 'aria-hidden': go ? true : undefined }, it.title.trim().slice(0, 1).toUpperCase());
+                return h('li', { key: i }, go ? h('button', { type: 'button', className: 'slc-link', 'aria-label': name, onClick: () => act(go) }, inner) : inner);
+            }));
+        }
         if (layout === 'pictures') {
             return h('ul', { className: 'slc-pics' }, ...items.map((it, i) => {
                 const go = target(it);
@@ -303,7 +326,10 @@ export function createAdminCardViews(React) {
         const usable = (list) => (list || []).filter((a) => (a.run ? !!onRun : true));
         const title = (p && p.title) || card.title;
         const age = card.state === 'pending' ? 'loading…' : card.state === 'stale' ? 'updating…' : adminCardAge(card.computedAt, now);
-        const header = h('header', { className: 'slc-head' }, h('h3', { className: 'slc-title', title }, title), age ? h('span', { className: 'slc-age' }, age) : null, onRefresh ? h('button', { type: 'button', className: 'slc-refresh', 'aria-label': `Refresh ${title}`, title: 'Refresh', disabled: refreshing, onClick: () => onRefresh(card) }, h(RefreshIcon, { spinning: refreshing || card.state === 'stale' })) : null);
+        const summary = props.view === 'summary';
+        const more = p && p.more && onAction ? h('button', { type: 'button', className: 'slc-more', onClick: () => act(p.more) }, p.more.label) : null;
+        const header = h('header', { className: 'slc-head' }, h('h3', { className: 'slc-title', title }, title), summary ? more : null, // beside the title, and the status beside the number: short
+        age ? h('span', { className: 'slc-age' }, age) : null, onRefresh ? h('button', { type: 'button', className: 'slc-refresh', 'aria-label': `Refresh ${title}`, title: 'Refresh', disabled: refreshing, onClick: () => onRefresh(card) }, h(RefreshIcon, { spinning: refreshing || card.state === 'stale' })) : null);
         let body;
         if (card.kind === 'component' && renderComponent) {
             body = renderComponent(card);
@@ -315,28 +341,28 @@ export function createAdminCardViews(React) {
         }
         else {
             const showEmpty = !!p.empty && (p.value == null || p.value === 0) && !(p.items || []).length && !p.details && !p.chart;
-            const maxItems = (_a = (p.layout === 'pictures' ? PICTURES_FOR_SIZE : ITEMS_FOR_SIZE)[size]) !== null && _a !== void 0 ? _a : 3;
+            const maxItems = props.view === 'full' ? Infinity : summary ? (p.layout === 'pictures' ? SUMMARY_PICTURES : SUMMARY_ROWS) : (_a = (p.layout === 'pictures' ? PICTURES_FOR_SIZE : ITEMS_FOR_SIZE)[size]) !== null && _a !== void 0 ? _a : 3;
             const items = (p.items || []).slice(0, maxItems).map((it) => (Object.assign(Object.assign({}, it), { menu: usable(it.menu) })));
             const actions = usable(p.actions).slice(0, size === 'small' ? 1 : 2);
             const emptyAction = p.empty && usable(p.empty.action ? [p.empty.action] : [])[0];
             const trendClass = p.trend && p.trend.good != null ? (p.trend.good ? ' slc-good' : ' slc-bad') : '';
             const arrow = p.trend ? (p.trend.direction === 'up' ? '▲ ' : p.trend.direction === 'down' ? '▼ ' : '') : '';
             body = h(React.Fragment, null, p.value != null && !showEmpty
-                ? h('div', { className: 'slc-valuerow' }, h('span', { className: `slc-value${typeof p.value === 'string' && p.value.length > 8 ? ' slc-text' : ''}` }, formatValue(p.value, lang), p.unit ? h('span', { className: 'slc-unit' }, p.unit) : null), p.label ? h('span', { className: 'slc-label' }, p.label) : null, p.trend ? h('span', { className: `slc-trend${trendClass}` }, arrow + (p.trend.label || '')) : null)
+                ? h('div', { className: 'slc-valuerow' }, h('span', { className: `slc-value${typeof p.value === 'string' && p.value.length > 8 ? ' slc-text' : ''}` }, formatValue(p.value, lang), p.unit ? h('span', { className: 'slc-unit' }, p.unit) : null), p.label ? h('span', { className: 'slc-label' }, p.label) : null, p.trend ? h('span', { className: `slc-trend${trendClass}` }, arrow + (p.trend.label || '')) : null, summary && p.status ? h(Badge, { status: p.status }) : null)
                 : null, showEmpty
                 ? h('div', { className: 'slc-empty' }, p.empty.text, emptyAction ? h('div', { className: 'slc-actions', style: { marginTop: 10 } }, h(ActionButton, { action: emptyAction, primary: true, disabled: busy, onClick: () => act(emptyAction) })) : null)
-                : null, p.status ? h('div', { className: `slc-status slc-tone-${p.status.tone}` }, h('span', { className: 'slc-dot', 'aria-hidden': true }), h('span', null, p.status.text)) : null, p.progress
+                : null, p.status && !(summary && p.value != null && !showEmpty) ? h('div', { className: `slc-status slc-tone-${p.status.tone}` }, h('span', { className: 'slc-dot', 'aria-hidden': true }), h('span', null, p.status.text)) : null, p.progress
                 ? h('div', { className: 'slc-progress' }, h('div', { className: 'slc-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': p.progress.total, 'aria-valuenow': p.progress.done }, h('span', { style: { width: `${Math.min(100, Math.round((p.progress.done / p.progress.total) * 100))}%` } })), h('span', null, p.progress.label || `${p.progress.done} of ${p.progress.total}`))
                 : null, p.chart && size !== 'small' ? h(Chart, { chart: p.chart, title, lang }) : null, p.details && size !== 'small'
                 ? h('dl', { className: 'slc-details' }, ...p.details.map((d, i) => h(React.Fragment, { key: i }, h('dt', null, d.label), h('dd', null, formatDate(d.value, { day: 'numeric', month: 'short', year: 'numeric' }, lang)))))
-                : null, items.length && !showEmpty ? h(Items, { items, layout: p.layout, lang, act, canOpen: !!onAction, options: words.options }) : null, p.more && onAction ? h('button', { type: 'button', className: 'slc-more', onClick: () => act(p.more) }, p.more.label) : null, said ? h('p', { className: `slc-note${said.bad ? ' slc-err' : ''}`, role: 'status', style: { margin: 0 } }, said.text) : null, asking
+                : null, items.length && !showEmpty ? h(Items, { items, layout: p.layout, lang, act, canOpen: !!onAction, options: words.options, strip: summary }) : null, summary ? null : more, said ? h('p', { className: `slc-note${said.bad ? ' slc-err' : ''}`, role: 'status', style: { margin: 0 } }, said.text) : null, asking
                 ? h('div', { className: 'slc-ask', role: 'group', 'aria-label': asking.label }, h('p', null, busy ? words.working : asking.confirm || `${asking.label}?`), h(ActionButton, { action: { label: asking.label, danger: asking.danger }, primary: true, disabled: busy, onClick: () => { void run(asking); } }), h(ActionButton, { action: { label: words.cancel }, primary: false, disabled: busy, onClick: () => setAsking(null) }))
                 : null, actions.length && !showEmpty && !asking
                 ? h('div', { className: 'slc-actions' }, ...actions.map((a, i) => h(ActionButton, { key: i, action: a, primary: i === 0 && !a.danger, onClick: () => act(a) })))
                 : null, card.state === 'error' && card.error ? h('p', { className: 'slc-note slc-err' }, `Couldn't refresh: ${card.error}`) : null);
         }
         return h('article', {
-            className: `slc-card slc-size-${size} slc-state-${card.state}${props.className ? ` ${props.className}` : ''}`,
+            className: `slc-card slc-size-${size} slc-state-${card.state}${summary ? ' slc-summary' : ''}${props.className ? ` ${props.className}` : ''}`,
             'aria-busy': card.state === 'pending' || card.state === 'stale' || refreshing ? true : undefined,
             'data-card': card.key,
         }, header, body);
