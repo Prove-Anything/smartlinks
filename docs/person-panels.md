@@ -6,6 +6,19 @@ it once. The **CRM's contact page** shows it, and so does **Messages**, beside t
 A panel is a glance. The work (moving a booking, a refund) stays on your app's own screen, which the panel
 opens.
 
+## What you get without one
+
+The platform shows two panels of its own, so don't build these:
+
+- **What they own:** the items they hold, where products are on.
+- **Bookings:** if your app keeps its bookings in the platform ([bookings.md](bookings.md)), theirs show already:
+  coming up and the last few, with what's unpaid. Each row opens your app, so publish the screen in `adminViews`:
+  `{ "id": "booking", "path": "/bookings/{bookingId}" }`. Without it, `event` (`{eventId}`, the slot) or `offering`
+  (`{offeringId}`) is used; with none, a button opens your app.
+
+Declare a panel when you know more than that, or when a row needs a button that does something. **An app with a
+person panel of its own gets no platform Bookings panel,** so yours must show the bookings too.
+
 ## Declare it
 
 In `app.manifest.json`:
