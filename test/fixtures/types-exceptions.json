@@ -423,6 +423,18 @@
   },
   {
    "rule": "unused",
+   "name": "AdminCardActionInput",
+   "status": "allowed",
+   "reason": "What an app's own card or panel function is called with; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "AdminCardAnswer",
+   "status": "allowed",
+   "reason": "What an app's own card or panel function returns after an action; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
    "name": "AdminMobileBundleManifest",
    "status": "allowed",
    "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."

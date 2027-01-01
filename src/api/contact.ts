@@ -2,6 +2,7 @@ import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, del, patch } from "../http"
 import type { ContactCompany } from "../types/companies"
+import type { AdminCardActionResult } from "../types/adminCards"
 import type { PersonPanel } from "../types/conversationExtensions"
 import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPublic, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult, ContactExportOptions, ContactExportResult, ContactBulkInput, ContactBulkResult } from "../types"
 
@@ -340,6 +341,17 @@ export namespace contacts {
       checkArgs("contacts.admin.listPanels({ collectionId, contactId })", arguments, false)
       const { collectionId, contactId } = params
       return request<ListResult<PersonPanel>>(`/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/panels`)
+    }
+
+    /**
+     * Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the
+     * panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md
+     * POST /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/action
+     */
+    export async function runPanelAction(panelId: string, params: { collectionId: string; contactId: string; appId: string; action: string; input?: Record<string, unknown> }): Promise<AdminCardActionResult> {
+      checkArgs("contacts.admin.runPanelAction(panelId, { collectionId, contactId, appId, action, … })", arguments, true)
+      const { collectionId, contactId, appId, ...body } = params
+      return post<AdminCardActionResult>(`/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/panels/${encodeURIComponent(appId)}/${encodeURIComponent(panelId)}/action`, body)
     }
 
     /**

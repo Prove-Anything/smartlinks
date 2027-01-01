@@ -332,6 +332,17 @@ export var contacts;
         }
         admin.listPanels = listPanels;
         /**
+         * Admin: run one of a person panel's actions (a button that has `run`). The app does it, and answers with the
+         * panel as it now stands. Ask the person first; the SDK's card view does. docs/person-panels.md
+         * POST /admin/collection/:collectionId/contacts/:contactId/panels/:appId/:panelId/action
+         */
+        async function runPanelAction(panelId, params) {
+            checkArgs("contacts.admin.runPanelAction(panelId, { collectionId, contactId, appId, action, … })", arguments, true);
+            const { collectionId, contactId, appId } = params, body = __rest(params, ["collectionId", "contactId", "appId"]);
+            return post(`/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/panels/${encodeURIComponent(appId)}/${encodeURIComponent(panelId)}/action`, body);
+        }
+        admin.runPanelAction = runPanelAction;
+        /**
          * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
          * POST /admin/collection/:collectionId/contacts/:keepContactId/merge
          *

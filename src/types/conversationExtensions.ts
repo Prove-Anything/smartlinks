@@ -9,7 +9,7 @@
  * - **Actions** open one of the app's admin views with the conversation as params.
  * - **suggestReply** asks the app's function for a reply; a person always reads and sends it.
  */
-import type { AdminCardPayload } from './adminCards'
+import type { AdminCardActionInput, AdminCardPayload } from './adminCards'
 
 /** The channels a conversation can be on. `chat` is a website chat handed to the team. */
 export type ConversationExtensionChannel = 'email' | 'sms' | 'whatsapp' | 'chat'
@@ -92,6 +92,8 @@ export interface ConversationForApp {
 export interface ConversationPanelInput {
   panel: string
   conversation: ConversationForApp
+  /** Somebody pressed a button that has `run`. Do it, then return the panel as it now stands. */
+  action?: AdminCardActionInput
 }
 
 /** One turn of the thread, oldest first. Notes for the team are left out. */
@@ -145,6 +147,8 @@ export interface PersonPanelInput {
   contact: { id: string; userId: string | null }
   /** The conversation open beside the panel in Messages; null on the contact page. */
   conversation: ConversationForApp | null
+  /** Somebody pressed a button that has `run`. Do it, then return the panel as it now stands. */
+  action?: AdminCardActionInput
 }
 
 /** One panel as a screen receives it: `payload`, or the `problem` that stopped it. */
