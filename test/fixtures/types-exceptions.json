@@ -1161,6 +1161,12 @@
   },
   {
    "rule": "unused",
+   "name": "ServerFunctionAllContacts",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
    "name": "ServerFunctionAsset",
    "status": "allowed",
    "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
@@ -1185,9 +1191,81 @@
   },
   {
    "rule": "unused",
+   "name": "ServerFunctionCase",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionCaseEntry",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionCaseEntryInput",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionCases",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionChannel",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionComms",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionCompanyReads",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionContact",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionContactInput",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionContactSearch",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
    "name": "ServerFunctionContext",
    "status": "allowed",
    "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionConversationMessage",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionConversations",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
   },
   {
    "rule": "unused",
@@ -1251,9 +1329,69 @@
   },
   {
    "rule": "unused",
+   "name": "ServerFunctionPage",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionReplies",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
    "name": "ServerFunctionSl",
    "status": "allowed",
    "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionTeam",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionTeamMessage",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionTeamResult",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionThread",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionThreadFilters",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionThreads",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionUserGroup",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionUserGroups",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
   },
   {
    "rule": "unused",
