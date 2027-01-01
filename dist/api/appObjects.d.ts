@@ -1,6 +1,6 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
-import type { AppCase, AdminAppCase, AdminAppThread, AdminAppRecord, AdminMatchResult, AdminResolveAllResult, CaseInput, CaseUpdateInput, AppendHistoryInput, CaseSummaryInput, CaseSummaryResult, CaseListOptions, AppThread, ThreadInput, ThreadUpdateInput, ReplyInput, ThreadListOptions, AppRecord, RecordInput, RecordCreateResult, RecordUpdateInput, RecordUpsertInput, RecordUpsertResult, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListOptions, PublicRecordListOptions, ResolveAllOptions, ResolveAllResult, PreviewRuleOptions, PreviewRuleResult, AggregateInput, AggregateResult, RelatedResult, BotCheckOptions } from '../types/appObjects.js';
+import type { AppCase, AdminAppCase, AdminAppThread, AdminAppRecord, AdminMatchResult, AdminResolveAllResult, CaseInput, CaseUpdateInput, AppendHistoryInput, CaseSummaryInput, CaseSummaryResult, CaseListOptions, AllCasesListOptions, CaseEntry, AdminCaseEntry, CaseEntryInput, CaseEntryListOptions, EraseCaseInput, AppThread, ThreadInput, ThreadUpdateInput, ReplyInput, ThreadListOptions, AppRecord, RecordInput, RecordCreateResult, RecordUpdateInput, RecordUpsertInput, RecordUpsertResult, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListOptions, PublicRecordListOptions, ResolveAllOptions, ResolveAllResult, PreviewRuleOptions, PreviewRuleResult, AggregateInput, AggregateResult, RelatedResult, BotCheckOptions } from '../types/appObjects.js';
 import type { Deleted } from "../types/common.js";
 /** An app's own data in a collection: records, cases, threads and option lists. */
 export declare namespace app {
@@ -149,6 +149,48 @@ export declare namespace app {
                 appId: string;
             } & CaseUpdateInput): Promise<AdminAppCase>;
             /**
+             * Every case in the collection, whichever app raised it, for the people who run the collection: what a
+             * staff queue reads. Each case names its `appId`. Takes the filters of `app.cases.admin.list`, and
+             * `appId` to narrow it to one app.
+             * GET /admin/collection/:collectionId/cases
+             *
+             * @example
+             * ```ts
+             * // What is overdue across the business, the most urgent first
+             * await app.cases.admin.listAll({ collectionId, overdue: true, orderBy: [{ priority: 'asc' }, { dueAt: 'asc' }] })
+             * ```
+             */
+            function listAll(named: {
+                collectionId: string;
+            } & AllCasesListOptions): Promise<ListResult<AdminAppCase>>;
+            /** {@link cases.entries} through the admin route: every entry, with who did it. */
+            function entries(caseId: string, params: {
+                collectionId: string;
+                appId: string;
+            } & CaseEntryListOptions): Promise<ListResult<AdminCaseEntry>>;
+            /**
+             * Add a note for the team or an update for the customer to a case's timeline. An `update` from staff
+             * is the case's first response when it has had none. A `change` cannot be written by hand
+             * (`INVALID_ENTRY`): the platform writes those as the case changes.
+             * POST /cases/:caseId/entries
+             */
+            function addEntry(caseId: string, params: {
+                collectionId: string;
+                appId: string;
+            } & CaseEntryInput): Promise<AdminCaseEntry>;
+            /**
+             * Erase the customer from a case, for good. It clears the links to the person (contact, signed-in user,
+             * company, and the exact item unless the case is marked `evidence`), replaces the three zones with
+             * `keep`, and empties every note and update on the timeline.
+             * The case, its status history and its dates stay, so reports still add up. It cannot be undone, and it
+             * is safe to repeat. Files an entry pointed at are yours to remove first. Answers the case as it now is.
+             * POST /cases/:caseId/erase
+             */
+            function erase(caseId: string, params: {
+                collectionId: string;
+                appId: string;
+            } & EraseCaseInput): Promise<AdminAppCase>;
+            /**
              * The standard query on an app's cases (admin only): filter, sort, page, count and total in one
              * call, reaching into a case's own fields by path (docs/standard-query.md).
              * POST /admin/collection/:collectionId/app/:appId/cases/query
@@ -228,6 +270,16 @@ export declare namespace app {
                 appId: string;
             }): Promise<RelatedResult>;
         }
+        /**
+         * A case's timeline, oldest first: `{ items, nextCursor }`. The case's own customer gets the entries
+         * written for them (`update`), without who wrote each; the team gets every entry through
+         * `app.cases.admin.entries`.
+         * GET /cases/:caseId/entries
+         */
+        function entries(caseId: string, params: {
+            collectionId: string;
+            appId: string;
+        } & CaseEntryListOptions): Promise<ListResult<CaseEntry>>;
         /**
          * The admin functions or the public ones, by the `isAdmin` the host passed in:
          * `app.cases.adminIf(isAdmin).get(…)`. Always admin is `app.cases.admin.get(…)`; always public is

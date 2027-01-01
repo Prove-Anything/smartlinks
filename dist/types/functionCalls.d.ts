@@ -1,6 +1,6 @@
 import type { Contact } from './contact.js';
 import type { UserGroupChange, UserGroupHistoryOptions, UserGroupRef } from './userGroups.js';
-import type { AdminAppCase, AdminAppThread, CaseInput, CaseUpdateInput, CaseSummaryInput, CaseSummaryResult, ThreadInput, ThreadUpdateInput, ReplyInput, AggregateInput, AggregateResult } from './appObjects.js';
+import type { AdminAppCase, AdminAppThread, CaseInput, CaseUpdateInput, CaseEntryInput, CaseEntryListOptions, EraseCaseInput, CaseSummaryInput, CaseSummaryResult, ThreadInput, ThreadUpdateInput, ReplyInput, AggregateInput, AggregateResult } from './appObjects.js';
 import type { CompanySuggestion } from './companies.js';
 import type { StandardQuery, QueryResult, QueryDescription } from './query.js';
 import type { ServerFunctionReply } from './appManifest.js';
@@ -217,16 +217,61 @@ export interface ServerFunctionCaseEntry {
     /** On the answer to an `addEntry` whose `key` was used before: this is the line added the first time. */
     existing?: true;
 }
-export interface ServerFunctionCaseEntryInput {
-    kind: 'note' | 'update';
-    text?: string;
-    files?: unknown[];
-    data?: Record<string, unknown>;
-    /** Your own name for this line (`mail-<message id>`). A second add with the same key writes nothing. */
-    key?: string;
+/** A line for a case's history, as a function writes it: it may also say who it was. */
+export interface ServerFunctionCaseEntryInput extends CaseEntryInput {
+    /** The login id of who it was. Default: the signed-in caller. */
     by?: string;
-    /** Who it was. Default `'app'`. An `update` by `'staff'` counts as the first reply. */
+    /**
+     * Who it was. Default `'app'` in `addEntry`, and whoever is saving in `update`. An `update` by
+     * `'staff'` counts as the first reply.
+     */
     byType?: 'staff' | 'customer' | 'app';
+}
+/** A date range: on or after `gte`, on or before `lte`, each a full date and time. */
+type CaseDates = {
+    gte?: string;
+    lte?: string;
+};
+/** `ctx.sl.cases.query`. Filters are written as text: `status: 'in:open,waiting'`, `orderBy: 'priority:asc,dueAt:asc'`. */
+export interface ServerFunctionCaseFilters {
+    status?: string;
+    category?: string;
+    /** One priority, or `'gte:2'` / `'lte:2'`. */
+    priority?: string | number;
+    /** A login id, or `'__null__'` for nobody yet. */
+    assignedTo?: string;
+    contactId?: string;
+    companyId?: string;
+    productId?: string;
+    proofId?: string;
+    ref?: string;
+    customId?: string;
+    sourceSystem?: string;
+    createdAt?: CaseDates;
+    updatedAt?: CaseDates;
+    closedAt?: CaseDates;
+    dueAt?: CaseDates;
+    /** Only cases that are open and past a response target now. */
+    overdue?: boolean | 'true';
+    /**
+     * Top-level keys of the case's `data` zone: an exact match, an `in:a,b` list, or an array of values. A
+     * stored number or true/false matches its text. 10 keys at most.
+     */
+    dataFilter?: Record<string, string | string[]>;
+    /** The same on the `owner` zone. */
+    ownerFilter?: Record<string, string | string[]>;
+    /** The same on the `admin` zone: `{ coverStatus: 'in' }`. */
+    adminFilter?: Record<string, string | string[]>;
+    /** Only cases where one of `qFields` contains these words. */
+    q?: string;
+    /** Where `q` looks, 8 at most: `'ref,customId,data.serial,owner.name'`. Default `'ref,customId'`. */
+    qFields?: string;
+    orderBy?: string;
+    /** 25 unless you say; 100 at most. */
+    limit?: number;
+    cursor?: string;
+    /** Any other filter of the admin list, as text. */
+    [filter: string]: unknown;
 }
 /**
  * This app's own cases: `sl:cases:read` / `:write`, and collection authority, since a case holds a
@@ -234,38 +279,26 @@ export interface ServerFunctionCaseEntryInput {
  */
 export interface ServerFunctionCases {
     /** `once`: your own key for "open this case once". A repeat answers the first case, with `existing: true`. */
-    create(input: CaseInput & {
-        once?: string;
-        dueAt?: string;
-        firstResponseDueAt?: string;
-    }): Promise<ServerFunctionCase>;
+    create(input: CaseInput): Promise<ServerFunctionCase>;
     get(caseId: string): Promise<ServerFunctionCase | null>;
     /**
      * `ifRev`: save only if the case is still at that `rev`, otherwise `CONDITION_FAILED` with the case as it
      * now is in `details.current`. `entries`: lines for its history, written with the change or not at all.
+     * Both go in the third argument, not among the fields.
      */
-    update(caseId: string, patch: CaseUpdateInput & {
-        dueAt?: string | null;
-        firstResponseDueAt?: string | null;
-        firstResponseAt?: string | true;
+    update(caseId: string, patch: Omit<CaseUpdateInput, 'ifRev' | 'entries'> & {
+        ifRev?: never;
+        entries?: never;
     }, opts?: {
         ifRev?: number;
         entries?: ServerFunctionCaseEntryInput[];
     }): Promise<ServerFunctionCase | null>;
-    /** The filters of the admin list, as text: `status`, `category`, `assignedTo`, `contactId`, `overdue: 'true'`… */
-    query(params?: {
-        limit?: number;
-        cursor?: string;
-        [filter: string]: unknown;
-    }): Promise<ServerFunctionPage<ServerFunctionCase> & {
+    /** The app's cases, by the filters of the admin list, the app's own fields, and words. */
+    query(params?: ServerFunctionCaseFilters): Promise<ServerFunctionPage<ServerFunctionCase> & {
         count: number;
     }>;
     /** Its history, oldest first. `null`: no such case. */
-    entries(caseId: string, params?: {
-        kind?: 'change' | 'note' | 'update';
-        limit?: number;
-        cursor?: string;
-    }): Promise<ServerFunctionPage<ServerFunctionCaseEntry> | null>;
+    entries(caseId: string, params?: CaseEntryListOptions): Promise<ServerFunctionPage<ServerFunctionCaseEntry> | null>;
     addEntry(caseId: string, entry: ServerFunctionCaseEntryInput): Promise<ServerFunctionCaseEntry | null>;
     aggregate(params?: AggregateInput): Promise<AggregateResult>;
     summary(params?: CaseSummaryInput): Promise<CaseSummaryResult>;
@@ -273,14 +306,7 @@ export interface ServerFunctionCases {
      * Erases the customer from one case for good: their links, the zones (less what you `keep`) and the words
      * of its history. Needs `sl:cases:erase`, which `:write` does not include.
      */
-    erase(caseId: string, opts?: {
-        keep?: {
-            data?: Record<string, unknown>;
-            owner?: Record<string, unknown>;
-            admin?: Record<string, unknown>;
-        };
-        ifRev?: number;
-    }): Promise<ServerFunctionCase | null>;
+    erase(caseId: string, opts?: EraseCaseInput): Promise<ServerFunctionCase | null>;
 }
 /**
  * A thread as the function may see it. With collection authority, all of it. Running as the caller, `admin`
@@ -409,3 +435,4 @@ export interface ServerFunctionReplies {
         id: string;
     } & Record<string, any>) | null>;
 }
+export {};

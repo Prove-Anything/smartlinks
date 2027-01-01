@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.43  |  Generated: 2027-01-01T15:45:53.349Z
+Version: 3.0.0-alpha.44  |  Generated: 2027-01-01T16:31:49.172Z
 
 This is a concise summary of all available API functions and types.
 
@@ -3391,6 +3391,38 @@ interface AdminAppObject {
 }
 ```
 
+**CaseEntry** (interface)
+```typescript
+interface CaseEntry {
+  id: string
+  caseId: string
+  kind: 'change' | 'note' | 'update'
+  visibility: 'staff' | 'customer'
+  byType: 'staff' | 'customer' | 'app' | 'system' | null
+  createdAt: string
+  data: Record<string, unknown>
+}
+```
+
+**EraseCaseInput** (interface)
+```typescript
+interface EraseCaseInput {
+  keep?: { data?: Record<string, unknown>; owner?: Record<string, unknown>; admin?: Record<string, unknown> }
+  ifRev?: number
+}
+```
+
+**CaseEntryInput** (interface)
+```typescript
+interface CaseEntryInput {
+  kind: 'note' | 'update'
+  text?: string
+  files?: unknown[]
+  data?: Record<string, unknown>
+  key?: string
+}
+```
+
 **CaseInput** (interface)
 ```typescript
 interface CaseInput {
@@ -3400,6 +3432,8 @@ interface CaseInput {
   priority?: number
   category?: string
   assignedTo?: string // admin only
+  dueAt?: string
+  firstResponseDueAt?: string
   productId?: string
   proofId?: string
   contactId?: string
@@ -3407,6 +3441,7 @@ interface CaseInput {
   data?: Record<string, unknown>
   owner?: Record<string, unknown>
   admin?: Record<string, unknown> // admin only
+  once?: string
 }
 ```
 
@@ -3422,6 +3457,11 @@ interface CaseUpdateInput {
   assignedTo?: string
   ref?: string
   companyId?: string | null
+  dueAt?: string | null
+  firstResponseDueAt?: string | null
+  firstResponseAt?: string | true
+  ifRev?: number
+  entries?: CaseEntryInput[]
 }
 ```
 
@@ -3450,6 +3490,30 @@ interface CaseSummaryResult {
   byStatus: Record<string, number>
   byPriority: Record<string, number>
   trend: { week: string; count: number }[]
+  firstResponse: { count: number; avgSeconds: number | null; p50Seconds: number | null }
+  targets: CaseTargetFigures
+  overdue: number
+  byCategory: (CaseGroupFigures & { category: string | null })[]
+  byAssignee: (CaseGroupFigures & { assignedTo: string | null })[]
+}
+```
+
+**CaseTargetFigures** (interface)
+```typescript
+interface CaseTargetFigures {
+  firstResponse: { met: number; missed: number; metShare: number | null }
+  resolve: { met: number; missed: number; metShare: number | null }
+}
+```
+
+**CaseGroupFigures** (interface)
+```typescript
+interface CaseGroupFigures {
+  total: number
+  firstResponse: { count: number; avgSeconds: number | null; p50Seconds: number | null }
+  avgCloseSeconds: number | null
+  targets: CaseTargetFigures
+  overdue: number
 }
 ```
 
@@ -9050,38 +9114,53 @@ interface ServerFunctionCaseEntry {
 }
 ```
 
-**ServerFunctionCaseEntryInput** (interface)
+**ServerFunctionCaseFilters** (interface)
 ```typescript
-interface ServerFunctionCaseEntryInput {
-  kind: 'note' | 'update'
-  text?: string
-  files?: unknown[]
-  data?: Record<string, unknown>
-  key?: string
-  by?: string
-  byType?: 'staff' | 'customer' | 'app'
+interface ServerFunctionCaseFilters {
+  status?: string
+  category?: string
+  priority?: string | number
+  assignedTo?: string
+  contactId?: string
+  companyId?: string
+  productId?: string
+  proofId?: string
+  ref?: string
+  customId?: string
+  sourceSystem?: string
+  createdAt?: CaseDates
+  updatedAt?: CaseDates
+  closedAt?: CaseDates
+  dueAt?: CaseDates
+  overdue?: boolean | 'true'
+  dataFilter?: Record<string, string | string[]>
+  ownerFilter?: Record<string, string | string[]>
+  adminFilter?: Record<string, string | string[]>
+  q?: string
+  qFields?: string
+  orderBy?: string
+  limit?: number
+  cursor?: string
+  [filter: string]: unknown
 }
 ```
 
 **ServerFunctionCases** (interface)
 ```typescript
 interface ServerFunctionCases {
-  create(input: CaseInput & { once?: string; dueAt?: string; firstResponseDueAt?: string }): Promise<ServerFunctionCase>
+  create(input: CaseInput): Promise<ServerFunctionCase>
   get(caseId: string): Promise<ServerFunctionCase | null>
   update(
   caseId: string,
-  patch: CaseUpdateInput & { dueAt?: string | null; firstResponseDueAt?: string | null; firstResponseAt?: string | true },
+  patch: Omit<CaseUpdateInput, 'ifRev' | 'entries'> & { ifRev?: never; entries?: never },
   opts?: { ifRev?: number; entries?: ServerFunctionCaseEntryInput[] },
   ): Promise<ServerFunctionCase | null>
-  query(params?: { limit?: number; cursor?: string; [filter: string]: unknown }): Promise<ServerFunctionPage<ServerFunctionCase> & { count: number }>
-  entries(caseId: string, params?: { kind?: 'change' | 'note' | 'update'; limit?: number; cursor?: string }): Promise<ServerFunctionPage<ServerFunctionCaseEntry> | null>
+  query(params?: ServerFunctionCaseFilters): Promise<ServerFunctionPage<ServerFunctionCase> & { count: number }>
+  entries(caseId: string, params?: CaseEntryListOptions): Promise<ServerFunctionPage<ServerFunctionCaseEntry> | null>
   addEntry(caseId: string, entry: ServerFunctionCaseEntryInput): Promise<ServerFunctionCaseEntry | null>
   aggregate(params?: AggregateInput): Promise<AggregateResult>
   summary(params?: CaseSummaryInput): Promise<CaseSummaryResult>
-  erase(
-  caseId: string,
-  opts?: { keep?: { data?: Record<string, unknown>; owner?: Record<string, unknown>; admin?: Record<string, unknown> }; ifRev?: number },
-  ): Promise<ServerFunctionCase | null>
+  erase(caseId: string, opts?: EraseCaseInput): Promise<ServerFunctionCase | null>
 }
 ```
 
@@ -15024,6 +15103,9 @@ Get a single case by ID GET /cases/:caseId
 **update**(caseId: string, params: { collectionId: string; appId: string } & CaseUpdateInput) → `Promise<AppCase>`
 Update a case PATCH /cases/:caseId Admin can update any field, public (owner) can only update data and owner zones
 
+**entries**(caseId: string, params: { collectionId: string; appId: string } & CaseEntryListOptions) → `Promise<ListResult<CaseEntry>>`
+A case's timeline, oldest first: `{ items, nextCursor }`. The case's own customer gets the entries written for them (`update`), without who wrote each; the team gets every entry through `app.cases.admin.entries`. GET /cases/:caseId/entries
+
 **adminIf**(isAdmin: true) → `typeof admin
   export function adminIf(isAdmin: false): typeof cases
   export function adminIf(isAdmin: boolean): typeof admin | typeof cases
@@ -15043,6 +15125,18 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `ap
 
 **update**(caseId: string, params: { collectionId: string; appId: string } & CaseUpdateInput) → `Promise<AdminAppCase>`
 {@link cases.update} through the admin route.
+
+**listAll**(named: { collectionId: string } & AllCasesListOptions) → `Promise<ListResult<AdminAppCase>>`
+Every case in the collection, whichever app raised it, for the people who run the collection: what a staff queue reads. Each case names its `appId`. Takes the filters of `app.cases.admin.list`, and `appId` to narrow it to one app. GET /admin/collection/:collectionId/cases ```ts // What is overdue across the business, the most urgent first await app.cases.admin.listAll({ collectionId, overdue: true, orderBy: [{ priority: 'asc' }, { dueAt: 'asc' }] }) ```
+
+**entries**(caseId: string, params: { collectionId: string; appId: string } & CaseEntryListOptions) → `Promise<ListResult<AdminCaseEntry>>`
+{@link cases.entries} through the admin route: every entry, with who did it.
+
+**addEntry**(caseId: string, params: { collectionId: string; appId: string } & CaseEntryInput) → `Promise<AdminCaseEntry>`
+Add a note for the team or an update for the customer to a case's timeline. An `update` from staff is the case's first response when it has had none. A `change` cannot be written by hand (`INVALID_ENTRY`): the platform writes those as the case changes. POST /cases/:caseId/entries
+
+**erase**(caseId: string, params: { collectionId: string; appId: string } & EraseCaseInput) → `Promise<AdminAppCase>`
+Erase the customer from a case, for good. It clears the links to the person (contact, signed-in user, company, and the exact item unless the case is marked `evidence`), replaces the three zones with `keep`, and empties every note and update on the timeline. The case, its status history and its dates stay, so reports still add up. It cannot be undone, and it is safe to repeat. Files an entry pointed at are yours to remove first. Answers the case as it now is. POST /cases/:caseId/erase
 
 **query**(params: { collectionId: string; appId: string } & StandardQuery) → `Promise<QueryResult>`
 The standard query on an app's cases (admin only): filter, sort, page, count and total in one call, reaching into a case's own fields by path (docs/standard-query.md). POST /admin/collection/:collectionId/app/:appId/cases/query Fields: id, ref, customId, status, priority, category, assignedTo, visibility, productId, proofId, contactId, companyId, createdAt, updatedAt, closedAt, and the documents data, owner and admin, reached by path: `"data.reason"`. Follows a case to its `contact`, its `company` and its `product`. ```typescript // The open cases, by kind await app.cases.admin.query({ collectionId, appId, where: { status: 'open' }, groupBy: ['category'], aggregates: { cases: { count: true } }, }) // The longest-open cases nobody has picked up, with who they are for await app.cases.admin.query({ collectionId, appId, where: { closedAt: { isNull: true }, assignedTo: { isNull: true } }, orderBy: [{ createdAt: 'asc' }], limit: 20, select: ['ref', 'category', 'createdAt', 'data.reason'], expand: { contact: ['firstName', 'email'] }, }) ```

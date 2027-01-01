@@ -209,6 +209,59 @@ export var app;
             }
             admin.update = update;
             /**
+             * Every case in the collection, whichever app raised it, for the people who run the collection: what a
+             * staff queue reads. Each case names its `appId`. Takes the filters of `app.cases.admin.list`, and
+             * `appId` to narrow it to one app.
+             * GET /admin/collection/:collectionId/cases
+             *
+             * @example
+             * ```ts
+             * // What is overdue across the business, the most urgent first
+             * await app.cases.admin.listAll({ collectionId, overdue: true, orderBy: [{ priority: 'asc' }, { dueAt: 'asc' }] })
+             * ```
+             */
+            async function listAll(named) {
+                checkArgs("app.cases.admin.listAll({ collectionId, … })", arguments, false);
+                const { collectionId } = named, params = __rest(named, ["collectionId"]);
+                return request(`/admin/collection/${encodeURIComponent(collectionId)}/cases${appListQuery(params)}`);
+            }
+            admin.listAll = listAll;
+            /** {@link cases.entries} through the admin route: every entry, with who did it. */
+            async function entries(caseId, params) {
+                checkArgs("app.cases.admin.entries(caseId, { collectionId, appId, … })", arguments, true);
+                const { collectionId, appId } = params, options = __rest(params, ["collectionId", "appId"]);
+                return _entries(true, collectionId, appId, caseId, options);
+            }
+            admin.entries = entries;
+            /**
+             * Add a note for the team or an update for the customer to a case's timeline. An `update` from staff
+             * is the case's first response when it has had none. A `change` cannot be written by hand
+             * (`INVALID_ENTRY`): the platform writes those as the case changes.
+             * POST /cases/:caseId/entries
+             */
+            async function addEntry(caseId, params) {
+                checkArgs("app.cases.admin.addEntry(caseId, { collectionId, appId, … })", arguments, true);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}/entries`;
+                return post(path, input);
+            }
+            admin.addEntry = addEntry;
+            /**
+             * Erase the customer from a case, for good. It clears the links to the person (contact, signed-in user,
+             * company, and the exact item unless the case is marked `evidence`), replaces the three zones with
+             * `keep`, and empties every note and update on the timeline.
+             * The case, its status history and its dates stay, so reports still add up. It cannot be undone, and it
+             * is safe to repeat. Files an entry pointed at are yours to remove first. Answers the case as it now is.
+             * POST /cases/:caseId/erase
+             */
+            async function erase(caseId, params) {
+                checkArgs("app.cases.admin.erase(caseId, { collectionId, appId, … })", arguments, true);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}/erase`;
+                return post(path, input);
+            }
+            admin.erase = erase;
+            /**
              * The standard query on an app's cases (admin only): filter, sort, page, count and total in one
              * call, reaching into a case's own fields by path (docs/standard-query.md).
              * POST /admin/collection/:collectionId/app/:appId/cases/query
@@ -307,6 +360,22 @@ export var app;
             }
             admin.related = related;
         })(admin = cases.admin || (cases.admin = {}));
+        /**
+         * A case's timeline, oldest first: `{ items, nextCursor }`. The case's own customer gets the entries
+         * written for them (`update`), without who wrote each; the team gets every entry through
+         * `app.cases.admin.entries`.
+         * GET /cases/:caseId/entries
+         */
+        async function entries(caseId, params) {
+            checkArgs("app.cases.entries(caseId, { collectionId, appId, … })", arguments, true);
+            const { collectionId, appId } = params, options = __rest(params, ["collectionId", "appId"]);
+            return _entries(false, collectionId, appId, caseId, options);
+        }
+        cases.entries = entries;
+        async function _entries(admin, collectionId, appId, caseId, options) {
+            const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}/entries`;
+            return request(`${path}${listQuery(options)}`);
+        }
         function adminIf(isAdmin) {
             return pickAdmin('app.cases', isAdmin, admin, cases);
         }
@@ -994,11 +1063,12 @@ export var app;
     })(records = app.records || (app.records = {}));
 })(app || (app = {})); // end namespace app
 // ==================== HELPERS ====================
+const ZONE_FILTERS = new Set(['dataFilter', 'ownerFilter', 'adminFilter']);
 /**
  * The query string of a cases / threads / records list, in the order the options were given. Paging and
  * the standard words (`q`, `orderBy`, a date range) go through `listQuery`. Two filters keep their own
- * spelling: `parentIds` is sent comma-joined, and `dataFilter` as `dataFilter[key]=value` (repeated for
- * an array of values).
+ * spelling: `parentIds` is sent comma-joined, and `dataFilter` (with a case's `ownerFilter` and
+ * `adminFilter`) as `dataFilter[key]=value` (repeated for an array of values).
  */
 function appListQuery(params) {
     if (!params)
@@ -1007,7 +1077,7 @@ function appListQuery(params) {
     for (const [key, value] of Object.entries(params)) {
         if (value === undefined || value === null)
             continue;
-        if (key === 'dataFilter' && typeof value === 'object' && !Array.isArray(value)) {
+        if (ZONE_FILTERS.has(key) && typeof value === 'object' && !Array.isArray(value)) {
             for (const [sub, subValue] of Object.entries(value)) {
                 for (const v of Array.isArray(subValue) ? subValue : [subValue]) {
                     if (v === undefined || v === null)

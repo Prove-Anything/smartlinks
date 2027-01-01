@@ -161,10 +161,95 @@ export interface AppCase extends AppObject {
     priority?: number | null;
     category: string | null;
     closedAt: string | null;
+    /**
+     * How many times people and apps have saved it. Send it back as `ifRev` to save only if nobody has saved
+     * since you read it (docs/app-objects.md "Safe saving and no duplicates").
+     */
+    rev: number;
+    /** On the answer to a create that named a `once` key already used: this is the case made the first time. */
+    existing?: true;
 }
-/** A case as the business sees it (`app.cases.admin.*`). */
+/**
+ * A case as the business sees it (`app.cases.admin.*`).
+ *
+ * The times below come from the app's response targets (its `caseTargets` setting, docs/app-objects.md
+ * "Response targets"). Each is left out while it is empty, so an app with no targets sees none of them.
+ */
 export interface AdminAppCase extends AppCase, AdminAppObject {
     assignedTo: string | null;
+    /** When the first reply from the team is due. */
+    firstResponseDueAt?: string;
+    /** When the team first replied. Recorded once. */
+    firstResponseAt?: string;
+    /** When it should be solved by. Moves on by the time the case waits on the customer. */
+    dueAt?: string;
+    /** Since when the solved-by clock has been stopped, while the status is a waiting one. */
+    pausedAt?: string;
+    /** When it was flagged for a late first reply (`case.overdue`, target `firstResponse`). */
+    firstResponseOverdueAt?: string;
+    /** When it was flagged as past its solved-by time (`case.overdue`, target `resolve`). */
+    overdueAt?: string;
+}
+/**
+ * One entry on a case's timeline. Entries are only ever added: nothing changes or removes one.
+ * - `change`: written by the platform when status, priority, assignee or category changes, a due time is
+ *   set by hand, the first reply is recorded or a target is passed. `data` is `{ field, from, to }`.
+ * - `note`: words and files for the team. `data` is `{ text?, files?, … }`.
+ * - `update`: something for the customer to see. `data` is `{ text?, files?, … }`.
+ */
+export interface CaseEntry {
+    id: string;
+    caseId: string;
+    kind: 'change' | 'note' | 'update';
+    /** Who may read it: the team only, or the case's customer too. */
+    visibility: 'staff' | 'customer';
+    /** What kind of person or thing did it. */
+    byType: 'staff' | 'customer' | 'app' | 'system' | null;
+    createdAt: string;
+    data: Record<string, unknown>;
+}
+/** A timeline entry as the business sees it: with who did it. */
+export interface AdminCaseEntry extends CaseEntry {
+    appId: string;
+    /** The login id of who did it, when a person did. */
+    by: string | null;
+    /** The key it was added with, when it had one. */
+    key?: string;
+    /** On the answer to an add whose `key` was already on the case: this is the entry added the first time. */
+    existing?: true;
+}
+/** What to keep when a customer is erased from a case (`app.cases.admin.erase`). */
+export interface EraseCaseInput {
+    /**
+     * The whole of what stays in each zone. A zone left out is emptied. Keep what your reports count (the
+     * product, the outcome, the money), nothing that says who the customer was.
+     */
+    keep?: {
+        data?: Record<string, unknown>;
+        owner?: Record<string, unknown>;
+        admin?: Record<string, unknown>;
+    };
+    /** Erase only if the case is still at this `rev`; otherwise `CONDITION_FAILED` with the case as it now is. */
+    ifRev?: number;
+}
+/** Options for a case's timeline (`app.cases.entries`, `app.cases.admin.entries`). */
+export interface CaseEntryListOptions extends ListOptions {
+    /** Only entries of this kind. */
+    kind?: 'change' | 'note' | 'update';
+}
+/** A note for the team or an update for the customer. A `change` cannot be written by hand. */
+export interface CaseEntryInput {
+    kind: 'note' | 'update';
+    text?: string;
+    /** Files to show with it, as the app stores them (ids or addresses). */
+    files?: unknown[];
+    /** Anything else the app keeps on the entry, such as `{ offer: 'repair' }`. */
+    data?: Record<string, unknown>;
+    /**
+     * Your own name for this one entry, such as `mail-<message id>` for an emailed reply (200 characters at
+     * most). A second add with the same key on the same case writes nothing and answers the first.
+     */
+    key?: string;
 }
 /**
  * Input for creating a new case
@@ -176,6 +261,10 @@ export interface CaseInput {
     priority?: number;
     category?: string;
     assignedTo?: string;
+    /** Solved-by time set by hand, in place of the app's response targets. Staff only. */
+    dueAt?: string;
+    /** First-reply time set by hand, in place of the app's response targets. Staff only. */
+    firstResponseDueAt?: string;
     productId?: string;
     proofId?: string;
     contactId?: string;
@@ -187,6 +276,12 @@ export interface CaseInput {
     data?: Record<string, unknown>;
     owner?: Record<string, unknown>;
     admin?: Record<string, unknown>;
+    /**
+     * Your own key for "open this case once", such as a form's submit id (200 characters at most). A second
+     * create with the same key in the same app opens nothing and answers the first case, with
+     * `existing: true`. Staff only: a customer's create ignores it.
+     */
+    once?: string;
 }
 /**
  * Input for updating a case
@@ -202,6 +297,27 @@ export interface CaseUpdateInput {
     ref?: string;
     /** The company it is for: a company's id, or `null` for none. Staff only. */
     companyId?: string | null;
+    /** Solved-by time set by hand; it then stays put when the priority changes. `null` clears it. Staff only. */
+    dueAt?: string | null;
+    /** First-reply time set by hand. `null` clears it. Staff only. */
+    firstResponseDueAt?: string | null;
+    /**
+     * For an app that replies its own way: `true` (now) or a time. Recorded once; a second one is ignored.
+     * A staff reply in a conversation about the case, in a thread under it, or a staff `update` on its
+     * timeline records it without this. Staff only.
+     */
+    firstResponseAt?: string | true;
+    /**
+     * Save only if the case is still at this `rev` (the one on the case as you read it). If someone saved
+     * since, nothing is written and the call fails with `CONDITION_FAILED` (409); the case as it now is comes
+     * with the error as `details.current`. Read it, decide again and save again.
+     */
+    ifRev?: number;
+    /**
+     * Timeline entries of your own, written with this change or not at all. 20 at most. One whose `key` is
+     * already on the case is skipped. Staff only.
+     */
+    entries?: CaseEntryInput[];
 }
 /**
  * Input for appending to case history
@@ -233,6 +349,47 @@ export interface CaseSummaryResult {
         week: string;
         count: number;
     }[];
+    /** How many cases have had a first reply from the team, and how long it took. */
+    firstResponse: {
+        count: number;
+        avgSeconds: number | null;
+        p50Seconds: number | null;
+    };
+    /** Cases that met and missed each response target. */
+    targets: CaseTargetFigures;
+    /** Open now and past a target. */
+    overdue: number;
+    byCategory: (CaseGroupFigures & {
+        category: string | null;
+    })[];
+    byAssignee: (CaseGroupFigures & {
+        assignedTo: string | null;
+    })[];
+}
+/** Met and missed for each target. `metShare` is 0 to 1, or `null` when no case had the target. */
+export interface CaseTargetFigures {
+    firstResponse: {
+        met: number;
+        missed: number;
+        metShare: number | null;
+    };
+    resolve: {
+        met: number;
+        missed: number;
+        metShare: number | null;
+    };
+}
+/** One row of `byCategory` or `byAssignee` in a case summary. */
+export interface CaseGroupFigures {
+    total: number;
+    firstResponse: {
+        count: number;
+        avgSeconds: number | null;
+        p50Seconds: number | null;
+    };
+    avgCloseSeconds: number | null;
+    targets: CaseTargetFigures;
+    overdue: number;
 }
 /**
  * Query parameters for listing cases
@@ -252,8 +409,35 @@ export interface CaseListOptions extends AppObjectListOptions {
     assignedTo?: string;
     /** Closed on or after `gte`, on or before `lte`. */
     closedAt?: DateRange;
-    /** Sort keys, most important first: `[{ priority: 'desc' }, { createdAt: 'asc' }]`. */
-    orderBy?: OrderBy<'createdAt' | 'updatedAt' | 'closedAt' | 'priority' | 'status' | 'category' | 'ref' | 'customId' | 'sourceSystem'>;
+    /** Due to be solved on or after `gte`, on or before `lte`. Staff only. */
+    dueAt?: DateRange;
+    /** `true`: only cases that are open and past a response target now. Staff only. */
+    overdue?: boolean;
+    /**
+     * Staff only: filter on top-level keys of the case's `data` zone. Each value is an exact match, an
+     * `in:a,b,c` list, or an array of values (any match). Values are text; a stored number or true/false
+     * matches its text. 10 keys at most. Example: `{ item: 'Kettle' }`.
+     */
+    dataFilter?: Record<string, string | string[]>;
+    /** Staff only: the same filter on the `owner` zone. */
+    ownerFilter?: Record<string, string | string[]>;
+    /** Staff only: the same filter on the `admin` zone. Example: `{ coverStatus: 'in', teamId: 'in:north,south' }`. */
+    adminFilter?: Record<string, string | string[]>;
+    /** Staff only: only cases where one of `qFields` contains these words (capitals do not matter). */
+    q?: string;
+    /**
+     * Staff only: where `q` looks, comma-separated, 8 at most: `ref`, `customId`, and top-level keys of a
+     * zone (`data.serial`, `owner.name`, `admin.parcel`; a bare name is a key of `data`). Default
+     * `'ref,customId'`.
+     */
+    qFields?: string;
+    /** Sort keys, most important first: `[{ priority: 'desc' }, { createdAt: 'asc' }]`. The two due times are staff only. */
+    orderBy?: OrderBy<'createdAt' | 'updatedAt' | 'closedAt' | 'priority' | 'status' | 'category' | 'ref' | 'customId' | 'sourceSystem' | 'dueAt' | 'firstResponseDueAt'>;
+}
+/** Options for the list of every app's cases in a collection (`app.cases.admin.listAll`). */
+export interface AllCasesListOptions extends CaseListOptions {
+    /** Only the cases this app raised. Left out: every app's. */
+    appId?: string;
 }
 /**
  * Reply entry in a thread

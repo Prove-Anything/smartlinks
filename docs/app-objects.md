@@ -297,6 +297,228 @@ const summary = await app.cases.admin.summary({
 // Returns: { total: 142, byStatus: { open: 12, resolved: 130 }, ... }
 ```
 
+### The timeline
+
+Every case keeps a timeline that is only ever added to. The platform writes a `change` entry itself whenever the
+status, priority, assignee or category changes, so nobody has to remember to log it and nobody can rewrite it. The
+team adds notes for themselves and updates for the customer.
+
+```typescript
+// A note for the team, and an update the customer will see
+await app.cases.admin.addEntry(caseId, { collectionId, appId, kind: 'note', text: 'Looks like the battery' });
+await app.cases.admin.addEntry(caseId, { collectionId, appId, kind: 'update', text: 'We have offered a repair', data: { offer: 'repair' } });
+
+// The whole timeline, oldest first (staff)
+const { items, nextCursor } = await app.cases.admin.entries(caseId, { collectionId, appId, limit: 50 });
+// [{ kind: 'change', data: { field: 'status', from: null, to: 'open' }, by: 'u_ann', byType: 'staff', … },
+//  { kind: 'note',   data: { text: 'Looks like the battery' }, visibility: 'staff', … },
+//  { kind: 'update', data: { text: 'We have offered a repair', offer: 'repair' }, visibility: 'customer', … }]
+
+// What the case's own customer may read: the updates only, without who wrote them
+const mine = await app.cases.entries(caseId, { collectionId, appId });
+```
+
+A `change` cannot be written by hand (`INVALID_ENTRY`). `admin.history` and `owner.history` still work as before
+and are the app's own lists; the timeline is the platform's.
+
+### Response targets
+
+A business sets how fast a case should get its first reply and be solved, in the app's settings. Nothing else is
+needed: the platform sets the times, moves them, records the first reply, flags what is late and reports on it.
+
+```json
+"caseTargets": {
+  "default": { "firstResponseHours": 8, "resolveHours": 72 },
+  "rules": [
+    { "when": { "priority": 1 }, "firstResponseHours": 1, "resolveHours": 8 },
+    { "when": { "category": "billing" }, "firstResponseHours": 4, "resolveHours": 48 }
+  ],
+  "pausedStatuses": ["waiting_on_customer", "on_hold"],
+  "closedStatuses": ["resolved", "closed", "solved"]
+}
+```
+
+- The first rule that fits wins. No `caseTargets` means no targets and none of the fields below.
+- Hours are plain hours from when the case was opened.
+- A staff reading of a case (`app.cases.admin.*`) carries `firstResponseDueAt`, `dueAt`, `firstResponseAt`,
+  `pausedAt`, `firstResponseOverdueAt` and `overdueAt`. A customer never sees them.
+- When the priority or category changes, the times move to the new target. A time set by hand
+  (`update(caseId, { dueAt })`) stays where it was put.
+- While the status is a paused one, the solved-by clock is stopped; `dueAt` moves on by the time it waited. The
+  first-reply clock never stops.
+- The first reply is recorded once, when a member of staff replies in a conversation about the case, in a thread
+  under it, or adds an `update` to its timeline. An app that replies its own way says so:
+  `update(caseId, { firstResponseAt: true })`.
+- `closedStatuses` decides which statuses set `closedAt`; going back to any other status clears it.
+
+```typescript
+// The queue: what is late, then what is due soonest
+await app.cases.admin.list({ collectionId, appId, overdue: true, orderBy: [{ dueAt: 'asc' }] });
+await app.cases.admin.list({ collectionId, appId, status: 'open', dueAt: { lte: endOfToday }, orderBy: [{ dueAt: 'asc' }] });
+
+// Every app's cases in the business, for the people who run the collection
+await app.cases.admin.listAll({ collectionId, overdue: true });
+
+// How the team is doing
+const s = await app.cases.admin.summary({ collectionId, appId });
+// s.firstResponse → { count, avgSeconds, p50Seconds }
+// s.targets       → { firstResponse: { met, missed, metShare }, resolve: { met, missed, metShare } }
+// s.overdue, s.byCategory[], s.byAssignee[]
+```
+
+`app.cases.admin.aggregate` also takes the metrics `avg_first_response_time`, `p50_first_response_time`,
+`p95_first_response_time`, `first_response_met_share` and `resolve_met_share`.
+
+### Case events
+
+Every change to a case is an event a flow or a server function can act on. One change can carry several names, and
+`case.updated` is always among them.
+
+| Event | When |
+|---|---|
+| `case.created` | A case is opened |
+| `case.updated` | Anything on it changes |
+| `case.assigned` | It is handed to a person |
+| `case.closed` | Its status becomes a closed one |
+| `case.reopened` | A closed case goes back to an open status |
+| `case.responded` | The team's first reply is recorded |
+| `case.overdue` | It passes a target; `target` is `firstResponse` or `resolve` |
+| `case.erased` | Its customer is erased from it for good. Said with `case.updated`; carries nothing that was in the case |
+| `case.deleted` | It is deleted |
+
+Each carries `appId`, `caseId`, `status`, `priority`, `category`, `assignedTo`, `changed`, `previous`, `by` and
+`role`, never the case's contents: a listener reads the case with its own permissions.
+
+### What a customer may change
+
+By default the customer of a case may change its `data` and `owner` zones. An app narrows that in its settings,
+with the same `ownerEdit` setting records use:
+
+```json
+"ownerEdit": { "cases": {
+  "data":  { "allow": [] },
+  "owner": { "allow": ["answer"] },
+  "whileStatus": ["open", "waiting_on_customer"]
+} }
+```
+
+A zone with an `allow` list takes only those fields; the rest stay as stored. `whileStatus` refuses any change
+(403) once the case has left those statuses. An app with rules of its own allows nothing and changes the case from
+a server function (`ctx.sl.cases`, server-functions.md).
+
+### Safe saving and no duplicates
+
+Two people can save one case in the same moment: a customer accepts an offer just as staff change it. And one
+thing can arrive twice: an emailed reply delivered again, a form sent twice. Four optional pieces deal with
+both. Leave them out and a case saves as it always did.
+
+**`rev`.** Every case carries `rev`, a count of the saves people and apps have made to it (a change, a
+history line, a timeline entry). It starts at 0.
+
+**Save only if unchanged.** Send the `rev` you read as `ifRev`. If someone saved since, nothing is written
+and the call fails with `CONDITION_FAILED` (409), with the case as it now is in `details.current`.
+
+```ts
+const c = await app.cases.admin.get(caseId, { collectionId, appId })
+try {
+  await app.cases.admin.update(caseId, {
+    collectionId, appId,
+    status: 'approved',
+    admin: { ...c.admin, decision: 'repair' },
+    ifRev: c.rev,
+    // Written with the change, or not at all:
+    entries: [{ kind: 'update', text: 'We can repair it', key: 'decision-1' }],
+  })
+} catch (e) {
+  if (e.code !== 'CONDITION_FAILED') throw e
+  // e.details.current is the case as it now is: decide again from that, and save again
+}
+```
+
+`data`, `owner` and `admin` are each replaced whole by a save, so read the case, change the zone and send
+it back with `ifRev`. A customer may send `ifRev` too (`app.cases.update`); `entries` is for staff and apps.
+
+A save with no `ifRev` is never refused for this. The platform still writes it only against the case as it
+then is, so the timeline's "from" is always right.
+
+**An entry's `key`.** Give an entry your own name for the one thing it records. A second add with the same
+key on the same case writes nothing and answers the first entry, with `existing: true`.
+
+```ts
+await app.cases.admin.addEntry(caseId, { collectionId, appId, kind: 'note', text: reply.text, key: `mail-${reply.messageId}` })
+```
+
+**Open a case once.** Give a create your own key for the one submit. A second create with the same key in the
+same app opens nothing and answers the first case, with `existing: true` and no `case.created`.
+
+```ts
+const c = await app.cases.admin.create({ collectionId, appId, once: `submit-${submitId}`, data: { item: 'Kettle' } })
+if (!c.existing) { /* the first time: send the confirmation */ }
+```
+
+`once` is for staff and apps. A form that opens cases for customers should do it through a server function
+(`ctx.sl.cases.create({ once })`, server-functions.md).
+
+### Filtering by your own fields, and searching
+
+The staff lists (`app.cases.admin.list`, `app.cases.admin.listAll`) and `ctx.sl.cases.query` filter by what
+your app keeps in a case's zones, and search by words. Both combine with every other filter, the sort and the
+count.
+
+```ts
+const queue = await app.cases.admin.list({
+  collectionId, appId,
+  status: 'assessing',
+  adminFilter: { coverStatus: 'in', teamId: 'in:north,south', supplierOwes: 'true' },
+  dataFilter: { item: 'Kettle' },
+  q: 'kt-55',
+  qFields: 'ref,customId,data.serial,owner.name,owner.email,admin.parcel',
+  orderBy: [{ priority: 'desc' }],
+})
+```
+
+- **`dataFilter`, `ownerFilter`, `adminFilter`**: top-level keys of that zone. A value is an exact match, an
+  `in:a,b` list, or an array (any match). Values are text; a stored number or true/false matches its text.
+  10 keys a zone at most.
+- **`q` and `qFields`**: part of a word matches and capitals do not matter. `qFields` says where to look:
+  `ref`, `customId`, and keys of a zone (a bare name is a key of `data`); 8 at most. Left out, `q` looks in
+  the ref and the custom id. It searches text your app keeps on the case, not the contact's or the product's
+  own record.
+- **For a count**, ask for `limit: 1` and read `count`.
+- **Staff and apps only.** A customer's list (`app.cases.list`) ignores all five.
+
+### Erasing a customer from a case
+
+When a customer asks to be forgotten, erase them from the case and keep what your reports count. It cannot be
+undone.
+
+```ts
+const c = await app.cases.admin.get(caseId, { collectionId, appId })
+await app.cases.admin.erase(caseId, {
+  collectionId, appId,
+  keep: { data: { item: c.data.item }, admin: { outcome: c.admin.outcome, cost: c.admin.cost } },
+  ifRev: c.rev,
+})
+```
+
+| It clears, for good | It leaves |
+|---|---|
+| The links to the person: `contactId`, `userId`, `companyId`, and the exact item, `proofId` | The case: status, category, priority, dates, targets, product, `ref` |
+| The three zones, replaced by `keep` (a zone you leave out is emptied) | The platform's own change entries: statuses and who on the team |
+| Every note and update on the timeline: text, files and data, and who wrote it when that was the customer | Each emptied entry's place: its kind, its time, its `key`, and `{ erased: true }` |
+
+- **One save or nothing**, and safe to repeat. With `ifRev` it is refused (`CONDITION_FAILED`) if someone saved
+  since you read the case; read again, pick what to keep again, erase again.
+- **`keep` is the whole of what stays**, not a list of keys. Send nothing that says who the customer was.
+- **Remove the files first.** The erase forgets which files an entry named; it does not delete them.
+- **The item goes, the product stays.** `proofId` is cleared, since an item has an owner; `productId` is kept.
+  A case marked `evidence` keeps its item: it is part of that item's history.
+- **`customId` stays.** If you keep something personal there, clear it with an ordinary save.
+- **Staff and apps only**, and a deleted case can be erased too. From a server function it is
+  `ctx.sl.cases.erase(caseId, { keep, ifRev })`, under its own permission, `sl:cases:erase`: writing does not
+  include it, and it does not include reading. Declare that function for the business's admins.
+- **It is one case.** Erasing the person from the CRM is a separate step, and does not yet reach their cases.
+
 ---
 
 ## Threads
