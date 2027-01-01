@@ -12642,9 +12642,7 @@ paths:
           content:
             application/json:
               schema:
-                anyOf:
-                  - $ref: "#/components/schemas/SubmitInteractionResult"
-                  - $ref: "#/components/schemas/SubmitInteractionError"
+                $ref: "#/components/schemas/SubmitInteractionResult"
         400:
           description: Bad request
         401:
@@ -15382,10 +15380,8 @@ components:
         type:
           type: string
         content:
-          type: array
-          items:
-            type: object
-            additionalProperties: true
+          type: object
+          additionalProperties: true
         name:
           type: string
         function_call:
@@ -17372,6 +17368,9 @@ components:
           additionalProperties: true
       required:
         - type
+    ResponseInputPart:
+      type: object
+      additionalProperties: true
     AiSessionScope:
       type: string
       enum:
@@ -32344,13 +32343,7 @@ components:
         - eventId
     SubmitInteractionError:
       type: object
-      properties:
-        error:
-          type: string
-          enum:
-            - FORBIDDEN
-      required:
-        - error
+      properties: {}
     InteractionEffect:
       type: object
       properties:

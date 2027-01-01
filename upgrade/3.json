@@ -17643,6 +17643,11 @@
     },
     {
       "kind": "behaviour",
+      "name": "interactions.submitPublicEvent",
+      "note": "A refused event (already voted, not open yet, sign-in needed) throws, as it always did: `error.details.reason` says why (`duplicate` for a signed-in person, `duplicate_anon` for the same browser). The type used to say the refusal came back as the answer, so code that reads `result.success === false` or `result.reason` never ran: read it in a `catch`."
+    },
+    {
+      "kind": "behaviour",
       "name": "broadcasts.admin.preview",
       "note": "It can answer `{ channel: 'whatsapp', body }`, and every answer has `ok: true`. The API always did; the types now say so, and `BroadcastChannel` has `whatsapp` (a broadcast can go by it, and a contact's consent is kept for it). Where the type-check stops (a `Record<BroadcastChannel, …>` with three keys, a `switch` with no default), add the fourth."
     },
