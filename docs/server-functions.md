@@ -588,8 +588,6 @@ Prefer the platform primitives above over a dependency; when you do need one, pi
 | Land a loyalty / CRM provider's view of a person (member id, tier, points, tags, external ids) | `ctx.sl.members.apply({ identity, contact?, loyalty?, tags?, externalIds? }, { provider })` → `{ contactId, op }` — matches by id, external id, email or phone; profile fields fill-empty only; see [connectors.md](connectors.md#loyalty-and-crm-connectors) | `sl:members:write` |
 | Invoke a connector's action — redeem, enrol, issue a coupon, raise a ticket — with the connector's credentials | `ctx.sl.connectors.call('acme-loyalty', 'redeem', { rewardId })` → the action's result; `ctx.sl.connectors.actions(appId)` lists them; see [connectors.md](connectors.md#actions-provider-operations-on-demand) | `sl:connectors:write` |
 | Ask "is this person gold or above?" without holding their member record | `ctx.sl.entitlements.check('tier>=gold')` → `{ allowed, basis, asOf, attributes }` for the signed-in caller (or `{ identity, token, fallback }`); see [entitlements.md](entitlements.md) | `sl:entitlements:read` |
-| Open, change and report on the app's own cases, and write to their timeline (a claims or support app keeping its own rules) | `ctx.sl.cases.create({ category, contactId, data })`, `.get(caseId)`, `.update(caseId, { status, priority, assignedTo, admin, dueAt })`, `.query({ status, overdue: 'true', adminFilter: { coverStatus: 'in' }, q, qFields })` → `{ items, nextCursor, count }` (your own fields and a search: app-objects.md, "Filtering by your own fields, and searching"), `.entries(caseId)`, `.addEntry(caseId, { kind: 'note' \| 'update', text, byType })`, `.summary()`. Safe saving: `.update(caseId, fields, { ifRev: c.rev, entries: [{ kind, text, key }] })` saves only if nobody saved since you read the case, and writes your entries with the change or not at all; when it lost it throws `CONDITION_FAILED` with `error.details.current`, so read, decide and save again. No duplicates: `.addEntry(caseId, { …, key })` and `.create({ once, … })` write once per key and answer the first again with `existing: true`. Needs `authority: 'collection'`: check `ctx.caller` yourself before acting for a customer. No delete (app-objects.md, "The timeline", "Response targets" and "Safe saving and no duplicates") | `sl:cases:read` / `sl:cases:write` |
-| Erase a customer from one of the app's own cases, for good: the links to them, the zones (less what you keep) and the words on the timeline. The case and its status history stay | `ctx.sl.cases.erase(caseId, { keep: { data, owner, admin }, ifRev })` → the case as it now is. Safe to repeat. Needs `authority: 'collection'`; declare it for the business's admins (`userGroups`). Remove the files yourself first (app-objects.md, "Erasing a customer from a case") | `sl:cases:erase` (its own: `write` does not include it, and it does not include `read`) |
 | Read or keep the business's companies and who works at them (a CRM, a trade portal) | `ctx.sl.companies.list({ q })`, `.get(companyId)`, `.byDomain('acme.com')`, `.forContact(contactId)`, `.create({ name, domains })`, `.update(companyId, {…})`; `ctx.sl.companies.contacts.list / add / update / remove`. Needs `authority: 'collection'`; no delete or merge (companies.md) | `sl:companies:read` / `sl:companies:write` |
 | Is the caller a paid-up member, and at what level? Grant a plan by hand | `ctx.sl.memberships.memberOf()` → `{ member, level, subscriptions }`; `ctx.sl.memberships.grant({ planId, contactId })` (memberships.md) | `sl:memberships:read` / `sl:memberships:write` |
 | Make a short link (prv.bz…) to a page or web address, and see how often it was opened | `ctx.sl.shortLinks.create({ target: { kind: 'product', productId } })` → `{ shortUrl, … }`; `ctx.sl.shortLinks.get(linkId)`; `ctx.sl.shortLinks.opens(linkId, { by: 'country' })` (short-links.md) | `sl:shortlinks:read` / `sl:shortlinks:write` |
@@ -1237,6 +1235,30 @@ await ctx.sl.cases.update(c.id, { status: 'waiting' }, { ifRev: c.rev, entries: 
 `once` makes a repeat answer the first case, with `existing: true`. `ifRev` refuses the save
 (`CONDITION_FAILED`) if somebody saved since you read it; the case as it is now comes in `details.current`.
 In a case's history a `note` is for the team and an `update` is for the customer to see.
+
+```js
+// An emailed reply, written once however often it arrives
+await ctx.sl.cases.addEntry(c.id, { kind: 'note', text: reply.text, key: `mail-${reply.id}`, byType: 'customer' })
+
+// The queue: your own fields, and words
+const { items, nextCursor, count } = await ctx.sl.cases.query({
+  status: 'in:open,waiting', overdue: true,
+  adminFilter: { coverStatus: 'in' },
+  q: 'kt-55', qFields: 'ref,data.serial,owner.name',
+  orderBy: 'priority:asc,dueAt:asc',
+})
+```
+
+- **`ifRev` and `entries` go in the third argument** of `update`, not among the fields, where they do nothing.
+- **Check who is calling.** These calls reach every case your app has, so look at `ctx.caller` before acting for
+  a customer.
+- **Erasing a customer** is `ctx.sl.cases.erase(c.id, { keep: { admin: { outcome } }, ifRev: c.rev })`. It cannot be
+  undone. It empties the zones but for what you `keep`, the links to the person and the words of the history;
+  the case, its statuses and its dates stay. Remove its files yourself first, and let only the business's admins
+  call that function (`userGroups`). There is no delete.
+
+More in [app-objects.md](app-objects.md): "The timeline", "Response targets", "Safe saving and no duplicates",
+"Filtering by your own fields, and searching" and "Erasing a customer from a case".
 
 ### Threads
 

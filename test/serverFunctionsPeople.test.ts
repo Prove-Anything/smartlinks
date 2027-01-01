@@ -64,6 +64,20 @@ test('your own stand-ins are called, and a message to staff is sent when there i
   assert.deepEqual(await ctx.sl.team.notify({ message: { subject: 'Low stock', body: 'Order more' } }), { ok: true, sent: 1 })
 })
 
+test('a case save passes ifRev and its entries as the third argument, and an erase what to keep', async () => {
+  const calls: any[] = []
+  const keep = (name: string) => async (...args: any[]) => { calls.push([name, ...args]); return { id: 'k1', rev: 5 } }
+  const ctx = ctxFor(['sl:cases:write', 'sl:cases:erase'], 'collection', { sl: { cases: { update: keep('update'), erase: keep('erase'), query: keep('query') } } })
+  await ctx.sl.cases.update('k1', { status: 'closed' }, { ifRev: 4, entries: [{ kind: 'update', text: 'Done', key: 'done-1', byType: 'staff' }] })
+  await ctx.sl.cases.erase('k1', { keep: { admin: { outcome: 'repaired' } }, ifRev: 5 })
+  await ctx.sl.cases.query({ adminFilter: { coverStatus: 'in' }, q: 'kt-5', qFields: 'ref,data.serial' })
+  assert.deepEqual(calls, [
+    ['update', 'k1', { status: 'closed' }, { ifRev: 4, entries: [{ kind: 'update', text: 'Done', key: 'done-1', byType: 'staff' }] }],
+    ['erase', 'k1', { keep: { admin: { outcome: 'repaired' } }, ifRev: 5 }],
+    ['query', { adminFilter: { coverStatus: 'in' }, q: 'kt-5', qFields: 'ref,data.serial' }],
+  ])
+})
+
 test('an answer by text or WhatsApp comes back to the app too', async () => {
   const memory = createFunctionTestMemory()
   const ctx = ctxFor(['sl:messages:write', 'sl:replies:read'], 'collection', { memory })
@@ -86,7 +100,15 @@ export async function typesOnly(sl: ServerFunctionSl) {
   const r = (await sl.replies.list({ type: 'repair', id: 'r1' })).items[0]
   const channel: 'email' | 'sms' | 'whatsapp' = r.channel
   const made = await sl.cases.create({ category: 'repair', once: 'form-1' })
-  await sl.cases.update(made.id, { status: 'closed' }, { ifRev: made.rev })
+  await sl.cases.update(made.id, { status: 'closed' }, { ifRev: made.rev, entries: [{ kind: 'note', text: 'Done', key: 'done-1' }] })
+  // @ts-expect-error ifRev goes in the third argument: among the fields the platform ignores it
+  await sl.cases.update(made.id, { status: 'closed', ifRev: made.rev })
+  await sl.cases.addEntry(made.id, { kind: 'update', text: 'On its way', key: 'mail-1', byType: 'staff' })
+  const late = await sl.cases.query({ overdue: true, dueAt: { lte: '2027-01-05T00:00:00Z' }, dataFilter: { item: 'Kettle' }, ownerFilter: { name: ['Ann', 'Bo'] }, adminFilter: { coverStatus: 'in' }, q: 'kt', qFields: 'ref', orderBy: 'dueAt:asc' })
+  const due: string | undefined = late.items[0].dueAt
+  await sl.cases.entries(made.id, { kind: 'note', limit: 20 })
+  const met: number | null = (await sl.cases.summary()).targets.resolve.metShare
+  await sl.cases.erase(made.id, { keep: { admin: { outcome: 'repaired' } }, ifRev: made.rev })
   await sl.interactions.record({ interactionId: 'i1', scope: 'lot-4' })
-  return { seen, words, channel }
+  return { seen, words, channel, due, met }
 }

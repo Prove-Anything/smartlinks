@@ -1209,6 +1209,12 @@
   },
   {
    "rule": "unused",
+   "name": "ServerFunctionCaseFilters",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
    "name": "ServerFunctionCases",
    "status": "allowed",
    "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."

@@ -14405,6 +14405,70 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /{caseId}/entries:
+    post:
+      tags:
+        - admin
+      summary: "Add a note for the team or an update for the customer to a case's timeline."
+      operationId: admin_addEntry
+      security: []
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCaseEntry"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaseEntryInput"
+  /{caseId}/erase:
+    post:
+      tags:
+        - admin
+      summary: Erase the customer from a case, for good.
+      operationId: admin_erase
+      security: []
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAppCase"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EraseCaseInput"
   /{caseId}/history:
     post:
       tags:
@@ -20405,18 +20469,126 @@ components:
           type: string
         closedAt:
           type: string
+        rev:
+          type: number
+        existing:
+          type: object
+          additionalProperties: true
       required:
         - ref
         - status
         - category
         - closedAt
+        - rev
     AdminAppCase:
       type: object
       properties:
         assignedTo:
           type: string
+        firstResponseDueAt:
+          type: string
+        firstResponseAt:
+          type: string
+        dueAt:
+          type: string
+        pausedAt:
+          type: string
+        firstResponseOverdueAt:
+          type: string
+        overdueAt:
+          type: string
       required:
         - assignedTo
+    CaseEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        caseId:
+          type: string
+        kind:
+          type: string
+          enum:
+            - change
+            - note
+            - update
+        visibility:
+          type: string
+          enum:
+            - staff
+            - customer
+        byType:
+          type: string
+          enum:
+            - staff
+            - customer
+            - app
+            - system
+        createdAt:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - caseId
+        - kind
+        - visibility
+        - byType
+        - createdAt
+        - data
+    AdminCaseEntry:
+      type: object
+      properties:
+        appId:
+          type: string
+        by:
+          type: string
+        key:
+          type: string
+        existing:
+          type: object
+          additionalProperties: true
+      required:
+        - appId
+        - by
+    EraseCaseInput:
+      type: object
+      properties:
+        keep:
+          type: object
+          additionalProperties: true
+        ifRev:
+          type: number
+    CaseEntryListOptions:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - change
+            - note
+            - update
+    CaseEntryInput:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - note
+            - update
+        text:
+          type: string
+        files:
+          type: array
+          items: {}
+        data:
+          type: object
+          additionalProperties: true
+        key:
+          type: string
+      required:
+        - kind
     CaseInput:
       type: object
       properties:
@@ -20431,6 +20603,10 @@ components:
         category:
           type: string
         assignedTo:
+          type: string
+        dueAt:
+          type: string
+        firstResponseDueAt:
           type: string
         productId:
           type: string
@@ -20449,6 +20625,8 @@ components:
         admin:
           type: object
           additionalProperties: true
+        once:
+          type: string
     CaseUpdateInput:
       type: object
       properties:
@@ -20473,6 +20651,19 @@ components:
           type: string
         companyId:
           type: string
+        dueAt:
+          type: string
+        firstResponseDueAt:
+          type: string
+        firstResponseAt:
+          type: object
+          additionalProperties: true
+        ifRev:
+          type: number
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/CaseEntryInput"
     AppendHistoryInput:
       type: object
       properties:
@@ -20514,11 +20705,63 @@ components:
           items:
             type: object
             additionalProperties: true
+        firstResponse:
+          type: object
+          additionalProperties: true
+        targets:
+          $ref: "#/components/schemas/CaseTargetFigures"
+        overdue:
+          type: number
+        byCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CaseGroupFigures"
+        byAssignee:
+          type: array
+          items:
+            $ref: "#/components/schemas/CaseGroupFigures"
       required:
         - total
         - byStatus
         - byPriority
         - trend
+        - firstResponse
+        - targets
+        - overdue
+        - byCategory
+        - byAssignee
+    CaseTargetFigures:
+      type: object
+      properties:
+        firstResponse:
+          type: object
+          additionalProperties: true
+        resolve:
+          type: object
+          additionalProperties: true
+      required:
+        - firstResponse
+        - resolve
+    CaseGroupFigures:
+      type: object
+      properties:
+        total:
+          type: number
+        firstResponse:
+          type: object
+          additionalProperties: true
+        avgCloseSeconds:
+          type: number
+        targets:
+          $ref: "#/components/schemas/CaseTargetFigures"
+        overdue:
+          type: number
+      required:
+        - total
+        - firstResponse
+        - avgCloseSeconds
+        - targets
+        - overdue
     CaseListOptions:
       type: object
       properties:
@@ -20542,6 +20785,35 @@ components:
           type: string
         closedAt:
           $ref: "#/components/schemas/DateRange"
+        dueAt:
+          $ref: "#/components/schemas/DateRange"
+        overdue:
+          type: boolean
+        dataFilter:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
+        ownerFilter:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
+        adminFilter:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
+        q:
+          type: string
+        qFields:
+          type: string
         orderBy:
           type: string
           enum:
@@ -20554,6 +20826,13 @@ components:
             - ref
             - customId
             - sourceSystem
+            - dueAt
+            - firstResponseDueAt
+    AllCasesListOptions:
+      type: object
+      properties:
+        appId:
+          type: string
     ReplyEntry:
       type: object
       properties:
@@ -30403,21 +30682,6 @@ components:
     ServerFunctionCaseEntryInput:
       type: object
       properties:
-        kind:
-          type: string
-          enum:
-            - note
-            - update
-        text:
-          type: string
-        files:
-          type: array
-          items: {}
-        data:
-          type: object
-          additionalProperties: true
-        key:
-          type: string
         by:
           type: string
         byType:
@@ -30426,8 +30690,79 @@ components:
             - staff
             - customer
             - app
-      required:
-        - kind
+    ServerFunctionCaseFilters:
+      type: object
+      properties:
+        status:
+          type: string
+        category:
+          type: string
+        priority:
+          type: object
+          additionalProperties: true
+        assignedTo:
+          type: string
+        contactId:
+          type: string
+        companyId:
+          type: string
+        productId:
+          type: string
+        proofId:
+          type: string
+        ref:
+          type: string
+        customId:
+          type: string
+        sourceSystem:
+          type: string
+        createdAt:
+          type: object
+          additionalProperties: true
+        updatedAt:
+          type: object
+          additionalProperties: true
+        closedAt:
+          type: object
+          additionalProperties: true
+        dueAt:
+          type: object
+          additionalProperties: true
+        overdue:
+          type: string
+          enum:
+            - "true"
+        dataFilter:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
+        ownerFilter:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
+        adminFilter:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
+        q:
+          type: string
+        qFields:
+          type: string
+        orderBy:
+          type: string
+        limit:
+          type: number
+        cursor:
+          type: string
     ServerFunctionCases:
       type: object
       properties:
@@ -30441,7 +30776,6 @@ components:
       required:
         - caseId
         - patch
-        - caseId
     ServerFunctionThreadFilters:
       type: object
       properties:

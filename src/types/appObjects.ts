@@ -219,7 +219,6 @@ export interface AdminCaseEntry extends CaseEntry {
   existing?: true
 }
 
-/** A note for the team or an update for the customer. A `change` cannot be written by hand. */
 /** What to keep when a customer is erased from a case (`app.cases.admin.erase`). */
 export interface EraseCaseInput {
   /**
@@ -231,6 +230,13 @@ export interface EraseCaseInput {
   ifRev?: number
 }
 
+/** Options for a case's timeline (`app.cases.entries`, `app.cases.admin.entries`). */
+export interface CaseEntryListOptions extends ListOptions {
+  /** Only entries of this kind. */
+  kind?: 'change' | 'note' | 'update'
+}
+
+/** A note for the team or an update for the customer. A `change` cannot be written by hand. */
 export interface CaseEntryInput {
   kind: 'note' | 'update'
   text?: string

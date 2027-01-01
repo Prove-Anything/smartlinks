@@ -21,6 +21,7 @@ import type {
   CaseEntry,
   AdminCaseEntry,
   CaseEntryInput,
+  CaseEntryListOptions,
   EraseCaseInput,
   AppThread,
   ThreadInput,
@@ -283,7 +284,7 @@ export namespace cases {
     }
 
     /** {@link cases.entries} through the admin route: every entry, with who did it. */
-    export async function entries(caseId: string, params: { collectionId: string; appId: string } & ListOptions): Promise<ListResult<AdminCaseEntry>> {
+    export async function entries(caseId: string, params: { collectionId: string; appId: string } & CaseEntryListOptions): Promise<ListResult<AdminCaseEntry>> {
       checkArgs("app.cases.admin.entries(caseId, { collectionId, appId, … })", arguments, true)
       const { collectionId, appId, ...options } = params
       return _entries(true, collectionId, appId, caseId, options)
@@ -310,11 +311,11 @@ export namespace cases {
      * is safe to repeat. Files an entry pointed at are yours to remove first. Answers the case as it now is.
      * POST /cases/:caseId/erase
      */
-    export async function erase(caseId: string, params: { collectionId: string; appId: string } & EraseCaseInput): Promise<AppCase> {
+    export async function erase(caseId: string, params: { collectionId: string; appId: string } & EraseCaseInput): Promise<AdminAppCase> {
       checkArgs("app.cases.admin.erase(caseId, { collectionId, appId, … })", arguments, true)
       const { collectionId, appId, ...input } = params
       const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}/erase`
-      return post<AppCase>(path, input)
+      return post<AdminAppCase>(path, input)
     }
 
     /**
@@ -428,13 +429,13 @@ export namespace cases {
    * `app.cases.admin.entries`.
    * GET /cases/:caseId/entries
    */
-  export async function entries(caseId: string, params: { collectionId: string; appId: string } & ListOptions): Promise<ListResult<CaseEntry>> {
+  export async function entries(caseId: string, params: { collectionId: string; appId: string } & CaseEntryListOptions): Promise<ListResult<CaseEntry>> {
     checkArgs("app.cases.entries(caseId, { collectionId, appId, … })", arguments, true)
     const { collectionId, appId, ...options } = params
     return _entries(false, collectionId, appId, caseId, options)
   }
 
-  async function _entries(admin: boolean, collectionId: string, appId: string, caseId: string, options?: ListOptions): Promise<ListResult<AdminCaseEntry>> {
+  async function _entries(admin: boolean, collectionId: string, appId: string, caseId: string, options?: CaseEntryListOptions): Promise<ListResult<AdminCaseEntry>> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}/entries`
     return request<ListResult<AdminCaseEntry>>(`${path}${listQuery(options)}`)
   }

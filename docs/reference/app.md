@@ -44,8 +44,8 @@ An app's cases: things to be worked through to a close, such as a repair or a su
 - `app.cases.update`: Update a case PATCH /cases/:caseId Admin can update any field, public (owner) can only update data and owner zones
   `update(caseId: string, params: { collectionId: string; appId: string } & CaseUpdateInput): Promise<AppCase>`
 - `app.cases.entries`: A case's timeline, oldest first: `{ items, nextCursor }`. The case's own customer gets the entries written for them (`update`), without who wrote each; the team gets every entry through `app.cases.admin.entries`. GET /cases/:caseId/entries
-  `entries(caseId: string, params: { collectionId: string; appId: string } & ListOptions): Promise<ListResult<CaseEntry>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  `entries(caseId: string, params: { collectionId: string; appId: string } & CaseEntryListOptions): Promise<ListResult<CaseEntry>>`
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `app.cases.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.cases.adminIf(isAdmin).get(…)`. Always admin is `app.cases.admin.get(…)`; always public is `app.cases.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof cases`
@@ -66,14 +66,14 @@ The same calls through the admin route: the business's own view and actions (Stu
   `update(caseId: string, params: { collectionId: string; appId: string } & CaseUpdateInput): Promise<AdminAppCase>`
 - `app.cases.admin.listAll`: Every case in the collection, whichever app raised it, for the people who run the collection: what a staff queue reads. Each case names its `appId`. Takes the filters of `app.cases.admin.list`, and `appId` to narrow it to one app. GET /admin/collection/:collectionId/cases
   `listAll(named: { collectionId: string } & AllCasesListOptions): Promise<ListResult<AdminAppCase>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListResult](shared-types-2.md#listresult).
 - `app.cases.admin.entries`: {@link cases.entries} through the admin route: every entry, with who did it.
-  `entries(caseId: string, params: { collectionId: string; appId: string } & ListOptions): Promise<ListResult<AdminCaseEntry>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  `entries(caseId: string, params: { collectionId: string; appId: string } & CaseEntryListOptions): Promise<ListResult<AdminCaseEntry>>`
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
 - `app.cases.admin.addEntry`: Add a note for the team or an update for the customer to a case's timeline. An `update` from staff is the case's first response when it has had none. A `change` cannot be written by hand (`INVALID_ENTRY`): the platform writes those as the case changes. POST /cases/:caseId/entries
   `addEntry(caseId: string, params: { collectionId: string; appId: string } & CaseEntryInput): Promise<AdminCaseEntry>`
 - `app.cases.admin.erase`: Erase the customer from a case, for good. It clears the links to the person (contact, signed-in user, company, and the exact item unless the case is marked `evidence`), replaces the three zones with `keep`, and empties every note and update on the timeline. The case, its status history and its dates stay, so reports still add up. It cannot be undone, and it is safe to repeat.
-  `erase(caseId: string, params: { collectionId: string; appId: string } & EraseCaseInput): Promise<AppCase>`
+  `erase(caseId: string, params: { collectionId: string; appId: string } & EraseCaseInput): Promise<AdminAppCase>`
 - `app.cases.admin.query`: The standard query on an app's cases (admin only): filter, sort, page, count and total in one call, reaching into a case's own fields by path (docs/standard-query.md). POST /admin/collection/:collectionId/app/:appId/cases/query
   `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
   Uses [StandardQuery](shared-types-2.md#standardquery), [QueryResult](shared-types-2.md#queryresult).
@@ -676,6 +676,7 @@ interface CaseEntry {
 ```
 
 ### CaseEntryInput
+A note for the team or an update for the customer.
 
 ```ts
 interface CaseEntryInput {
@@ -687,6 +688,16 @@ interface CaseEntryInput {
     data?: Record<string, unknown>;
     /** Your own name for this one entry, such as `mail-<message id>` for an emailed reply (200 characters at most). */
     key?: string;
+}
+```
+
+### CaseEntryListOptions
+Options for a case's timeline (`app.cases.entries`, `app.cases.admin.entries`).
+
+```ts
+interface CaseEntryListOptions extends ListOptions {
+    /** Only entries of this kind. */
+    kind?: 'change' | 'note' | 'update';
 }
 ```
 
@@ -866,8 +877,7 @@ interface CaseUpdateInput {
 What to keep when a customer is erased from a case (`app.cases.admin.erase`).
 
 ```ts
-/** What to keep when a customer is erased from a case (`app.cases.admin.erase`). */
-export interface EraseCaseInput {
+interface EraseCaseInput {
     /** The whole of what stays in each zone. */
     keep?: {
         data?: Record<string, unknown>;
