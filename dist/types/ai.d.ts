@@ -62,11 +62,35 @@ export interface ResponseTool {
     allowed_callers?: Array<'assistant' | 'programmatic'>;
     [key: string]: any;
 }
+/**
+ * One piece of a Responses message: its own words (`input_text`, `input_image` with the address as plain
+ * text), not the chat completions ones ({@link ContentPart}).
+ */
+export type ResponseInputPart = {
+    type: 'input_text';
+    text: string;
+} | {
+    type: 'input_image';
+    image_url?: string;
+    file_id?: string;
+    detail?: 'auto' | 'low' | 'high';
+} | {
+    type: 'input_file';
+    file_id?: string;
+    file_url?: string;
+    file_data?: string;
+    filename?: string;
+}
+/** What the assistant said earlier, when you send a conversation back. */
+ | {
+    type: 'output_text';
+    text: string;
+};
 /** Structured input item accepted by the Responses API. */
 export interface ResponseInputItem {
     role?: 'system' | 'user' | 'assistant' | 'function' | 'tool';
     type?: string;
-    content?: string | ContentPart[];
+    content?: string | Array<ResponseInputPart | ContentPart>;
     name?: string;
     function_call?: FunctionCall;
     tool_calls?: ToolCall[];

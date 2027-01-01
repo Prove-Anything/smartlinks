@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.42  |  Generated: 2027-01-01T14:39:27.913Z
+Version: 3.0.0-alpha.43  |  Generated: 2027-01-01T15:05:05.403Z
 
 This is a concise summary of all available API functions and types.
 
@@ -623,7 +623,7 @@ interface ResponseTool {
 interface ResponseInputItem {
   role?: 'system' | 'user' | 'assistant' | 'function' | 'tool'
   type?: string
-  content?: string | ContentPart[]
+  content?: string | Array<ResponseInputPart | ContentPart>
   name?: string
   function_call?: FunctionCall
   tool_calls?: ToolCall[]
@@ -1774,6 +1774,8 @@ interface AgentResponseCompletedEvent {
   type: 'response.completed'; response: ResponsesResult; _agent: ResponsesAgentTrace
 }
 ```
+
+**ResponseInputPart** = ``
 
 **AiSessionScope** = `'admin' | 'owner' | 'public'`
 
@@ -10256,7 +10258,6 @@ interface SubmitInteractionResult {
 **SubmitInteractionError** (interface)
 ```typescript
 interface SubmitInteractionError {
-  error: 'FORBIDDEN'
   reason:
   | 'not_public'
   | 'auth_required'
@@ -10266,6 +10267,8 @@ interface SubmitInteractionError {
   | 'before_start'
   | 'after_end'
   | 'origin_forbidden'
+  | 'entitlement_denied'
+  | 'entitlement_misconfigured'
 }
 ```
 
@@ -16936,8 +16939,8 @@ Invoke a connector ACTION from the console (any visibility): redeem, enrol, adju
 
 ### interactions
 
-**submitPublicEvent**(params: { collectionId: string } & InteractionEventBase) → `Promise<SubmitInteractionResult | SubmitInteractionError>`
-POST /api/v1/public/collection/:collectionId/interactions/submit Submits an interaction event from a public/client-side context. `interactionId` must reference an existing interaction type definition. This endpoint does not create interaction definitions. When the interaction has `allowAnonymousSubmit: true`, neither `userId` nor `contactId` is required. Pass `anonId` inside `metadata` to enable device-level deduplication via `uniquePerAnonId`.
+**submitPublicEvent**(params: { collectionId: string } & InteractionEventBase) → `Promise<SubmitInteractionResult>`
+POST /api/v1/public/collection/:collectionId/interactions/submit Submits an interaction event from a public/client-side context. `interactionId` must reference an existing interaction type definition. This endpoint does not create interaction definitions. When the interaction has `allowAnonymousSubmit: true`, neither `userId` nor `contactId` is required. Pass `anonId` inside `metadata` to enable device-level deduplication via `uniquePerAnonId`. A refused event (already voted, not open yet, sign-in needed) throws: `error.details` says why, as `SubmitInteractionError`. ```typescript try { await interactions.submitPublicEvent({ collectionId: 'coll_123', appId: 'votes', interactionId, outcome: 'a' }) } catch (error) { if (error instanceof SmartlinksApiError && error.details?.reason === 'duplicate') showAlreadyVoted() else throw error } ```
 
 **countsByOutcome**(params: { collectionId: string; body: PublicInteractionsCountsByOutcomeInput; authToken?: string }) → `Promise<OutcomeCount[]>`
 How many events an interaction has had, by outcome: the votes for each option, for example (public).

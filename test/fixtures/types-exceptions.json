@@ -1413,6 +1413,12 @@
   },
   {
    "rule": "unused",
+   "name": "SubmitInteractionError",
+   "status": "allowed",
+   "reason": "The details of the error interactions.submitPublicEvent throws when it refuses an event. A thrown error is in no signature, so nothing can name it."
+  },
+  {
+   "rule": "unused",
    "name": "SubscriptionListFilters",
    "status": "allowed",
    "reason": "What a server function or connector is handed or answers (ctx.sl, a connector's own functions): the browser calls do not name it."

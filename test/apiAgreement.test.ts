@@ -189,7 +189,7 @@ describe('SDK 3 types agree with what the API answers and reads', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-agree-'))
     const file = path.join(dir, 'use.ts')
     fs.writeFileSync(file, [
-      `import { app, products, collections } from '${index}'`,
+      `import { ai, app, products, collections } from '${index}'`,
       `import type { Proof, MatchedAt, ResolveAllOptions, RecordUpsertInput, UploadPolicyConfig, UploadTokenPolicy, ProofClaimInput, ProofInput } from '${index}'`,
       'export async function use(c: string) {',
       // 1. a settings group may not exist
@@ -239,6 +239,8 @@ describe('SDK 3 types agree with what the API answers and reads', () => {
       "  await app.records.list({ collectionId: c, appId: 'faq', status: 'active' })",
       '  // @ts-expect-error and so is this',
       "  await app.records.list({ collectionId: c, appId: 'faq', includeExpired: true })",
+      // 10. an AI message is made of the pieces docs/ai.md shows, which are the ones the API passes on
+      "  await ai.chat.responses.admin.create({ collectionId: c, input: [{ role: 'user', content: [{ type: 'input_text', text: 'Read this.' }, { type: 'input_image', image_url: 'data:image/png;base64,AA==' }] }] })",
       '}',
       '',
     ].join('\n'))
