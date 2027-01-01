@@ -1,11 +1,16 @@
 import type { AppFunctionDef, ServerFunctionContext, ServerFunctionInputs, ServerFunctionMessage } from '../types/appManifest.js';
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from '../types/operations.js';
+import type { ServerFunctionAllContacts, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations, ServerFunctionReplies, ServerFunctionTeam, ServerFunctionThreads, ServerFunctionUserGroups } from '../types/functionCalls.js';
 import { type BookingsMemory } from './bookingsMemory.js';
 export declare class CapabilityError extends Error {
     capability: string;
     code: string;
     constructor(capability: string, message?: string);
 }
+/** Your own versions of some of these calls. */
+type StandIns<T> = {
+    [M in keyof T]?: (...args: any[]) => any;
+};
 /** The surface `ctx.sl` exposes — mirrors the server facade. Provide the methods your test needs. */
 export interface TestSlImpl {
     appRecords?: {
@@ -21,10 +26,8 @@ export interface TestSlImpl {
         aggregate?(params?: any): any;
         all?(recordType: string): any;
     };
-    /** ctx.sl.userGroups.members(keys) — defaults to the `people` option. */
-    userGroups?: {
-        members?(keys?: string[]): any;
-    };
+    /** ctx.sl.userGroups: `members(keys)` defaults to the `people` option; any other call you don't give returns a stub echo. */
+    userGroups?: StandIns<ServerFunctionUserGroups>;
     /** ctx.sl.appOptions.get(source, opts) — defaults to the in-memory one (records by convention, `valueLists`). */
     appOptions?: {
         get?(source: string, opts?: any): any;
@@ -42,7 +45,22 @@ export interface TestSlImpl {
     contacts?: {
         upsert?(details: any): any;
         forCaller?(): any;
-    };
+    } & StandIns<ServerFunctionAllContacts>;
+    /**
+     * People and conversations (docs/server-functions.md). No in-memory engine: give the calls your function
+     * makes, and any other returns a stub echo (`team.notify` answers that it was sent). Permissions and
+     * collection authority are enforced. What `threads` shows a function running as its caller is the
+     * platform's to decide, so a stand-in returns whatever you give it.
+     */
+    comms?: StandIns<ServerFunctionComms>;
+    team?: StandIns<ServerFunctionTeam>;
+    cases?: StandIns<ServerFunctionCases>;
+    threads?: StandIns<ServerFunctionThreads>;
+    conversations?: StandIns<ServerFunctionConversations>;
+    replies?: StandIns<ServerFunctionReplies>;
+    files?: Record<string, (...args: any[]) => any>;
+    /** Only these three of `ctx.sl.companies` are in this harness. */
+    companies?: StandIns<ServerFunctionCompanyReads>;
     interactions?: {
         record?(event: any): any;
     };
@@ -195,3 +213,4 @@ export interface FunctionTestContext extends ServerFunctionContext {
  * CapabilityError — exactly as it would in production.
  */
 export declare function createFunctionTestContext(opts: CreateFunctionTestContextOptions): FunctionTestContext;
+export {};
