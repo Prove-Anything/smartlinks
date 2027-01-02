@@ -13,7 +13,8 @@ import type {
   BroadcastAppendEventInput,
   BroadcastAppendBulkInput,
   BroadcastChannel,
-  BroadcastSendInput
+  BroadcastSendInput,
+  BroadcastSendResult
 } from "../types/broadcasts"
 import type { AppendResult, AppendBulkResult } from "../types/comms"
 import type { ListResult, ListOptions } from "../types/list"
@@ -118,13 +119,13 @@ export namespace broadcasts {
     }
 
     // Enqueue send for a broadcast (202 Accepted)
-    /** Queue a broadcast to be sent to its recipients (admin only). */
+    /** Queue a broadcast to be sent to its recipients, now or at `scheduledAt` (admin only). */
     export async function send(id: string, params: { collectionId: string } & BroadcastSendInput
-    ): Promise<{ ok: true; enqueued: true }> {
+    ): Promise<BroadcastSendResult> {
       checkArgs("broadcasts.admin.send(id, { collectionId, … })", arguments, true)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/broadcasts/${encodeURIComponent(id)}/send`
-      return post<{ ok: true; enqueued: true }>(path, body)
+      return post<BroadcastSendResult>(path, body)
     }
 
     // Send a single test email

@@ -265,6 +265,18 @@ const body: BroadcastSendInput = {
 await broadcasts.admin.send('broadcastId', { ...body, collectionId: 'collectionId' })
 ```
 
+To send later, add `scheduledAt` (an ISO date-time, at most a year ahead). The answer's `status` is then `scheduled`:
+
+```typescript
+const run = await broadcasts.admin.send('broadcastId', {
+  collectionId: 'collectionId',
+  scheduledAt: '2027-02-01T09:00:00Z'
+})
+// run.status — 'scheduled' | 'sending' · run.scheduledAt — when it goes out, null when sending now
+```
+
+Setting `scheduledAt` with `broadcasts.admin.update` only stores the date: it does not queue a send.
+
 ### Manual Send
 
 ```typescript

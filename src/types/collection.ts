@@ -138,7 +138,17 @@ export interface CollectionRedirectConfig {
 
 // Derived request types
 export type CollectionInput = Omit<Collection, 'id' | 'shortId'>
-export type CollectionUpdateInput = Partial<Omit<Collection, 'id' | 'shortId'>>
+export interface CollectionUpdateInput extends Partial<Omit<Collection, 'id' | 'shortId' | 'headerImage' | 'logoImage'>> {
+  /** Pass the existing `AssetRef` unchanged to keep the current image, or a URL string to bring in a new file. */
+  headerImage?: AssetRef | string | null
+  /** Pass the existing `AssetRef` unchanged to keep the current image, or a URL string to bring in a new file. */
+  logoImage?: AssetRef | string | null
+  /**
+   * Where the business's scans go, read back as `admin.redirect`. Written with the dot, so nothing else
+   * in `admin` is touched. `{ mode: 'default' }` switches it off.
+   */
+  'admin.redirect'?: CollectionRedirectConfig | { mode: 'default' }
+}
 
 /**
  * What a collection's own domain is for:

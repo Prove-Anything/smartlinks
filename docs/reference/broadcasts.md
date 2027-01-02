@@ -28,8 +28,8 @@ One message sent to many contacts by email, SMS or push: write it, preview it, s
 - `broadcasts.admin.preview`: Render a broadcast as one recipient would get it, without sending (admin only).
   `preview(id: string, params: { collectionId: string } & BroadcastPreviewInput): Promise<BroadcastPreviewResult>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
-- `broadcasts.admin.send`: Queue a broadcast to be sent to its recipients (admin only).
-  `send(id: string, params: { collectionId: string } & BroadcastSendInput): Promise<{ ok: true; enqueued: true }>`
+- `broadcasts.admin.send`: Queue a broadcast to be sent to its recipients, now or at `scheduledAt` (admin only).
+  `send(id: string, params: { collectionId: string } & BroadcastSendInput): Promise<BroadcastSendResult>`
   Uses [BroadcastChannel](shared-types.md#broadcastchannel).
 - `broadcasts.admin.sendTest`: Send a broadcast to a test address only (admin only).
   `sendTest(id: string, params: { collectionId: string } & BroadcastPreviewInput): Promise<BroadcastSendTestResult>`
@@ -187,6 +187,8 @@ interface BroadcastRecord {
 
 ```ts
 interface BroadcastSendInput {
+    /** When to send: an ISO date-time, at most a year ahead. */
+    scheduledAt?: string | null;
     pageSize?: number;
     maxPages?: number;
     sharedContext?: Record<string, any>;
@@ -234,6 +236,22 @@ interface BroadcastSendManualResult {
         error?: string;
         message?: string;
     }>;
+}
+```
+
+### BroadcastSendResult
+What `broadcasts.admin.send` answers: the send is queued, now or for `scheduledAt`.
+
+```ts
+interface BroadcastSendResult {
+    ok: true;
+    enqueued: true;
+    /** This send's own id: each send of a broadcast is a new run. */
+    runId: string;
+    /** `scheduled` when it waits for `scheduledAt`, else `sending`. */
+    status: 'scheduled' | 'sending';
+    /** When it goes out, or `null` when it is being sent now. */
+    scheduledAt: string | null;
 }
 ```
 

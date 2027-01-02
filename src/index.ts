@@ -144,7 +144,7 @@ export type {
   VariantInput,
   VariantUpdateInput,
 } from "./types/variant"
-export type { BroadcastSendInput } from "./types/broadcasts"
+export type { BroadcastSendInput, BroadcastSendResult } from "./types/broadcasts"
 export type { AppConfigOptions } from "./api/appConfiguration"
 export type {
   AdditionalGtin,

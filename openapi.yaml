@@ -2836,6 +2836,44 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /admin/collection/{collectionId}/broadcasts/{id}/send:
+    post:
+      tags:
+        - admin
+      summary: "Queue a broadcast to be sent to its recipients, now or at `scheduledAt` (admin only)."
+      operationId: admin_send
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BroadcastSendResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BroadcastSendInput"
   /admin/collection/{collectionId}/broadcasts/{id}/send/manual:
     post:
       tags:
@@ -15630,6 +15668,7 @@ components:
           type: string
           enum:
             - auto
+            - default
             - standard
             - flex
             - priority
@@ -15753,8 +15792,18 @@ components:
           additionalProperties: true
         temperature:
           type: number
+        max_completion_tokens:
+          type: number
         max_tokens:
           type: number
+        service_tier:
+          type: string
+          enum:
+            - auto
+            - default
+            - standard
+            - flex
+            - priority
         top_p:
           type: number
         frequency_penalty:
@@ -26330,6 +26379,8 @@ components:
     BroadcastSendInput:
       type: object
       properties:
+        scheduledAt:
+          type: string
         pageSize:
           type: number
         maxPages:
@@ -26344,6 +26395,30 @@ components:
         include:
           type: object
           additionalProperties: true
+    BroadcastSendResult:
+      type: object
+      properties:
+        ok:
+          type: object
+          additionalProperties: true
+        enqueued:
+          type: object
+          additionalProperties: true
+        runId:
+          type: string
+        status:
+          type: string
+          enum:
+            - scheduled
+            - sending
+        scheduledAt:
+          type: string
+      required:
+        - ok
+        - enqueued
+        - runId
+        - status
+        - scheduledAt
     BroadcastAppendEventInput:
       type: object
       properties:
@@ -27487,6 +27562,18 @@ components:
           type: string
       required:
         - mode
+    CollectionUpdateInput:
+      type: object
+      properties:
+        headerImage:
+          type: object
+          additionalProperties: true
+        logoImage:
+          type: object
+          additionalProperties: true
+        admin.redirect:
+          type: object
+          additionalProperties: true
     HubAvailabilityResult:
       type: object
       properties:
@@ -27696,8 +27783,6 @@ components:
       required:
         - name
     CollectionInput:
-      $ref: "#/components/schemas/Collection"
-    CollectionUpdateInput:
       $ref: "#/components/schemas/Collection"
     DomainTarget:
       type: object

@@ -822,4 +822,5 @@ await products.admin.update('kettle', {
 ```
 
 A collection's `logoImage` and `headerImage` work the same way with `collections.admin.update`: pass the `AssetRef`
-back to keep the image, or a URL string to bring in a new one.
+back to keep the image, or a URL string to bring in a new one. Not `{ url }` here: on a collection that is stored
+as it is, with no asset made.

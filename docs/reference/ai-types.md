@@ -553,7 +553,11 @@ interface ChatCompletionRequest {
         };
     };
     temperature?: number;
+    /** The most the answer may use, in tokens. */
+    max_completion_tokens?: number;
     max_tokens?: number;
+    /** `'flex'` is ~50% cheaper at Batch-API rates but slower; reserve for non-interactive/background work. */
+    service_tier?: 'auto' | 'default' | 'standard' | 'flex' | 'priority';
     top_p?: number;
     frequency_penalty?: number;
     presence_penalty?: number;
@@ -1912,7 +1916,7 @@ interface ResponsesRequest {
         max_concurrent_subagents?: number;
     };
     /** `'flex'` is ~50% cheaper at Batch-API rates but slower; reserve for non-interactive/background work. */
-    service_tier?: 'auto' | 'standard' | 'flex' | 'priority';
+    service_tier?: 'auto' | 'default' | 'standard' | 'flex' | 'priority';
     /** Attribution tag for AI usage/cost reporting (see `ai.usage`). */
     feature?: string;
     /** Persist this turn to a server-managed session (create one with `ai.sessions.admin.create`). */

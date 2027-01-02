@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0  |  Generated: 2027-01-02T08:50:08.600Z
+Version: 3.0.0  |  Generated: 2027-01-02T09:47:23.642Z
 
 This is a concise summary of all available API functions and types.
 
@@ -680,7 +680,7 @@ interface ResponsesRequest {
   enabled: boolean
   max_concurrent_subagents?: number
   }
-  service_tier?: 'auto' | 'standard' | 'flex' | 'priority'
+  service_tier?: 'auto' | 'default' | 'standard' | 'flex' | 'priority'
   feature?: string
   session_id?: string
   server_tools?: boolean | AiToolName[]
@@ -735,7 +735,9 @@ interface ChatCompletionRequest {
   tools?: ToolDefinition[]
   tool_choice?: 'none' | 'auto' | 'required' | { type: 'function'; function: { name: string } }
   temperature?: number
+  max_completion_tokens?: number
   max_tokens?: number
+  service_tier?: 'auto' | 'default' | 'standard' | 'flex' | 'priority'
   top_p?: number
   frequency_penalty?: number
   presence_penalty?: number
@@ -6286,12 +6288,24 @@ interface BroadcastSendManualResult {
 **BroadcastSendInput** (interface)
 ```typescript
 interface BroadcastSendInput {
+  scheduledAt?: string | null
   pageSize?: number
   maxPages?: number
   sharedContext?: Record<string, any>
   channel?: BroadcastChannel
   hydrate?: boolean
   include?: { product?: boolean; proof?: boolean; user?: boolean; [k: string]: boolean | undefined }
+}
+```
+
+**BroadcastSendResult** (interface)
+```typescript
+interface BroadcastSendResult {
+  ok: true
+  enqueued: true
+  runId: string
+  status: 'scheduled' | 'sending'
+  scheduledAt: string | null
 }
 ```
 
@@ -6992,8 +7006,6 @@ interface GoogleManagedCertificate {
 ```
 
 **CollectionInput** = `Omit<Collection, 'id' | 'shortId'>`
-
-**CollectionUpdateInput** = `Partial<Omit<Collection, 'id' | 'shortId'>>`
 
 **DomainTarget** = `"links" | "site"`
 
@@ -16277,8 +16289,8 @@ The contacts a broadcast goes to (its segment), a page at a time. `count` is how
 **preview**(id: string, params: { collectionId: string } & BroadcastPreviewInput) → `Promise<BroadcastPreviewResult>`
 Render a broadcast as one recipient would get it, without sending (admin only).
 
-**send**(id: string, params: { collectionId: string } & BroadcastSendInput) → `Promise<`
-Queue a broadcast to be sent to its recipients (admin only).
+**send**(id: string, params: { collectionId: string } & BroadcastSendInput) → `Promise<BroadcastSendResult>`
+Queue a broadcast to be sent to its recipients, now or at `scheduledAt` (admin only).
 
 **sendTest**(id: string, params: { collectionId: string } & BroadcastPreviewInput) → `Promise<BroadcastSendTestResult>`
 Send a broadcast to a test address only (admin only).

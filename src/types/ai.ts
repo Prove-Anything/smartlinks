@@ -128,8 +128,11 @@ export interface ResponsesRequest {
     enabled: boolean
     max_concurrent_subagents?: number
   }
-  /** `'flex'` is ~50% cheaper at Batch-API rates but slower; reserve for non-interactive/background work. */
-  service_tier?: 'auto' | 'standard' | 'flex' | 'priority'
+  /**
+   * `'flex'` is ~50% cheaper at Batch-API rates but slower; reserve for non-interactive/background work.
+   * `'default'` is the ordinary tier (`'standard'` means the same).
+   */
+  service_tier?: 'auto' | 'default' | 'standard' | 'flex' | 'priority'
 
   /**
    * Attribution tag for AI usage/cost reporting (see `ai.usage`). Not sent to the model —
@@ -214,7 +217,14 @@ export interface ChatCompletionRequest {
   tools?: ToolDefinition[]
   tool_choice?: 'none' | 'auto' | 'required' | { type: 'function'; function: { name: string } }
   temperature?: number
+  /** The most the answer may use, in tokens. Wins over `max_tokens` when both are sent. */
+  max_completion_tokens?: number
   max_tokens?: number
+  /**
+   * `'flex'` is ~50% cheaper at Batch-API rates but slower; reserve for non-interactive/background work.
+   * `'default'` is the ordinary tier (`'standard'` means the same).
+   */
+  service_tier?: 'auto' | 'default' | 'standard' | 'flex' | 'priority'
   top_p?: number
   frequency_penalty?: number
   presence_penalty?: number

@@ -65,7 +65,7 @@ The same calls through the admin route: the business's own view and actions (Stu
   Uses [Collection](shared-types-2.md#collection).
 - `collections.admin.update`: Update a collection (admin only).
   `update(collectionId: string, data: CollectionUpdateInput): Promise<AdminCollection>`
-  Uses [Collection](shared-types-2.md#collection).
+  Uses [Collection](shared-types-2.md#collection), [AssetRef](shared-types.md#assetref).
 - `collections.admin.remove`: Delete a collection (admin only).
   `remove(collectionId: string): Promise<Deleted>`
   Uses [Deleted](shared-types-2.md#deleted).
@@ -149,7 +149,16 @@ interface CollectionRedirectConfig {
 ### CollectionUpdateInput
 
 ```ts
-type CollectionUpdateInput = Partial<Omit<Collection, 'id' | 'shortId'>>;
+interface CollectionUpdateInput extends Partial<Omit<Collection, 'id' | 'shortId' | 'headerImage' | 'logoImage'>> {
+    /** Pass the existing `AssetRef` unchanged to keep the current image, or a URL string to bring in a new file. */
+    headerImage?: AssetRef | string | null;
+    /** Pass the existing `AssetRef` unchanged to keep the current image, or a URL string to bring in a new file. */
+    logoImage?: AssetRef | string | null;
+    /** Where the business's scans go, read back as `admin.redirect`. */
+    'admin.redirect'?: CollectionRedirectConfig | {
+        mode: 'default';
+    };
+}
 ```
 
 ### CollectionUser

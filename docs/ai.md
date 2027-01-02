@@ -479,7 +479,7 @@ GPT-5.6 equivalent, so a call never fails just because a GPT-6 model doesn't acc
 
 Every tier supports function/tool calling, Programmatic Tool Calling, and Multi-agent (see below), and all
 three accept `service_tier: 'flex'` (≈50% cheaper, Batch-API rates, slower) or `'priority'` (premium, guaranteed
-throughput) alongside the default `'standard'` tier. Pass it straight through in the request body:
+throughput) alongside the ordinary `'default'` tier. Pass it straight through in the request body:
 
 ```typescript
 const response = await ai.chat.responses.admin.create({
