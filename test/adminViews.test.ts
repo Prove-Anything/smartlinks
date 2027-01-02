@@ -177,3 +177,14 @@ test('destinations: every name is unique and the second set is listed', () => {
     assert.ok(names.includes(n), n)
   }
 })
+
+test('a report that only hands over figures has no page, and breaks none of the others', () => {
+  const views = [
+    { id: 'report.sales', title: 'Sales', group: 'report', data: { function: 'reports' } },
+    { id: 'claims', title: 'Claims', path: '/claims' },
+    { id: 'report.claims', title: 'Claims by month', group: 'report', path: '/reports/claims' },
+  ] as any
+  assert.deepEqual(av.menu(views).reports.map((v: any) => v.id), ['report.claims'])
+  assert.equal(av.pathFor(views[0], {}), null)
+  assert.equal(av.match(views, '/claims').view.id, 'claims')
+})

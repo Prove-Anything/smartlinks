@@ -305,6 +305,10 @@ interface AdminView {
     card?: string;
     /** For a `report`: what the reader may choose and the report reacts to (a period, a product, a status, an order). */
     responds?: ReportResponds;
+    /** For a `report`: the app's http server function that hands over its figures. */
+    data?: {
+        function: string;
+    };
 }
 ```
 

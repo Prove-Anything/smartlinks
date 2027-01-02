@@ -283,6 +283,77 @@ zone ("Paid Shop orders in pounds, 1 to 31 December 2026, London time"). Then li
 When something cannot be answered exactly, say so on the page. Never show a partial number as if it
 were the whole.
 
+## A report the platform draws
+
+A page of your own is right when people need to work in it. When the report is figures to read, hand over
+the figures instead and write no page. The platform draws them, the same on screen and on paper, and the
+report can then:
+
+- be downloaded as a PDF, with the business's logo and the dates it covers;
+- go in a **management report**: several apps' reports under one name, in Studio's Reports;
+- be emailed to the business's staff every day, week or month.
+
+Name a server function in the report's `data`, and leave out `path`:
+
+```json
+{ "id": "report.sales", "title": "Sales", "group": "report",
+  "responds": { "period": { "default": "last-month" }, "compare": true },
+  "data": { "function": "reports" } }
+```
+
+Declare the function for your admin only, with the business's authority: a timed report has nobody signed
+in, so `ctx.caller.userId` is null. For the same reason leave out `userGroups` and `signIn`.
+
+```json
+{ "name": "reports", "trigger": { "type": "http", "methods": ["POST"] }, "visibility": "admin", "authority": "collection",
+  "capabilities": ["sl:orders:read"] }
+```
+
+It is given `{ report, conditions }` and answers `{ parts }`. `conditions` is what `reports.conditions` gives
+a page, with the days already worked out. `ctx.sl.query` is the [standard query](standard-query.md), one
+call per object:
+
+```typescript
+import type { ReportAnswer, ReportQuestion } from '@proveanything/smartlinks'
+
+export async function reports(ctx, event): Promise<{ status: number; body: ReportAnswer }> {
+  const { conditions: c } = event.body as ReportQuestion
+  const totals = async (range) => {
+    const answer = await ctx.sl.query.orders({
+      where: { paidAt: range, currency: 'GBP' },
+      aggregates: { orders: { count: true }, sales: { sum: 'total' } },
+    })
+    return answer.groups[0] ?? { orders: 0, sales: 0 }
+  }
+  const now = await totals(c.range)
+  const before = c.before ? await totals(c.before.range) : null
+  return { status: 200, body: { parts: [
+    { type: 'figure', label: 'Orders', value: now.orders, good: 'up', ...(before ? { before: before.orders } : {}) },
+    { type: 'figure', label: 'Sales', value: now.sales ?? 0, good: 'up', format: 'money', currency: 'GBP', minor: true,
+      ...(before ? { before: before.sales ?? 0 } : {}) },
+  ] } }
+}
+```
+
+| Part | What it is |
+|---|---|
+| `figure` | One number, with the change from `before`, and what it is `of` |
+| `line` | Up to 6 lines over time |
+| `bars` | Up to 40 named bars; with `of`, how full each is |
+| `table` | Up to 200 rows of totals, with a `total` row |
+| `list` | Up to 500 rows about people or single things |
+| `text` | A few plain words |
+
+- **Names go in a `list`, never a `table`.** Every `list` is left out of an email and its PDF, where only how
+  many is said. The platform can't tell a name from a label: this is yours to get right.
+- **Give at least one `figure`.** The email shows figures; the rest is in its PDF.
+- Each object needs its own read permission, one reached through `expand` too: an app that may read orders
+  does not get the buyers' names. Contacts are `allcontacts:read`, and come without what each has agreed to receive.
+- Answer within 60 seconds. Throw when something can't be read: the report then says it couldn't be worked
+  out. **Never answer 0 for a question that failed.**
+- A part that can't be read is left out and the report says so.
+- With both `data` and `path`, Studio opens your page, and uses the figures for the PDF and the email.
+
 ## Declare your data
 
 `declared` is your manifest's `data.types`, read back by path. An app that declares its fields can
@@ -319,9 +390,9 @@ totalled. The whole block is described in [headless-providers.md](headless-provi
   shows that figure above the list. Say what it `responds` to and Reports draws its period, product
   and filter controls. See [admin-views.md](admin-views.md), "A report".
 - **A card on the Studio home.** See [admin-cards.md](admin-cards.md). A card's function runs on the
-  server and reads your app's own data with its usual calls; it cannot run the standard query yet.
-- **A regular email.** A timed [server function](server-functions.md) can run on a schedule. It
-  cannot run the standard query or email staff a file yet, so for now send a link to the report page.
+  server, and can ask for totals with `ctx.sl.query`.
+- **A PDF, or a regular email to staff.** Hand over the figures ("A report the platform draws", above). The
+  business chooses the reports, the time and the people in Studio. Your app sends nothing.
 
 ## Limits
 
