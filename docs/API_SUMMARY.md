@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0  |  Generated: 2027-01-02T09:47:23.642Z
+Version: 3.0.0  |  Generated: 2027-01-02T10:12:27.049Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2617,6 +2617,7 @@ interface ServerFunctionSl {
   madeFrom: MadeFromApi;
   operations: OperationsApi;
   companies: CompaniesApi & ServerFunctionCompanyReads;
+  query: ServerFunctionQueries;
   bookings: ServerFunctionBookings;
   appRecords: {
   claim(fields: Record<string, any>): Promise<AppRecordClaimResult>;
@@ -2935,6 +2936,7 @@ interface AdminView {
   params?: Record<string, string>;
   card?: string;
   responds?: ReportResponds;
+  data?: { function: string };
 }
 ```
 
@@ -13051,6 +13053,69 @@ interface RealtimeChannelDeclaration {
   publish?: "public" | "signedIn" | "admin" | "server"
 }
 ```
+
+### reportAnswer
+
+**ReportQuestion** (interface)
+```typescript
+interface ReportQuestion {
+  report: string
+  conditions: ReportConditions
+}
+```
+
+**ReportFormat** (interface)
+```typescript
+interface ReportFormat {
+  format?: 'number' | 'money' | 'percent' | 'date' | 'text'
+  currency?: string
+  minor?: boolean
+}
+```
+
+**ReportTable** (interface)
+```typescript
+interface ReportTable {
+  type: 'table'
+  title: string
+  columns: ReportColumn[]
+  rows: Array<Record<string, number | string | boolean | null>>
+  total?: Record<string, number | string | null>
+}
+```
+
+**ReportList** (interface)
+```typescript
+interface ReportList {
+  type: 'list'
+  title: string
+  columns: ReportColumn[]
+  rows: Array<Record<string, number | string | boolean | null>>
+  count?: number
+}
+```
+
+**ReportText** (interface)
+```typescript
+interface ReportText {
+  type: 'text'
+  title?: string
+  text: string
+}
+```
+
+**ReportAnswer** (interface)
+```typescript
+interface ReportAnswer {
+  parts: ReportPart[]
+}
+```
+
+**ReportPart** = `ReportFigure | ReportLine | ReportBars | ReportTable | ReportList | ReportText`
+
+**QueryableObject** = ``
+
+**ServerFunctionQueries** = `Record<QueryableObject, (body?: StandardQuery) => Promise<QueryResult>>`
 
 ### research
 

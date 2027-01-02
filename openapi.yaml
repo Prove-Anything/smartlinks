@@ -19132,6 +19132,8 @@ components:
           $ref: "#/components/schemas/OperationsApi"
         companies:
           $ref: "#/components/schemas/CompaniesApi"
+        query:
+          $ref: "#/components/schemas/ServerFunctionQueries"
         bookings:
           $ref: "#/components/schemas/ServerFunctionBookings"
         appRecords:
@@ -19190,6 +19192,7 @@ components:
         - madeFrom
         - operations
         - companies
+        - query
         - bookings
         - appRecords
         - appOptions
@@ -19673,6 +19676,9 @@ components:
           type: string
         responds:
           $ref: "#/components/schemas/ReportResponds"
+        data:
+          type: object
+          additionalProperties: true
       required:
         - id
         - title
@@ -38506,6 +38512,221 @@ components:
           additionalProperties: true
       required:
         - name
+    ReportQuestion:
+      type: object
+      properties:
+        report:
+          type: string
+        conditions:
+          type: object
+          additionalProperties: true
+      required:
+        - report
+        - conditions
+    ReportFormat:
+      type: object
+      properties:
+        format:
+          type: string
+          enum:
+            - number
+            - money
+            - percent
+            - date
+            - text
+        currency:
+          type: string
+        minor:
+          type: boolean
+    ReportFigure:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - figure
+        label:
+          type: string
+        value:
+          type: object
+          additionalProperties: true
+        before:
+          type: number
+        good:
+          type: string
+          enum:
+            - up
+            - down
+        of:
+          type: number
+        note:
+          type: string
+      required:
+        - type
+        - label
+        - value
+    ReportLine:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - line
+        title:
+          type: string
+        by:
+          type: string
+          enum:
+            - day
+            - week
+            - month
+            - year
+        series:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - type
+        - title
+        - by
+        - series
+    ReportBars:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - bars
+        title:
+          type: string
+        bars:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - type
+        - title
+        - bars
+    ReportColumn:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+      required:
+        - key
+        - label
+    ReportTable:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - table
+        title:
+          type: string
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportColumn"
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: object
+              additionalProperties: true
+        total:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+      required:
+        - type
+        - title
+        - columns
+        - rows
+    ReportList:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - list
+        title:
+          type: string
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportColumn"
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: object
+              additionalProperties: true
+        count:
+          type: number
+      required:
+        - type
+        - title
+        - columns
+        - rows
+    ReportText:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - text
+        title:
+          type: string
+        text:
+          type: string
+      required:
+        - type
+        - text
+    ReportAnswer:
+      type: object
+      properties:
+        parts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportPart"
+      required:
+        - parts
+    ReportPart:
+      anyOf:
+        - $ref: "#/components/schemas/ReportFigure"
+        - $ref: "#/components/schemas/ReportLine"
+        - $ref: "#/components/schemas/ReportBars"
+        - $ref: "#/components/schemas/ReportTable"
+        - $ref: "#/components/schemas/ReportList"
+        - $ref: "#/components/schemas/ReportText"
+    QueryableObject:
+      type: string
+      enum:
+        - contacts
+        - companies
+        - products
+        - proofs
+        - orders
+        - orderItems
+        - subscriptions
+        - conversations
+        - records
+        - bookings
+        - cases
+        - threads
+    ServerFunctionQueries:
+      type: object
+      additionalProperties:
+        type: object
+        additionalProperties: true
     ResearchFetchInput:
       type: object
       properties:
