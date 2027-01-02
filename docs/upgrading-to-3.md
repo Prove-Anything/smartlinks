@@ -29,16 +29,9 @@ Set the dependency to `^3` and install. Update `@proveanything/smartlinks-utils-
 `@proveanything/smartlinks-auth-ui` to their SDK 3 versions if the app uses them. Then run
 `npx smartlinks-upgrade`: it shows the move as seven passes, with every place left in each.
 
-**Trying SDK 3 before it is released.** The alphas are published under the `next` tag, and `^3` never
-matches a pre-release. Set the exact version `next` points at, for this package and for each of the two
-above the app uses (their `latest` is still the SDK 2 version):
-
-```
-npm view @proveanything/smartlinks dist-tags.next
-npm install --save-exact @proveanything/smartlinks@next @proveanything/smartlinks-auth-ui@next
-```
-
-Keep such a move on a branch of its own, and never release from it.
+**Already on a 3.0.0 alpha?** Set the dependency to `^3.0.0` (an exact `3.0.0-alpha.…` stays where it is),
+do the same for each of the packages above the app uses, install, and run `npx smartlinks-upgrade --write`
+once: it makes only the changes newer than the version it recorded.
 
 **Do the passes in order, one at a time. A pass is finished when its check passes, not when it looks
 finished.** Different kinds of change fail in different ways, and the ones nothing complains about are

@@ -1,5 +1,5 @@
 {
- "sdk2": "2.2.65",
+ "sdk2": "2.2.66",
  "values": [
   "ADMIN_CARD_CSS",
   "ADMIN_CARD_MAX_BYTES",
@@ -2021,6 +2021,7 @@
   "PdfXProfile",
   "PersonPanel",
   "PersonPanelDeclaration",
+  "PersonPanelListPage",
   "PersonPanelRequest",
   "PhoneSendCodeResponse",
   "PhoneVerifyResponse",
