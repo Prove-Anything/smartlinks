@@ -1,5 +1,5 @@
 import type { ListResult, ListOptions } from "../types/list.js";
-import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, AssetListOptions, AssetPlace, AdminListAssetsOptions, AssetUpdateOptions, ReplaceAssetFileOptions, AssetDeleteOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResult, PublicTokenUploadOptions, ResumableUploadCreateOptions, ResumableUploadHandle, AssetLink, AdminAssetLink, AssetLinkOptions, AssetManagementSettings, AssetManagementState, AssetApprovalStep, AssetField, AssetRightsInput, AssetHistoryEntry, DecideSuggestionsInput, MediaLibrarySettings, MediaLibraryStatus, SizedUrlOptions } from "../types/asset.js";
+import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, AssetListOptions, AssetPlace, AdminListAssetsOptions, AssetUpdateOptions, ReplaceAssetFileOptions, AssetDeleteOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResult, PublicTokenUploadOptions, ResumableUploadCreateOptions, ResumableUploadHandle, AssetLink, AdminAssetLink, AssetLinkOptions, AssetManagementSettings, AssetManagementState, AssetApprovalStep, AssetField, AssetRightsInput, AssetHistoryEntry, DecideSuggestionsInput, MediaLibrarySettings, MediaLibraryStatus, SizedUrlOptions, AssetShare, AssetShareInput, AssetShareListOptions, AssetShareSummary, AssetShareView } from "../types/asset.js";
 import type { Deleted } from "../types/common.js";
 /**
  * Files: images, video and documents attached to a collection, product or proof. Upload them and read or list
@@ -379,6 +379,10 @@ export declare namespace assets {
                 approvalRequired?: boolean;
                 steps?: AssetApprovalStep[];
                 fields?: AssetField[];
+                shareInteraction?: {
+                    appId: string;
+                    interactionId: string;
+                } | null;
             }): Promise<{
                 settings: AssetManagementSettings;
             }>;
@@ -485,6 +489,90 @@ export declare namespace assets {
             function stop(params: {
                 collectionId: string;
             }): Promise<MediaLibraryStatus>;
+        }
+    }
+    /**
+     * Files shared with people outside the business (docs/asset-management.md, "Sharing"). A share is a
+     * set of files, hand-picked and/or every file with chosen tags, behind one link: open to anyone with
+     * the link until it ends, or only to signed-in people in chosen user groups (a partner portal). Every
+     * view rechecks every file, so a file withdrawn, unapproved or out of rights since is left out.
+     *
+     * These public calls are for a site or app showing shares to the people they were shared with; the
+     * business's own calls are `assets.shares.admin`.
+     */
+    namespace shares {
+        /**
+         * The signed-in shares the signed-in person may open now, newest first (at most 100): a site's
+         * "Shared files" page lists these, so a share made later in Studio appears with no code change.
+         *
+         * @throws `SIGN_IN_REQUIRED` (401)
+         * @example
+         * ```typescript
+         * const { items } = await assets.shares.mine({ collectionId })
+         * const view = items.length ? await assets.shares.open(items[0].token, { collectionId }) : null
+         * ```
+         */
+        function mine(params: {
+            collectionId: string;
+        }): Promise<ListResult<AssetShareSummary>>;
+        /**
+         * Open a share by its token (the last part of its link, or `mine()`'s `token`): what it is and its
+         * files now. Counted as a view; a signed-in person's view is logged in their history once a day
+         * when the business names an interaction type.
+         *
+         * @throws `NOT_FOUND` (404), `SHARE_ENDED` (410), `SIGN_IN_REQUIRED` (401), `NOT_ALLOWED` (403)
+         */
+        function open(token: string, params: {
+            collectionId: string;
+        }): Promise<AssetShareView>;
+        /**
+         * Download one of a share's files: a link to it (`url`, which saves under `name` where it can).
+         * Counted, `asset.share_downloaded` fires, and a signed-in person's download is logged in their
+         * history. Use this rather than the file's `download` link for a signed-in share, which needs the
+         * person's session.
+         *
+         * @throws as `open`, and `NO_DOWNLOADS` (403), `NOT_IN_SHARE` (404, or 410 when the file is no longer available)
+         */
+        function download(token: string, params: {
+            collectionId: string;
+            assetId: string;
+        }): Promise<{
+            url: string;
+            name: string;
+        }>;
+        /**
+         * The business's shares. Listing, reading and revoking work whether or not asset management is on;
+         * making and changing a share answer `403` `ASSET_MANAGEMENT_OFF` (or `ASSET_MANAGEMENT_NOT_IN_PLAN`)
+         * while it's off.
+         */
+        namespace admin {
+            /**
+             * Shares, newest first. `state`: `active` (default `all`), `ended` (ended or revoked); `assetId`:
+             * only shares that list that file. Pages like every list.
+             */
+            function list(params: AssetShareListOptions): Promise<ListResult<AssetShare>>;
+            /** One share, ended and revoked ones included. */
+            function get(shareId: string, params: {
+                collectionId: string;
+            }): Promise<AssetShare>;
+            /**
+             * Make a share. Listed files that can't be shared (withdrawn, out of rights, not approved, a
+             * customer's file) are all named and nothing is made. Each listed file gets a record of it.
+             *
+             * @throws `NOT_SHAREABLE` (422, with `files`), `NO_FILES`, `NAME_REQUIRED`, `INVALID_DATE` (no end,
+             *   or a link over 90 days), `INVALID_RULE`, `GROUPS_REQUIRED`, `UNKNOWN_GROUP`, `TOO_MANY_FILES`
+             */
+            function create(params: {
+                collectionId: string;
+            } & AssetShareInput): Promise<AssetShare>;
+            /** Change a share; only what you give changes. Newly listed files are checked as in `create`. */
+            function update(shareId: string, params: {
+                collectionId: string;
+            } & Partial<AssetShareInput>): Promise<AssetShare>;
+            /** End a share now: its link stops working at once. Kept as a record. */
+            function revoke(shareId: string, params: {
+                collectionId: string;
+            }): Promise<AssetShare>;
         }
     }
     /**

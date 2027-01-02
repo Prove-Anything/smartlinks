@@ -104,7 +104,7 @@ export var broadcasts;
         }
         admin.preview = preview;
         // Enqueue send for a broadcast (202 Accepted)
-        /** Queue a broadcast to be sent to its recipients (admin only). */
+        /** Queue a broadcast to be sent to its recipients, now or at `scheduledAt` (admin only). */
         async function send(id, params) {
             checkArgs("broadcasts.admin.send(id, { collectionId, … })", arguments, true);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);

@@ -1,7 +1,7 @@
 import type { AppFunctionDef, ServerFunctionContext, ServerFunctionInputs, ServerFunctionMessage } from '../types/appManifest.js';
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from '../types/operations.js';
 import type { CompaniesApi } from '../types/companies.js';
-import type { ServerFunctionAllContacts, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations, ServerFunctionReplies, ServerFunctionTeam, ServerFunctionThreads, ServerFunctionUserGroups } from '../types/functionCalls.js';
+import type { ServerFunctionAllContacts, ServerFunctionAssetShares, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations, ServerFunctionReplies, ServerFunctionTeam, ServerFunctionThreads, ServerFunctionUserGroups } from '../types/functionCalls.js';
 import { type BookingsMemory } from './bookingsMemory.js';
 export declare class CapabilityError extends Error {
     capability: string;
@@ -54,6 +54,10 @@ export interface TestSlImpl {
      * platform's to decide, so a stand-in returns whatever you give it.
      */
     comms?: StandIns<ServerFunctionComms>;
+    /** `ctx.sl.assets.shares` only; the other `ctx.sl.assets` calls have no stand-in. */
+    assets?: {
+        shares?: StandIns<ServerFunctionAssetShares>;
+    };
     team?: StandIns<ServerFunctionTeam>;
     cases?: StandIns<ServerFunctionCases>;
     threads?: StandIns<ServerFunctionThreads>;

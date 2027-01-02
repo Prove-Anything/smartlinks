@@ -118,6 +118,11 @@ export interface BroadcastSendManualResult {
     }>;
 }
 export interface BroadcastSendInput {
+    /**
+     * When to send: an ISO date-time, at most a year ahead. Left out, `null` or in the past: it is sent now.
+     * Sending again while one is waiting replaces it.
+     */
+    scheduledAt?: string | null;
     pageSize?: number;
     maxPages?: number;
     sharedContext?: Record<string, any>;
@@ -129,6 +134,17 @@ export interface BroadcastSendInput {
         user?: boolean;
         [k: string]: boolean | undefined;
     };
+}
+/** What `broadcasts.admin.send` answers: the send is queued, now or for `scheduledAt`. */
+export interface BroadcastSendResult {
+    ok: true;
+    enqueued: true;
+    /** This send's own id: each send of a broadcast is a new run. */
+    runId: string;
+    /** `scheduled` when it waits for `scheduledAt`, else `sending`. */
+    status: 'scheduled' | 'sending';
+    /** When it goes out, or `null` when it is being sent now. */
+    scheduledAt: string | null;
 }
 export interface BroadcastAppendEventInput {
     broadcastId: string;

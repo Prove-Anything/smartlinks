@@ -20,6 +20,8 @@ const PLACEHOLDER = /\{([A-Za-z0-9_]+)\}/g;
 export function pathFor(view, params = {}) {
     const used = new Set();
     let missing = false;
+    if (!view.path)
+        return null; // a report with only `data` has no page
     const filled = view.path.replace(PLACEHOLDER, (_, name) => {
         used.add(name);
         const v = params[name];
@@ -53,6 +55,8 @@ export function match(views, path) {
     const segs = trimSlash(pathname).split('/');
     let best = null;
     for (const view of views) {
+        if (!view.path)
+            continue;
         const tsegs = trimSlash(view.path).split('/');
         if (tsegs.length !== segs.length)
             continue;
@@ -101,7 +105,7 @@ export function match(views, path) {
 export function menu(views) {
     return {
         main: views.filter((v) => { var _a; return ((_a = v.group) !== null && _a !== void 0 ? _a : 'main') === 'main'; }),
-        reports: views.filter((v) => v.group === 'report' && !/\{[A-Za-z0-9_]+\}/.test(v.path)),
+        reports: views.filter((v) => v.group === 'report' && !!v.path && !/\{[A-Za-z0-9_]+\}/.test(v.path)),
         settings: views.filter((v) => v.group === 'settings'),
     };
 }

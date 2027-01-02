@@ -1,5 +1,5 @@
 import type { RecipientsResult } from "../types/segments.js";
-import type { BroadcastListOptions, BroadcastRecord, BroadcastPreviewInput, BroadcastPreviewResult, BroadcastSendTestResult, BroadcastSendManualInput, BroadcastSendManualResult, BroadcastAppendEventInput, BroadcastAppendBulkInput, BroadcastSendInput } from "../types/broadcasts.js";
+import type { BroadcastListOptions, BroadcastRecord, BroadcastPreviewInput, BroadcastPreviewResult, BroadcastSendTestResult, BroadcastSendManualInput, BroadcastSendManualResult, BroadcastAppendEventInput, BroadcastAppendBulkInput, BroadcastSendInput, BroadcastSendResult } from "../types/broadcasts.js";
 import type { AppendResult, AppendBulkResult } from "../types/comms.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
@@ -59,13 +59,10 @@ export declare namespace broadcasts {
         function preview(id: string, params: {
             collectionId: string;
         } & BroadcastPreviewInput): Promise<BroadcastPreviewResult>;
-        /** Queue a broadcast to be sent to its recipients (admin only). */
+        /** Queue a broadcast to be sent to its recipients, now or at `scheduledAt` (admin only). */
         function send(id: string, params: {
             collectionId: string;
-        } & BroadcastSendInput): Promise<{
-            ok: true;
-            enqueued: true;
-        }>;
+        } & BroadcastSendInput): Promise<BroadcastSendResult>;
         /** Send a broadcast to a test address only (admin only). */
         function sendTest(id: string, params: {
             collectionId: string;

@@ -534,6 +534,14 @@ export interface AssetField {
 export interface AssetManagementSettings {
     /** New library uploads start as drafts and get an asset address only once approved. */
     approvalRequired: boolean;
+    /**
+     * The interaction type a signed-in person's views and downloads of a share are logged as, in their
+     * contact's history; `null` = not logged. Set it with `updateSettings({ shareInteraction })`.
+     */
+    shareInteraction?: {
+        appId: string;
+        interactionId: string;
+    } | null;
     /** In order; at most 6. None = one approval by any admin. */
     steps: Array<Required<Pick<AssetApprovalStep, 'key' | 'name'>> & {
         group: string | null;
@@ -641,4 +649,102 @@ export interface MediaLibraryStatus {
 export interface SizedUrlOptions {
     /** The API root, ending `/api/v1`. */
     apiBase?: string | null;
+}
+/** Who can open a share: anyone with its link, or signed-in people in its user groups. */
+export type AssetShareAccess = 'link' | 'signed_in';
+/** A share's files besides the listed ones: every file with any of these tags, looked up on each view. */
+export interface AssetShareRule {
+    labels?: string[];
+}
+/** A share as the business sees it (`assets.shares.admin`). */
+export interface AssetShare {
+    id: string;
+    /** Who it's for, e.g. "Agency: spring campaign". */
+    name: string;
+    /** Shown to the people opening it. */
+    note: string | null;
+    /** Hand-picked files (at most 200). */
+    assetIds: string[];
+    rule: AssetShareRule;
+    access: AssetShareAccess;
+    /** For `signed_in`: the user groups whose people may open it. */
+    userGroups: string[];
+    allowDownload: boolean;
+    /** When it ends; `null` = no end (only for `signed_in`). A link share ends within 90 days. */
+    expiresAt: string | null;
+    state: 'active' | 'ended' | 'revoked';
+    revokedAt: string | null;
+    revokedBy?: string | null;
+    createdBy?: string | null;
+    viewCount: number;
+    downloadCount: number;
+    lastViewedAt: string | null;
+    createdAt: string;
+    /** The share's link: a page for people, JSON for apps (`assets.shares.open` takes its last part, the token). */
+    url: string;
+}
+/** What a share is made of. A share needs listed files, a tag rule, or both. */
+export interface AssetShareInput {
+    name: string;
+    note?: string | null;
+    assetIds?: string[];
+    rule?: AssetShareRule;
+    /** Default `link`. */
+    access?: AssetShareAccess;
+    /** Needed for `signed_in`. */
+    userGroups?: string[];
+    /** ISO date-time. Needed for a link share (at most 90 days away); optional for `signed_in`. */
+    expiresAt?: string | null;
+    /** Default `true`. */
+    allowDownload?: boolean;
+}
+/** Which of the business's shares to list (`assets.shares.admin.list`). */
+export interface AssetShareListOptions extends ListOptions {
+    collectionId: string;
+    /** `ended` includes revoked ones. Default `all`. */
+    state?: 'active' | 'ended' | 'all';
+    /** Only shares that list this file by hand. */
+    assetId?: string;
+}
+/** A share the signed-in person may open (`assets.shares.mine`). */
+export interface AssetShareSummary {
+    /** Pass it to `assets.shares.open` and `assets.shares.download`. */
+    token: string;
+    name: string;
+    note: string | null;
+    expiresAt: string | null;
+    allowDownload: boolean;
+    createdAt: string;
+}
+/** One file in an opened share. Every view rechecks it: withdrawn, unapproved or out-of-rights files are left out. */
+export interface AssetShareFile {
+    id: string;
+    name: string;
+    mimeType: string | null;
+    size: number | null;
+    width: number | null;
+    height: number | null;
+    labels: string[];
+    credit: string | null;
+    licence: string | null;
+    /** When the right to use it ends, if it does. */
+    usableUntil: string | null;
+    /** To show it. A private file's link ends (`linkExpiresAt`): open the share again for a fresh one. */
+    url: string;
+    thumbnail: string | null;
+    linkExpiresAt: string | null;
+    /** The download through the share (counted); only when downloads are allowed. Use `assets.shares.download` for a signed-in share. */
+    download?: string;
+}
+/** An opened share: what it is, its files now, and how many of its files are no longer available. */
+export interface AssetShareView {
+    share: {
+        name: string;
+        note: string | null;
+        access: AssetShareAccess;
+        expiresAt: string | null;
+        allowDownload: boolean;
+    };
+    files: AssetShareFile[];
+    unavailable: number;
 }

@@ -962,7 +962,7 @@ export var assets;
              * @throws `UNKNOWN_GROUP`, `DUPLICATE_STEP`, `DUPLICATE_FIELD`, `SELECT_NEEDS_OPTIONS`
              */
             async function updateSettings(params) {
-                checkArgs("assets.management.admin.updateSettings({ collectionId, approvalRequired?, steps?, fields? })", arguments, false);
+                checkArgs("assets.management.admin.updateSettings({ collectionId, approvalRequired?, steps?, fields?, shareInteraction? })", arguments, false);
                 const { collectionId } = params, body = __rest(params, ["collectionId"]);
                 return put(`/admin/collection/${encodeURIComponent(collectionId)}/asset-management`, body);
             }
@@ -1104,6 +1104,112 @@ export var assets;
             admin.stop = stop;
         })(admin = library.admin || (library.admin = {}));
     })(library = assets.library || (assets.library = {}));
+    /**
+     * Files shared with people outside the business (docs/asset-management.md, "Sharing"). A share is a
+     * set of files, hand-picked and/or every file with chosen tags, behind one link: open to anyone with
+     * the link until it ends, or only to signed-in people in chosen user groups (a partner portal). Every
+     * view rechecks every file, so a file withdrawn, unapproved or out of rights since is left out.
+     *
+     * These public calls are for a site or app showing shares to the people they were shared with; the
+     * business's own calls are `assets.shares.admin`.
+     */
+    let shares;
+    (function (shares) {
+        const pub = (collectionId) => `/public/collection/${encodeURIComponent(collectionId)}/share`;
+        /**
+         * The signed-in shares the signed-in person may open now, newest first (at most 100): a site's
+         * "Shared files" page lists these, so a share made later in Studio appears with no code change.
+         *
+         * @throws `SIGN_IN_REQUIRED` (401)
+         * @example
+         * ```typescript
+         * const { items } = await assets.shares.mine({ collectionId })
+         * const view = items.length ? await assets.shares.open(items[0].token, { collectionId }) : null
+         * ```
+         */
+        async function mine(params) {
+            checkArgs("assets.shares.mine({ collectionId })", arguments, false);
+            return request(pub(params.collectionId));
+        }
+        shares.mine = mine;
+        /**
+         * Open a share by its token (the last part of its link, or `mine()`'s `token`): what it is and its
+         * files now. Counted as a view; a signed-in person's view is logged in their history once a day
+         * when the business names an interaction type.
+         *
+         * @throws `NOT_FOUND` (404), `SHARE_ENDED` (410), `SIGN_IN_REQUIRED` (401), `NOT_ALLOWED` (403)
+         */
+        async function open(token, params) {
+            checkArgs("assets.shares.open(token, { collectionId })", arguments, true);
+            return request(`${pub(params.collectionId)}/${encodeURIComponent(token)}?format=json`);
+        }
+        shares.open = open;
+        /**
+         * Download one of a share's files: a link to it (`url`, which saves under `name` where it can).
+         * Counted, `asset.share_downloaded` fires, and a signed-in person's download is logged in their
+         * history. Use this rather than the file's `download` link for a signed-in share, which needs the
+         * person's session.
+         *
+         * @throws as `open`, and `NO_DOWNLOADS` (403), `NOT_IN_SHARE` (404, or 410 when the file is no longer available)
+         */
+        async function download(token, params) {
+            checkArgs("assets.shares.download(token, { collectionId, assetId })", arguments, true);
+            const { collectionId, assetId } = params;
+            return request(`${pub(collectionId)}/${encodeURIComponent(token)}/file/${encodeURIComponent(assetId)}?format=json`);
+        }
+        shares.download = download;
+        /**
+         * The business's shares. Listing, reading and revoking work whether or not asset management is on;
+         * making and changing a share answer `403` `ASSET_MANAGEMENT_OFF` (or `ASSET_MANAGEMENT_NOT_IN_PLAN`)
+         * while it's off.
+         */
+        let admin;
+        (function (admin) {
+            const base = (collectionId) => `/admin/collection/${encodeURIComponent(collectionId)}/asset-shares`;
+            /**
+             * Shares, newest first. `state`: `active` (default `all`), `ended` (ended or revoked); `assetId`:
+             * only shares that list that file. Pages like every list.
+             */
+            async function list(params) {
+                checkArgs("assets.shares.admin.list({ collectionId, state?, assetId?, limit?, cursor? })", arguments, false);
+                const { collectionId, state, assetId, limit, cursor } = params;
+                return request(`${base(collectionId)}${listQuery({ limit, cursor, state, assetId })}`);
+            }
+            admin.list = list;
+            /** One share, ended and revoked ones included. */
+            async function get(shareId, params) {
+                checkArgs("assets.shares.admin.get(shareId, { collectionId })", arguments, true);
+                return request(`${base(params.collectionId)}/${encodeURIComponent(shareId)}`);
+            }
+            admin.get = get;
+            /**
+             * Make a share. Listed files that can't be shared (withdrawn, out of rights, not approved, a
+             * customer's file) are all named and nothing is made. Each listed file gets a record of it.
+             *
+             * @throws `NOT_SHAREABLE` (422, with `files`), `NO_FILES`, `NAME_REQUIRED`, `INVALID_DATE` (no end,
+             *   or a link over 90 days), `INVALID_RULE`, `GROUPS_REQUIRED`, `UNKNOWN_GROUP`, `TOO_MANY_FILES`
+             */
+            async function create(params) {
+                checkArgs("assets.shares.admin.create({ collectionId, name, assetIds?, rule?, access?, userGroups?, expiresAt?, allowDownload?, note? })", arguments, false);
+                const { collectionId } = params, body = __rest(params, ["collectionId"]);
+                return post(base(collectionId), body);
+            }
+            admin.create = create;
+            /** Change a share; only what you give changes. Newly listed files are checked as in `create`. */
+            async function update(shareId, params) {
+                checkArgs("assets.shares.admin.update(shareId, { collectionId, name?, assetIds?, rule?, access?, userGroups?, expiresAt?, allowDownload?, note? })", arguments, true);
+                const { collectionId } = params, body = __rest(params, ["collectionId"]);
+                return put(`${base(collectionId)}/${encodeURIComponent(shareId)}`, body);
+            }
+            admin.update = update;
+            /** End a share now: its link stops working at once. Kept as a record. */
+            async function revoke(shareId, params) {
+                checkArgs("assets.shares.admin.revoke(shareId, { collectionId })", arguments, true);
+                return post(`${base(params.collectionId)}/${encodeURIComponent(shareId)}/revoke`, {});
+            }
+            admin.revoke = revoke;
+        })(admin = shares.admin || (shares.admin = {}));
+    })(shares = assets.shares || (assets.shares = {}));
     function adminIf(isAdmin) {
         return pickAdmin('assets', isAdmin, admin, assets);
     }

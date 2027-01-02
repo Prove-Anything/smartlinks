@@ -598,6 +598,21 @@ export function createFunctionTestContext(opts) {
             };
         }
     }
+    // Shared files: what the caller may open needs no collection authority; the business's shares do.
+    {
+        const given = (impl.assets && impl.assets.shares) || {};
+        const own = ['mine', 'open', 'download'];
+        const shares = {};
+        for (const m of [...own, 'list', 'get', 'create', 'update', 'revoke']) {
+            shares[m] = async (...args) => {
+                mayUse(`assetshares:${['create', 'update', 'revoke'].includes(m) ? 'write' : 'read'}`);
+                if (!own.includes(m))
+                    needAuthority();
+                return typeof given[m] === 'function' ? given[m](...args) : stub(`assets.shares.${m}`, args);
+            };
+        }
+        sl.assets = Object.assign(Object.assign({}, (sl.assets || {})), { shares });
+    }
     const secretsMap = opts.secrets || {};
     const baseFetch = opts.fetch || (typeof fetch !== 'undefined' ? fetch : undefined);
     const via = (def.trigger && def.trigger.type) || 'http';

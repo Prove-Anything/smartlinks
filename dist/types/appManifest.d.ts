@@ -7,13 +7,14 @@ import type { Proof } from './proof.js';
 import type { AssetAccess, AdminAssetLink } from './asset.js';
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless.js';
 import type { RealtimeChannelDeclaration } from './realtime.js';
-import type { AppManifestAdminCards } from './adminCards.js';
+import type { AppManifestAdminCards, MenuMarkDeclaration } from './adminCards.js';
 import type { AppManifestConversations, PersonPanelDeclaration } from './conversationExtensions.js';
 import type { PaginatedResult } from './appObjects.js';
 import type { TypedMessage, AboutTarget, EmailAttachmentSpec } from './comms.js';
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations.js';
 import type { CompaniesApi } from './companies.js';
-import type { ServerFunctionAllContacts, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations, ServerFunctionReplies, ServerFunctionTeam, ServerFunctionThreads, ServerFunctionUserGroups } from './functionCalls.js';
+import type { ServerFunctionQueries } from './reportAnswer.js';
+import type { ServerFunctionAllContacts, ServerFunctionAssetShares, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations, ServerFunctionReplies, ServerFunctionTeam, ServerFunctionThreads, ServerFunctionUserGroups } from './functionCalls.js';
 import type { Booking, BookingSlot, BookingAllocation, BookingInput, BookingCheckoutInput, BookingCheckoutResult, BookingUpdateInput, MoveBookingInput, BookingListFilters, SlotInput, SlotUpdateInput, SlotListFilters, BlockInput, BlockListFilters, FreeBusyOptions, FreeBusyResult, MessageBookersInput, MessageBookersResult, BookingDoorOptions, BookingDoorList, BookingArrivalsInput, BookingArrivalsResult, BookingTickets } from './bookings.js';
 /**
  * A bundle (widget or container) as returned by the collection widgets endpoint.
@@ -708,6 +709,13 @@ export interface ServerFunctionSl {
      * can't delete or merge them. See docs/companies.md.
      */
     companies: CompaniesApi & ServerFunctionCompanyReads;
+    /**
+     * The standard query, one call per object: find, count and total (`ctx.sl.query.orders({ where, groupBy,
+     * aggregates })`), with the body and answer of `orders.admin.query`. Read only. Each object needs its own
+     * read permission (`sl:orders:read`), one reached through `expand` too, and `authority: 'collection'`.
+     * See docs/reports.md.
+     */
+    query: ServerFunctionQueries;
     /** THIS app's bookings, slots and blocks (`sl:bookings:read` / `sl:bookings:write`). */
     bookings: ServerFunctionBookings;
     /**
@@ -984,6 +992,8 @@ export type ServerFunctionFileInput = {
 };
 /** `ctx.sl.assets` - the collection's files from server code. */
 export interface ServerFunctionAssets {
+    /** Files shared with people outside the business: `sl:assetshares:read` / `:write`, a permission of its own. */
+    shares: ServerFunctionAssetShares;
     /** Another app's private file answers `null`, as if it weren't there. */
     get(assetId: string): Promise<ServerFunctionAsset | null>;
     /** This app's own private files are listed only when `appId` is this app's id; another app's never. */
@@ -1408,7 +1418,8 @@ export interface AdminView {
     title: string;
     /**
      * Hash route within the admin page, with `{name}` placeholders for the params it needs:
-     * `"/campaigns"`, `"/campaigns/{campaignId}"`, `"/day/{date}"`.
+     * `"/campaigns"`, `"/campaigns/{campaignId}"`, `"/day/{date}"`. Only a `report` with `data` may leave
+     * it out of the manifest: it has no page, and the platform draws it.
      */
     path: string;
     /**
@@ -1448,6 +1459,14 @@ export interface AdminView {
      * @see ReportResponds
      */
     responds?: ReportResponds;
+    /**
+     * For a `report`: the app's http server function that hands over its figures. The platform then draws
+     * the report, makes it a PDF, and can put it in a management report that is emailed on a timer. The
+     * function is given a `ReportQuestion` and answers a `ReportAnswer`. See docs/reports.md.
+     */
+    data?: {
+        function: string;
+    };
 }
 /** A named period of time a report can cover. A reader's own dates arrive as `from` and `to` instead. */
 export type ReportPeriodName = 'today' | 'yesterday' | 'last-7-days' | 'last-30-days' | 'last-90-days' | 'this-week' | 'last-week' | 'this-month' | 'last-month' | 'this-quarter' | 'last-quarter' | 'this-year' | 'last-year' | 'last-12-months';
@@ -1662,6 +1681,15 @@ export interface AppManifest {
      * ```
      */
     adminCards?: AppManifestAdminCards;
+    /**
+     * The number, or exclamation mark, on this app's icon in Studio's menu: an ADMIN server function that
+     * counts what is waiting and returns a `MenuMark`. @see MenuMarkDeclaration · docs/menu-marks.md
+     *
+     * ```json
+     * "menuMark": { "function": "menuMark", "refresh": { "on": ["bookings"], "maxAge": "1h" } }
+     * ```
+     */
+    menuMark?: MenuMarkDeclaration;
     /**
      * What this app adds beside a conversation in Messages' Inbox: panels (an ADMIN server function
      * returning an `AdminCardPayload`, drawn by Messages), actions (open one of the app's admin views with

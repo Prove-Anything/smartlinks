@@ -39,7 +39,7 @@ export type { CommunicationEvent, CommsQueryByUser, CommsRecipientIdsOptions, Co
 export type { AdminBatch, Batch, BatchInput } from "./types/batch.js";
 export type { Lot, AdminLot, LotStatus, LotSelector, LotData, LotInput, LotUpdateInput, LotListOptions, LotMemberDiff, ResolveLotResult, LotProductSummary, LotResolutionResult, } from "./types/lots.js";
 export type { AdminVariant, Variant, VariantInput, VariantUpdateInput, } from "./types/variant.js";
-export type { BroadcastSendInput } from "./types/broadcasts.js";
+export type { BroadcastSendInput, BroadcastSendResult } from "./types/broadcasts.js";
 export type { AppConfigOptions } from "./api/appConfiguration.js";
 export type { AdditionalGtin, ISODateString, JsonPrimitive, JsonValue, ProductInput, ProductFacetMap, ProductImageUrlInput, ProductKey, ProductSearchMeta, ProductSearchOptions, ProductUpdateInput, Product } from "./types/product.js";
 export type { TranslationLookupMode, TranslationContentType, TranslationQuality, TranslationItemStatus, TranslationContextValue, TranslationContext, TranslationLookupRequestBase, TranslationLookupSingleInput, TranslationLookupBatchInput, TranslationLookupInput, TranslationLookupItem, TranslationLookupResult, ResolvedTranslationItem, ResolvedTranslationResult, TranslationHashOptions, TranslationResolveOptions, TranslationRecord, TranslationListOptions, TranslationUpdateInput, TranslationRules, TranslationTerm, } from "./types/translations.js";

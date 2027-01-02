@@ -69,3 +69,4 @@ export * from "./files.js";
 export * from "./knowledge.js";
 export * from "./list.js";
 export * from "./roles.js";
+export * from "./reportAnswer.js";
