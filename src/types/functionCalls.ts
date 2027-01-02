@@ -14,6 +14,7 @@ import type { AdminAppCase, AdminAppThread, CaseInput, CaseUpdateInput, CaseEntr
 import type { CompanySuggestion } from './companies'
 import type { StandardQuery, QueryResult, QueryDescription } from './query'
 import type { ServerFunctionReply } from './appManifest'
+import type { AssetShare, AssetShareInput, AssetShareListOptions, AssetShareSummary, AssetShareView } from './asset'
 
 /** One page of a list: pass `nextCursor` back as `cursor` for the next. `null` means that was the last. */
 export interface ServerFunctionPage<T> {
@@ -100,6 +101,30 @@ export interface ServerFunctionCompanyReads {
   queryFields(): Promise<QueryDescription>
   /** Contacts with no company that look like one company. It lists people, so it needs `sl:allcontacts:read`. */
   suggestions(params?: { limit?: number; cursor?: string; minPeople?: number }): Promise<ServerFunctionPage<CompanySuggestion>>
+}
+
+// ---- shared files ------------------------------------------------------------------------------------
+
+/**
+ * `ctx.sl.assets.shares`: files a business shares with people outside it (docs/asset-management.md,
+ * "Sharing"). `sl:assetshares:read` / `:write`, a permission of its own: `sl:assets:write` does not include it.
+ */
+export interface ServerFunctionAssetShares {
+  /** The signed-in shares whoever called the function may open now. Any authority. `SIGN_IN_REQUIRED` when nobody is signed in. */
+  mine(): Promise<ServerFunctionPage<AssetShareSummary> & { count: number }>
+  /** Open a share as the caller: the share's own rules decide. Any authority. Counted as a view. */
+  open(token: string): Promise<AssetShareView>
+  /** A link to one of its files. Any authority. Counted as a download. */
+  download(token: string, opts: { assetId: string }): Promise<{ url: string; name: string }>
+  /** The business's shares, newest first. This and the calls below need collection authority. */
+  list(params?: Omit<AssetShareListOptions, 'collectionId'>): Promise<ServerFunctionPage<AssetShare> & { count: number }>
+  get(shareId: string): Promise<AssetShare>
+  /** Throws `NOT_SHAREABLE` (`details.files` names them) and the refusals of `assets.shares.admin.create`. Asset management must be on. */
+  create(input: AssetShareInput): Promise<AssetShare>
+  /** Only what you give changes. Asset management must be on. */
+  update(shareId: string, patch: Partial<AssetShareInput>): Promise<AssetShare>
+  /** End a share now. */
+  revoke(shareId: string): Promise<AssetShare>
 }
 
 // ---- user groups -------------------------------------------------------------------------------------

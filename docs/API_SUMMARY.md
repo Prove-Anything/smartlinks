@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0  |  Generated: 2027-01-01T23:06:08.219Z
+Version: 3.0.0  |  Generated: 2027-01-02T08:30:01.110Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2681,6 +2681,7 @@ interface ServerFunctionAsset {
 **ServerFunctionAssets** (interface)
 ```typescript
 interface ServerFunctionAssets {
+  shares: ServerFunctionAssetShares;
   get(assetId: string): Promise<ServerFunctionAsset | null>;
   list(params?: { productId?: string | null; proofId?: string | null; appId?: string | null; labels?: string | string[]; assetType?: string; limit?: number; offset?: number }): Promise<ServerFunctionAsset[]>;
   read(assetId: string, opts?: { as?: 'base64' }): Promise<{ id: string; name: string; contentType: string; size: number; base64: string }>;
@@ -4165,6 +4166,7 @@ interface AssetField {
 ```typescript
 interface AssetManagementSettings {
   approvalRequired: boolean
+  shareInteraction?: { appId: string; interactionId: string } | null
   steps: Array<Required<Pick<AssetApprovalStep, 'key' | 'name'>> & { group: string | null; dueDays: number | null }>
   fields: Array<Required<Pick<AssetField, 'key' | 'label' | 'type' | 'required'>> & { options?: string[] }>
 }
@@ -4273,11 +4275,99 @@ interface SizedUrlOptions {
 }
 ```
 
+**AssetShareRule** (interface)
+```typescript
+interface AssetShareRule {
+  labels?: string[]
+}
+```
+
+**AssetShare** (interface)
+```typescript
+interface AssetShare {
+  id: string
+  name: string
+  note: string | null
+  assetIds: string[]
+  rule: AssetShareRule
+  access: AssetShareAccess
+  userGroups: string[]
+  allowDownload: boolean
+  expiresAt: string | null
+  state: 'active' | 'ended' | 'revoked'
+  revokedAt: string | null
+  revokedBy?: string | null
+  createdBy?: string | null
+  viewCount: number
+  downloadCount: number
+  lastViewedAt: string | null
+  createdAt: string
+  url: string
+}
+```
+
+**AssetShareInput** (interface)
+```typescript
+interface AssetShareInput {
+  name: string
+  note?: string | null
+  assetIds?: string[]
+  rule?: AssetShareRule
+  access?: AssetShareAccess
+  userGroups?: string[]
+  expiresAt?: string | null
+  allowDownload?: boolean
+}
+```
+
+**AssetShareSummary** (interface)
+```typescript
+interface AssetShareSummary {
+  token: string
+  name: string
+  note: string | null
+  expiresAt: string | null
+  allowDownload: boolean
+  createdAt: string
+}
+```
+
+**AssetShareFile** (interface)
+```typescript
+interface AssetShareFile {
+  id: string
+  name: string
+  mimeType: string | null
+  size: number | null
+  width: number | null
+  height: number | null
+  labels: string[]
+  credit: string | null
+  licence: string | null
+  usableUntil: string | null
+  url: string
+  thumbnail: string | null
+  linkExpiresAt: string | null
+  download?: string
+}
+```
+
+**AssetShareView** (interface)
+```typescript
+interface AssetShareView {
+  share: { name: string; note: string | null; access: AssetShareAccess; expiresAt: string | null; allowDownload: boolean }
+  files: AssetShareFile[]
+  unavailable: number
+}
+```
+
 **AssetStatus** = `'active' | 'pending_review' | 'approved' | 'rejected' | 'deleted'`
 
 **AssetAccess** = `'public' | 'private'`
 
 **AssetReviewState** = `'none' | 'draft' | 'in_review' | 'changes_requested' | 'approved' | 'withdrawn'`
+
+**AssetShareAccess** = `'link' | 'signed_in'`
 
 ### attestation
 
@@ -9037,6 +9127,20 @@ interface ServerFunctionCompanyReads {
   query<T = Record<string, unknown>>(query?: StandardQuery): Promise<QueryResult<T>>
   queryFields(): Promise<QueryDescription>
   suggestions(params?: { limit?: number; cursor?: string; minPeople?: number }): Promise<ServerFunctionPage<CompanySuggestion>>
+}
+```
+
+**ServerFunctionAssetShares** (interface)
+```typescript
+interface ServerFunctionAssetShares {
+  mine(): Promise<ServerFunctionPage<AssetShareSummary> & { count: number }>
+  open(token: string): Promise<AssetShareView>
+  download(token: string, opts: { assetId: string }): Promise<{ url: string; name: string }>
+  list(params?: Omit<AssetShareListOptions, 'collectionId'>): Promise<ServerFunctionPage<AssetShare> & { count: number }>
+  get(shareId: string): Promise<AssetShare>
+  create(input: AssetShareInput): Promise<AssetShare>
+  update(shareId: string, patch: Partial<AssetShareInput>): Promise<AssetShare>
+  revoke(shareId: string): Promise<AssetShare>
 }
 ```
 
@@ -15521,7 +15625,7 @@ Stop the run under way. Pictures already looked at keep their suggestions.
 **getSettings**(params: { collectionId: string }) → `Promise<`
 Whether the add-on is on (and in the plan), and the business's settings. Readable while it's off. ```typescript const { state, settings } = await assets.management.admin.getSettings({ collectionId }) if (state.on && settings.approvalRequired) { // offer only usable files const page = await assets.admin.list({ collectionId, reviewState: ['none', 'approved'] }) } ```
 
-**updateSettings**(params: { collectionId: string; approvalRequired?: boolean; steps?: AssetApprovalStep[]; fields?: AssetField[] }) → `Promise<`
+**updateSettings**(params: { collectionId: string; approvalRequired?: boolean; steps?: AssetApprovalStep[]; fields?: AssetField[]; shareInteraction?: { appId: string; interactionId: string } | null }) → `Promise<`
 Change the settings: whether files need approval, the approval steps (in order, at most 6, each decided by a user group or any admin) and the business's own fields (at most 40). Only what you give changes. Answers the saved settings.
 
 **submit**(assetId: string, params: { collectionId: string; note?: string }) → `Promise<AdminAsset>`
@@ -15544,6 +15648,34 @@ Bring a withdrawn file back to the state it had, with its asset address (unless 
 
 **history**(assetId: string, params: { collectionId: string } & ListOptions) → `Promise<ListResult<AssetHistoryEntry>>`
 Everything that happened to a file, oldest first: submits, decisions, rights changes, withdraws. Pages like every list: pass `nextCursor` back as `cursor`.
+
+### assets.shares
+
+**mine**(params: { collectionId: string }) → `Promise<ListResult<AssetShareSummary>>`
+The signed-in shares the signed-in person may open now, newest first (at most 100): a site's "Shared files" page lists these, so a share made later in Studio appears with no code change. ```typescript const { items } = await assets.shares.mine({ collectionId }) const view = items.length ? await assets.shares.open(items[0].token, { collectionId }) : null ```
+
+**open**(token: string, params: { collectionId: string }) → `Promise<AssetShareView>`
+Open a share by its token (the last part of its link, or `mine()`'s `token`): what it is and its files now. Counted as a view; a signed-in person's view is logged in their history once a day when the business names an interaction type.
+
+**download**(token: string, params: { collectionId: string; assetId: string }) → `Promise<`
+Download one of a share's files: a link to it (`url`, which saves under `name` where it can). Counted, `asset.share_downloaded` fires, and a signed-in person's download is logged in their history. Use this rather than the file's `download` link for a signed-in share, which needs the person's session.
+
+### assets.shares.admin
+
+**list**(params: AssetShareListOptions) → `Promise<ListResult<AssetShare>>`
+Shares, newest first. `state`: `active` (default `all`), `ended` (ended or revoked); `assetId`: only shares that list that file. Pages like every list.
+
+**get**(shareId: string, params: { collectionId: string }) → `Promise<AssetShare>`
+One share, ended and revoked ones included.
+
+**create**(params: { collectionId: string } & AssetShareInput) → `Promise<AssetShare>`
+Make a share. Listed files that can't be shared (withdrawn, out of rights, not approved, a customer's file) are all named and nothing is made. Each listed file gets a record of it. or a link over 90 days), `INVALID_RULE`, `GROUPS_REQUIRED`, `UNKNOWN_GROUP`, `TOO_MANY_FILES`
+
+**update**(shareId: string, params: { collectionId: string } & Partial<AssetShareInput>) → `Promise<AssetShare>`
+Change a share; only what you give changes. Newly listed files are checked as in `create`.
+
+**revoke**(shareId: string, params: { collectionId: string }) → `Promise<AssetShare>`
+End a share now: its link stops working at once. Kept as a record.
 
 ### attestation
 

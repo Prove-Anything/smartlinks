@@ -133,6 +133,62 @@ Oldest first, paged like every list. Each entry is an attestation (`asset.review
 `asset.review_decision`, `asset.rights_set`, `asset.withdrawn`, `asset.reinstated`,
 `asset.rights_expired`), so it can't be edited and is part of the nightly seal.
 
+## Sharing
+
+A share is a set of files shown to people outside the business, behind one link:
+
+- **Which files:** hand-picked (`assetIds`, at most 200), every file with chosen tags (`rule.labels`,
+  looked up on each view, so tagging a file adds it), or both. Nothing is written onto the files.
+- **Who:** `access: 'link'` is anyone with the link, ending within 90 days (agencies, press).
+  `access: 'signed_in'` is only signed-in people in chosen `userGroups`, with no end date needed: a
+  partner portal on the business's own site.
+- **Every view rechecks every file.** A file withdrawn, not approved or out of rights since is left out;
+  `unavailable` says how many.
+
+The business makes them (Studio's Media library, or an admin app):
+
+```typescript
+const share = await assets.shares.admin.create({
+  collectionId, name: 'Brand partners', rule: { labels: ['partner-portal'] },
+  access: 'signed_in', userGroups: ['brand-partners'],
+})
+```
+
+A site shows them to the people they were shared with. `mine` lists the signed-in shares the signed-in
+person may open, so a share made later in Studio appears on the site with no code change:
+
+```typescript
+const { items } = await assets.shares.mine({ collectionId })          // 401 SIGN_IN_REQUIRED when nobody is signed in
+const view = await assets.shares.open(items[0].token, { collectionId })
+for (const f of view.files) show(f.name, f.thumbnail ?? f.url, f.credit, f.usableUntil)
+const { url } = await assets.shares.download(items[0].token, { collectionId, assetId: view.files[0].id })
+window.location.href = url
+```
+
+- **Download through the share** (`download`), not the file's `url`: it is counted, fires
+  `asset.share_downloaded`, and for a signed-in share it needs the person's session, which a plain
+  link can't carry.
+- **A private file's links end** (`linkExpiresAt`): open the share again for fresh ones rather than
+  keeping them.
+- A link share's link (`share.url`) is also a plain page for people with no account; the token is its
+  last part.
+- With `shareInteraction` set in the settings, each signed-in person's views (once a day) and
+  downloads go into their contact's history.
+
+**From an app's function** the same calls are on `ctx.sl.assets.shares`, with no `collectionId`:
+
+```typescript
+// capabilities: ["sl:assetshares:write"], authority: "collection"
+const share = await ctx.sl.assets.shares.create({
+  name: 'Brand partners', rule: { labels: ['partner-portal'] },
+  access: 'signed_in', userGroups: ['brand-partners'],
+})
+```
+
+`mine`, `open` and `download` act for whoever called the function and need only `sl:assetshares:read`. The
+business's shares (`list`, `get`, `create`, `update`, `revoke`) also need collection authority. Sharing has its
+own permission, which the business approves apart from `sl:assets:write`.
+
 ## Events for flows
 
 | Event | When |
@@ -143,6 +199,7 @@ Oldest first, paged like every list. Each entry is an attestation (`asset.review
 | `asset.review_overdue` | A step passed its due date (once per step) |
 | `asset.rights_ending` | Rights end within 7 days |
 | `asset.rights_expired` | Rights ended; the address was withdrawn |
+| `asset.share_downloaded` | A file was downloaded through a share |
 
 ## Don't
 

@@ -931,6 +931,8 @@ const { base64, contentType } = await ctx.sl.assets.read(sheet.id)
 - **Writes act on this app's own assets only.** `create` stamps the asset with your app;
   `replace(id, file)` keeps the old file as a version (same id, same `assetUrl`); `update(id, { name,
   labels, metadata })`; `remove(id)`. Changing another app's asset is refused (`NOT_YOURS`).
+- **Shared files** are `ctx.sl.assets.shares`, under their own permission, `sl:assetshares:read` /
+  `:write` ([asset-management.md](asset-management.md), "Sharing").
 - **Size.** `read`, `create` and `replace` carry the file as base64, so up to **7 MB**. Bigger files go
   straight to storage, never through SmartLinks:
 

@@ -112,7 +112,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 - `assets.management.admin.getSettings`: Whether the add-on is on (and in the plan), and the business's settings. Readable while it's off.
   `getSettings(params: { collectionId: string }): Promise<{ state: AssetManagementState; settings: AssetManagementSettings }>`
 - `assets.management.admin.updateSettings`: Change the settings: whether files need approval, the approval steps (in order, at most 6, each decided by a user group or any admin) and the business's own fields (at most 40). Only what you give changes. Answers the saved settings.
-  `updateSettings(params: { collectionId: string; approvalRequired?: boolean; steps?: AssetApprovalStep[]; fields?: AssetField[] }): Promise<{ settings: AssetManagementSettings }>`
+  `updateSettings(params: { collectionId: string; approvalRequired?: boolean; steps?: AssetApprovalStep[]; fields?: AssetField[]; shareInteraction?: { appId: string; interactionId: string } | null }): Promise<{ settings: AssetManagementSettings }>`
 - `assets.management.admin.submit`: Send a file for approval: it goes to the first step and `asset.review_requested` fires.
   `submit(assetId: string, params: { collectionId: string; note?: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
@@ -147,6 +147,34 @@ The calls that need an admin sign-in: Studio, an app's admin screens, server fun
   `suggest(params: { collectionId: string; limit?: number }): Promise<MediaLibraryStatus>`
 - `assets.library.admin.stop`: Stop the run under way. Pictures already looked at keep their suggestions.
   `stop(params: { collectionId: string }): Promise<MediaLibraryStatus>`
+
+### assets.shares
+
+Files shared with people outside the business (docs/asset-management.md, "Sharing").
+
+- `assets.shares.mine`: The signed-in shares the signed-in person may open now, newest first (at most 100): a site's "Shared files" page lists these, so a share made later in Studio appears with no code change.
+  `mine(params: { collectionId: string }): Promise<ListResult<AssetShareSummary>>`
+  Uses [ListResult](shared-types-2.md#listresult).
+- `assets.shares.open`: Open a share by its token (the last part of its link, or `mine()`'s `token`): what it is and its files now. Counted as a view; a signed-in person's view is logged in their history once a day when the business names an interaction type.
+  `open(token: string, params: { collectionId: string }): Promise<AssetShareView>`
+- `assets.shares.download`: Download one of a share's files: a link to it (`url`, which saves under `name` where it can). Counted, `asset.share_downloaded` fires, and a signed-in person's download is logged in their history. Use this rather than the file's `download` link for a signed-in share, which needs the person's session.
+  `download(token: string, params: { collectionId: string; assetId: string }): Promise<{ url: string; name: string }>`
+
+### assets.shares.admin
+
+The business's shares.
+
+- `assets.shares.admin.list`: Shares, newest first. `state`: `active` (default `all`), `ended` (ended or revoked); `assetId`: only shares that list that file. Pages like every list.
+  `list(params: AssetShareListOptions): Promise<ListResult<AssetShare>>`
+  Uses [ListOptions](shared-types-2.md#listoptions), [ListResult](shared-types-2.md#listresult).
+- `assets.shares.admin.get`: One share, ended and revoked ones included.
+  `get(shareId: string, params: { collectionId: string }): Promise<AssetShare>`
+- `assets.shares.admin.create`: Make a share. Listed files that can't be shared (withdrawn, out of rights, not approved, a customer's file) are all named and nothing is made. Each listed file gets a record of it.
+  `create(params: { collectionId: string } & AssetShareInput): Promise<AssetShare>`
+- `assets.shares.admin.update`: Change a share; only what you give changes. Newly listed files are checked as in `create`.
+  `update(shareId: string, params: { collectionId: string } & Partial<AssetShareInput>): Promise<AssetShare>`
+- `assets.shares.admin.revoke`: End a share now: its link stops working at once. Kept as a record.
+  `revoke(shareId: string, params: { collectionId: string }): Promise<AssetShare>`
 
 ## Types
 
@@ -268,6 +296,11 @@ interface AssetListOptions extends ListOptions, AssetPlace {
 interface AssetManagementSettings {
     /** New library uploads start as drafts and get an asset address only once approved. */
     approvalRequired: boolean;
+    /** The interaction type a signed-in person's views and downloads of a share are logged as, in their contact's history; `null` = not logged. */
+    shareInteraction?: {
+        appId: string;
+        interactionId: string;
+    } | null;
     /** In order; at most 6. */
     steps: Array<Required<Pick<AssetApprovalStep, 'key' | 'name'>> & {
         group: string | null;
@@ -313,6 +346,144 @@ interface AssetRightsInput {
     holder?: string | null;
     territory?: string | null;
     notes?: string | null;
+}
+```
+
+### AssetShare
+A share as the business sees it (`assets.shares.admin`).
+
+```ts
+interface AssetShare {
+    id: string;
+    /** Who it's for, e.g. "Agency: spring campaign". */
+    name: string;
+    /** Shown to the people opening it. */
+    note: string | null;
+    /** Hand-picked files (at most 200). */
+    assetIds: string[];
+    rule: AssetShareRule;
+    access: AssetShareAccess;
+    /** For `signed_in`: the user groups whose people may open it. */
+    userGroups: string[];
+    allowDownload: boolean;
+    /** When it ends; `null` = no end (only for `signed_in`). */
+    expiresAt: string | null;
+    state: 'active' | 'ended' | 'revoked';
+    revokedAt: string | null;
+    revokedBy?: string | null;
+    createdBy?: string | null;
+    viewCount: number;
+    downloadCount: number;
+    lastViewedAt: string | null;
+    createdAt: string;
+    /** The share's link: a page for people, JSON for apps (`assets.shares.open` takes its last part, the token). */
+    url: string;
+}
+```
+
+### AssetShareAccess
+Who can open a share: anyone with its link, or signed-in people in its user groups.
+
+```ts
+type AssetShareAccess = 'link' | 'signed_in';
+```
+
+### AssetShareFile
+One file in an opened share.
+
+```ts
+interface AssetShareFile {
+    id: string;
+    name: string;
+    mimeType: string | null;
+    size: number | null;
+    width: number | null;
+    height: number | null;
+    labels: string[];
+    credit: string | null;
+    licence: string | null;
+    /** When the right to use it ends, if it does. */
+    usableUntil: string | null;
+    /** To show it. */
+    url: string;
+    thumbnail: string | null;
+    linkExpiresAt: string | null;
+    /** The download through the share (counted); only when downloads are allowed. */
+    download?: string;
+}
+```
+
+### AssetShareInput
+What a share is made of.
+
+```ts
+interface AssetShareInput {
+    name: string;
+    note?: string | null;
+    assetIds?: string[];
+    rule?: AssetShareRule;
+    /** Default `link`. */
+    access?: AssetShareAccess;
+    /** Needed for `signed_in`. */
+    userGroups?: string[];
+    /** ISO date-time. */
+    expiresAt?: string | null;
+    /** Default `true`. */
+    allowDownload?: boolean;
+}
+```
+
+### AssetShareListOptions
+Which of the business's shares to list (`assets.shares.admin.list`).
+
+```ts
+interface AssetShareListOptions extends ListOptions {
+    collectionId: string;
+    /** `ended` includes revoked ones. */
+    state?: 'active' | 'ended' | 'all';
+    /** Only shares that list this file by hand. */
+    assetId?: string;
+}
+```
+
+### AssetShareRule
+A share's files besides the listed ones: every file with any of these tags, looked up on each view.
+
+```ts
+interface AssetShareRule {
+    labels?: string[];
+}
+```
+
+### AssetShareSummary
+A share the signed-in person may open (`assets.shares.mine`).
+
+```ts
+interface AssetShareSummary {
+    /** Pass it to `assets.shares.open` and `assets.shares.download`. */
+    token: string;
+    name: string;
+    note: string | null;
+    expiresAt: string | null;
+    allowDownload: boolean;
+    createdAt: string;
+}
+```
+
+### AssetShareView
+An opened share: what it is, its files now, and how many of its files are no longer available.
+
+```ts
+interface AssetShareView {
+    share: {
+        name: string;
+        note: string | null;
+        access: AssetShareAccess;
+        expiresAt: string | null;
+        allowDownload: boolean;
+    };
+    files: AssetShareFile[];
+    unavailable: number;
 }
 ```
 

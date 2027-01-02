@@ -1239,6 +1239,12 @@
   },
   {
    "rule": "unused",
+   "name": "ServerFunctionAssetShares",
+   "status": "allowed",
+   "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
    "name": "ServerFunctionCompanyReads",
    "status": "allowed",
    "reason": "The shape of a ctx.sl call in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
