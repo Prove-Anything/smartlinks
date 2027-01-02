@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.66  |  Generated: 2027-01-01T19:56:34.801Z
+Version: 2.2.66  |  Generated: 2027-01-02T08:32:40.897Z
 
 This is a concise summary of all available API functions and types.
 
@@ -587,6 +587,23 @@ interface AdminCardDeclaration {
   priority?: number
   levels?: Array<'collection'>
   refresh?: AdminCardRefresh
+}
+```
+
+**MenuMarkDeclaration** (interface)
+```typescript
+interface MenuMarkDeclaration {
+  function: string
+  refresh?: AdminCardRefresh
+}
+```
+
+**MenuMark** (interface)
+```typescript
+interface MenuMark {
+  count?: number
+  attention?: boolean
+  text?: string
 }
 ```
 
@@ -3294,6 +3311,7 @@ interface AppManifest {
   staff?: string[];
   };
   adminCards?: AppManifestAdminCards;
+  menuMark?: MenuMarkDeclaration;
   conversations?: AppManifestConversations;
   panels?: PersonPanelDeclaration[];
   data?: AppDataDeclaration;

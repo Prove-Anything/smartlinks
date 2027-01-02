@@ -367,11 +367,12 @@ if (meta.respectsHostTheme) {
 // ---- admin cards: declared right, cached, and backed by an admin function ---------------------
 // docs/admin-cards.md. A data card with no function (or a public one) can't load; a card with no
 // refresh rule falls back to a 6h maxAge, which is rarely what's wanted.
+const REFRESH_ON = /^(records(:[A-Za-z0-9._-]{1,60})?|products|proofs|assets|apps|bookings|cases|collection|settings(:[A-Za-z0-9._-]{1,60})?)$/;
+const REFRESH_WORDS = 'records, records:<type>, products, proofs, assets, apps, bookings, cases, collection, settings, settings:<group>';
 if (manifest.adminCards) {
   const cards = Array.isArray(manifest.adminCards.cards) ? manifest.adminCards.cards : [];
   const fns = new Map(((manifest.functions && manifest.functions.definitions) || []).map((f) => [f && f.name, f]));
   const SIZES = new Set(['small', 'medium', 'wide', 'full']);
-  const ON = /^(records(:[A-Za-z0-9._-]{1,60})?|products|proofs|assets|apps|collection|settings(:[A-Za-z0-9._-]{1,60})?)$/;
   const cardProblems = [];
   const before = warnings.length;
   const seen = new Set();
@@ -399,7 +400,7 @@ if (manifest.adminCards) {
     }
     for (const s of c.sizes || []) if (!SIZES.has(s)) cardProblems.push(`${label}: unknown size "${s}" (small, medium, wide, full).`);
     const refresh = c.refresh || {};
-    for (const on of refresh.on || []) if (!ON.test(String(on))) cardProblems.push(`${label}: refresh.on "${on}" isn't a change kind (records, records:<type>, products, proofs, assets, apps, collection, settings, settings:<group>).`);
+    for (const on of refresh.on || []) if (!REFRESH_ON.test(String(on))) cardProblems.push(`${label}: refresh.on "${on}" isn't a change kind (${REFRESH_WORDS}).`);
     if (!(refresh.on || []).length && refresh.maxAge == null) {
       warnings.push(`${label}: no refresh rule — it's recomputed every 6h. Add refresh.on (what its data depends on, e.g. "records:question") so it updates when that changes and never otherwise.`);
     }
@@ -410,6 +411,29 @@ if (manifest.adminCards) {
     for (const msg of cardProblems) console.log(`    ${RED}${msg}${RESET}`);
   } else if (warnings.length === before) console.log(`${GREEN}✓${RESET} admin cards ${DIM}— ${cards.length} card${cards.length === 1 ? '' : 's'}, each backed and cached${RESET}`);
   else console.log(`${YELLOW}⚠${RESET} admin cards — see below`);
+}
+
+// ---- the mark on Studio's menu: counted by an admin function ----------------------------------
+// docs/menu-marks.md. With no function, or a public one, nothing ever shows.
+if (manifest.menuMark !== undefined) {
+  const mark = manifest.menuMark && typeof manifest.menuMark === 'object' ? manifest.menuMark : {};
+  const name = typeof mark.function === 'string' ? mark.function.trim() : '';
+  const fn = ((manifest.functions && manifest.functions.definitions) || []).find((f) => f && f.name === name);
+  const on = mark.refresh && Array.isArray(mark.refresh.on) ? mark.refresh.on : [];
+  const markProblems = [];
+  if (!name) markProblems.push('menuMark needs a "function" (an admin server function that counts).');
+  else if (!fn) markProblems.push(`menuMark: function "${name}" isn't in functions.definitions.`);
+  else if ((fn.trigger && fn.trigger.type) !== 'http') markProblems.push(`menuMark: function "${name}" must be an http function.`);
+  else if ((fn.visibility || 'admin') !== 'admin') markProblems.push(`menuMark: function "${name}" must have visibility "admin".`);
+  for (const k of on) if (!REFRESH_ON.test(String(k))) markProblems.push(`menuMark: refresh.on "${k}" isn't a change kind (${REFRESH_WORDS}).`);
+  for (const msg of markProblems) problems.push({ surface: 'menuMark', spec: null, msg });
+  if (markProblems.length) {
+    console.log(`${RED}✗${RESET} menu mark`);
+    for (const msg of markProblems) console.log(`    ${RED}${msg}${RESET}`);
+  } else if (!on.length) {
+    console.log(`${YELLOW}⚠${RESET} menu mark — see below`);
+    warnings.push('menuMark has no refresh.on, so its number only changes every 6h (or refresh.maxAge). Say what it depends on, e.g. "bookings", and it changes within seconds.');
+  } else console.log(`${GREEN}✓${RESET} menu mark ${DIM}— counted by ${name}${RESET}`);
 }
 
 // ---- the admin UI kit stays out of what customers load --------------------------------------

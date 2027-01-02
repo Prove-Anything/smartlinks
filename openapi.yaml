@@ -18447,6 +18447,24 @@ components:
       required:
         - id
         - title
+    MenuMarkDeclaration:
+      type: object
+      properties:
+        function:
+          type: string
+        refresh:
+          $ref: "#/components/schemas/AdminCardRefresh"
+      required:
+        - function
+    MenuMark:
+      type: object
+      properties:
+        count:
+          type: number
+        attention:
+          type: boolean
+        text:
+          type: string
     AppManifestAdminCards:
       type: object
       properties:
@@ -23255,6 +23273,8 @@ components:
             type: string
         adminCards:
           $ref: "#/components/schemas/AppManifestAdminCards"
+        menuMark:
+          $ref: "#/components/schemas/MenuMarkDeclaration"
         conversations:
           $ref: "#/components/schemas/AppManifestConversations"
         panels:
