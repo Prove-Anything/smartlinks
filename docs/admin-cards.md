@@ -77,6 +77,8 @@ In `app.manifest.json`:
 |---|---|
 | `records` | Any of **this app's** records is created, updated or deleted |
 | `records:<type>` | This app's records of that `recordType` |
+| `bookings` | This app's bookings |
+| `cases` | This app's cases |
 | `products` | A product in the collection |
 | `proofs` | A proof |
 | `assets` | An asset |

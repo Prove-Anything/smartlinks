@@ -202,6 +202,10 @@
           ]
         },
         {
+          "file": "menu-marks.md",
+          "summary": "The number, or exclamation mark, on an app's icon in Studio's menu."
+        },
+        {
           "file": "admin-lists-and-pickers.md",
           "summary": "Lists an admin edits: value lists, set-up types and pickers.",
           "namespaces": [

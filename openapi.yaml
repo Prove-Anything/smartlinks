@@ -40,6 +40,8 @@ tags:
     description: Application record objects.
   - name: assets
     description: assets API
+  - name: shares
+    description: shares API
   - name: attestation
     description: Single attestation operations.
   - name: attestations
@@ -14755,6 +14757,65 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /{shareId}:
+    get:
+      tags:
+        - admin
+      summary: One share, ended and revoked ones included.
+      operationId: admin_get
+      security: []
+      parameters:
+        - name: shareId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetShare"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /{shareId}/revoke:
+    post:
+      tags:
+        - admin
+      summary: "End a share now: its link stops working at once."
+      operationId: admin_revoke
+      security: []
+      parameters:
+        - name: shareId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetShare"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /{threadId}:
     delete:
       tags:
@@ -14775,6 +14836,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /{token}:
+    get:
+      tags:
+        - shares
+      summary: "Open a share by its token (the last part of its link, or `mine()`'s `token`): what it is and its files now."
+      operationId: shares_open
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetShareView"
         400:
           description: Bad request
         401:
@@ -15042,6 +15129,24 @@ components:
       required:
         - id
         - title
+    MenuMarkDeclaration:
+      type: object
+      properties:
+        function:
+          type: string
+        refresh:
+          $ref: "#/components/schemas/AdminCardRefresh"
+      required:
+        - function
+    MenuMark:
+      type: object
+      properties:
+        count:
+          type: number
+        attention:
+          type: boolean
+        text:
+          type: string
     AppManifestAdminCards:
       type: object
       properties:
@@ -19130,7 +19235,11 @@ components:
         - updatedAt
     ServerFunctionAssets:
       type: object
-      properties: {}
+      properties:
+        shares:
+          $ref: "#/components/schemas/ServerFunctionAssetShares"
+      required:
+        - shares
     ServerFunctionAiInput:
       type: object
       properties:
@@ -19677,6 +19786,8 @@ components:
             type: string
         adminCards:
           $ref: "#/components/schemas/AppManifestAdminCards"
+        menuMark:
+          $ref: "#/components/schemas/MenuMarkDeclaration"
         conversations:
           $ref: "#/components/schemas/AppManifestConversations"
         panels:
@@ -22328,6 +22439,9 @@ components:
       properties:
         approvalRequired:
           type: boolean
+        shareInteraction:
+          type: object
+          additionalProperties: true
         steps:
           type: array
           items:
@@ -22499,6 +22613,202 @@ components:
       properties:
         apiBase:
           type: string
+    AssetShareRule:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+    AssetShare:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        note:
+          type: string
+        assetIds:
+          type: array
+          items:
+            type: string
+        rule:
+          $ref: "#/components/schemas/AssetShareRule"
+        access:
+          $ref: "#/components/schemas/AssetShareAccess"
+        userGroups:
+          type: array
+          items:
+            type: string
+        allowDownload:
+          type: boolean
+        expiresAt:
+          type: string
+        state:
+          type: string
+          enum:
+            - active
+            - ended
+            - revoked
+        revokedAt:
+          type: string
+        revokedBy:
+          type: string
+        createdBy:
+          type: string
+        viewCount:
+          type: number
+        downloadCount:
+          type: number
+        lastViewedAt:
+          type: string
+        createdAt:
+          type: string
+        url:
+          type: string
+      required:
+        - id
+        - name
+        - note
+        - assetIds
+        - rule
+        - access
+        - userGroups
+        - allowDownload
+        - expiresAt
+        - state
+        - revokedAt
+        - viewCount
+        - downloadCount
+        - lastViewedAt
+        - createdAt
+        - url
+    AssetShareInput:
+      type: object
+      properties:
+        name:
+          type: string
+        note:
+          type: string
+        assetIds:
+          type: array
+          items:
+            type: string
+        rule:
+          $ref: "#/components/schemas/AssetShareRule"
+        access:
+          $ref: "#/components/schemas/AssetShareAccess"
+        userGroups:
+          type: array
+          items:
+            type: string
+        expiresAt:
+          type: string
+        allowDownload:
+          type: boolean
+      required:
+        - name
+    AssetShareListOptions:
+      type: object
+      properties:
+        collectionId:
+          type: string
+        state:
+          type: string
+          enum:
+            - active
+            - ended
+            - all
+        assetId:
+          type: string
+      required:
+        - collectionId
+    AssetShareSummary:
+      type: object
+      properties:
+        token:
+          type: string
+        name:
+          type: string
+        note:
+          type: string
+        expiresAt:
+          type: string
+        allowDownload:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - token
+        - name
+        - note
+        - expiresAt
+        - allowDownload
+        - createdAt
+    AssetShareFile:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        mimeType:
+          type: string
+        size:
+          type: number
+        width:
+          type: number
+        height:
+          type: number
+        labels:
+          type: array
+          items:
+            type: string
+        credit:
+          type: string
+        licence:
+          type: string
+        usableUntil:
+          type: string
+        url:
+          type: string
+        thumbnail:
+          type: string
+        linkExpiresAt:
+          type: string
+        download:
+          type: string
+      required:
+        - id
+        - name
+        - mimeType
+        - size
+        - width
+        - height
+        - labels
+        - credit
+        - licence
+        - usableUntil
+        - url
+        - thumbnail
+        - linkExpiresAt
+    AssetShareView:
+      type: object
+      properties:
+        share:
+          type: object
+          additionalProperties: true
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssetShareFile"
+        unavailable:
+          type: number
+      required:
+        - share
+        - files
+        - unavailable
     AssetStatus:
       type: string
       enum:
@@ -22521,6 +22831,11 @@ components:
         - changes_requested
         - approved
         - withdrawn
+    AssetShareAccess:
+      type: string
+      enum:
+        - link
+        - signed_in
     AttestationResponse:
       type: object
       properties:
@@ -30551,6 +30866,9 @@ components:
       type: object
       properties: {}
     ServerFunctionCompanyReads:
+      type: object
+      properties: {}
+    ServerFunctionAssetShares:
       type: object
       properties: {}
     ServerFunctionUserGroup:

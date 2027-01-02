@@ -52,7 +52,7 @@ before saying anything: "something changed" is not always about the record on sc
 
 `type` uses the same words as realtime changes (`docs/realtime.md`): `product`, `proof`, `asset`, `record`,
 `collection`, `collection.apps`, `settings`. A host may also send its own words for other records
-(`contact`, `appConfig`). `id` is the record's id; `productId`, `proofId`, `appId` and `recordType` say
+(`contact`, `appConfig`, `booking`, `conversation`). `id` is the record's id; `productId`, `proofId`, `appId` and `recordType` say
 where it lives when that helps.
 
 ## In a host

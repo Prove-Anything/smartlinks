@@ -112,6 +112,9 @@ await draw.publish('status', { phase: 'spinning' })                  // 403 unle
 await ctx.sl.realtime.publish('result', 'winner', { number: 42 })
 ```
 
+To have the number on your app's icon in Studio counted again, call `ctx.sl.realtime.menuChanged()`
+([menu-marks.md](menu-marks.md)).
+
 Messages are limited to 32 KB. Keep them small: send ids and status, and let clients fetch the rest.
 
 ## Messages for one person

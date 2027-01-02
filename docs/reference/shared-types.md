@@ -245,7 +245,7 @@ interface AdminCardRefresh {
 What a card's data depends on — a change of this kind marks it stale.
 
 ```ts
-type AdminCardRefreshOn = 'records' | `records:${string}` | 'products' | 'proofs' | 'assets' | 'apps' | 'collection' | 'settings' | `settings:${string}`;
+type AdminCardRefreshOn = 'records' | `records:${string}` | 'products' | 'proofs' | 'assets' | 'apps' | 'bookings' | 'cases' | 'collection' | 'settings' | `settings:${string}`;
 ```
 
 ### AdminCardSize

@@ -5,7 +5,7 @@ import type { Proof } from './proof'
 import type { AssetAccess, AdminAssetLink } from './asset'
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless'
 import type { RealtimeChannelDeclaration } from './realtime'
-import type { AppManifestAdminCards } from './adminCards'
+import type { AppManifestAdminCards, MenuMarkDeclaration } from './adminCards'
 import type { AppManifestConversations, PersonPanelDeclaration } from './conversationExtensions'
 import type { PaginatedResult } from './appObjects'
 import type { TypedMessage, AboutTarget, EmailAttachmentSpec } from './comms'
@@ -1530,6 +1530,16 @@ export interface AppManifest {
    * ```
    */
   adminCards?: AppManifestAdminCards;
+
+  /**
+   * The number, or exclamation mark, on this app's icon in Studio's menu: an ADMIN server function that
+   * counts what is waiting and returns a `MenuMark`. @see MenuMarkDeclaration · docs/menu-marks.md
+   *
+   * ```json
+   * "menuMark": { "function": "menuMark", "refresh": { "on": ["bookings"], "maxAge": "1h" } }
+   * ```
+   */
+  menuMark?: MenuMarkDeclaration;
 
   /**
    * What this app adds beside a conversation in Messages' Inbox: panels (an ADMIN server function

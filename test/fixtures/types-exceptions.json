@@ -435,6 +435,12 @@
   },
   {
    "rule": "unused",
+   "name": "MenuMark",
+   "status": "allowed",
+   "reason": "What an app's own menu mark function returns; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
    "name": "AdminMobileBundleManifest",
    "status": "allowed",
    "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."

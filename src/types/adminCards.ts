@@ -19,8 +19,8 @@ import type { ListResult } from './list'
 export type AdminCardSize = 'small' | 'medium' | 'wide' | 'full'
 
 /**
- * What a card's data depends on — a change of this kind marks it stale. `records` / `records:<type>`
- * are THIS app's records; the rest are the collection's.
+ * What a card's data depends on — a change of this kind marks it stale. `records` / `records:<type>`,
+ * `bookings` and `cases` are THIS app's own; the rest are the collection's.
  */
 export type AdminCardRefreshOn =
   | 'records'
@@ -29,6 +29,8 @@ export type AdminCardRefreshOn =
   | 'proofs'
   | 'assets'
   | 'apps'
+  | 'bookings'
+  | 'cases'
   | 'collection'
   | 'settings'
   | `settings:${string}`
@@ -68,6 +70,27 @@ export interface AdminCardDeclaration {
   /** Where the card can appear. Only `collection` (the dashboard) today. */
   levels?: Array<'collection'>
   refresh?: AdminCardRefresh
+}
+
+/**
+ * `app.manifest.json` → `menuMark`: the number, or exclamation mark, on this app's icon in Studio's menu.
+ * docs/menu-marks.md
+ */
+export interface MenuMarkDeclaration {
+  /** The ADMIN http server function that counts, and returns a {@link MenuMark}. */
+  function: string
+  /** When to ask it again, as for a card. */
+  refresh?: AdminCardRefresh
+}
+
+/** What a menu mark's function returns. `{}`, or a `count` of 0, shows nothing. */
+export interface MenuMark {
+  /** How many things are waiting to be done: the red number. */
+  count?: number
+  /** Something needs looking at: an exclamation mark, in place of the number. */
+  attention?: boolean
+  /** What it says when you point at it: "5 bookings to confirm". Up to 140 letters. */
+  text?: string
 }
 
 /** `app.manifest.json` → `adminCards`. */

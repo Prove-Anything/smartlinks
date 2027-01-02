@@ -374,6 +374,8 @@ interface AppManifest {
     };
     /** Cards this app adds to the collection's dashboard in Studio. */
     adminCards?: AppManifestAdminCards;
+    /** The number, or exclamation mark, on this app's icon in Studio's menu: an ADMIN server function that counts what is waiting and returns a `MenuMark`. */
+    menuMark?: MenuMarkDeclaration;
     /** What this app adds beside a conversation in Messages' Inbox: panels (an ADMIN server function returning an `AdminCardPayload`, drawn by Messages), actions (open */
     conversations?: AppManifestConversations;
     /** What this app shows about a PERSON, on the CRM's contact page and beside their emails in Messages: an ADMIN server function returning an `AdminCardPayload`. */
@@ -650,6 +652,18 @@ interface DeepLinkEntry {
     accepts?: PublicViewOptions;
     /** When `true`, this entry is also available as a dynamic data context for widgets (in addition to being a navigable page / container route). */
     widget?: true;
+}
+```
+
+### MenuMarkDeclaration
+`app.manifest.json` → `menuMark`: the number, or exclamation mark, on this app's icon in Studio's menu.
+
+```ts
+interface MenuMarkDeclaration {
+    /** The ADMIN http server function that counts, and returns a {@link MenuMark}. */
+    function: string;
+    /** When to ask it again, as for a card. */
+    refresh?: AdminCardRefresh;
 }
 ```
 

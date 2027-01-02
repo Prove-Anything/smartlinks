@@ -50,6 +50,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 - [person-panels](person-panels.md): What your app knows about a person, on the CRM's contact page and beside their emails in Messages.
 - [conversation-extensions](conversation-extensions.md): Panels, actions and suggested replies an app adds beside a conversation in Messages.
 - [admin-cards](admin-cards.md): Cards an app shows on a collection's Studio dashboard. Reference: [adminCards](reference/adminCards.md).
+- [menu-marks](menu-marks.md): The number, or exclamation mark, on an app's icon in Studio's menu.
 - [admin-lists-and-pickers](admin-lists-and-pickers.md): Lists an admin edits: value lists, set-up types and pickers. Reference: [app](reference/app.md).
 - [assistant-apps](assistant-apps.md): How the Studio assistant uses an app: its questions, actions and data.
 - [assistant-context](assistant-context.md): Telling the assistant what an app's data means.
